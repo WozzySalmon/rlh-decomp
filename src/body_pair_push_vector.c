@@ -1,210 +1,350 @@
-/* body_pair_push_vector 0x1a3f60: tests two bodies for overlap by their shapes (actor field +0x110:
- * 1 an oriented box, 2 a cylinder, else a circle by the body radius) and, when they touch, gives the
- * horizontal direction a leaves b (out_push = x, 0, z) and the depth. Both heights must overlap.
- * Cylinder against box is the circle-against-rectangle test; box against box takes the best of two
- * circle tests and the eight corners tested against the other box (separating-axis style).
- * The cylinder-box case with the box first leaves the depth negated, even when nothing hit
- * (verified from the disassembly). Returns 1 on contact, else 0. */
+/* body_pair_push_vector 0x1a3f60: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since each point
+ * of the floor plan is declared where it is worked out, the two centres go to the tests through pointers, and one
+ * answer is returned at the end, and it is built as C++).
+ * Tests two bodies for overlap by their shapes (actor field +0x110: 1 an oriented box, 2 a cylinder, else a circle
+ * by the body radius) and, when they touch, gives the horizontal direction a leaves b (out_push = x, 0, z) and the
+ * depth. Both heights must overlap. Cylinder against box is the circle-against-rectangle test; box against box takes
+ * the best of two circle tests and the eight corners tested against the other box (separating-axis style). The
+ * cylinder-box case with the box first leaves the depth negated, even when nothing hit (verified from the
+ * disassembly). Returns 1 on contact, else 0. */
+#define BUILT_AS_CXX
 #include "collision.h"
 #include "camera_actor.h"
 
 #define SHAPE_BOX 1          /* verified */
 #define SHAPE_CYLINDER 2     /* verified (the role names are inferred) */
 
-static float pick_abs(float v)
+#define SMALLER(a, b) ((a) < (b) ? (a) : (b))
+
+/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
+typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
+
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
 {
-    return v < 0.0f ? -v : v;
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
 }
 
-/* The four corners of a box, relative to its centre, from the frame's x / z axes and the half sizes
- * (order: ++, -+, --, +-; verified). */
-static void pair_box_corners(float c[4][2], float *ax, float *az, float hx, float hz)
+/* Points of the floor plan (x and z); the original keeps each in a 16-byte slot of its own. */
+static __inline__ void flat_of(XzPoint *o, RwV3d *v)
 {
-    float sx0 = hx * ax[0], sx1 = hx * ax[2], nx0 = -hx * ax[0], nx1 = -hx * ax[2];
-    float sz0 = hz * az[0], sz1 = hz * az[2], nz0 = -hz * az[0], nz1 = -hz * az[2];
+    float x = v->x;
+    float z = v->z;
 
-    c[0][0] = sx0 + sz0; c[0][1] = sx1 + sz1;
-    c[1][0] = nx0 + sz0; c[1][1] = nx1 + sz1;
-    c[2][0] = nx0 + nz0; c[2][1] = nx1 + nz1;
-    c[3][0] = sx0 + nz0; c[3][1] = sx1 + nz1;
+    o->x = x;
+    o->z = z;
 }
 
-/* A point (world x, z) against a box (centre, axes, half sizes): its penetration depth and the push
- * out along the nearer axis, or 0 when outside. */
-static int point_in_box(float px, float pz, float cx, float cz, float *ux, float *uz,
-                        float hx, float hz, float push[2], float *depth)
+static __inline__ void sub_vec2(XzPoint *o, XzPoint *a, XzPoint *b)
 {
-    float dx = px - cx, dz = pz - cz;
-    float p1 = dx * ux[0] + dz * ux[1];
-    float a1 = pick_abs(p1);
-    float p2, a2, pen1, pen2, s;
+    float x = a->x - b->x;
+    float z = a->z - b->z;
 
-    if (hx < a1)
+    o->x = x;
+    o->z = z;
+}
+
+static __inline__ void add_vec2(XzPoint *o, XzPoint *a, XzPoint *b)
+{
+    float x = a->x + b->x;
+    float z = a->z + b->z;
+
+    o->x = x;
+    o->z = z;
+}
+
+static __inline__ void scale_vec2(XzPoint *o, XzPoint *v, float k)
+{
+    float x = v->x * k;
+    float z = v->z * k;
+
+    o->x = x;
+    o->z = z;
+}
+
+static __inline__ void times_vec2(XzPoint *o, XzPoint *v, float k)
+{
+    float x = k * v->x;
+    float z = k * v->z;
+
+    o->x = x;
+    o->z = z;
+}
+
+static __inline__ void neg_vec2(XzPoint *o, XzPoint *v)
+{
+    float x = -v->x;
+    float z = -v->z;
+
+    o->x = x;
+    o->z = z;
+}
+
+static __inline__ float dot_vec2(XzPoint *a, XzPoint *b)
+{
+    return a->x * b->x + a->z * b->z;
+}
+
+/* A push on the floor plan as a direction in space. */
+static __inline__ void push_out(float *out, XzPoint *push)
+{
+    RwV3d v;
+
+    v.x = push->x;
+    v.y = 0.0f;
+    v.z = push->z;
+    copy_vec3((RwV3d *)out, &v);
+}
+
+/* Half a size, on the floor plan. */
+static __inline__ void half_of(XzPoint *o, RwV3d *size)
+{
+    XzPoint flat __attribute__((aligned(16)));
+
+    flat_of(&flat, size);
+    scale_vec2(o, &flat, 0.5f);
+}
+
+/* A cylinder against a box: the circle-against-rectangle test, when their heights overlap. */
+static __inline__ int cylinder_box_push(RwV3d *foot, float height, float radius, RwV3d *box_place, RwV3d *box_size, RwMatrix *box_frame,
+                                        float *out_push, float *out_depth)
+{
+    PaddedVec place;
+    XzPoint push __attribute__((aligned(16)));
+    XzPoint circle __attribute__((aligned(16)));
+    XzPoint rect __attribute__((aligned(16)));
+    XzPoint axis_x __attribute__((aligned(16)));
+    XzPoint axis_z __attribute__((aligned(16)));
+    XzPoint half __attribute__((aligned(16)));
+
+    copy_vec3(&place.v, box_place);
+    if (foot->y + height < place.v.y)
         return 0;
-    p2 = dx * uz[0] + dz * uz[1];
-    a2 = pick_abs(p2);
-    if (hz < a2)
+    if (place.v.y + box_size->y < foot->y)
         return 0;
-    pen1 = hx - a1;
-    pen2 = hz - a2;
-    if (pen2 < pen1) {
-        s = (0.0f <= p2) ? 1.0f : -1.0f;
-        push[0] = -s * uz[0];
-        push[1] = -s * uz[1];
-        *depth = pen2;
+    flat_of(&circle, foot);
+    flat_of(&rect, &place.v);
+    flat_of(&axis_x, &box_frame->right);
+    flat_of(&axis_z, &box_frame->at);
+    half_of(&half, box_size);
+    if (collision_circle_oriented_rect_push(&circle, &rect, &axis_x, &axis_z, &half, radius, &push, out_depth) == 1) {
+        out_push[0] = push.x;
+        out_push[1] = 0.0f;
+        out_push[2] = push.z;
+        return 1;
+    }
+    return 0;
+}
+
+/* A box's corners after the first, relative to its centre, on round (-+, --, +-). */
+static __inline__ void other_corners(XzPoint *corners, XzPoint *axes, XzPoint *half)
+{
+    XzPoint x1 __attribute__((aligned(16)));
+    XzPoint z1 __attribute__((aligned(16)));
+    XzPoint x2 __attribute__((aligned(16)));
+    XzPoint z2 __attribute__((aligned(16)));
+    XzPoint x3 __attribute__((aligned(16)));
+    XzPoint z3 __attribute__((aligned(16)));
+
+    times_vec2(&x1, &axes[0], -half->x);
+    times_vec2(&z1, &axes[1], half->z);
+    add_vec2(&corners[0], &x1, &z1);
+    times_vec2(&x2, &axes[0], -half->x);
+    times_vec2(&z2, &axes[1], -half->z);
+    add_vec2(&corners[1], &x2, &z2);
+    times_vec2(&x3, &axes[0], half->x);
+    times_vec2(&z3, &axes[1], -half->z);
+    add_vec2(&corners[2], &x3, &z3);
+}
+
+/* A point against a box: its depth inside and the push out along the nearer axis, or 0 when it is outside. */
+static __inline__ int point_box_push(XzPoint *point, XzPoint *centre, XzPoint *axes, XzPoint *half, XzPoint *push, float *depth)
+{
+    XzPoint apart __attribute__((aligned(16)));
+    XzPoint along __attribute__((aligned(16)));
+    XzPoint inside __attribute__((aligned(16)));
+
+    sub_vec2(&apart, point, centre);
+    along.x = dot_vec2(&apart, &axes[0]);
+    inside.x = __builtin_fabsf(along.x);
+    if (inside.x > half->x)
+        return 0;
+    along.z = dot_vec2(&apart, &axes[1]);
+    inside.z = __builtin_fabsf(along.z);
+    if (inside.z > half->z)
+        return 0;
+    inside.x = half->x - inside.x;
+    inside.z = half->z - inside.z;
+    if (inside.x > inside.z) {
+        XzPoint way __attribute__((aligned(16)));
+        float side = along.z >= 0.0f ? 1.0f : -1.0f;
+
+        times_vec2(&way, &axes[1], -side);
+        *push = way;
+        *depth = inside.z;
     } else {
-        s = (0.0f <= p1) ? 1.0f : -1.0f;
-        push[0] = -s * ux[0];
-        push[1] = -s * ux[1];
-        *depth = pen1;
+        XzPoint way __attribute__((aligned(16)));
+        float side = along.x >= 0.0f ? 1.0f : -1.0f;
+
+        times_vec2(&way, &axes[0], -side);
+        *push = way;
+        *depth = inside.x;
     }
     return 1;
 }
 
+/* A box against a box: the deepest of two circle tests and the eight corners tested against the other box. */
+static __inline__ int box_box_push(RwV3d *place_a, RwV3d *size_a, RwMatrix *frame_a, RwV3d *place_b, RwV3d *size_b, RwMatrix *frame_b,
+                                   float *out_push, float *out_depth)
+{
+    XzPoint best_push __attribute__((aligned(16)));
+    float best;
+    float reach;
+    float reach_b;
+    float depth;
+    int i;
+
+    if (place_a->y + size_a->y < place_b->y)
+        return 0;
+    if (place_b->y + size_b->y < place_a->y)
+        return 0;
+
+    /* Each point is declared where it is worked out: the original's stack slots are given out in that order. */
+    XzPoint axes_a[2] __attribute__((aligned(16)));
+    flat_of(&axes_a[0], &frame_a->right);
+    flat_of(&axes_a[1], &frame_a->at);
+    XzPoint axes_b[2] __attribute__((aligned(16)));
+    flat_of(&axes_b[0], &frame_b->right);
+    flat_of(&axes_b[1], &frame_b->at);
+    XzPoint half_a __attribute__((aligned(16)));
+    half_of(&half_a, size_a);
+    XzPoint half_b __attribute__((aligned(16)));
+    half_of(&half_b, size_b);
+    XzPoint pos_a __attribute__((aligned(16)));
+    flat_of(&pos_a, place_a);
+    XzPoint *centre_a = &pos_a;
+    XzPoint pos_b __attribute__((aligned(16)));
+    flat_of(&pos_b, place_b);
+    XzPoint corners_a[4] __attribute__((aligned(16)));
+    {
+        XzPoint x __attribute__((aligned(16)));
+        XzPoint z __attribute__((aligned(16)));
+
+        times_vec2(&x, &axes_a[0], half_a.x);
+        times_vec2(&z, &axes_a[1], half_a.z);
+        add_vec2(&corners_a[0], &x, &z);
+        other_corners(&corners_a[1], axes_a, &half_a);
+    }
+    XzPoint corners_b[4] __attribute__((aligned(16)));
+    {
+        XzPoint x __attribute__((aligned(16)));
+        XzPoint z __attribute__((aligned(16)));
+
+        times_vec2(&x, &axes_b[0], half_b.x);
+        times_vec2(&z, &axes_b[1], half_b.z);
+        add_vec2(&corners_b[0], &x, &z);
+        other_corners(&corners_b[1], axes_b, &half_b);
+    }
+    best = -1000.0f;
+    XzPoint push __attribute__((aligned(16)));
+
+    reach = SMALLER(half_a.x, half_a.z);
+    if (collision_circle_oriented_rect_push(centre_a, &pos_b, &axes_b[0], &axes_b[1], &half_b, reach, &push, &depth)) {
+        best = depth;
+        best_push = push;
+    }
+    XzPoint *centre_b = &pos_b;
+    reach_b = SMALLER(half_b.x, half_b.z);
+    if (collision_circle_oriented_rect_push(centre_b, centre_a, &axes_a[0], &axes_a[1], &half_a, reach_b, &push, &depth)
+        && depth > best) {
+        XzPoint back __attribute__((aligned(16)));
+
+        best = depth;
+        neg_vec2(&back, &push);
+        best_push = back;
+    }
+    for (i = 0; i < 4; i++) {
+        {
+            XzPoint corner __attribute__((aligned(16)));
+            XzPoint unused[16] __attribute__((aligned(16))); /* never used: the original leaves these 128 bytes here (what they held is open) */
+
+            add_vec2(&corner, &corners_a[i], &pos_a);
+            if (point_box_push(&corner, &pos_b, axes_b, &half_b, &push, &depth) && depth > best) {
+                best = depth;
+                best_push = push;
+            }
+        }
+        {
+            XzPoint corner __attribute__((aligned(16)));
+
+            add_vec2(&corner, &corners_b[i], &pos_b);
+            if (point_box_push(&corner, &pos_a, axes_a, &half_a, &push, &depth) && depth > best) {
+                XzPoint back __attribute__((aligned(16)));
+
+                best = depth;
+                neg_vec2(&back, &push);
+                best_push = back;
+            }
+        }
+    }
+    if (best > 0.0f) {
+        *out_depth = best;
+        push_out(out_push, &best_push);
+        return 1;
+    }
+    return 0;
+}
+
+/* Two circles, when their heights overlap. */
+static __inline__ int circles_push(RwV3d *a, float height_a, float radius_a, RwV3d *b, float height_b, float radius_b,
+                                   float *out_push, float *out_depth)
+{
+    float reach;
+    float x;
+    float z;
+    float distance;
+
+if (!(b->y <= a->y + height_a && a->y <= b->y + height_b))
+        return 0;
+    reach = radius_a + radius_b;
+    x = b->x - a->x;
+    if (__builtin_fabsf(x) > reach)
+        return 0;
+    z = b->z - a->z;
+    if (__builtin_fabsf(z) > reach)
+        return 0;
+    distance = x * x + z * z;
+    if (distance > reach * reach)
+        return 0;
+    if (!(distance < 1e-5f)) {
+        distance = vu0_sqrt(distance);
+        *out_depth = reach - distance;
+        out_push[0] = x / distance;
+        out_push[1] = 0.0f;
+        out_push[2] = z / distance;
+        return 1;
+    }
+    return 0;
+}
+
 int body_pair_push_vector(Body *a, Body *b, float *out_push, float *out_depth)
 {
-    float ra, rb;
-    int shape_a, shape_b;
-    Actor *actor_a = a->actor, *actor_b = b->actor;
+    Actor *actor_a = a->actor;
+    Actor *actor_b = b->actor;
+    float radius_a = body_radius(actor_a);
+    float radius_b = body_radius(actor_b);
+    int hit;
 
-    ra = body_radius(actor_a);
-    rb = body_radius(actor_b);
-    shape_a = actor_a->field_110;
-    shape_b = actor_b->field_110;
-
-    if (shape_a == SHAPE_CYLINDER && shape_b == SHAPE_BOX) {
-        XzPoint circle, rect, axis_x, axis_z, half, push;
-        float *m = (float *)b->frame;
-
-        if (a->pos.y + a->step < b->pos.y)
-            return 0;
-        if (b->pos.y + b->size.y < a->pos.y)
-            return 0;
-        circle.x = a->pos.x; circle.z = a->pos.z;
-        rect.x = b->pos.x; rect.z = b->pos.z;
-        axis_x.x = m[0]; axis_x.z = m[2];
-        axis_z.x = m[8]; axis_z.z = m[10];
-        half.x = b->size.x * 0.5f; half.z = b->size.z * 0.5f;
-        if (collision_circle_oriented_rect_push(&circle, &rect, &axis_x, &axis_z, &half, &push, out_depth, ra) != 1)
-            return 0;
-        out_push[0] = push.x;
-        out_push[2] = push.z;
-        out_push[1] = 0.0f;
-        return 1;
-    }
-    if (shape_a == SHAPE_BOX && shape_b == SHAPE_CYLINDER) {
-        XzPoint circle, rect, axis_x, axis_z, half, push;
-        float *m = (float *)a->frame;
-        int hit = 0;
-
-        if (!(b->pos.y + b->step < a->pos.y) && !(a->pos.y + a->size.y < b->pos.y)) {
-            circle.x = b->pos.x; circle.z = b->pos.z;
-            rect.x = a->pos.x; rect.z = a->pos.z;
-            axis_x.x = m[0]; axis_x.z = m[2];
-            axis_z.x = m[8]; axis_z.z = m[10];
-            half.x = a->size.x * 0.5f; half.z = a->size.z * 0.5f;
-            if (collision_circle_oriented_rect_push(&circle, &rect, &axis_x, &axis_z, &half, &push, out_depth, rb) == 1) {
-                out_push[0] = push.x;
-                out_push[2] = push.z;
-                out_push[1] = 0.0f;
-                hit = 1;
-            }
-        }
+    if (actor_a->field_110 == SHAPE_CYLINDER && actor_b->field_110 == SHAPE_BOX) {
+        hit = cylinder_box_push(&a->pos, a->step, radius_a, &b->pos, &b->size, b->frame, out_push, out_depth);
+    } else if (actor_b->field_110 == SHAPE_CYLINDER && actor_a->field_110 == SHAPE_BOX) {
+        hit = cylinder_box_push(&b->pos, b->step, radius_b, &a->pos, &a->size, a->frame, out_push, out_depth);
         *out_depth = -*out_depth;
-        return hit;
+    } else if (actor_a->field_110 == SHAPE_BOX && actor_b->field_110 == SHAPE_BOX) {
+        hit = box_box_push(&a->pos, &a->size, a->frame, &b->pos, &b->size, b->frame, out_push, out_depth);
+    } else {
+        hit = circles_push(&a->pos, a->step, radius_a, &b->pos, b->step, radius_b, out_push, out_depth);
     }
-    if (shape_a == SHAPE_BOX && shape_b == SHAPE_BOX) {
-        float *ma = (float *)a->frame, *mb = (float *)b->frame;
-        float axa[2], aza[2], axb[2], azb[2];
-        float hxa, hza, hxb, hzb;
-        XzPoint pos_a, pos_b, ha, hb, push;
-        XzPoint ax_a, az_a, ax_b, az_b;
-        float ca[4][2], cb[4][2];
-        float best = -1000.0f, best_x = 0.0f, best_z = 0.0f;
-        float depth, p[2], min_a, min_b;
-        int i;
-
-        if (a->pos.y + a->size.y < b->pos.y)
-            return 0;
-        if (b->pos.y + b->size.y < a->pos.y)
-            return 0;
-        axa[0] = ma[0]; axa[1] = ma[2];
-        aza[0] = ma[8]; aza[1] = ma[10];
-        axb[0] = mb[0]; axb[1] = mb[2];
-        azb[0] = mb[8]; azb[1] = mb[10];
-        hxa = a->size.x * 0.5f; hza = a->size.z * 0.5f;
-        hxb = b->size.x * 0.5f; hzb = b->size.z * 0.5f;
-        pos_a.x = a->pos.x; pos_a.z = a->pos.z;
-        pos_b.x = b->pos.x; pos_b.z = b->pos.z;
-        ha.x = hxa; ha.z = hza;
-        hb.x = hxb; hb.z = hzb;
-        ax_a.x = axa[0]; ax_a.z = axa[1]; az_a.x = aza[0]; az_a.z = aza[1];
-        ax_b.x = axb[0]; ax_b.z = axb[1]; az_b.x = azb[0]; az_b.z = azb[1];
-        pair_box_corners(ca, ma, ma + 8, hxa, hza);
-        pair_box_corners(cb, mb, mb + 8, hxb, hzb);
-
-        min_a = hxa < hza ? hxa : hza;
-        if (collision_circle_oriented_rect_push(&pos_a, &pos_b, &ax_b, &az_b, &hb, &push, &depth, min_a)) {
-            best = depth;
-            best_x = push.x;
-            best_z = push.z;
-        }
-        min_b = hxb < hzb ? hxb : hzb;
-        if (collision_circle_oriented_rect_push(&pos_b, &pos_a, &ax_a, &az_a, &ha, &push, &depth, min_b)) {
-            if (best < depth) {
-                best = depth;
-                best_x = -push.x;
-                best_z = -push.z;
-            }
-        }
-        for (i = 0; i < 4; i++) {
-            if (point_in_box(ca[i][0] + pos_a.x, ca[i][1] + pos_a.z, pos_b.x, pos_b.z, axb, azb, hxb, hzb, p, &depth)
-                && best < depth) {
-                best = depth;
-                best_x = p[0];
-                best_z = p[1];
-            }
-            if (point_in_box(cb[i][0] + pos_b.x, cb[i][1] + pos_b.z, pos_a.x, pos_a.z, axa, aza, hxa, hza, p, &depth)
-                && best < depth) {
-                best = depth;
-                best_x = -p[0];
-                best_z = -p[1];
-            }
-        }
-        if (0.0f < best) {
-            *out_depth = best;
-            out_push[0] = best_x;
-            out_push[2] = best_z;
-            out_push[1] = 0.0f;
-            return 1;
-        }
-        return 0;
-    }
-    /* any other pair: two circles at the bodies' radii */
-    {
-        float sum, dx, dz, d2, dist;
-
-        if (a->pos.y + a->step < b->pos.y)
-            return 0;
-        if (b->pos.y + b->step < a->pos.y)
-            return 0;
-        sum = ra + rb;
-        dx = b->pos.x - a->pos.x;
-        if (sum < pick_abs(dx))
-            return 0;
-        dz = b->pos.z - a->pos.z;
-        if (pick_abs(dz) > sum)
-            return 0;
-        d2 = dx * dx + dz * dz;
-        if (sum * sum < d2)
-            return 0;
-        if (d2 < 1e-05f)
-            return 0;
-        dist = vu0_sqrt(d2);
-        *out_depth = sum - dist;
-        out_push[2] = dz / dist;
-        out_push[0] = dx / dist;
-        out_push[1] = 0.0f;
-        return 1;
-    }
+    return hit;
 }
