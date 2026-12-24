@@ -49,19 +49,6 @@ static __inline__ void v3_add(RwV3d *o, RwV3d *a, RwV3d *b)
     o->z = z;
 }
 
-/* o = v turned by m: x times the right row of m plus y times its up row plus z times its at row. */
-static __inline__ void v3_rotate(RwV3d *o, RwV3d *v, RwMatrix *m)
-{
-    RwV3d sum2, sum1, a, b, c;
-
-    v3_scale(&a, &m->right, v->x);
-    v3_scale(&b, &m->up, v->y);
-    v3_add(&sum1, &a, &b);
-    v3_scale(&c, &m->at, v->z);
-    v3_add(&sum2, &sum1, &c);
-    v3_copy(o, &sum2);
-}
-
 /* o = v turned by m, plus the position of m. */
 static __inline__ void v3_transform(RwV3d *o, RwV3d *v, RwMatrix *m)
 {
@@ -74,47 +61,6 @@ static __inline__ void v3_transform(RwV3d *o, RwV3d *v, RwMatrix *m)
     v3_add(&sum2, &sum1, &c);
     v3_add(&sum3, &sum2, &m->pos);
     v3_copy(o, &sum3);
-}
-
-static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
-/* The world position of a frame of the actor's model: its place in the clump, or its own position through the model
- * record's axis matrix and the actor's matrix. */
-static __inline__ PaddedVec joint_place(Actor *actor, void *frame)
-{
-    PaddedVec r;
-    PaddedVec at;
-
-    if ((model_records + actor->model)->root_motion != 0) {
-        v3_copy(&at.v, &((RwMatrix *)RwFrameGetLTM(frame))->pos);
-        v3_copy(&r.v, &at.v);
-    } else {
-        {
-            PaddedVec local;
-            PaddedVec moved;
-
-            v3_copy(&local.v, &FRAME_MATRIX(frame)->pos);
-            { v3_transform(&moved.v, &local.v, (RwMatrix *)(model_records + actor->model)->frame); }
-            v3_copy(&at.v, &moved.v);
-        }
-        { v3_transform(&r.v, &at.v, (RwMatrix *)(actor->attach ? path_point_position(actor->attach) : (void *)&actor->right)); }
-    }
-    return r;
-}
-
-/* the position of the actor itself, raised by half its height (verified) */
-static __inline__ PaddedVec body_centre(Actor *a)
-{
-    PaddedVec r;
-
-    v3_copy(&r.v, a->attach ? actor_target_position(a->attach) : &a->pos);
-    r.v.y += a->height * 0.5f;
-    return r;
 }
 
 /* o = base plus `speed` along the direction of the two angles (2048 to the turn). */
