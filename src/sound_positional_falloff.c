@@ -1,89 +1,44 @@
-/* sound_positional_falloff 0x15ce90: works out a voice's loudness for the left and right sides (pan_target[0..3],
- * or the current pan too for a flat sound) from its volume, its distance from the listener (falloff curve by
- * bits_84 bits 28-29, range by bit 30) and, with output_mode 1 or 2, the direction it comes from. */
+/* sound_positional_falloff 0x15ce90: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the near
+ * distance and the spread are one variable, the roots are the compiler's own sqrtf, a pan target is one conditional
+ * expression, and the third row is read before the other two are copied).
+ * Works out how loud a voice is on the left and the right (pan_target) from its
+ * volume, its distance from the listener and, with output_mode 1 (the surround table) or 2 (by the cosine to the
+ * listener's side), the way it lies (verified). A voice with no place in the world is panned by its own pan and
+ * spread instead, or, when that is off, gets one loudness for all, which its pan now takes too.
+ * Counted as forced for its one volatile vector (across), but that is probably the original's own (inferred: it loads
+ * the cosine again at every use, as maths.h's vector helpers do with theirs). Marked so, 2026-12-24. */
 #include "sound.h"
 #include "system.h"
 #include "renderware.h"
-#include "player.h"
+#include "player.h"      /* atan2f */
 
+/* four floats, moved as two doublewords */
+typedef struct SoundVec { float x, y, z, w; } __attribute__((aligned(8))) SoundVec;
 
-/* What is stored in a pan halfword: x as an int, 0 when its short is negative, the limit when that is smaller (as a short). */
-static short pan_clamp(float x, float limit)
+/* the voice's flags: the original reads the two words at +0x80 as one of 64 bits (verified: ld) */
+#define FLAGS64(voice) (*(unsigned long *)&(voice)->bits_80)
+/* how the sound falls off: 1 a straight line, 0 by powers of two, else the same turned round */
+#define FALLOFF(voice) ((unsigned int)(FLAGS64(voice) >> 60) & 3)
+/* the range is the voice's own */
+#define OWN_RANGE(voice) ((unsigned int)(FLAGS64(voice) >> 62) & 1)
+
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+
+static __inline__ SoundVec sound_vec(float x, float y, float z, float w)
 {
-    int t = (int)x;
-    short s = (short)t;
-    int l;
+    SoundVec v = { x, y, z, w };
 
-    if (s < 0)
-        return 0;
-    l = (int)limit;
-    if ((short)l < s)
-        t = l;
-    return (short)t;
+    return v;
 }
 
-void sound_positional_falloff(SoundVoice *v)
+#define CLAMP01(v) ((v) < 0.0f ? 0.0f : (v) > 1.0f ? 1.0f : (v))
+
+/* the way from b to a as a unit vector, and its length, in every word of *length, on VU0 */
+static __inline__ void sound_direction(SoundVec *way, SoundVec *length, SoundVec *a, SoundVec *b)
 {
-    float full, att, scaled;
-    float dir[4] __attribute__((aligned(16)));
-    float len4[4] __attribute__((aligned(16)));
-    float vpos[4] __attribute__((aligned(16)));
-    float lpos[4] __attribute__((aligned(16)));
-    float left, right;
-
-    if (v == 0)
-        return;
-    full = sound_system.volume_limit * v->volume * v->ramp_value * v->occlusion_gain;
-
-    if (!((v->bits_84 >> 25) & 1)) {
-        /* a sound without a position */
-        v->attenuation = 1.0f;
-        if ((unsigned int)(sound_system.output_mode - 1) < 2 && (v->bits_88 & 1)) {
-            float f21 = 0.5f - v->pan;
-            float f22 = v->pan + 0.5f;
-            float spread = 0.0f;
-
-            if (f21 < 0.0f)
-                f21 = -f21;
-            if (f22 < 0.0f)
-                f22 = -f22;
-            if ((v->bits_88 >> 3) & 1) {
-                float w;
-
-                spread = v->pan_spread;
-                w = full * (spread + 0.5f);
-                v->pan_target[2] = pan_clamp(w, full);
-                v->pan_target[3] = pan_clamp(w, full);
-                if (0.0f < spread) {
-                    float d = f21 - f22;
-                    float k;
-
-                    if (dpcmp(fptodp(d), 0) < 0)
-                        d = -d;
-                    k = (1.0f - (spread + spread) * (spread + spread)) * d;
-                    f22 = f22 * k;
-                    f21 = f21 * k;
-                }
-            }
-            v->pan_target[0] = pan_clamp(full * f21, full);
-            v->pan_target[1] = pan_clamp(full * f22, full);
-        } else {
-            short s = pan_clamp(full * 0.70711f, sound_system.volume_limit);
-
-            v->pan_target[1] = s;
-            v->param_10 = s;
-            v->param_12 = s;
-            v->pan_target[0] = s;
-        }
-        return;
-    }
-
-    /* a sound at a place: its direction and distance from the listener, on VU0 */
-    vpos[0] = v->position.x; vpos[1] = v->position.y; vpos[2] = v->position.z; vpos[3] = 0.0f;
-    lpos[0] = sound_listener_position.x; lpos[1] = sound_listener_position.y; lpos[2] = sound_listener_position.z; lpos[3] = 0.0f;
     __asm__ __volatile__(
-        "lqc2 $vf1, %2\n\t"
-        "lqc2 $vf2, %3\n\t"
+        "lqc2 $vf1, 0(%3)\n\t"
+        "lqc2 $vf2, 0(%2)\n\t"
         "vsub.xyzw $vf3, $vf1, $vf2\n\t"
         "vmul.xyzw $vf5, $vf3, $vf3\n\t"
         "vaddy.x $vf5, $vf5, $vf5\n\t"
@@ -94,123 +49,211 @@ void sound_positional_falloff(SoundVoice *v)
         "vdiv Q, $vf0w, $vf4w\n\t"
         "vwaitq\n\t"
         "vmulq.xyzw $vf3, $vf3, Q\n\t"
-        "sqc2 $vf3, %0\n\t"
-        "sqc2 $vf4, %1"
-        : "=m"(dir), "=m"(len4), "=m"(*(Vec4f *)vpos), "=m"(*(Vec4f *)lpos) : "2"(*(Vec4f *)vpos), "3"(*(Vec4f *)lpos));
-    v->doppler_prev = v->doppler_distance;
-    v->doppler_distance = len4[3];
+        "sqc2 $vf3, 0(%0)\n\t"
+        "sqc2 $vf4, 0(%1)"
+        : : "r"(way), "r"(length), "r"(a), "r"(b) : "memory");
+}
 
-    {
-        float range, knee, dist = v->doppler_distance;
-        int kind = (v->bits_84 >> 28) & 3;
+#define FLAGS64_88(voice) (*(unsigned long *)&(voice)->bits_88)
+/* the voice has a place in the world */
+#define POSITIONAL(voice) ((unsigned int)(FLAGS64(voice) >> 57) & 1)
 
-        if ((v->bits_84 >> 30) & 1)
-            range = (float)(unsigned char)(v->bits_88 >> 24);
-        else
-            range = (float)sound_system.default_range;
-        if (kind == 1)
-            knee = range * 0.2f;
-        else
-            knee = range / 10.0f;
+/* it is panned by the way it lies */
+#define DIRECTIONAL(voice) ((unsigned int)(FLAGS64_88(voice) >> 8) & 1)
+/* it has a second pair of pans, pan_spread away */
+#define HAS_SPREAD(voice) ((unsigned int)(FLAGS64_88(voice) >> 3) & 1)
 
-        if (kind == 1) {
-            if (range <= dist) {
-                att = 0.0f;
-            } else if (dist < knee) {
-                att = 1.0f;
-            } else {
-                float a = -1.0f / (range * 0.8f);
+#define LISTENER_ROW(row) (*(SoundVec *)&sound_listener.row)
 
-                att = a * dist + (-a) * range;
-                if (att < 0.0f)
-                    att = 0.0f;
-                else if (1.0f < att)
-                    att = 1.0f;
-            }
-        } else if (kind == 0) {
-            if (range <= dist) {
-                att = 0.0f;
-            } else if (dist < knee) {
-                att = 1.0f;
-            } else {
-                if (1.0f < 1.0f / powf(2.0f, dist / knee - 1.0f))
-                    att = 1.0f;
-                else
-                    att = 1.0f / powf(2.0f, dist / knee - 1.0f);
-                if (att < 0.0f)
-                    att = 0.0f;
-                else if (1.0f < att)
-                    att = 1.0f;
-            }
-        } else {
-            if (range <= dist) {
-                att = 0.0f;
-            } else {
-                att = 1.0f - 1.0f / powf(2.0f, (range - dist) / knee);
-                if (att < 0.0f)
-                    att = 0.0f;
-                else if (1.0f < att)
-                    att = 1.0f;
-            }
-        }
-        v->attenuation = att;
-    }
-    scaled = full * v->attenuation;
+/* a pan target: v as a whole number, held between 0 and the limit */
+#define SET_PAN(pan, v, limit) \
+    (pan) = (short)(int)(v) < 0 ? 0 : (short)(int)(v) > (short)(int)(limit) ? (int)(limit) : (int)(v)
 
-    if (!((v->bits_88 >> 8) & 1) || (unsigned int)(sound_system.output_mode - 1) >= 2) {
-        v->pan_target[0] = pan_clamp(scaled * 0.70711f, full);
-        v->pan_target[1] = pan_clamp(scaled * 0.70711f, full);
-        return;
-    }
+/* the voice's position (+0x50): the original copies it as something that lies on 8 bytes (verified: ld), which the
+ * 64-bit flags word in the voice would make it (inferred) */
+#define VOICE_POSITION(voice) (*(SoundVec *)((long *)(voice) + 10))
 
-    if (sound_system.output_mode == 1) {
-        /* the angle of the sound round the listener, in degrees, in the listener's own frame */
-        RwMatrix m, inv;
-        RwV3d pt;
-        float a, deg, last, pair[2];
-        SoundListener *L = &sound_listener;
+/* three floats, moved as a doubleword and a word: both lie on 8 bytes */
+#define COPY3(o, v) memcpy((SoundVec *)&(o), (SoundVec *)&(v), sizeof(RwV3d))
 
-        m.right.x = L->row2_negated.x; m.right.y = L->row2_negated.y; m.right.z = L->row2_negated.z; m.flags = 0;
-        m.up.x = L->row1.x; m.up.y = L->row1.y; m.up.z = L->row1.z; m.pad1 = 0;
-        m.at.x = -L->row0.x; m.at.y = -L->row0.y; m.at.z = -L->row0.z; m.pad2 = 0;
-        m.pos.x = L->eye.x; m.pos.y = L->eye.y; m.pos.z = L->eye.z; m.pad3 = 0;
-        pt.x = v->position.x; pt.y = v->position.y; pt.z = v->position.z;
-        RwMatrixUpdate(&m);
-        RwMatrixInvert(&inv, &m);
-        RwV3dTransformPoints(&pt, &pt, 1, &inv);
-        a = atan2f(pt.z, pt.x);
-        if (0.0f < a)
-            deg = 57.295776f * (6.2831855f - a);
-        else
-            deg = -a * 57.295776f;
+/* *a . *b (x, y, z), left in every word of *a, on VU0 */
+static __inline__ void sound_dot(SoundVec *a, SoundVec *b)
+{
+    __asm__ __volatile__(
+        "lqc2 $vf1, 0(%0)\n\t"
+        "lqc2 $vf2, 0(%1)\n\t"
+        "vmul.xyz $vf3, $vf1, $vf2\n\t"
+        "vaddy.x $vf3, $vf3, $vf3\n\t"
+        "vaddz.x $vf3, $vf3, $vf3\n\t"
+        "sqc2 $vf3, 0(%0)"
+        : : "r"(a), "r"(b) : "memory");
+}
 
-        last = v->surround_angle;
-        if (last != -1.0f) {
-            if (v->surround_side == 0) {
-                if (270.0f <= last) {
-                    if (deg <= 90.0f)
-                        v->surround_side = 2;
-                } else if (last <= 90.0f) {
-                    if (270.0f <= deg)
-                        v->surround_side = 1;
+void sound_positional_falloff(SoundVoice *voice)
+{
+    float full;
+    float scaled;
+    float amount;       /* the distance full volume lasts to; for a voice with no place, its spread */
+
+    if (voice) {
+        SoundSystem *system = &sound_system;
+
+        amount = 0.0f;
+        full = sound_system.volume_limit * voice->volume * voice->ramp_value * voice->occlusion_gain;
+        switch (POSITIONAL(voice)) {
+        case 1: {
+            SoundVec listener = sound_vec(sound_listener.eye.x, sound_listener.eye.y, sound_listener.eye.z, 0.0f);
+            SoundVec position = sound_vec(voice->position.x, voice->position.y, voice->position.z, 0.0f);
+            SoundVec way;
+            SoundVec length;
+            float range;
+            float left;
+            float right;
+
+            memset(&way, 0, sizeof(way));
+            memset(&length, 0, sizeof(length));
+            sound_direction(&way, &length, &listener, &position);
+            voice->doppler_prev = voice->doppler_distance;
+            voice->doppler_distance = length.w;
+            if (OWN_RANGE(voice))
+                range = (float)(unsigned char)(voice->bits_88 >> 24);
+            else
+                range = (float)sound_system.default_range;
+            if (FALLOFF(voice) != 1)
+                amount = range / 10.0f;
+            else
+                amount = range * 0.2f;
+            if (FALLOFF(voice) == 1) {
+                if (voice->doppler_distance >= range) {
+                    voice->attenuation = 0.0f;
+                } else if (voice->doppler_distance < amount) {
+                    voice->attenuation = 1.0f;
+                } else {
+                    float slope = -1.0f / (range * 0.8f);
+
+                    voice->attenuation = slope * voice->doppler_distance + -slope * range;
+                    voice->attenuation = CLAMP01(voice->attenuation);
+                }
+            } else if (FALLOFF(voice) == 0) {
+                if (voice->doppler_distance >= range) {
+                    voice->attenuation = 0.0f;
+                } else if (voice->doppler_distance < amount) {
+                    voice->attenuation = 1.0f;
+                } else {
+                    voice->attenuation = MIN(1.0f, 1.0f / powf(2.0f, voice->doppler_distance / amount - 1.0f));
+                    voice->attenuation = CLAMP01(voice->attenuation);
                 }
             } else {
-                if (270.0f <= last && deg <= 90.0f)
-                    v->surround_side = 0;
-                else if (last <= 90.0f && 270.0f <= deg)
-                    v->surround_side = 0;
+                if (voice->doppler_distance >= range) {
+                    voice->attenuation = 0.0f;
+                } else {
+                    voice->attenuation = 1.0f - 1.0f / powf(2.0f, (range - voice->doppler_distance) / amount);
+                    voice->attenuation = CLAMP01(voice->attenuation);
+                }
             }
-        }
-        sound_surround_pan(v->surround_side, &pair[0], &pair[1], deg);
-        v->surround_angle = deg;
-        left = pair[0];
-        right = pair[1];
-    } else {
-        float d = sound_listener.row0.x * dir[0] + sound_listener.row0.y * dir[1] + sound_listener.row0.z * dir[2];
+            scaled = full * voice->attenuation;
+            if (DIRECTIONAL(voice) && (sound_system.output_mode == 1 || sound_system.output_mode == 2)) {
+                if (sound_system.output_mode == 1) {
+                    RwMatrix inverse;
+                    RwMatrix m;
+                    SoundVec place;
+                    float angle;
+                    float turn;
+                    SoundVec eye, ahead, up, side;
+                    float x = -sound_listener.row0.x;
+                    float y = -sound_listener.row0.y;
+                    float z = -sound_listener.row0.z;
+                    float w = -*(float *)&sound_listener.row0_w;
 
-        right = fpu_sqrt((d + 1.0f) * 0.5f);
-        left = fpu_sqrt((1.0f - d) * 0.5f);
+                    ahead = LISTENER_ROW(row2_negated);
+                    up = LISTENER_ROW(row1);
+                    side.x = x;
+                    side.y = y;
+                    side.z = z;
+                    side.w = w;
+                    eye = LISTENER_ROW(eye);
+                    COPY3(place, VOICE_POSITION(voice));
+                    COPY3(m.right, ahead);
+                    COPY3(m.up, up);
+                    COPY3(m.at, side);
+                    COPY3(m.pos, eye);
+                    RwMatrixUpdate(&m);
+                    RwMatrixInvert(&inverse, &m);
+                    RwV3dTransformPoints((RwV3d *)&place, (RwV3d *)&place, 1, &inverse);
+                    turn = atan2f(place.z, place.x);
+                    if (turn > 0.0f)
+                        angle = 57.295776f * (6.2831855f - turn);
+                    else
+                        angle = -turn * 57.295776f;
+                    /* the side changes only when the angle passes straight ahead */
+                    if (voice->surround_angle != -1.0f) {
+                        if (voice->surround_side != 0) {
+                            if ((voice->surround_angle >= 270.0f && angle <= 90.0f)
+                                || (voice->surround_angle <= 90.0f && angle >= 270.0f))
+                                voice->surround_side = 0;
+                        } else {
+                            if (voice->surround_angle >= 270.0f && angle <= 90.0f)
+                                voice->surround_side = 2;
+                            else if (voice->surround_angle <= 90.0f && angle >= 270.0f)
+                                voice->surround_side = 1;
+                        }
+                    }
+                    sound_surround_pan(voice->surround_side, angle, &left, &right);
+                    voice->surround_angle = angle;
+                } else {
+                    volatile SoundVec across = sound_vec(sound_listener.row0.x, sound_listener.row0.y, sound_listener.row0.z, 0.5f);
+                    SoundVec ahead = sound_vec(sound_listener.row2_negated.x, sound_listener.row2_negated.y,
+                        sound_listener.row2_negated.z, 1.0f);      /* never used */
+
+                    sound_dot((SoundVec *)&across, &way);
+                    right = sqrtf((across.x + 1.0f) * 0.5f);
+                    left = sqrtf((1.0f - across.x) * 0.5f);
+                }
+                voice->pan_target[0] = (int)(scaled * left);
+                voice->pan_target[1] = (int)(scaled * right);
+            } else {
+                SET_PAN(voice->pan_target[0], scaled * 0.70711f, full);
+                SET_PAN(voice->pan_target[1], scaled * 0.70711f, full);
+            }
+            break;
+        }
+        default:
+            voice->attenuation = 1.0f;
+            if ((sound_system.output_mode == 1 || sound_system.output_mode == 2) && (voice->bits_88 & 1)) {
+                float left = 0.5f - voice->pan;
+                float right;
+
+                if (left < 0.0f)
+                    left = -left;
+                right = voice->pan + 0.5f;
+                if (right < 0.0f)
+                    right = -right;
+                if (HAS_SPREAD(voice)) {
+                    float second;
+
+                    amount = voice->pan_spread;
+                    second = full * (amount + 0.5f);
+                    SET_PAN(voice->pan_target[2], second, full);
+                    SET_PAN(voice->pan_target[3], second, full);
+                    if (amount > 0.0f) {
+                        float apart = left - right;
+                        float scale;
+
+                        if (apart < 0.0)
+                            apart = -apart;
+                        scale = (1.0f - (amount + amount) * (amount + amount)) * apart;
+                        left *= scale;
+                        right *= scale;
+                    }
+                }
+                SET_PAN(voice->pan_target[0], full * left, full);
+                SET_PAN(voice->pan_target[1], full * right, full);
+            } else {
+                SET_PAN(voice->pan_target[1], full * 0.70711f, system->volume_limit);
+                voice->pan_target[0] = voice->param_12 = voice->pan_target[1];
+                voice->param_10 = voice->pan_target[1];
+            }
+            break;
+        }
     }
-    v->pan_target[0] = (short)(int)(scaled * left);
-    v->pan_target[1] = (short)(int)(scaled * right);
 }
