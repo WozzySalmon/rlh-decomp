@@ -1,202 +1,174 @@
-/* bolt_node_render 0x1851a0: UNCHECKED (match_check.py: NO MATCH, 10 words differ, ours 289 words, original 289; the
- * load of the draw word against its mask at +0x194, and the order of two colour byte loads at +0x248).
- * * The forced match's notes: the closing pcpyld's
- * spare early-clobber output and the do/while(0) around the last call.
- * The bolt pipeline node's render callback (slot 5): it opens the bolt's DMA packet and
- * writes: the A+D tag word; the three constant quads (a two-word A+D pair, the GIF register pair's data built from
- * two 64-bit constants, and the camera's view window with the object word); the 0x6c0103fa GIF tag with the alpha
- * flag and draw_state_bits (bit 6) update; the GS quad with the instance's draw type; the 0x3fb tag and the
- * instance's four colour bytes scaled to 0-1 (the alpha by another factor); the 0x3fc tag and the vector at the
- * instance's +0x3c scaled to 0-255 with the instance's scale; then bolt_node_write_draw_params' own quads. Last it
- * refers to the object's data word in the packet when that changed, writes the buffer's address pair and the
- * closing word, closes the packet, counts a use of the buffer (with interrupts off) and counts its reference.
- * The packet word order and the constants are from the disassembly (verified); the roles of the object word at
- * 0x4100c0 and of the buffer's fields after +0x18 are open. Both float quads use the game's own MMI pack
- * (mul.s / mfc1 / pexew / mfc1 / mfc1 / ppacw in one asm block), as the original's source must have.
- * The original takes its object in a0 and returns 1 (verified: the words). */
+/* bolt_node_render 0x1851a0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the colour's
+ * packing asm isn't volatile, each arm stores the draw state, and the low and high halves go to MAKE128 in
+ * RenderWare's order).
+ * Draws one bolt: the render callback of the bolt's pipeline node (slot 5). It writes the
+ * bolt's DMA packet, then counts a use of its buffer and returns 1. The packet, in order (verified from the words;
+ * what the words mean is inferred from the GS packet format):
+ *  - the opening tag and two header quads;
+ *  - the camera's view window, with the word at 0x4100c0 (its role is open);
+ *  - the alpha blend and draw state words, with the instance's alpha forced to 254;
+ *  - the instance's colour scaled to 0..1 (its alpha to 0..0.5), then its scale vector and scale;
+ *  - bolt_node_write_draw_params' own words;
+ *  - the texture, when it isn't the one already set, and a reference to the bolt's own packet. */
 #include "bolt.h"
 #include "renderware.h"
 #include "model_instance.h"
 #include "system.h"
-#include "movie_queue.h"
 #include "shadow.h"
-
-typedef unsigned long long u64;
-
-/* 128-bit words of the packet (the game's own pcpyld macro; see gs_push_alpha_1). */
-typedef unsigned int u128 __attribute__((mode(TI)));
-#define MAKE128(ret, hi, lo) __asm__ volatile("pcpyld %0, %2, %1" : "=r"(ret) : "r"(lo), "r"(hi))
-#define MAKE128_LOW0(ret, hi) __asm__ volatile("pcpyld %0, %1, %2" : "=r"(ret) : "r"(hi), "r"(0UL))
-#define PUSH_PAIR(LO, HI) do { \
-    u128 _w; MAKE128(_w, (u64)(HI), (u64)(LO)); *((u128 *)dma_cursor)++ = _w; \
-} while (0)
-#define PUSH_HI(HI) do { u128 _w; MAKE128_LOW0(_w, (u64)(HI)); *((u128 *)dma_cursor)++ = _w; } while (0)
-#define PUSH_QUAD(SRC) do { *((u128 *)dma_cursor)++ = *(u128 *)(SRC); } while (0)
-#define PUSH_QVAL(V) do { *((u128 *)dma_cursor)++ = (V); } while (0)
-/* The original's MMI pack of one float quad (mul.s / mfc1 / pexew / mfc1 / mfc1 / ppacw around four mul.s).
- * PACK_PAIR1 takes the values the first pair of mfc1s reads (the 4th and 2nd of the quad), PACK_PAIR2 the second
- * pair (the 3rd and 1st). */
-
-/* One quad of the packet, as four words, four floats or two 64-bit halves. */
-typedef union BoltPacketQuad {
-    unsigned int w[4];
-    float f[4];
-    unsigned long long d[2];     /* d[0] the low half, d[1] the high */
-} BoltPacketQuad;
-
-/* The record the instance's pointer at +0x30 points into (offsets verified; the word the packet uploads at +0x20,
- * the use count at +0x18 and the reference count at +0x1c; roles inferred from the port's draw notes). */
-typedef struct BoltBufferOwner {
-    char unknown_00[0x18];
-    int uses;                    /* +0x18 counted up with interrupts off */
-    int count;                   /* +0x1c counted up; the buffer is registered when it turns 1 */
-    unsigned int address;        /* +0x20 uploaded in the packet's address pair */
-} BoltBufferOwner;
+#include "packet.h"
 
 /* The word the packet's view-window quad carries beside the camera's window (0x4100c0, reached gp-relative only
  * here: this file's own data; what it is is open). */
 OWN(0x4100c0, unsigned int bolt_object_word);
 
+/* Each DEBUG_STUB() stands where a macro of RenderWare's ends (inferred: the original's instructions are never
+ * moved across those places). */
 int bolt_node_render(struct ModelInstance *instance)
 {
-    BoltPacketQuad quad;
+    PacketQuad quad;
     char *shared;
-    int ref;
-    unsigned int flags;
-    BoltBufferOwner *owner;
+    PacketBuffer *owner;
     int *buffer;
-    unsigned int *gs_word;
-    u64 tag;
-    unsigned int old_ref;
+    unsigned int flags;
+    int texture, old_texture;
 
-    /* nudge: do/while(0) matches RenderWare's packet-open macro and keeps prologue saves before the call args */
     do { rwsky_dma_open_packet(0x88000501, -16); } while (0);
-    PUSH_PAIR(0x1000000d, 0);                      /* the A+D tag: 13 packet words follow */
-    tag = 0x10000002;
-    quad.w[2] = 0x1000404;
-    quad.d[0] = tag;
-    quad.w[3] = 0x6c0203ce;
-    PUSH_QUAD(&quad);
-    quad.d[1] = 0x414141414141ULL;
-    quad.d[0] = 0xc026400000000000ULL;
-    PUSH_QUAD(&quad);
+    do {
+        u128 tag;
+        u64 low, zero;
+
+        low = 0x1000000d;
+        zero = 0;
+        MAKE128(tag, zero, low);
+        PACKET_ADD(tag);
+    } while (0);
     {
-        unsigned int obj;
-        register float wx, wy;
-        wx = ((RwCamera *)render_camera)->view_window_x;
-        obj = bolt_object_word;
-        quad.f[0] = wx;
-        wy = ((RwCamera *)render_camera)->view_window_y;
-        quad.w[2] = 0;
-        quad.f[1] = wy;
-        /* nudge: do/while(0) keeps quad.w[3] = obj after quad.w[2] = 0 and quad.f[1] = wy */
-        do { quad.w[3] = obj; } while (0);
+        u64 tag = 0x10000002;
+
+        quad.w[2] = 0x1000404;
+        quad.d[0] = tag;
+        quad.w[3] = 0x6c0203ce;
+        PACKET_COPY(&quad);
     }
-    PUSH_QUAD(&quad);
+    {
+        quad.d[1] = 0x414141414141ULL;
+        quad.d[0] = 0xc026400000000000ULL;
+        PACKET_COPY(&quad);
+    }
+    {
+        RwCamera *camera = render_camera;
+        unsigned int object = bolt_object_word;
+
+        quad.f[0] = camera->view_window_x;
+        quad.f[1] = camera->view_window_y;
+        quad.w[2] = 0;
+        do { quad.w[3] = object; } while (0);
+        PACKET_COPY(&quad);
+    }
+
     ((unsigned char *)instance)[0x47] = 254;
-    PUSH_HI(0x6c0103fa01000404ULL);
+    PACKET_TAG(0x6c0103fa01000404ULL);
     draw_alpha_flag = ((unsigned char *)instance)[0x47] != 0xff;
     {
-        /* nudge: shared bits local and do/while(0) store put draw_state_bits in v1 and masks in v0 */
-        unsigned long long bits;
-        if (draw_alpha_flag | draw_state_a)
-            bits = draw_state_bits | 0x40ULL;
-        else
+        u64 bits;
+
+        if (draw_alpha_flag | draw_state_a) {
+            bits = draw_state_bits | 0x40;
+            draw_state_bits = bits;
+        } else {
             bits = draw_state_bits & ~0x40ULL;
-        do { draw_state_bits = bits; } while (0);
+            draw_state_bits = bits;
+        }
     }
-    gs_word = &draw_gs_quad[1];
-    *gs_word &= 0xfc007fff;
-    *gs_word |= (((unsigned int)draw_state_bits | instance->draw_type) & 0x7ff) << 15;
-    PUSH_QUAD(gs_word - 1);
-    PUSH_HI(0x6c0103fb01000404ULL);
-    {
-        float k;
-        float ka;
-        float va, vb, vc, vd;
-        u128 word;
-        unsigned int pair;
-        unsigned char c0, c1, c2, c3;
-
-        k = 0.0039215689f;
-        do {
-        c0 = ((unsigned char *)instance)[0x44];
-        ka = 0.0019700117f;
-        c2 = ((unsigned char *)instance)[0x46];
-        va = c0;
-        c1 = ((unsigned char *)instance)[0x45];
-        c3 = ((unsigned char *)instance)[0x47];
-        vc = c2;
-        } while (0);
-        vb = c1;
-        vd = c3;
-        __asm__ volatile("mul.s $f5,%5,%7\n\tmul.s $f4,%3,%6\n\tmfc1 %0,$f5\n\tmfc1 %1,$f4\n\t"
-                         "pexew %0,%0\n\tpexew %1,%1\n\t"
-                         "mul.s $f5,%4,%6\n\tmul.s $f4,%2,%6\n\tmfc1 %0,$f5\n\tmfc1 %1,$f4\n\t"
-                         "ppacw %0,%0,%1"
-                         : "=&r"(word), "=&r"(pair)
-                         : "f"(va), "f"(vb), "f"(vc), "f"(vd), "f"(k), "f"(ka)
-                         : "$f4", "$f5");
-        *((u128 *)dma_cursor)++ = word;
-    }
-    PUSH_HI(0x6c0103fc01000404ULL);
-    {
-        float *data = *(float **)((char *)instance + 0x3c);
-
-        /* the same quad shape for the vector and scale: values $f0 (scale) - $f3, one factor $f4, the
-         * products $f5 and $f6 (verified against the original's +0x2f0). */
-        float kf = 255.00002f;
-        float vx, vy, vz, vd;
-        u128 word;
-        unsigned int pair;
-
-        vx = data[0];
-        vy = data[1];
-        vz = data[2];
-        vd = instance->scale;
-        __asm__ volatile("mul.s $f5,%3,%6\n\tmfc1 %0,%2\n\tmfc1 %1,$f5\n\tpexew %0,%0\n\tpexew %1,%1\n\t"
-                         "mul.s $f6,%5,%6\n\tmul.s $f5,%4,%6\n\tmfc1 %0,$f6\n\tmfc1 %1,$f5\n\tppacw %0,%0,%1"
-                         : "=&r"(word), "=&r"(pair)
-                         : "f"(vd), "f"(vy), "f"(vx), "f"(vz), "f"(kf)
-                         : "$f5", "$f6");
-        *((u128 *)dma_cursor)++ = word;
-    }
-    bolt_node_write_draw_params(instance);
     do {
-    flags = instance->draw_flags;
-    instance->texture_index = ((flags & 0x10) >> 2) | ((flags & 8) >> 2) | ((flags & 0x20) >> 5);
+        unsigned int *gs_word = &draw_gs_quad[1];
+
+        *gs_word &= 0xfc007fff;
+        *gs_word |= (((unsigned int)draw_state_bits | instance->draw_type) & 0x7ff) << 15;
+        PACKET_COPY(gs_word - 1);
+    } while (0);
+
+    PACKET_TAG(0x6c0103fb01000404ULL);
+    do {
+        float x, y, z, w;
+        float scale, alpha_scale;
+        u128 quad;
+
+        scale = 0.0039215689f;
+        DEBUG_STUB();
+        x = ((unsigned char *)instance)[0x44];
+        alpha_scale = 0.0019700117f;
+        y = ((unsigned char *)instance)[0x45];
+        z = ((unsigned char *)instance)[0x46];
+        w = ((unsigned char *)instance)[0x47];
+        FLOATS_SCALED(quad, x, y, z, w, scale, alpha_scale);
+        do { PACKET_ADD(quad); } while (0);
+    } while (0);
+
+    PACKET_TAG(0x6c0103fc01000404ULL);
+    do {
+        float *data = *(float **)((char *)instance + 0x3c);
+        float scale = 255.00002f;
+        float x, y, z, w;
+        u128 quad;
+
+        x = data[0];
+        y = data[1];
+        z = data[2];
+        w = instance->scale;
+        FLOATS_SCALED_W(quad, x, y, z, w, scale);
+        do { PACKET_ADD(quad); } while (0);
+    } while (0);
+
+    bolt_node_write_draw_params(instance);
+
+    do {
+        flags = instance->draw_flags;
+        instance->texture_index = ((flags & 0x10) >> 2) | ((flags & 8) >> 2) | ((flags & 0x20) >> 5);
     } while (0);
     shared = (char *)instance->shared_record;
-    ref = (*(int **)(shared + 0x24))[instance->texture_index];
-    old_ref = draw_dma_ref;
-    if (old_ref != ref) {
-        PUSH_PAIR(((u64)(unsigned int)ref << 32) | 0x50000000, 0);
-        draw_dma_ref = ref;
+    old_texture = draw_dma_ref;
+    texture = (*(int **)(shared + 0x24))[instance->texture_index];
+    if (old_texture != texture) {
+        {
+            u128 tag;
+            u64 low, zero;
+
+            low = ((u64)(unsigned int)texture << 32) | 0x50000000;
+            zero = 0;
+            MAKE128(tag, zero, low);
+            PACKET_ADD(tag);
+        }
+        DEBUG_STUB();
+        draw_dma_ref = texture;
     }
-    owner = **(BoltBufferOwner ***)((char *)instance + 0x30);
+
+    owner = **(PacketBuffer ***)((char *)instance + 0x30);
     buffer = &owner->uses;
     {
-        u64 lo, hi;
         u128 word;
-        u64 zero = 0;
+        u64 high, low, zero = 0;
 
-        { lo = (((u64)(unsigned int)buffer[2] << 32) | 0x50000000); hi = (((u64)(unsigned int)(*(int *)(shared + 0x20) | 0x02000000) << 32) | 0x03000000); MAKE128(word, hi, lo); *((u128 *)dma_cursor)++ = word; }
+        low = ((u64)(unsigned int)buffer[2] << 32) | 0x50000000;
+        high = ((u64)(unsigned int)(*(int *)(shared + 0x20) | 0x02000000) << 32) | 0x03000000;
+        MAKE128(word, high, low);
+        PACKET_ADD(word);
         DEBUG_STUB();
-        { lo = (0xf0000000UL); hi = (zero); MAKE128(word, hi, lo); *((u128 *)dma_cursor)++ = word; }
+        low = 0xf0000000UL;
+        high = zero;
+        MAKE128(word, high, low);
+        PACKET_ADD(word);
     }
     do { rwsky_dma_open_packet(1, 0); } while (0);
     {
         int uses;
+
         DIntr();
         uses = owner->uses + 1;
         owner->uses = uses;
         EIntr();
     }
-    {
-        int one = 1;
-        if (++buffer[1] == one)
-            /* nudge: do/while(0) keeps the epilogue alignment nop after the call */
-            do { rwsky_dma_register_buffer(buffer); } while (0);
-    }
+    if (++buffer[1] == 1)
+        rwsky_dma_register_buffer(buffer);
     return 1;
 }
