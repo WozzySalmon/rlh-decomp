@@ -1,17 +1,12 @@
-/* decal_draw 0x1de6d0: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 166 words, original 166; in
- * the texture-upload packet at +0x194 the packet cursor and the loaded texture word swap v1 and a0. 2026-11-21:
- * each packet word is pushed by a do { } while (0) ADDTOPKT macro with its own 128-bit local, 23 -> 12 words;
- * 2026-11-20: was a forced match, its five register pins and six empty asms dropped by the owner's rule of
- * 2026-11-19).
+/* decal_draw 0x1de6d0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since each packet word's
+ * store and the cursor's step are a macro of their own, apart from the joining of its halves).
  * Draws the pool's two kinds of quads (decal_blend_state_set, then fx_quads_draw), then the
  * level's line records (level_text_records, the 52-byte records strings_free_level frees; level_text_count of
  * them): with the first section's world loaded and a record's two flags set, and its sphere in the camera's
  * frustum, it binds the record's raster (uploading the record's image to the texture cache first when the raster's
  * flag bit asks for it), pushes two ALPHA_1 values and draws the record's vertices as a line list. Near clip 0.5,
  * far clip 1000; the fog-free states are set before the loop and put back after it (verified from the words; the
- * roles of the records are inferred).
- * The replays run only the first 25 of its 166 instructions (the early return), so only a match proves the rest.
- */
+ * roles of the records are inferred). */
 #include "decal.h"
 #include "strings.h"
 #include "world.h"
@@ -27,9 +22,11 @@ OWN(0x41079c, int overlay_alpha_1);    /* the ALPHA_1 value decal_draw pushes af
 
 typedef unsigned int u128 __attribute__((mode(TI)));
 #define MAKE128(ret, hi, lo) __asm__ volatile("pcpyld %0, %2, %1" : "=r"(ret) : "r"(lo), "r"(hi))
-/* One quadword on the packet at dma_cursor: high half h, low half l, as a do { } while (0) macro the way
- * RenderWare's packet macro is written (gs_push_alpha_1 and particle_upload have the same). */
-#define ADDTOPKT(h, l) do { u128 w_; lo = (l); hi = (h); MAKE128(w_, hi, lo); *((u128 *)dma_cursor)++ = w_; } while (0)
+/* One quadword on the packet at dma_cursor: high half h, low half l. The halves are joined first; the store and the
+ * cursor's step are a do { } while (0) macro of their own, as RenderWare's are (inferred: only that gives the
+ * original's registers). */
+#define PACKET_PUSH(word) do { *((u128 *)dma_cursor)++ = (word); } while (0)
+#define ADDTOPKT(h, l) { u128 w_; lo = (l); hi = (h); MAKE128(w_, hi, lo); PACKET_PUSH(w_); }
 
 void decal_draw(void)
 {
@@ -68,7 +65,7 @@ void decal_draw(void)
             rw_sky2_raster_set_tex_words(raster, word_0, word_1);
             rwsky_dma_ensure_packet_space(1, 0);
             ADDTOPKT(14UL, 0x1000000000008001UL);
-            ADDTOPKT(22UL, (word_1 & 0x3f00000) | ((unsigned long long)(word_0 & 0xffffffe0U) << 32));
+            ADDTOPKT(22UL, (word_1 & 0x3f00000) | ((unsigned long)(word_0 & 0xffffffe0U) << 32));
         }
         gs_push_alpha_1(level_text_records[i].alpha_1);
         gs_push_alpha_1(overlay_alpha_1);
