@@ -1,9 +1,12 @@
-/* creature_message 0x1215d8: the creature kind's message handler (Actor.message). Dispatches on the
- * message number (7..0x93, a jump table at 0x3f5e10): hits (10), state changes from scripts (0x1a..0x4d,
- * 0x6a, 0x7d ...), voice lines and their lip sync, queries that answer through the data record or the
- * reply word, and so on. Returns 1 when handled, 0 for an unknown message (and for some queries that
- * cannot answer). Before the switch a boss model's own hook sees the message first. Written from the
- * disassembly; the roles of the messages are inferred from the port's notes. */
+/* creature_message 0x1215d8: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its vectors sit
+ * in blocks of their own, its messages' words have types of their own, and the skipped-update test works the data
+ * block's address out again, and it is built as C++).
+ * The creature kind's message handler (Actor.message). Dispatches on the message number (7..0x93, a jump table at
+ * 0x3f5e10): hits (10), state changes from scripts (0x1a..0x4d, 0x6a, 0x7d ...), voice lines and their lip sync,
+ * queries that answer through the data record or the reply word, and so on. Returns 1 when handled, 0 for an unknown
+ * message (and for some queries that cannot answer). Before the switch a boss model's own hook sees the message
+ * first. Written from the disassembly; the roles of the messages are inferred from the port's notes. */
+#define BUILT_AS_CXX
 #include "creature_update.h"
 #include "actor_kind.h"
 #include "attach.h"
@@ -21,789 +24,742 @@
 #include "rand.h"
 #include "anim.h"
 
-/* Callees without a shared prototype. */
+/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
+typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
 
-extern Actor *controlled_actor AT(0x410124);
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
 
-/* The creature record is reached through its data-block base. The named forms change the built words, so F keeps
- * the raw offsets. They name these Creature fields: +0x1b8 actions_count, +0x1bc actions_cursor,
- * +0x1c0 actions_mask, +0x1d0 field_1d0, +0x1e4 held_item, +0x1e8 field_1e8, +0x1ec hold_trigger,
- * +0x204 voice_handle, +0x208 enable_flag, +0x210 field_210, +0x214 field_214, +0x218 field_218,
- * +0x244 field_244, +0x248 field_248, +0x23c partner, +0x250 field_250, +0x258 boss_phase,
- * +0x29c route_flags. */
-#define F(type, off) (*(type *)((char *)rec + (off) - 0x168))
-#define AI(c) ((AiRecord *)(c)->link)
-/* The voice lip-sync record at 0x2b36c0 (creature_track): +0x10 the speaking creature, +0x14 and +0x18
- * two values copied from the message (verified use; roles open). */
-#define TRACK(type, off) (*(type *)((char *)&creature_track + (off)))
-/* The forward axis of an actor: from its attachment's matrix when it has one. */
-#define FWD(a) ((a)->attach ? &path_point_position((a)->attach)->at : &(a)->forward)
-#define TARGET_POS(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
+static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
+{
+    float x = v->x * k;
+    float y = v->y * k;
+    float z = v->z * k;
 
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+/* The distance between two points, each copied first. */
+static __inline__ float point_distance(RwV3d *p, RwV3d *q)
+{
+    RwV3d a;
+    RwV3d b;
+
+    copy_vec3(&a, p);
+    copy_vec3(&b, q);
+    return vec3_distance_inline(&a, &b);
+}
+
+/* The first words of every kind's data block: only the two the skipped-update test reads. */
+typedef struct BaseData {
+    int unknown_00;
+    int section;
+    int unknown_08[47];
+    int field_c4;
+} BaseData;
+
+/* A message word that is not an int: some type of its own (inferred: only so do its loads and stores keep the
+ * original's order). */
+typedef enum { WORD_NONE = 0, WORD_LAST = 0x7fffffff } Word;
+
+/* The creature's own data block at actor +0x168, only the words this function reads (creature.h names them). */
+typedef struct CreatureData {
+    int unknown_00;
+    int section;                 /* +0x04 the world section it is in */
+    int unknown_08[3];
+    int saved_health;            /* +0x14 */
+    int full_health;             /* +0x18 */
+    int full_armor;              /* +0x1c */
+    int unknown_20;
+    int route_index;             /* +0x24 -1 none */
+    int weapon_decl;             /* +0x28 */
+    int field_2c;                /* +0x2c copied to the armour record's +0x14 */
+    int field_30;                /* +0x30 copied to the armour record's +0x1c */
+    int unknown_34[2];
+    float field_3c;              /* +0x3c */
+    int unknown_40[3];
+    void *actions;               /* +0x4c */
+    int actions_count;           /* +0x50 */
+    int actions_cursor;          /* +0x54 */
+    int actions_mask;            /* +0x58 */
+    int unknown_5c[3];
+    float reach;                 /* +0x68 the radius / speed a walk state is given */
+    int unknown_6c;
+    Actor *watched;              /* +0x70 */
+    int unknown_74;
+    Actor *listener;             /* +0x78 */
+    Actor *held_item;            /* +0x7c */
+    float wait;                  /* +0x80 */
+    Word hold_trigger;            /* +0x84 */
+    int hold_flags;              /* +0x88 */
+    int route_mode;              /* +0x8c */
+    int last_hit_type;           /* +0x90 */
+    int unknown_94[2];
+    int voice_handle;            /* +0x9c */
+    int enable_flag;             /* +0xa0 */
+    int unknown_a4;
+    int lines[3];                /* +0xa8 voice lines it can answer with */
+    int unknown_b4[4];
+    int field_c4;                /* +0xc4 nonzero: its updates are never skipped */
+    int unknown_c8[2];
+    unsigned int ai_flags;       /* +0xd0 */
+    int knock;                   /* +0xd4 the push's size (8.8) in the top half, its heading in the bottom */
+    int unknown_d8;
+    float knock_a;               /* +0xdc */
+    float knock_b;               /* +0xe0 */
+    AiRecord *ai;                /* +0xe4 */
+    float timer;                 /* +0xe8 */
+    int unknown_ec;
+    int phase;                   /* +0xf0 */
+} CreatureData;
+
+#define ROUTE_NODE(c) (*(PathNode **)&(c)->route_node)
+#define POSITION(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
+#define MATRIX(a) ((a)->attach ? path_point_position((a)->attach) : (RwMatrix *)&(a)->right)
+
+/* o = the way an actor faces: its forward row, or that of what it is attached to. */
+static __inline__ void actor_forward(RwV3d *o, Actor *a)
+{
+    if (a->attach)
+        copy_vec3(o, &((RwMatrix *)path_point_position(a->attach))->at);
+    else
+        copy_vec3(o, &a->forward);
+}
+
+/* A world section's flag word, only the two bits tested here. */
+static __inline__ int section_hidden(int section)
+{
+    int hidden = 0;
+
+    if (section != -1)
+        hidden = world_sections[section].flags & 0xa;
+    return hidden;
+}
 
 int creature_message(Actor *actor, Actor *sender, int message, void *data, void *reply)
 {
-    Creature *creature = (Creature *)actor;
-    Actor *self = actor;
-    /* The frame is 272 bytes and saves s0-s6 as the original's (0x1215d8: addiu sp,-272; sd s6,224(sp)):
-     * the prologue's saved registers are the caller's, and actor_init copies the stack into an actor
-     * created below this call (explosion_spawn from ammo_detonate), so they show in memory (verified:
-     * the kind-19 actor's +0x4e8/+0x4f8). The original keeps actor+0x168 in s2 and a copy in s6
-     * (world-section case, +0xf70); rec2 and frame_pad reproduce the register count and frame size. */
-    char *rec = ACTOR_DATA(actor);
-    char *rec2 = rec;
-    int frame_pad[4];
+    Creature *c = (Creature *)actor;
+    CreatureData *own = (CreatureData *)ACTOR_DATA(actor);
     int *id = (int *)data;
     float *fd = (float *)data;
-    int *rep = (int *)reply;
-    RwV3d *p;
-    RwV3d v, w;
-    int i, r;
 
-    __asm__("" : "=r"(rec2) : "0"(rec2));
-    __asm__("" : : "r"(frame_pad) : "memory");
-    if (!trigger_get(F(int, 0x208)) || (creature->state & CREATURE_STATE_DYING)) {
+    if (!trigger_get(own->enable_flag) || (c->state & CREATURE_STATE_DYING)) {
         if (message < 0x70)
             return 1;
     }
-    if (AI(creature) && AI(creature)->word_0c == 3) {
-        switch (creature->anim->group) {
+    if (own->ai && own->ai->word_0c == 3) {
+        switch (c->anim->group) {
         case 0x57:
-            if (boss57_state_message(creature, boss_stage, sender, message, data, reply))
+            if (boss57_state_message(c, boss_stage, sender, message, data, reply))
                 return 1;
             break;
         case 0x5b:
-            if (boss_message_hook(creature, boss_stage, sender, message, data, reply))
+            if (boss_message_hook(c, boss_stage, sender, message, data, reply))
                 return 1;
             break;
         case 0x5e:
-            if (boss_hit_message(creature, boss_stage, sender, message, data, reply))
+            if (boss_hit_message(c, boss_stage, sender, message, data, reply))
                 return 1;
             break;
-        default:
+        case 0x58:
+        case 0x5a:
+        case 0x5c:
             break;
         }
     }
-
     switch (message) {
     case 0x93:
         if (id[3]) {
-            creature_ignite(fd[5], creature, id[3], id[4]);
-            return 1;
+            creature_ignite(c, id[3], id[4], fd[5]);
         } else {
             void *entry = 0;
 
-            if (creature_burn_find(creature, &entry))
+            if (creature_burn_find(c, &entry))
                 creature_extinguish(entry);
-            return 1;
         }
+        break;
     case 0x73:
-        creature_message_turn(creature, id[0]);
-        return 1;
+        creature_message_turn(c, id[0]);
+        break;
     case MSG_HIT:
-        if (creature->flags & 2)
-            return 1;
-        creature_on_hit(creature, sender, data);
-        return 1;
+        if (!(c->flags & 2))
+            creature_on_hit(c, sender, (CreatureHit *)data);
+        break;
     case 0x14:
-        if (creature->health > 0) {
+        if (c->health > 0 && (c->state == CREATURE_STATE_IDLE || c->state == CREATURE_STATE_ROUTE)) {
             void *node = data;
 
-            if (creature->state != CREATURE_STATE_IDLE && creature->state != CREATURE_STATE_ROUTE)
-                return 1;
-            if (!node) {
-                node = actor_nearest_path_node_toward(sender, self);
-                if (!node)
-                    return 1;
+            if (!node)
+                node = actor_nearest_path_node_toward(sender, actor);
+            if (node) {
+                c->route_goal = (RwV3d *)node;
+                c->route_flags |= 0x20000000;
+                ROUTE_NODE(c) = actor_nearest_path_node_toward(actor, sender);
+                copy_vec3(&c->move_target, POSITION(sender));
+                c->state = CREATURE_STATE_SEARCH;
             }
-            creature->route_goal = (RwV3d *)node;
-            F(unsigned int, 0x29c) |= 0x20000000;
-            creature->route_node = actor_nearest_path_node_toward(self, sender);
-            p = TARGET_POS(sender);
-            creature->move_target.x = p->x;
-            creature->state = CREATURE_STATE_SEARCH;
-            creature->move_target.y = p->y;
-            creature->move_target.z = p->z;
         }
-        return 1;
-    case MSG_DELETE:
-        actor_delete(self);
-        return 1;
+        break;
     case 0x1a:
-        creature->state = CREATURE_STATE_ROUTE_RUN;
-        creature->flags &= 0xffbfffff;
-        return 1;
+        c->flags &= 0xffbfffff;
+        c->state = CREATURE_STATE_ROUTE_RUN;
+        break;
     case 0x1b:
-        creature->state = CREATURE_STATE_ROUTE_WALK;
-        creature->flags &= 0xffbfffff;
-        return 1;
+        c->flags &= 0xffbfffff;
+        c->state = CREATURE_STATE_ROUTE_WALK;
+        break;
     case 0x1c:
-        if (id[5] == 0)
-            creature->state = id[4] ? CREATURE_STATE_WALK_PATH : CREATURE_STATE_RUN_PATH;
+        if (id[5])
+            c->state = CREATURE_STATE_MOVE_DIRECT;
         else
-            creature->state = CREATURE_STATE_MOVE_DIRECT;
-        F(float, 0x1d0) = fd[6];
-        return 1;
+            c->state = id[4] ? CREATURE_STATE_WALK_PATH : CREATURE_STATE_RUN_PATH;
+        own->reach = fd[6];
+        break;
     case 0x1d:
     case 0x1e:
         if (message == 0x1e)
-            actor_start_clip(self, id[0], 0x42);
+            actor_start_clip(actor, id[0], 0x42);
         else
-            actor_start_clip(self, id[0], 2);
-        if (creature->state != CREATURE_STATE_WAIT) {
-            if (creature->state == CREATURE_STATE_ACTIONS)
-                creature->prev_state = CREATURE_STATE_IDLE;
+            actor_start_clip(actor, id[0], 2);
+        if (c->state != CREATURE_STATE_WAIT) {
+            if (c->state != CREATURE_STATE_ACTIONS)
+                c->prev_state = c->state;
             else
-                creature->prev_state = creature->state;
+                c->prev_state = CREATURE_STATE_IDLE;
         }
-        creature->state = CREATURE_STATE_WAIT;
-        if (reply && rep[4]) {
-            creature_shake_slot_add(creature, ((float *)reply)[6], ((float *)reply)[7], ((float *)reply)[8], ((float *)reply)[5]);
-            return 1;
-        }
-        return 1;
+        c->state = CREATURE_STATE_WAIT;
+        if (reply && ((int *)reply)[4])
+            creature_shake_slot_add(c, ((float *)reply)[6], ((float *)reply)[7], ((float *)reply)[8], ((float *)reply)[5]);
+        break;
     case 0x2b:
-        creature->field_18c = (int)data;
-        debug_printf("Changing patrol id for %s to %d.\n", model_records[creature->anim->group].name, data);
-        if (actor_route_to_node(self, creature->field_18c)) {
-            RwV3d *route;
-
-            creature->state = CREATURE_STATE_ROUTE;
-            p = TARGET_POS(creature);
-            route = creature->route_goal;
-            if (((PathNode *)route)->scale < vec3_distance(p, route)) {
-                script_run_actions(self, ((PathNode *)creature->route_node)->actions,
-                                   ((PathNode *)creature->route_node)->action_count, 8, 0);
-                return 1;
-            }
-            route = creature->route_goal;
-            script_run_actions(self, ((PathNode *)route)->actions, ((PathNode *)route)->action_count, 1, 0);
-            return 1;
+        own->route_index = (int)data;
+        debug_printf("Changing patrol id for %s to %d.\n", model_records[*(Word *)&c->anim->group].name, data);
+        if (actor_route_to_node(actor, own->route_index)) {
+            c->state = CREATURE_STATE_ROUTE;
+            if (vec3_distance(POSITION(actor), c->route_goal) > ((PathNode *)c->route_goal)->scale)
+                script_run_actions(actor, ((PathNode *)c->route_node)->actions, ((PathNode *)c->route_node)->action_count, 8, 0);
+            else
+                script_run_actions(actor, ((PathNode *)c->route_goal)->actions, ((PathNode *)c->route_goal)->action_count, 1, 0);
         }
-        return 1;
+        break;
     case 0x2e:
-        creature->pos.x = fd[0];
-        creature->pos.y = fd[1];
-        creature->flags |= 0x2000000;
-        creature->pos.z = fd[2];
-        if (creature->held) {
-            void (*hook)(void *) = *(void (**)(void *))((char *)creature->held + 8);
-
-            if (hook)
-                hook(creature->held);
-        }
-        return 1;
+        copy_vec3(&c->pos, (RwV3d *)data);
+        c->flags |= 0x2000000;
+        if (c->held && ((void (**)(void *))c->held)[2])
+            ((void (**)(void *))c->held)[2](c->held);
+        break;
     case 0x2f:
-        self->right.x = fd[0];
-        self->right.y = fd[1];
-        self->right.z = fd[2];
-        self->up.x = fd[4];
-        self->up.y = fd[5];
-        self->up.z = fd[6];
-        self->forward.x = fd[8];
-        self->forward.y = fd[9];
-        self->forward.z = fd[10];
-        return 1;
+        copy_vec3(&actor->right, &((RwMatrix *)data)->right);
+        copy_vec3(&actor->up, &((RwMatrix *)data)->up);
+        copy_vec3(&actor->forward, &((RwMatrix *)data)->at);
+        break;
+    case MSG_DELETE:
+        actor_delete(actor);
+        break;
     case 0x34:
-        creature->override_state = id[0];
-        F(int, 0x1b8) = id[1];
-        F(int, 0x1c0) = id[2];
-        F(int, 0x1bc) = id[3];
-        return 1;
+        own->actions = *(void **)data;
+        own->actions_count = id[1];
+        own->actions_cursor = id[3];
+        own->actions_mask = (int)((Word *)data)[2];
+        break;
     case 0x38:
-        F(float, 0x1e8) = fd[4];
-        if (fd[4] == 0.0f)
-            F(float, 0x1e8) = -(float)id[7];
-        F(int, 0x1f0) = id[1];
-        F(int, 0x1ec) = id[3];
-        creature->prev_state = creature->state;
-        creature->state = CREATURE_STATE_WAIT_TRIGGER;
-        return 1;
+        own->wait = fd[4];
+        if (own->wait == 0.0f)
+            own->wait = -(float)id[7];
+        own->hold_flags = (int)((Word *)data)[1];
+        own->hold_trigger = ((Word *)data)[3];
+        c->prev_state = c->state;
+        c->state = CREATURE_STATE_WAIT_TRIGGER;
+        break;
     case 0x3c: {
-        int handle;
+        int line = id[3];
+        int handle = voice_over_play(line, 0, id[8] ? actor : 0);
 
-        handle = voice_over_play(id[3], 0, id[8] ? self : 0);
-        if (!handle) {
-            F(int, 0x1f0) = 0;
-            creature->prev_state = creature->state;
-            creature->state = CREATURE_STATE_WAIT_TRIGGER;
-            F(float, 0x1e8) = 1.0f;
-            F(int, 0x1ec) = 255;
-            return 1;
-        }
-        if (id[7])
-            voice_fx_on(handle);
-        else
-            voice_fx_off(handle);
-        if (id[4]) {
-            if (voice_lip_data(id[3], handle, (LipSync *)&creature_track))
-                creature_track.creature = (Creature *)self;
-        }
-        TRACK(int, 0x14) = id[5];
-        F(int, 0x1f0) = id[1];
-        F(int, 0x204) = handle;
-        TRACK(int, 0x18) = id[6];
-        creature->prev_state = creature->state;
-        creature->state = CREATURE_STATE_VOICE;
-        return 1;
-    }
-    case 0x6b: {
-        int handle;
-
-        if (creature->state != CREATURE_STATE_VOICE)
-            return 1;
-        handle = F(int, 0x204);
-        if (voice_over_is_playing(handle)) {
-            if (id[0])
+        if (handle) {
+            if (id[7])
                 voice_fx_on(handle);
             else
                 voice_fx_off(handle);
+            if (id[4] && voice_lip_data(line, handle, (LipSync *)&creature_track))
+                creature_track.creature = c;
+            creature_track.word_14 = id[5];
+            own->voice_handle = handle;
+            own->hold_flags = (int)((Word *)data)[1];
+            creature_track.scale = fd[6];
+            c->prev_state = c->state;
+            c->state = CREATURE_STATE_VOICE;
+        } else {
+            own->hold_flags = 0;
+            own->hold_trigger = (Word)255;
+            c->prev_state = c->state;
+            c->state = CREATURE_STATE_WAIT_TRIGGER;
+            own->wait = 1.0f;
         }
-        return 1;
+        break;
     }
-    case 0x82: {
-        int handle;
+    case 0x6b:
+        if (c->state == CREATURE_STATE_VOICE) {
+            int handle = own->voice_handle;
 
-        handle = voice_over_play(id[3], 0, id[8] ? self : 0);
-        if (!handle)
-            return 1;
-        if (id[7])
-            voice_fx_on(handle);
-        else
-            voice_fx_off(handle);
-        voice_lip_data(id[3], handle, (LipSync *)&creature_track);
-        TRACK(int, 0x18) = id[6];
-        TRACK(int, 0x14) = id[5];
-        return 1;
+            if (voice_over_is_playing(handle)) {
+                if (id[0])
+                    voice_fx_on(handle);
+                else
+                    voice_fx_off(handle);
+            }
+        }
+        break;
+    case 0x82: {
+        int line = id[3];
+        int handle = voice_over_play(line, 0, id[8] ? actor : 0);
+
+        if (handle) {
+            if (id[7])
+                voice_fx_on(handle);
+            else
+                voice_fx_off(handle);
+            voice_lip_data(line, handle, (LipSync *)&creature_track);
+            creature_track.word_14 = id[5];
+            creature_track.scale = fd[6];
+        }
+        break;
     }
     case MSG_MOVE_SPEED:
-        *fd = creature_alert_level(creature);
-        return 1;
+        *fd = creature_alert_level(c);
+        break;
     case 0x3a:
-        F(int, 0x1f4) = id[0];
-        return 1;
+        own->route_mode = id[0];
+        break;
     case 0x3b:
-        creature->target = (Actor *)data;
-        creature->state = CREATURE_STATE_TURN_TO_TARGET;
-        return 1;
+        c->target = (Actor *)data;
+        c->state = CREATURE_STATE_TURN_TO_TARGET;
+        break;
     case 0x3d:
-        creature->move_target.x = fd[0];
-        creature->move_target.y = fd[1];
-        creature->move_target.z = fd[2];
-        F(float, 0x1d0) = fd[4];
+        copy_vec3(&c->move_target, (RwV3d *)data);
+        own->reach = fd[4];
         if (fd[5] < 0.5f)
-            creature->state = CREATURE_STATE_WALK_PATH;
+            c->state = CREATURE_STATE_WALK_PATH;
         else
-            creature->state = CREATURE_STATE_RUN_PATH;
-        return 1;
+            c->state = CREATURE_STATE_RUN_PATH;
+        break;
     case 0x3e:
-        if (creature->flags & 0x1000001)
-            return 1;
-        creature->move_target.x = fd[0];
-        creature->move_target.y = fd[1];
-        creature->move_target.z = fd[2];
-        F(float, 0x1d0) = fd[4];
-        if (fd[5] < 0.5f)
-            creature->state = CREATURE_STATE_WALK_TO_POINT;
-        else
-            creature->state = CREATURE_STATE_KEEP_AWAY;
-        return 1;
+        if (!(c->flags & 0x1000001)) {
+            copy_vec3(&c->move_target, (RwV3d *)data);
+            own->reach = fd[4];
+            if (fd[5] < 0.5f)
+                c->state = CREATURE_STATE_WALK_TO_POINT;
+            else
+                c->state = CREATURE_STATE_KEEP_AWAY;
+        }
+        break;
     case 0x3f:
     case 0x40:
-        creature_attack_target(creature, (Actor *)data);
-        return 1;
+        creature_attack_target(c, (Actor *)data);
+        break;
+    case 0x41:
+        c->state = CREATURE_STATE_IDLE;
+        break;
     case MSG_LOOK_AT:
-        creature->watched = (Actor *)data;
-        F(int, 0x1d0) = 0;
-        return 1;
+        own->watched = (Actor *)data;
+        own->reach = 0.0f;
+        break;
     case MSG_CHARACTER_TICK:
-        if (creature->watched) {
-            if (0.0f < F(float, 0x1d0)) {
-                RwV3d *a = TARGET_POS(creature);
-                RwV3d *b = TARGET_POS(creature->watched);
-
-                if (F(float, 0x1d0) < vec3_distance(a, b))
-                    return 1;
-            }
-            actor_aim_at_target(self, creature->watched, 0);
-        }
-        if (creature_track.active) {
-            if (creature_track.creature != creature)
+        if (own->watched) {
+            if (own->reach > 0.0f && vec3_distance(POSITION(actor), POSITION(own->watched)) > own->reach)
                 return 1;
-            ((void (*)(AnimState *))anim_lip_sync)(creature->anim);   /* the original passes no line: a1 is left as it is (open) */
-            return 1;
+            actor_aim_at_target(actor, own->watched, 0);
         }
-        return 1;
+        if (creature_track.active && c == creature_track.creature)
+            anim_lip_sync(c->anim, (LipSync *)&creature_track);
+        break;
     case 0x74:
-        *fd = F(float, 0x1a4);
-        return 1;
+        *fd = own->field_3c;
+        break;
     case 0x46:
-        if (creature->armor) {
-            creature->field_194 = id[3];
-            creature->field_198 = id[4];
-            creature->armor->field_14 = id[3];
-            creature->armor->field_1c = creature->field_198;
-            creature->field_18c = -1;
+        if (c->armor) {
+            own->field_2c = id[3];
+            own->field_30 = id[4];
+            c->armor->field_14 = own->field_2c;
+            c->armor->field_1c = own->field_30;
+            own->route_index = -1;
             if (id[5])
-                creature->flags2 |= 0x800;
+                c->flags2 |= 0x800;
             else
-                creature->flags2 &= 0xfffff7ff;
+                c->flags2 &= 0xfffff7ff;
         }
-        return 1;
+        break;
     case 0x49:
-        r = creature->flags2 >> 9;
-        goto store_flag;
-    case MSG_NOT_FLAG:
-        if (creature->flags2 & 0x400) {
-            if (rand_int_range(0, 100) < 40) {
-                *id = 0;
-                return 1;
-            }
-        }
-        r = (int)creature->flags >> 3;
-    store_flag:
-        *id = (r ^ 1) & 1;
-        return 1;
+        *id = !(c->flags2 & 0x200);
+        break;
     case 0x50:
-        F(int, 0x210) = id[3];
-        F(int, 0x214) = id[4];
-        F(int, 0x218) = id[5];
-        return 1;
+        own->lines[0] = id[3];
+        own->lines[1] = id[4];
+        own->lines[2] = id[5];
+        break;
     case 0x88:
-        if (F(int, 0x210) != id[0] && F(int, 0x214) != id[0] && F(int, 0x218) != id[0])
-            return 1;
-        *rep = 1;
-        return 1;
-    case 0x2c: {
-        int *lines = &F(int, 0x210);
-        int line;
+        if (own->lines[0] == id[0] || own->lines[1] == id[0] || own->lines[2] == id[0])
+            *(int *)reply = 1;
+        break;
+    case 0x2c:
+        if ((own->lines[0] || own->lines[1] || own->lines[2])
+            && (!own->hold_trigger || !voice_over_is_playing(own->voice_handle))) {
+            int *lines = own->lines;
+            int i = 0;
 
-        if (lines[0] == 0 && lines[1] == 0 && lines[2] == 0)
-            return 1;
-        if (F(int, 0x1ec)) {
-            if (voice_over_is_playing(F(int, 0x204)))
-                return 1;
-        }
-        if (lines[0] == 0) {
-            do {
-                line = lines[rand() % 3];
-            } while (line == 0);
-        } else {
-            line = lines[0];
-        }
-        F(int, 0x204) = voice_over_play(line, 0, 0);
-        lines[0] = 0;
-        return 1;
-    }
-    case 0x4c:
-        if (trigger_get(F(int, 0x208))) {
-            Actor *who;
-            float reach;
-
-            if (creature->state != CREATURE_STATE_IDLE && creature->state != CREATURE_STATE_ROUTE)
-                return 1;
-            p = TARGET_POS(creature);
-            v.x = p->x;
-            v.y = p->y;
-            v.z = p->z;
-            p = TARGET_POS(sender);
-            w.x = p->x;
-            w.y = p->y;
-            w.z = p->z;
-            reach = fd[0] * (float)creature->armor->field_1c / 30.0f;
-            if (!(vu0_distance(&v, &w) < reach))
-                return 1;
-            who = sender;
-            if (sender->attach) {
-                Actor *owner = ((Attach *)sender->attach)->parent;
-
-                if (owner)
-                    who = owner;
+            if (!own->lines[0]) {
+                do {
+                    i = rand() % 3;
+                } while (!lines[i]);
             }
-            creature->state = CREATURE_STATE_TURN_TO_POINT;
-            p = TARGET_POS(who);
-            creature->move_target.x = p->x;
-            creature->move_target.y = p->y;
-            creature->move_target.z = p->z;
+            own->voice_handle = voice_over_play(lines[i], 0, 0);
+            own->lines[0] = 0;
         }
-        return 1;
+        break;
+    case 0x4c:
+        if (trigger_get(own->enable_flag) && (c->state == CREATURE_STATE_IDLE || c->state == CREATURE_STATE_ROUTE)) {
+            PaddedVec here;
+            PaddedVec there;
+            float reach;
+            int near;
+
+            copy_vec3(&here.v, POSITION(actor));
+            copy_vec3(&there.v, POSITION(sender));
+            reach = *fd * (float)c->armor->field_1c / 30.0f;
+            near = point_distance(&here.v, &there.v) < reach;
+            if (near) {
+                Actor *who = sender;
+
+                if (sender->attach && ((Attach *)sender->attach)->parent)
+                    who = ((Attach *)sender->attach)->parent;
+                c->state = CREATURE_STATE_TURN_TO_POINT;
+                copy_vec3(&c->move_target, POSITION(who));
+            }
+        }
+        break;
     case 0x4d:
-        if (creature->flags & 0x4000)
-            return 1;
-        if (creature->health < 1)
-            return 1;
-        p = TARGET_POS(sender);
-        v.x = p->x;
-        creature->flags |= 0x8000;
-        creature->state = CREATURE_STATE_KEEP_AWAY;
-        v.y = p->y;
-        v.z = p->z;
-        creature->move_target.x = v.x;
-        creature->move_target.y = v.y;
-        creature->move_target.z = v.z;
-        F(float, 0x1d0) = fd[0] + self->bounding_radius;
-        return 1;
+        if (!(c->flags & 0x4000) && c->health > 0) {
+            PaddedVec from;
+
+            copy_vec3(&from.v, POSITION(sender));
+            c->flags |= 0x8000;
+            c->state = CREATURE_STATE_KEEP_AWAY;
+            copy_vec3(&c->move_target, &from.v);
+            own->reach = *fd + actor->bounding_radius;
+        }
+        break;
     case MSG_SET_LISTENER:
-        F(void *, 0x1e0) = data;
-        return 1;
+        own->listener = (Actor *)data;
+        break;
     case MSG_CHANGE_STATE:
-        cts_change_actor_state(creature, (StateCommand *)data);
-        return 1;
+        cts_change_actor_state(c, (StateCommand *)data);
+        break;
     case MSG_CANCEL_ACTIONS:
-        creature->override_state = 0;
-        creature->state = CREATURE_STATE_IDLE;
-        return 1;
+        own->actions = 0;
+        c->state = CREATURE_STATE_IDLE;
+        break;
     case 0x89:
-        r = creature->state;
-        if (r != CREATURE_STATE_VOICE && r != CREATURE_STATE_WAIT_TRIGGER)
-            return 1;
-        if (F(int, 0x1f0) & 2)
-            return 1;
-        if (r == CREATURE_STATE_VOICE)
-            voice_over_stop(F(int, 0x204));
-        creature_set_state(creature, creature->prev_state);
-        F(int, 0x1e8) = 0;
-        F(int, 0x1ec) = 0;
-        F(int, 0x1f0) = 0;
-        return 1;
+        if ((c->state == CREATURE_STATE_VOICE || c->state == CREATURE_STATE_WAIT_TRIGGER) && !(own->hold_flags & 2)) {
+            if (c->state == CREATURE_STATE_VOICE)
+                voice_over_stop(own->voice_handle);
+            creature_set_state(c, c->prev_state);
+            own->hold_trigger = (Word)0;
+            own->hold_flags = 0;
+            own->wait = 0.0f;
+        }
+        break;
     case 0x52:
-        creature_go_to_ambush(creature, (Actor *)0);
-        return 1;
+        creature_go_to_ambush(c, 0);
+        break;
     case 0x53:
-        creature_attack_target(creature, controlled_actor);
-        return 1;
+        creature_attack_target(c, controlled_actor);
+        break;
     case 0x54:
         if (!data) {
-            creature->link = (struct CreatureLink *)creature_ai_record(creature->type, creature->anim->group);
-            creature->anim->root_scale = 1.0f;
+            own->ai = creature_ai_record(c->type, c->anim->group);
+            c->anim->root_scale = 1.0f;
         } else {
-            if (AI(creature)->info->flags & 2)
-                creature->link = (struct CreatureLink *)&creature_ai_alt_b;
+            if (own->ai->info->flags & 2)
+                own->ai = (AiRecord *)&creature_ai_alt_b;
             else
-                creature->link = (struct CreatureLink *)&creature_ai_alt_a;
-            creature->anim->root_scale = 0.0f;
+                own->ai = (AiRecord *)&creature_ai_alt_a;
+            c->anim->root_scale = 0.0f;
         }
-        return 1;
+        break;
     case 0x55: {
-        int *info = (int *)AI(creature)->info;
+        int *side = &((int *)own->ai->info)[1];
+        int size = *side < 0 ? -*side : *side;
 
-        r = info[1];
-        if (r < 0)
-            r = -r;
         if (!data)
-            r = -r;
-        info[1] = r;
-        return 1;
+            size = -size;
+        *side = size;
+        break;
     }
     case 0x56:
         if (data)
-            creature->link = (struct CreatureLink *)&creature_ai_alt_c;
+            own->ai = (AiRecord *)&creature_ai_alt_c;
         else
-            creature->link = (struct CreatureLink *)creature_ai_record(creature->type, creature->anim->group);
-        return 1;
+            own->ai = creature_ai_record(c->type, c->anim->group);
+        break;
     case 0x68:
-        creature_go_to_ambush(creature, (Actor *)data);
-        return 1;
-    case MSG_HEAL: {
-        int hp = creature->health;
-        int max = creature->armor->max_health;
-        int msg;
+        creature_go_to_ambush(c, (Actor *)data);
+        break;
+    case MSG_HEAL:
+        if (c->health < c->armor->max_health && c->health > 0) {
+            int more = c->health + (int)data;
 
-        if (hp < max && hp > 0) {
-            int nh = hp + (int)data;
-
-            creature->health = nh < max ? nh : max;
-            msg = 0x22;
+            c->health = more < c->armor->max_health ? more : c->armor->max_health;
+            actor_send_message(sender, actor, 0x22, 0, 0);
         } else {
-            msg = 0x23;
+            actor_send_message(sender, actor, 0x23, 0, 0);
         }
-        actor_send_message(sender, self, msg, 0, 0);
-        return 1;
-    }
-    case MSG_FOOTSTEP:
-        if (F(Actor *, 0x1e0))
-            actor_send_message(F(Actor *, 0x1e0), self, MSG_FOOTSTEP, (int)data, 0);
-        return 1;
+        break;
     case MSG_IS_FIRING:
-        *id = creature->state == CREATURE_STATE_MELEE;
-        return 1;
+        *id = c->state == CREATURE_STATE_MELEE;
+        break;
     case 0x5b:
-        r = 0;
-        if (creature->target == sender)
-            r = (sender->class_flags & 3) != 0;
-        *id = r;
-        return 1;
+        *id = c->target == sender && (sender->class_flags & 3);
+        break;
     case MSG_SET_ARMOR:
-        creature->field_184 = (int)data;
-        creature->armor->armor = (short)(int)data;
-        return 1;
+        own->full_armor = (int)data;
+        c->armor->armor = (int)data;
+        break;
     case MSG_TICK_VETO: {
-        float up_y;
+        BaseData *base = (BaseData *)ACTOR_DATA(actor);
+        PaddedVec here;
+        int camera;
 
-        p = TARGET_POS(creature);
-        v.x = p->x;
-        v.y = p->y;
-        v.z = p->z;
-        if (creature->attach)
-            up_y = ((float *)path_point_position(creature->attach))[5];
+        copy_vec3(&here.v, POSITION(actor));
+        here.v.y += MATRIX(actor)->up.y >= 0.0f ? 1.0f : -1.0f;
+        base->section = world_section_at_fn(&here.v, base->section);
+        camera = camera_section(&game_camera);
+        if (base->field_c4 || camera == -1)
+            *id = 0;
+        else if (!section_hidden(base->section))
+            *id = 1;
         else
-            up_y = self->up.y;
-        v.y = v.y + (0.0f <= up_y ? 1.0f : -1.0f);
-        (*(int *)(rec2 + 4)) = world_section_at_fn(&v, (*(int *)(rec2 + 4)));
-        r = camera_section(&game_camera);
-        if (*(int *)(rec2 + 0xc4) != 0 || r == -1) {
             *id = 0;
-            return 1;
-        }
-        i = 0;
-        if ((*(int *)(rec2 + 4)) != -1)
-            i = world_sections[(*(int *)(rec2 + 4))].flags & 0xa;
-        if (i != 0) {
-            *id = 0;
-            return 1;
-        }
-        *id = 1;
-        return 1;
+        break;
     }
     case 0x36:
-        F(Actor *, 0x1e4) = sender;
-        creature->state = id[0] ? CREATURE_STATE_USE_ITEM_ALT : CREATURE_STATE_USE_ITEM;
-        return 1;
+        own->held_item = sender;
+        c->state = !data ? CREATURE_STATE_USE_ITEM : CREATURE_STATE_USE_ITEM_ALT;
+        break;
     case 0x7d:
         if ((int)data == 4) {
-            creature->field_17c = (int)reply;
-            creature->health = (short)(unsigned short)creature->field_17c;
+            own->saved_health = (int)reply;
+            c->health = own->saved_health;
         }
-        goto common_4f;
     case 0x4f:
-    common_4f:
-        r = creature->state;
-        if (r & CREATURE_STATE_DYING)
-            return 1;
-        if (r != CREATURE_STATE_WEAPON_USE) {
-            if (creature->anim->clip != 0x62) {
-                creature->state = CREATURE_STATE_WEAPON_USE;
-                F(Actor *, 0x1e4) = sender;
-                creature->prev_state = r;
-                return 1;
-            }
-            return 1;
+        if (!(c->state & CREATURE_STATE_DYING) && c->state != CREATURE_STATE_WEAPON_USE && c->anim->clip != 0x62) {
+            c->prev_state = c->state;
+            c->state = CREATURE_STATE_WEAPON_USE;
+            own->held_item = sender;
         }
-        return 1;
+        break;
     case MSG_PICK_UP:
-        F(Actor *, 0x1e4) = sender;
-        creature->state = CREATURE_STATE_WEAPON_USE;
-        return 1;
+        own->held_item = sender;
+        c->state = CREATURE_STATE_WEAPON_USE;
+        break;
     case 0x83:
-        *rep = creature->last_hit_type == id[0];
-        return 1;
+        *(int *)reply = own->last_hit_type == id[0];
+        break;
     case 0x4b:
-        if (creature->state != CREATURE_STATE_MELEE)
-            return 1;
-        creature->ai_flags |= 0x20;
-        return 1;
+        if (c->state == CREATURE_STATE_MELEE)
+            own->ai_flags |= 0x20;
+        break;
+    case MSG_NOT_FLAG:
+        if ((c->flags2 & 0x400) && rand_int_range(0, 100) < 40)
+            *id = 0;
+        else
+            *id = !(c->flags & 8);
+        break;
     case MSG_PUSHED:
-        if (sender->kind != KIND_CREATURE)
-            return 1;
-        if (creature->target != ((Creature *)sender)->target)
-            return 1;
-        if (creature->state != CREATURE_STATE_ATTACK)
-            return 1;
-        creature->ai_flags |= 0x40;
-        return 1;
+        if (sender->kind == KIND_CREATURE && c->target == ((Creature *)sender)->target && c->state == CREATURE_STATE_ATTACK)
+            own->ai_flags |= 0x40;
+        break;
     case 0x86:
         if (id[3] != -1)
-            creature->health = (short)(unsigned short)id[3];
+            c->health = id[3];
         if (id[4] != -1)
-            creature->field_180 = id[4];
+            own->full_health = id[4];
         if (id[5] != -1)
-            creature->field_184 = id[5];
-        if (!creature->armor)
-            return 1;
-        creature->armor->max_health = (short)(unsigned short)creature->field_180;
-        creature->armor->armor = (short)(unsigned short)creature->field_184;
-        return 1;
+            own->full_armor = id[5];
+        if (c->armor) {
+            c->armor->max_health = own->full_health;
+            c->armor->armor = own->full_armor;
+        }
+        break;
     case 0x87: {
-        StateCommand cmd;
+        StateCommand command;
 
-        memset(&cmd, 0, sizeof(cmd));
-        trigger_set(F(int, 0x208), 1);
-        F(int, 0x190) = -1;
-        cmd.command = 0xf;
-        creature->field_18c = -1;
-        cts_change_actor_state(creature, &cmd);
-        cmd.command = 0x11;
-        cts_change_actor_state(creature, &cmd);
-        return 1;
+        trigger_set(own->enable_flag, 1);
+        own->route_index = -1;
+        own->weapon_decl = -1;
+        command.command = 15;
+        *(int *)command.unknown_10 = 0;
+        cts_change_actor_state(c, &command);
+        command.command = 17;
+        cts_change_actor_state(c, &command);
+        break;
     }
     case 0x66:
-        if (creature->state == CREATURE_STATE_SELF_DESTRUCT) {
-            RwV3d *f = FWD(sender);
-            RwV3d dir;
+        if (c->state == CREATURE_STATE_SELF_DESTRUCT) {
+            PaddedVec way;
+            PaddedVec throw_way;
 
-            v.x = f->x;
-            v.y = f->y;
-            v.z = f->z;
-            dir.x = v.x * 5.0f;
-            dir.y = v.y * 5.0f;
-            dir.z = v.z * 5.0f;
-            weapon_lob_for_creature(F(float, 0x250), 1.5f, 2.5f, creature, &dir, 20, 5, 1);
-            return 1;
-        }
-        if (creature->state & CREATURE_STATE_UNINTERRUPTIBLE)
-            return 1;
-        if (AI(creature)->word_0c != 3) {
-            int clip, newstate, degrees;
-            unsigned int packed;
-            float hit_speed, dot, angle;
-            RwV3d *f;
+            actor_forward(&way.v, sender);
+            scale_vec3(&way.v, &way.v, 5.0f);
+            copy_vec3(&throw_way.v, &way.v);
+            weapon_lob_for_creature(own->timer, 1.5f, 2.5f, c, &throw_way.v, 20, 5, 1);
+        } else if (!(c->state & CREATURE_STATE_UNINTERRUPTIBLE) && own->ai->word_0c != 3) {
+            PaddedVec way;
+            float push;
+            float side;
+            unsigned short size;
+            short heading;
+            int clip = creature_side_hit_clip(c, sender);
 
-            clip = creature_side_hit_clip(creature, sender);
             if (!clip) {
-                clip = creature_light_hit_clip(creature);
+                clip = creature_light_hit_clip(c);
                 if (!clip)
-                    return 1;
-                newstate = CREATURE_STATE_STAGGER;
+                    break;
+                c->state = CREATURE_STATE_STAGGER;
             } else {
-                newstate = CREATURE_STATE_SIDE_HIT;
+                c->state = CREATURE_STATE_SIDE_HIT;
             }
-            creature->state = newstate;
-            actor_start_clip(self, clip, 0x12);
-            creature->anim->upper_playing = 0;
-            f = FWD(sender);
-            v.x = f->x;
-            v.y = f->y;
-            v.z = f->z;
-            v.y = 0.0f;
-            w.x = v.x;
-            w.y = v.y;
-            w.z = v.z;
+            actor_start_clip(actor, clip, 0x12);
+            c->anim->upper_playing = 0;
+            actor_forward(&way.v, sender);
+            way.v.y = 0.0f;
+            vec3_normalize_inline(&way.v);
             {
-                float t[4] __attribute__((aligned(16)));
+                int strength = 0;
 
-                t[0] = w.x; t[1] = w.y; t[2] = w.z; t[3] = 0.0f;
-                __asm__ __volatile__(
-                    "lqc2 $vf5, %0\n\t"
-                    "vmul.xyz $vf4, $vf5, $vf5\n\t"
-                    "vaddy.x $vf4, $vf4, $vf4\n\t"
-                    "vaddz.x $vf4, $vf4, $vf4\n\t"
-                    "vrsqrt Q, $vf0w, $vf4x\n\t"
-                    "vwaitq\n\t"
-                    "vmulq.xyz $vf5, $vf5, Q\n\t"
-                    "vnop\n\t"
-                    "sqc2 $vf5, %0\n\t"
-                    : "=m"(*(Vec4f *)t) : "0"(*(Vec4f *)t));
-                v.x = t[0]; v.y = t[1]; v.z = t[2];
+                push = 0.1f;
+                if (data)
+                    strength = id[0];
+            own->knock_b = own->knock_a = (float)strength;
             }
-            hit_speed = 0.1f;
-            F(float, 0x244) = F(float, 0x248) = (float)(data ? id[0] : 0);
-            actor_send_message(sender, self, MSG_KNOCKBACK, (int)&hit_speed, 0);
-            hit_speed = hit_speed * creature->armor->field_30;
-            packed = (unsigned short)(int)(hit_speed * 256.0f);
-            angle = atan2f(v.x, v.z);
-            degrees = (short)((int)(angle * 2048.0f / 6.2831855f) + 0x600);
+            actor_send_message(sender, actor, MSG_KNOCKBACK, (int)&push, 0);
+            push *= c->armor->field_30;
+            size = (int)(push * 256.0f);
+            heading = (int)(atan2f(way.v.x, way.v.z) * 2048.0f / 6.2831855f) + 0x600;
             {
-                RwV3d *a, *b;
+                PaddedVec a;
+                PaddedVec b;
+                PaddedVec a2;
+                PaddedVec b2;
+                PaddedVec a3;
+                PaddedVec b3;
 
-                a = FWD(self);
-                b = FWD(sender);
-                dot = a->x * b->x;
-                a = FWD(self);
-                b = FWD(sender);
-                dot = dot + a->y * b->y;
-                a = FWD(self);
-                b = FWD(sender);
-                dot = dot + a->z * b->z;
+                actor_forward(&a.v, actor);
+                actor_forward(&b.v, sender);
+                side = a.v.x * b.v.x;
+                actor_forward(&a2.v, actor);
+                actor_forward(&b2.v, sender);
+                side += a2.v.y * b2.v.y;
+                actor_forward(&a3.v, actor);
+                actor_forward(&b3.v, sender);
+                if (side + a3.v.z * b3.v.z >= 0.0f)
+                    heading = -heading;
             }
-            if (0.0f <= dot)
-                degrees = (short)-degrees;
-            F(int, 0x23c) = (packed << 16) + degrees;
+            own->knock = (size << 16) + heading;
         }
-        return 1;
+        break;
     case MSG_MODEL_SCALE:
-        if (creature->type != 0x1a)
-            return 1;
-        *fd = *fd * rand_float_range(0.95f, 1.0f);
-        return 1;
+        if (c->type == 0x1a)
+            *fd *= rand_float_range(0.95f, 1.0f);
+        break;
     case 0x6a:
-        if (creature->state == CREATURE_STATE_PATROL_ATTACK) {
+        if (c->state == CREATURE_STATE_PATROL_ATTACK) {
             if (id[0] == -1) {
-                creature->field_18c = id[0];
-                creature->state = CREATURE_STATE_IDLE;
-                return 1;
+                own->route_index = id[0];
+                c->state = CREATURE_STATE_IDLE;
+                break;
             }
-            if (id[0] == creature->field_18c)
-                return 1;
-        } else if (creature->state == CREATURE_STATE_WEAPON_USE) {
-            if (id[0] == creature->field_18c)
-                return 1;
+            if (id[0] == own->route_index)
+                break;
+        } else if (c->state == CREATURE_STATE_WEAPON_USE) {
+            if (id[0] == own->route_index)
+                break;
         }
-        creature->field_18c = id[0];
-        creature->state = CREATURE_STATE_PATROL_ATTACK;
-        F(int, 0x258) = 0;
-        return 1;
-    case 0x41:
-        creature->state = CREATURE_STATE_IDLE;
-        return 1;
-    case 0x6d:
-        v.x = fd[0];
-        v.y = fd[1];
-        v.z = fd[2];
-        creature_leap_attack(self, &v);
-        return 1;
+        own->route_index = id[0];
+        c->state = CREATURE_STATE_PATROL_ATTACK;
+        own->phase = 0;
+        break;
+    case MSG_FOOTSTEP:
+        if (own->listener)
+            actor_send_message(own->listener, actor, MSG_FOOTSTEP, (int)data, 0);
+        break;
+    case 0x6d: {
+        PaddedVec to;
+
+        copy_vec3(&to.v, (RwV3d *)data);
+        creature_leap_attack(actor, &to.v);
+        break;
+    }
     case 0x8c:
         boss_stage = id[0];
-        return 1;
+        break;
     case MSG_IS_DOWN:
-        *id = creature_is_down(creature);
-        return 1;
+        *id = creature_is_down(c);
+        break;
     case MSG_CAN_TURN:
-        if (0.0f < creature_alert_level(creature)) {
+        if (creature_alert_level(c) > 0.0f)
             *id = 0;
-            return 1;
-        }
-        if (creature->anim->clip == 0xa9) {
+        else if (c->anim->clip == 0xa9)
             *id = 0;
-            return 1;
-        }
-        *id = anim_clip_lookup(0x12, creature->anim->group) ? 1 : 0;
-        return 1;
+        else if (anim_clip_lookup(0x12, c->anim->group))
+            *id = 1;
+        else
+            *id = 0;
+        break;
     case 0x92:
-        creature->ai_flags = (creature->ai_flags & 0xffff0fff) | id[0];
-        return 1;
-    case MSG_AIM_POINT:
-        if (creature->type != 0x38) {
-            if (!creature_is_down(creature))
-                return 0;
-            p = TARGET_POS(creature);
-            fd[0] = p->x;
-            fd[1] = p->y;
-            fd[2] = p->z;
-            fd[1] = p->y + 0.25f;
-            return 1;
-        }
-        if (!data)
-            return 1;
-        goto copy_position;
+        own->ai_flags = (own->ai_flags & 0xffff0fff) | id[0];
+        break;
+    default:
+        return 0;
     case MSG_LOOK_POINT:
-        if (creature->type != 0x38) {
-            void *frame = anim_find_frame_by_id(creature->anim, 1001);
+        if (c->type == 0x38) {
+            if (data) {
+                PaddedVec here;
+
+                copy_vec3(&here.v, POSITION(actor));
+                copy_vec3((RwV3d *)data, &here.v);
+                ((RwV3d *)data)->y = here.v.y + actor->field_124;
+            }
+        } else {
+            void *frame = anim_find_frame_by_id(c->anim, 1001);
 
             if (!frame)
                 return 0;
             frame_world_position(frame, (RwV3d *)data);
-            return 1;
         }
-        if (!data)
-            return 1;
-    copy_position:
-        p = TARGET_POS(creature);
-        fd[0] = p->x;
-        fd[1] = p->y;
-        fd[2] = p->z;
-        fd[1] = p->y + self->field_124;
-        return 1;
-    default:
-        return 0;
+        break;
+    case MSG_AIM_POINT:
+        if (c->type == 0x38) {
+            if (data) {
+                PaddedVec here;
+
+                copy_vec3(&here.v, POSITION(actor));
+                copy_vec3((RwV3d *)data, &here.v);
+                ((RwV3d *)data)->y = here.v.y + actor->field_124;
+            }
+        } else {
+            if (creature_is_down(c)) {
+                copy_vec3((RwV3d *)data, POSITION(actor));
+                ((RwV3d *)data)->y += 0.25f;
+            } else {
+                return 0;
+            }
+        }
+        break;
     }
+    return 1;
 }
