@@ -99,8 +99,8 @@ typedef struct Creature {
     ActorArmor *armor;           /* +0x268 the armour / type record (verified: creature_apply_type_record, creature_serialize) */
     short health;                /* +0x26c (verified) */
     char unknown_26e[0x02];
-    int state;                   /* +0x270 AI state, one of CREATURE_STATE_* (verified: creature_is_down) */
-    int prev_state;              /* +0x274 the state to return to (cts_change_actor_state; verified use, role inferred) */
+    unsigned int state;          /* +0x270 AI state, one of CREATURE_STATE_* (verified: creature_is_down); unsigned: creature_dodge matches only so (verified) */
+    unsigned int prev_state;     /* +0x274 the state to return to (cts_change_actor_state; verified use, role inferred) */
     char unknown_278[0x04];
     Actor *target;               /* +0x27c the actor it attacks / watches; 0 none (verified: creature_attack_target) */
     RwV3d move_target;           /* +0x280 a point it walks to (creature_idle_update copies the route goal's position here; verified) */
