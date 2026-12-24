@@ -63,17 +63,6 @@ static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
     dst->z = src->z;
 }
 
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
 static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
 {
     float x = a->x + b->x;
@@ -126,15 +115,6 @@ static __inline__ void ahead_by(RwV3d *o, Actor *a, float k)
         copy_vec3(&f, &a->forward);
     scale_vec3(&p, &f, k);
     copy_vec3(o, &p);
-}
-
-/* o = a + b, worked out in a vector of its own. */
-static __inline__ void set_add(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    RwV3d r;
-
-    add_vec3(&r, a, b);
-    copy_vec3(o, &r);
 }
 
 void weapon_area_fire(Weapon *weapon, int alt, Actor *holder)
