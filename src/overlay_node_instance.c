@@ -9,11 +9,6 @@
 #include "renderware.h"
 #include "door.h"
 
-static inline int mesh_ready(ModelInstance *instance)
-{
-    return instance->mesh->count;
-}
-
 int overlay_node_instance(ModelInstance *instance, RwMatrix **matrix_out)
 {
     RpAtomic *atomic = instance->atomic;
