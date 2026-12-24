@@ -34,24 +34,6 @@ typedef struct SpawnData {
     int words_e8[6];
 } SpawnData;
 
-static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
-static __inline__ void copy_all(RwV3d *dst, RwV3d *src)
-{
-    float x = src->x;
-    float y = src->y;
-    float z = src->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
 static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
 {
     dst->x = src->x;
@@ -106,17 +88,6 @@ static __inline__ void turned_back(RwV3d *o, Creature *c)
         neg_vec3(o, &((RwMatrix *)path_point_position(c->attach))->right);
     else
         neg_vec3(o, (RwV3d *)&c->back_axis);
-}
-
-/* o = the point k behind `from`. */
-static __inline__ void point_back(RwV3d *o, RwV3d *from, Creature *c, float k)
-{
-    RwV3d d;
-    RwV3d f;
-
-    turned_back(&f, c);
-    scale_vec3(&d, &f, k);
-    sub_vec3(o, from, &d);
 }
 
 /* o = the point k out along the creature's back axis, turned round, from `from`. */
