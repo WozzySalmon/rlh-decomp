@@ -1,16 +1,12 @@
-/* sparks_update 0x1c4df0: each update, for each of the 32 spark bursts alive: move every particle (velocity +=
+/* sparks_update 0x1c4df0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since each quad vertex's
+ * sum is a macro of its own and the trail's segments are reached by index).
+ * Each update, for each of the 32 spark bursts alive: move every particle (velocity +=
  * (accel_x, gravity, accel_z), position += velocity), then rebuild its drawing vertices: a mote becomes a
  * camera-facing quad of six vertices (0.02 across, from the view's first two columns), a streak a trail of four
  * segments shifted along half the velocity; vertex colours come from the five colour keys, alpha scaled by the
- * life left (verified: disassembly; roles inferred).
- * Written from the disassembly (match_check.py: 14 words differ, ours 477 words, original 477): the burst is
- * indexed afresh where the original multiplies b * 0x90 again; the four corners and the particle's position and
- * step are RwV3d locals in the original's stack order (corners at sp+0..0x30, position at 0x40, step at 0x50); the
- * quad's size is a variable, so its negative is one more constant kept out of the loop, as in the original; the
- * particle address is an int sum with the multiply first (the original's operand order; a pointer sum puts the
- * pointer first); each branch counts its own particle, as the original's code does. Open: in each of the six quad
- * vertices the original loads the corner's x before the position's x, ours after; and the trail loop sets its
- * vertex pointer one slot later. */
+ * life left (verified: disassembly; roles inferred). The burst is
+ * indexed afresh where the original multiplies b * 0x90 again, and the particle's address is an int sum with the
+ * multiply first (the original's operand order). */
 #include "fx.h"
 #include "camera.h"
 
@@ -18,14 +14,17 @@
 #define SET_COLOUR(out, key, fade) do { unsigned char *_c = (out); \
     _c[0] = (int)(key)[0]; _c[1] = (int)(key)[1]; _c[2] = (int)(key)[2]; _c[3] = (int)((key)[3] * (fade)); } while (0)
 
+#define VECTOR_ADD(out, a, b) do { \
+    (out).x = (a).x + (b).x; \
+    (out).y = (a).y + (b).y; \
+    (out).z = (a).z + (b).z; } while (0)
+
 /* One vertex of a mote's quad: colour, texture coordinates, corner + position; then the next vertex. */
 #define MOTE_VERTEX(v, key, fade, u0, v0, corner, pos) do { \
     SET_COLOUR((v)->colour, key, fade); \
     (v)->u = (u0); \
     (v)->v = (v0); \
-    tmp.x = (corner).x + (pos).x; \
-    tmp.y = (corner).y + (pos).y; \
-    tmp.z = (corner).z + (pos).z; \
+    VECTOR_ADD(tmp, corner, pos); \
     (v)->position = tmp; \
     (v)++; } while (0)
 
@@ -95,15 +94,16 @@ void sparks_update(void)
                         pos.y = src->y;
                         pos.z = src->z;
                     }
-                    for (s = seg, i = 0; i < 4; i++, s++) {
-                        s->from.x = pos.x;
-                        s->from.y = pos.y;
-                        s->from.z = pos.z;
+                    for (i = 0; i < 4; i++) {
+                        seg[i].from.x = pos.x;
+                        seg[i].from.y = pos.y;
+                        seg[i].from.z = pos.z;
                         pos.x = pos.x + tmp.x;
                         pos.y = pos.y + tmp.y;
                         pos.z = pos.z + tmp.z;
                         {
-                            RwV3d *to = &s->to;
+                            RwV3d *to = &seg[i].to;
+
                             to->x = pos.x;
                             to->y = pos.y;
                             to->z = pos.z;
