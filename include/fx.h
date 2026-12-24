@@ -97,7 +97,7 @@ typedef struct Beam {
     float unknown_2c;
     float end_width;             /* +0x30 (verified) */
     float quarter_b;             /* +0x34 0.25 (verified) */
-    int zero_38;                 /* +0x38 0 (verified) */
+    float cap_v;                 /* +0x38 where the end square's texture cell starts down the sheet: 0 (verified: beam_update_all) */
     float unknown_3c;
     int wide;                    /* +0x40 1 when both widths are above 1e-6 (verified; role open) */
     void *texture_raster;        /* +0x44 the beam texture's first word, 0 when it isn't loaded (verified) */
@@ -105,7 +105,7 @@ typedef struct Beam {
     int zero_4c;                 /* +0x4c (verified) */
     float row;                   /* +0x50 the texture row argument (0 or 1) x 0.5 (verified) */
     float repeat;                /* +0x54 the float argument stored as given (verified; role open) */
-    int zero_58;                 /* +0x58 (verified) */
+    float phase;                 /* +0x58 how far along the texture has moved, 0 to 1 (verified: beam_update_all) */
     float scroll;                /* +0x5c -5.0: the texture phase moves this much a second (beam_update_all) */
     int life;                    /* +0x60 updates left; the beam is dead at 0 (verified) */
     int life_total;              /* +0x64 life at the start, int(seconds x 30 + 0.5) (verified) */

@@ -163,17 +163,16 @@ static __inline__ float vec3_length_inline(RwV3d *v)
 
 static __inline__ float vec3_distance_inline(RwV3d *a, RwV3d *b)
 {
-    float buffer[8] __attribute__((aligned(16)));
-    volatile float *p = buffer;
+    volatile float buffer[8] __attribute__((aligned(16)));
     float r;
 
-    p[0] = a->x;
-    p[1] = a->y;
-    p[2] = a->z;
-    p[4] = b->x;
-    p[5] = b->y;
-    p[6] = b->z;
-    VU0_DISTANCE_T8_ASM(r, p, (p + 4));   /* the parentheses are for the permuter's C parser */
+    buffer[0] = a->x;
+    buffer[1] = a->y;
+    buffer[2] = a->z;
+    buffer[4] = b->x;
+    buffer[5] = b->y;
+    buffer[6] = b->z;
+    VU0_DISTANCE_T8_ASM(r, buffer, (buffer + 4));   /* the parentheses are for the permuter's C parser */
     return r;
 }
 

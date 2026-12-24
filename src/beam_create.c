@@ -39,7 +39,7 @@ int beam_create(RwV3d *start, float start_width, RwV3d *end, float end_width, Rw
     vec3_copy(&beams[slot].end, end);
     beam->quarter_b = 0.25f;
     beam->end_width = end_width;
-    *(float *)&beam->zero_38 = 0.0f;
+    beam->cap_v = 0.0f;
     wide = 0;
     if ((double)end_width > 1e-6)
         wide = (double)start_width > 1e-6;
@@ -60,7 +60,7 @@ int beam_create(RwV3d *start, float start_width, RwV3d *end, float end_width, Rw
     beam->repeat = repeat;
     beam->scroll = -5.0f;
     *(float *)&beam->zero_4c = 0.0f;
-    *(float *)&beam->zero_58 = 0.0f;
+    beam->phase = 0.0f;
     beam->row = (float)r * 0.5f;
     beam_next = (slot + 1) % 32;
     return slot;
