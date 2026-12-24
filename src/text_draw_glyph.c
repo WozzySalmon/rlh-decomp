@@ -1,10 +1,6 @@
-/* text_draw_glyph 0x1b1178: UNCHECKED (match_check.py: NO MATCH, 25 words differ, ours 315 words, original 315; 18
- * aligned; 15-bit/24-bit channel-2 clamps sign-extend via short where original has no extension and a jump, and
- * three 31.0f/255.0f limit loads still sit after the pixel loads).
- * The forced match's notes: pinning the 15-bit blue clamp to a1 and the 24-bit channel-2 clamp to v1,
- * folding the top bit into the red term of the 15-bit pack, and tying the green channel's source byte load before
- * its sum.
- *
+/* text_draw_glyph 0x1b1178: UNCHECKED (match_check.py: NO MATCH, 21 words differ, ours 315 words, original 315; each
+ * channel's limit, 31.0 or 255.0, is loaded after the pixel's bytes where the original has it before them; every
+ * other register is right).
  * Draws one character into the target raster with alpha blending and advances the pen: a space just advances
  * the pen x by 8. Otherwise the glyph (character - 33) of the current font is copied from the font texture
  * (bitmap_slots[25], the texture table at 0x3c1060; RwRasterLock'ed for reading) into the target (locked for
@@ -66,7 +62,9 @@ void text_draw_glyph(char c, void *raster)
     origin_y = (int)(glyph->v0 * h);
     for (y = 0; y < glyph->height; y++) {
         for (x = 0; x < glyph->width; x++) {
-            float alpha, inverse, lim1, lim2;
+            float alpha, inverse, v, max, third;
+            unsigned char last;
+
             s = source_pixels + ((origin_y + y) * source_stride + (origin_x + x) * 4);
             d = dest_pixels + ((text_pen_y + y) * dest_stride + (text_pen_x + x) * bytes);
             alpha = s[3] / 255.0f;
@@ -75,33 +73,27 @@ void text_draw_glyph(char c, void *raster)
             if (alpha == 0.0f)
                 continue;
             if (bytes == 2) {
-                float r, g, b;
-                short blue;   /* clamped blue, 0..31 (type open: original has no extension after conversion) */
-                r = (s[0] >> 3) * alpha + (((*(unsigned short *)d) & 0x7c00) >> 10) * inverse;
-                out[0] = r < 31.0f ? (int)r : 31;
-                lim1 = 31.0f;
-                g = (s[1] >> 3) * alpha + (((*(unsigned short *)d) & 0x3e0) >> 5) * inverse;
-                out[1] = g < lim1 ? (int)g : 31;
-                lim2 = 31.0f;
-                b = (s[2] >> 3) * alpha + ((*(unsigned short *)d) & 0x1f) * inverse;
-                if (b < lim2) blue = (int)b; else blue = 31;
-                out[2] = blue;
-                *(unsigned short *)d = (((out[0] << 10) & 0x7c00) + 0x8000U)
-                    | ((out[1] << 5) & 0x3e0) | (blue & 0x1f);
-            } else {
-                float r, g, b;
-                short b2;   /* the clamped third channel, 0..255 (type open, as blue above) */
-                r = s[0] * alpha + d[0] * inverse;
-                out[0] = r < 255.0f ? (int)r : 255;
-                lim1 = 255.0f;
-                DEBUG_STUB();   /* nudge: keeps the 255.0f load before channel 1's pixel loads */
-                g = s[1] * alpha + d[1] * inverse;
-                out[1] = g < lim1 ? (int)g : 255;
-                lim2 = 255.0f;
-                b = s[2] * alpha + d[2] * inverse;
-                if (b < lim2) b2 = (int)b; else b2 = 255;
-                out[2] = b2;
+                unsigned short *pixel = (unsigned short *)d;
 
+                v = (s[0] >> 3) * alpha + ((*pixel & 0x7c00) >> 10) * inverse;
+                out[0] = v < 31.0f ? (int)v : 31;
+                max = 31.0f;
+                v = (s[1] >> 3) * alpha + ((*pixel & 0x3e0) >> 5) * inverse;
+                out[1] = v < max ? (int)v : 31;
+                max = 31.0f;
+                third = (s[2] >> 3) * alpha + (*pixel & 0x1f) * inverse;
+                out[2] = last = third < max ? (int)third : 31;
+                *pixel = (((out[0] << 10) & 0x7c00) + 0x8000U) | ((out[1] << 5) & 0x3e0) | (last & 0x1f);
+            } else {
+                v = s[0] * alpha + d[0] * inverse;
+                out[0] = v < 255.0f ? (int)v : 255;
+                max = 255.0f;
+                DEBUG_STUB();   /* keeps the 255.0 ahead of the pixel's loads, as the original has it */
+                v = s[1] * alpha + d[1] * inverse;
+                out[1] = v < max ? (int)v : 255;
+                max = 255.0f;
+                third = s[2] * alpha + d[2] * inverse;
+                out[2] = last = third < max ? (int)third : 255;
                 d[0] = out[0];
                 d[1] = out[1];
                 d[2] = out[2];
