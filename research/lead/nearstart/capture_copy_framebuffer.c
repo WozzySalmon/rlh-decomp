@@ -6,7 +6,10 @@
  * draw_colour_flag picks which of the display's two buffers is read (verified from the words; the GS register names
  * and that the corners land in the raster are inferred from the packet).
  * The corners: the frame's size is the U/V end and the raster's the second X/Y, so the sprite is the frame drawn
- * to the raster's own size. Both rasters are 12 words wide (their +0xc and +0x10 are read with fields). */
+ * to the raster's own size. Both rasters are 12 words wide (their +0xc and +0x10 are read with fields).
+ * Closer than src/, not replay-checked: 25 words off (2026-12-24). Left: one `or`'s operand order in the texture words'
+ * quad (with the FBP term first it is right, but then the registers of the whole block are off), and the block before
+ * the second size loop, where the original loads the frame's height before the packet cursor. */
 #include "movie.h"
 #include "renderware.h"
 #include "shadow.h"
@@ -70,7 +73,7 @@ void capture_copy_framebuffer(void *raster_in, void *frame_in)
         {
             u64 tex = ((u64)tex_a << 32) | tex_b;
 
-            quad.d[0] = ((tex & 0x3fff) >> 5) | (((tex >> 14) & 0x3f) << 16) | (((tex >> 20) & 0x3f) << 24);
+            quad.d[0] = (((tex >> 14) & 0x3f) << 16) | ((tex & 0x3fff) >> 5) | (((tex >> 20) & 0x3f) << 24);
             quad.d[1] = 77;
             PACKET_COPY(&quad);
         }
