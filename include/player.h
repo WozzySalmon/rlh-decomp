@@ -22,7 +22,7 @@ typedef struct Player {
     int saved_17c;               /* +0x17c saved by player_serialize (open) */
     unsigned int saved_180;      /* +0x180 saved; its low half goes to the stat block's first short on load (verified; meaning open) */
     unsigned int saved_184;      /* +0x184 its low half goes to the stat block's second short (message 0x86; verified use) */
-    char unknown_188[0x04];
+    float sight;                 /* +0x188 copied into the stat block's +0x20 (verified: player_init; the name is npc.h's, inferred) */
     int path_state;              /* +0x18c -1: the pending actions end in state 1, else state 0x29 (verified use: player_run_pending_actions; meaning open) */
     int saved_190;               /* +0x190 saved by player_serialize (open) */
     unsigned int sight_near;     /* +0x194 message 0x46 stores it in the stat block's +0x14 (verified use; role inferred) */

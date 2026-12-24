@@ -43,7 +43,7 @@ typedef struct Creature {
     int field_17c;               /* +0x17c saved by creature_serialize (open) */
     unsigned int field_180;      /* +0x180 saved; creature_init scales it by field_21c (open) */
     int field_184;               /* +0x184 saved (open) */
-    char unknown_188[0x04];
+    float sight;                 /* +0x188 copied into the stat block's +0x20 (verified: creature_apply_type_record; the name is npc.h's, inferred) */
     int field_18c;               /* +0x18c saved (open) */
     int weapon_decl;             /* +0x190 declaration index of the actor it holds as its weapon; -1 none (creature_first_update_vermin, _armed_decl; verified use) */
     int field_194;               /* +0x194 saved; copied to the armour record's +0x14 (open) */
