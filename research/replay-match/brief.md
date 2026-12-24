@@ -551,6 +551,28 @@ Check these first; each was rediscovered in many batches:
   is where the odd conversion comes from. Expressions of a struct whose address is taken aren't moved up past a loop.
 - **What was tried and isn't so**: the name of a global doesn't change the order GCC moves loads out of a loop in.
 
+- **Plain rewrites, 2026-12-24** (decal_blend_state_set, sections_draw_portals, screen63_input, trigger_test, ammo_release,
+  scope_offset_gauge: 6 to 17 words each to 0). Signs in the original's words that say which plain form it was:
+  - A **signed** compare of two pointers at a loop's end (`slt`): `for (i = 0; i < N; i++)` with `table[i].field` everywhere, no
+    pointer variable. With a pointer, GCC shares its loads between blocks (an extra `move`), and the compare is unsigned.
+  - Something set to 0 and later added to, not folded: the `+=` stands once, after the if that both paths leave by.
+  - `move v,zero` in a delay slot before a chain of tests: `r = (!a || x) && (!b || y) && ...;`, one expression.
+  - `x = 0; if (c) x = f();` against `if (c) x = f(); else x = 0;`: only the branch's kind (`beq` / `beql`) differs.
+  - Two tests with the same body: join them with `||`. A constant used in both counts double for its register's priority.
+  - The same small body in two places: write it twice; GCC joins the ends, and a joined block's branches keep empty slots.
+- **A variable of its own beside a parameter** (trigger_test): `pos = at ? at : ...` instead of setting `at` again moves the
+  parameter's copy, and with it the lengths that decide two other registers.
+- **unsigned or signed matters for a constant from 0x80000000 up** (creature_dodge): stored in an `int` it may go in a branch's
+  delay slot, stored in an `unsigned int` not. Look for state and flag words that are really unsigned.
+- **A one-word switch may be an enum** (shadow_strength_fixed, player_aim_flag_730, MemTrackRec.layer): its load or store passes the
+  int stores beside it. Test it in the header, over every file that uses it: a field that isn't one breaks a C++ file
+  (Creature.state did). `research/lead/variants/types_.py` tries other types on each field by itself.
+- **The spelling of a global's name can decide a register** (render_engine_init): when several addresses are kept in saved registers
+  over calls, GCC's gcse orders them by a hash of the name. `research/lead/variants/names.py` tries spellings. It changed
+  nothing in 20 other near misses, so it is rare.
+- **Two registers swapped**: `research/lead/variants/pri.py` prints a pseudo register's uses and length; two that tie
+  are given out lowest number first.
+
 ## The differences from pass 2's brief
 
 1. **The run limit depends on how far off the function starts** (match_check runs; scratch builds and
