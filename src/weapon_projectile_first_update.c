@@ -60,6 +60,20 @@ static __inline__ float dot_vec3(RwV3d *a, RwV3d *b)
     return a->x * b->x + a->y * b->y + a->z * b->z;
 }
 
+/* o = the point k back along the actor's heading from `from`. */
+static __inline__ void point_behind(RwV3d *o, RwV3d *from, Actor *a, float k)
+{
+    RwV3d d;
+    RwV3d f;
+
+    if (a->attach)
+        copy_vec3(&f, &((RwMatrix *)path_point_position(a->attach))->at);
+    else
+        copy_vec3(&f, &a->forward);
+    scale_vec3(&d, &f, k);
+    sub_vec3(o, from, &d);
+}
+
 void weapon_projectile_first_update(Actor *a)
 {
     AmmoRecord *r = &((Ammo *)a)->r;
@@ -112,21 +126,9 @@ void weapon_projectile_first_update(Actor *a)
         PaddedVec from;
         PaddedVec to;
         float length = r->f58 < AMMO_WORD88(r) ? r->f58 : AMMO_WORD88(r);
-        RwV3d *place = a->attach ? actor_target_position(a->attach) : &a->pos;
-        RwV3d *start = &from.v;
 
-        copy_vec3(start, place);
-        {
-            PaddedVec d;
-            PaddedVec f;
-
-            if (a->attach)
-                copy_vec3(&f.v, &((RwMatrix *)path_point_position(a->attach))->at);
-            else
-                copy_vec3(&f.v, &a->forward);
-            scale_vec3(&d.v, &f.v, length);
-            sub_vec3(&to.v, start, &d.v);
-        }
+        copy_vec3(&from.v, a->attach ? actor_target_position(a->attach) : &a->pos);
+        point_behind(&to.v, &from.v, a, length);
         {
             RwRGBA colour;
             PaddedVec p;

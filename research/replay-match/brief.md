@@ -343,6 +343,11 @@ Check these first; each was rediscovered in many batches:
   block-local (12 or 16 bytes) at that point stands for a temporary the compiler dropped: say so beside it.
 - **Read the colour's bytes as the original does:** `c.blue = tint; c.green = (tint & 0xff00) >> 8; c.red = tint >> 16;`
   gives `lbu`, `lbu` and `lw`/`srl`; other spellings give other loads.
+- **A stack vector whose x is read through a pointer (`lwc1 f,0(sN)`, not `16(sp)`) went into an inline helper that
+  starts before a branch** (ammo_detonate, 86 words to MATCH from there; weapon_projectile_first_update): the helper's
+  parameter is set before its own `if (a->attach)`, so the read after the branch goes through it. Put the attach test
+  and the maths in one helper (`point_behind(&to, &from, actor, k)`) in place of a pointer variable.
+- **`x = c < 127 ? c * 2 : 255` with `* 2`, not `<< 1`**: the byte is then read again in the arm, as the original does.
 - **Compare by the aligned count, not the in-place count, while the length is off** (`research/lead/variants/al.py`):
   one missing instruction makes hundreds of words "differ".
 - **Store a pointer, or read a word, when a load passes a store of the same type in the original** (ammo_message,
