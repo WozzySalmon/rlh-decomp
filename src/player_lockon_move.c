@@ -4,6 +4,7 @@
  * The player's movement while locked on a target: faces the target, turns the lock view's direction, starts a dodge
  * roll from the stick, or steps 0.1 along the camera-relative right stick and picks the strafe state. */
 #define BUILT_AS_CXX
+#define OWN_ZERO PLAYER_AIM_OFF   /* rlh.h: player_aim_flag_774 is an enum */
 #include "player.h"
 #include "input.h"
 #include "camera_actor.h"
@@ -15,7 +16,7 @@
 #include "maths.h"
 
 /* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
-OWN(0x40f774, int player_aim_flag_774);
+OWN(0x40f774, PlayerAimSwitch player_aim_flag_774);
 OWN(0x40f778, int pad_analog_mode);
 
 /* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
@@ -130,7 +131,7 @@ int player_lockon_move(Player *p, int flags)
     LockonData *data = (LockonData *)ACTOR_DATA(&p->actor);
     int dodge;
 
-    player_aim_flag_730 = 1;
+    player_aim_flag_730 = PLAYER_AIM_ON;
     if (lockon_move_vector[0] == 0.0f && lockon_move_vector[1] == 0.0f && lockon_move_vector[2] == 0.0f)
         flat_camera_heading((RwV3d *)lockon_move_vector);
     camera_lockon_frozen = 0;
@@ -208,12 +209,12 @@ int player_lockon_move(Player *p, int flags)
                     dodge = 10;
                     player_dodge_timer = 10;
                 }
-                player_aim_flag_774 = 0;
+                player_aim_flag_774 = PLAYER_AIM_OFF;
             } else {
                 if (PAD_PORT0_WIDE->buttons.word & 4)
-                    player_aim_flag_774 = 1;
+                    player_aim_flag_774 = PLAYER_AIM_ON;
                 else
-                    player_aim_flag_774 = 0;
+                    player_aim_flag_774 = PLAYER_AIM_OFF;
             }
         }
         if (dodge <= 0 && (PAD_PORT0_WIDE->right_stick[0] != 0.0f || PAD_PORT0_WIDE->right_stick[1] != 0.0f)) {

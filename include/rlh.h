@@ -40,7 +40,10 @@
 #ifdef MATCH_BUILD
 #define AT(address)
 #if defined(BUILT_AS_CXX) && !defined(RLH_AS_C)
-#define OWN(address, declaration) declaration = {0}   /* C++ takes no static after a header's extern */
+#ifndef OWN_ZERO
+#define OWN_ZERO 0   /* a C++ file whose own global is an enum defines this as the enum's 0 first: C++ won't take a plain 0 */
+#endif
+#define OWN(address, declaration) declaration = {OWN_ZERO}   /* C++ takes no static after a header's extern */
 #else
 #define OWN(address, declaration) static declaration = {0}
 #endif

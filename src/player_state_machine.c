@@ -430,7 +430,7 @@ void player_state_machine(Player *p)
         }
         break;
     case PLAYER_DEAD:
-        player_aim_flag_730 = 0;
+        player_aim_flag_730 = PLAYER_AIM_OFF;
         break;
     case PLAYER_PATH_RUN:
         if (path_follow_step(actor, 0))

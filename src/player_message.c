@@ -228,7 +228,7 @@ int player_message(Player *p, Actor *sender, int message, void *argument, void *
             p->state = PLAYER_IDLE;
             p->actor.anim->state = UPPER_HOLD;
             p->actor.speed = 0.0f;
-            player_aim_flag_730 = 0;
+            player_aim_flag_730 = PLAYER_AIM_OFF;
         }
         break;
     case 0x1a:

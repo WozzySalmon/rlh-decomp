@@ -36,7 +36,7 @@ void level_load(void)
     screen_fade(0.0f);
     boss_health_bar_set(0);
     boss_health_bar_set_max(0);
-    player_aim_flag_730 = 0;
+    player_aim_flag_730 = PLAYER_AIM_OFF;
     player_switch_lock = 0;
     camera_free_look_state = 0;
     trigger_zone_actor = 0;

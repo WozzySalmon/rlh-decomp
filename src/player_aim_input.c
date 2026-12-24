@@ -1,10 +1,5 @@
-/* player_aim_input 0x13e2a8: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 234 words, original 234; a
- * zero store through s1 (+80) is scheduled after the next call's argument copy where the original has it before;
- * 2026-11-20: was a forced match, its two register pins and two empty asms dropped by the owner's rule of
- * 2026-11-19; 2026-11-21: the idle branch's stores written plainly, the same 2 words). The forced match's
- * notes: r1003's two-word gap: pin the turn call's first argument to $4 before the state store, anchor the state
- * constant below the dodge-timer store with an empty asm reading it, and hold the state store behind that argument
- * with a second empty asm.
+/* player_aim_input 0x13e2a8: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the two aim flags
+ * are a type of their own, player.h).
  * The player's aiming state each update: keeps or drops the lock target, moves toward
  * it or turns freely, and on the fire buttons asks the weapon what it can do and starts the fire mode of the
  * upper-body machine. */
@@ -14,7 +9,7 @@
 
 OWN(0x40f71c, int player_fire_held);
 OWN(0x40f720, int player_fire_held2);
-OWN(0x40f730, int player_aim_flag_730);
+OWN(0x40f730, PlayerAimSwitch player_aim_flag_730);
 OWN(0x40f744, int player_alt_fire);
 OWN(0x40f7b8, int player_fine_move_enabled);
 OWN(0x40f7bc, float lock_grace);
@@ -94,18 +89,18 @@ void player_aim_input(Player *p, int flags)
             p->actor.speed = 0;
             player_dodge_timer = 0;
             speed = p->actor.speed;
-            player_aim_flag_730 = 0;
+            player_aim_flag_730 = PLAYER_AIM_OFF;
             lockon_move_vector[2] = speed;
             lockon_move_vector[1] = speed;
             lockon_move_vector[0] = speed;
-            player_aim_flag_774 = 0;
+            player_aim_flag_774 = PLAYER_AIM_OFF;
         }
     } else {
-        player_dodge_timer = 0;
         p->actor.speed = 0;
+        player_dodge_timer = 0;
         p->state = PLAYER_IDLE;
-        player_aim_flag_730 = 0;
-        player_aim_flag_774 = 0;
+        player_aim_flag_730 = PLAYER_AIM_OFF;
+        player_aim_flag_774 = PLAYER_AIM_OFF;
         if (actor_turn(p, flags)) {
             p->state = 0x2a;
         } else if (player_fine_move_enabled) {

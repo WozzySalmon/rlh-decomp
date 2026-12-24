@@ -223,8 +223,11 @@ extern float scope_forward[3] AT(0x2b8990);     /* x and z used as the player's 
 extern int player_scope_pending_end AT(0x40f73c);   /* player_scope_camera_end restores the camera when set (open) */
 extern int player_scope_view_flag AT(0x40f740); /* cleared by the scope end and by player_aim_input (open) */
 extern int guided_projectile AT(0x40f784);      /* the guided projectile (an Actor *) the scope view follows; nonzero makes a scoped weapon enter the scope view, passed as the first int to player_scope_camera (inferred; was named player_scope_zoom) */
-extern int player_aim_flag_730 AT(0x40f730);    /* cleared by player_aim_input (open) */
-extern int player_aim_flag_774 AT(0x40f774);    /* cleared by player_aim_input (open) */
+/* A type of its own, not an int (verified: player_aim_input's stores to the two are ordered apart from the int stores
+ * beside them; the names are ours). */
+typedef enum PlayerAimSwitch { PLAYER_AIM_OFF, PLAYER_AIM_ON } PlayerAimSwitch;
+extern PlayerAimSwitch player_aim_flag_730 AT(0x40f730);    /* cleared by player_aim_input (open) */
+extern PlayerAimSwitch player_aim_flag_774 AT(0x40f774);    /* cleared by player_aim_input (open) */
 extern int player_fire_held AT(0x40f71c);       /* set while a fire button is down, cleared otherwise (open) */
 extern int player_fire_held2 AT(0x40f720);      /* cleared with it when no fire button is down (open) */
 #include "fine_move.h"
