@@ -1,10 +1,7 @@
-/* particle_pipeline_submit 0x152f58: UNCHECKED (match_check.py: NO MATCH, 15 words differ, ours 76 words, original
- * 76; the matrix's one and zero constants, the flag bits' ori and the flags load are scheduled ahead of the
- * stores, and the global's and the vertex list's stores sit later than the original's).
- * It was a forced match before 2026-11-20:
- * a pin, four empty asms, two volatile locals and two volatile casts held that order.
- * Draws `count` particle entries through the particle pipeline (stash filled,
- * true-TL clipper off while it runs); makes the identity matrix it draws with on first use. */
+/* particle_pipeline_submit 0x152f58: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the
+ * identity matrix is RenderWare's macro and the vertex pointer is stored with its own type).
+ * Draws `count` particle entries through the particle pipeline (stash filled, true-TL clipper off while it runs);
+ * makes the identity matrix it draws with on first use. */
 #include "effect.h"
 
 OWN(0x40f970, void *particle_pipeline);
@@ -15,52 +12,32 @@ void particle_pipeline_submit(DepthEntry *list, int count)
 {
     PipelineStash *stash;
     int clipper;
-    RwMatrix *matrix;
-    void *pipeline;
-    int count_low;
-    PipelineStash *vs;
 
     if (particle_matrix == 0) {
-        RwMatrix *m = RwMatrixCreate();
-        RwMatrix *vm = m;
-        int flags;
-        float zero, one;
-
-        particle_matrix = m;
-        one = 1.0f;
-        zero = 0.0f;
-        flags = vm->flags | 0x20003;
-        vm->flags = flags;
-        vm->at.z = one;
-        vm->up.y = one;
-        vm->right.x = one;
-        vm->up.x = zero;
-        vm->right.z = zero;
-        vm->right.y = zero;
-        vm->at.y = zero;
-        vm->at.x = zero;
-        vm->up.z = zero;
-        vm->pos.z = zero;
-        vm->pos.y = zero;
-        vm->pos.x = zero;
+        RwMatrix *matrix = particle_matrix = RwMatrixCreate();
+        /* RenderWare's RwMatrixSetIdentity macro (inferred). */
+        do {
+            matrix->right.x = matrix->up.y = matrix->at.z = 1.0f;
+            matrix->right.y = matrix->right.z = matrix->up.x = 0.0f;
+            matrix->up.z = matrix->at.x = matrix->at.y = 0.0f;
+            matrix->pos.x = matrix->pos.y = matrix->pos.z = 0.0f;
+            matrix->flags = matrix->flags | 0x20003;
+        } while (0);
     }
     if (list == 0 || count <= 0 || particle_pipeline == 0)
         return;
     stash = rw_im3d_get_stash();
-    vs = stash;
-    matrix = particle_matrix;
-    pipeline = particle_pipeline;
-    count_low = count & 0xffff;
-    vs->vertices = list;
-    vs->count = count;
-    vs->unknown_0c = 0;
-    vs->unknown_34 = 0;
+    *(DepthEntry **)&stash->vertices = list;   /* stored as a typed pointer, not a void * (verified: the order of the
+                                                    * loads around it depends on it) */
+    stash->count = count;
+    stash->unknown_0c = 0;
+    stash->unknown_34 = 0;
     particle_submitted = list;
-    vs->stride = 8;
-    vs->matrix = matrix;
-    vs->pipeline = pipeline;
-    vs->primitive = 3;
-    stash->count_38 = count_low;
+    stash->stride = 8;
+    stash->matrix = particle_matrix;
+    stash->pipeline = particle_pipeline;
+    stash->primitive = 3;
+    stash->count_38 = count & 0xffff;
     clipper = true_tl_clipper;
     rwsky_select_true_tl_clipper(0);
     RxPipelineExecute(particle_pipeline, &stash->unknown_0c, 1);
