@@ -1,12 +1,10 @@
 /* game_init 0x1adf98: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since
  * anim_register_compressed_key_scheme is declared as returning nothing).
- * The forced match's notes: the card object's make-on- first-use is written out with its vtable pointer pinned to $3
- * (as screen62_input does) and the capture array's 128 is pinned to $2 (a compiler nudge). The start-up routine the
- * entry point calls (verified from the words): runs the global constructors, boots RenderWare, reboots the IOP from
- * IOPRP241.IMG and loads the IOP drivers, initialises pads, effects, strings, the render subsystems and the tweaker
- * script, sets the sound system up (the SoundSetup values are verified; their meanings are in sound.h), makes the
- * card object, loads the level, registers the cheats, then runs game_main_tick until it returns 0 and shuts the pads
- * and sound down. */
+ * The start-up routine the entry point calls (verified from the words): runs the global constructors, boots
+ * RenderWare, reboots the IOP from IOPRP241.IMG and loads the IOP drivers, initialises pads, effects, strings, the
+ * render subsystems and the tweaker script, sets the sound system up (the SoundSetup values are verified; their
+ * meanings are in sound.h), makes the card object, loads the level, registers the cheats, then runs game_main_tick
+ * until it returns 0 and shuts the pads and sound down. */
 #include "game_init.h"
 #include "card.h"
 #include "cheat.h"
@@ -36,10 +34,7 @@
 #include "save.h"
 #include "input.h"
 
-/* card_get's body written out so the vtable pointer can be pinned to $3 (nudge: the original loads the
- * vtable into v1 and the init entry into v0, the header's inline gives v0 and v1; the pin writes no
- * instruction; the same as screen62_input and card_startup_check). The pin is set and used with no call
- * between. */
+/* card_get's body written out: the header's inline loads the vtable and the init entry the other way round. */
 static __inline__ CardObject *card_get_or_create(void)
 {
     if (!card_object) {
