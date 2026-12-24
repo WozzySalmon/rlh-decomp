@@ -1,8 +1,5 @@
-/* sound_actor_active 0x12af58: UNCHECKED (match_check.py: NO MATCH, 1 word differs, ours 301 words, original 301;
- * one branch is a branch-likely where the original's is not; 2026-11-21: both VU0 distances written out where
- * they are used, 218 -> 3; region_contains_point's point before its height, 3 -> 1).
- * Plain C keeps the controlled actor in a2 across the actor_target_position call: one local is re-read from
- * controlled_actor after the call, as the original's fresh load does.
+/* sound_actor_active 0x12af58: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the region's
+ * answer starts at 0 and is set only when the actor has a region).
  * Whether a sound actor should be playing now:
  * its triggers are set and the controlled actor and/or the camera are in
  * its range and region, with the last tests kept for hysteresis. */
@@ -73,11 +70,9 @@ int sound_actor_active(Actor *actor)
             h2 = h + h;
             if (1.7f < h2)
                 h2 = h;
-            if (has_region) {
+            in_region = 0;
+            if (has_region)
                 in_region = region_contains_point(actor_point(ca), h2, s->region) != 0;
-            } else {
-                in_region = 0;
-            }
             in_range = (has_range && dist <= s->play_arg_b) ? 1 : 0;
             near_actor = (!have_triggers || triggers_ok) && ((!has_region || in_region) && (!has_range || in_range)) ? 1 : 0;
         }
