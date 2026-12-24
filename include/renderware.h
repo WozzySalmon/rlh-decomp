@@ -58,8 +58,6 @@ extern unsigned long long draw_frame_word AT(0x410f00);   /* a 64-bit GS value f
 extern unsigned long long draw_zbuf_word AT(0x410ef8);    /* the same, uploaded as packet word 0x4f (verified use; role open) */
 extern unsigned long long draw_offset_word AT(0x410f10);  /* the same, uploaded as packet word 0x19 (verified use; role open) */
 extern int draw_colour_flag AT(0x410f54);              /* bit 0 picks one of two words the draw uploads as packet word 0x41; capture_copy_framebuffer tests it too (verified use; role open) */
-extern unsigned long long draw_colour_word_a AT(0x3e1860);   /* the word uploaded at 0x41 when bit 0 of draw_colour_flag is clear (open) */
-extern unsigned long long draw_colour_word_b AT(0x3e19d0);   /* the word uploaded at 0x41 when it is set (open) */
 void *fx_skinned_render_node_create(void);       /* 0x1813e0 */
 void *fx_skinned_instance_node_create(void *inner);   /* 0x181310: the pipeline around the node (verified) */
 void *fx_skinned_pipeline_build(void);           /* 0x181578: the skinned effects pipeline, 0 on failure (inferred from fx_pipelines_create) */
@@ -376,7 +374,7 @@ void capture_copy_framebuffer(void *raster, void *frame_raster);   /* 0x18aa30: 
 
 /* The draw pass's two GS state sets, at 0x3e17d0 (verified: capture_copy_framebuffer reads every field named here;
  * it picks the pair by draw_colour_flag's bit 0, and the flag picks a's 64-bit word with b's offsets, and b's word
- * with a's offsets). What writes them is open; draw_colour_word_a/b are the same block's +0x90 and +0x200. */
+ * with a's offsets). What writes them is open. */
 typedef struct DrawGsState {
     char unknown_00[0x60];
     unsigned long long tex_state_a;   /* +0x60 (0x3e1830): bits 0-8, 16-21 and 24-29 go into TEX0's TBP0, TBW and PSM, that order (verified use; the rest is open) */
@@ -384,12 +382,16 @@ typedef struct DrawGsState {
     unsigned short offset_x_a;        /* +0x80 (0x3e1850): XYOFFSET's x and the sprite's first x (verified use) */
     char unknown_82[0x02];
     unsigned short offset_y_a;        /* +0x84 (0x3e1854): XYOFFSET's y and the sprite's first y (verified use) */
-    char unknown_86[0x14a];
+    char unknown_86[0x0a];
+    unsigned long long colour_a;      /* +0x90 (0x3e1860) the word fx_static_node_render uploads at 0x41 when bit 0 of draw_colour_flag is clear (verified) */
+    char unknown_98[0x138];
     unsigned long long tex_state_b;   /* +0x1d0 (0x3e19a0): the second set's word, same fields (verified use) */
     char unknown_1d8[0x18];
     unsigned short offset_x_b;        /* +0x1f0 (0x3e19c0) (verified use) */
     char unknown_1f2[0x02];
     unsigned short offset_y_b;        /* +0x1f4 (0x3e19c4) (verified use) */
+    char unknown_1f6[0x0a];
+    unsigned long long colour_b;      /* +0x200 (0x3e19d0) the same, when the bit is set (verified) */
 } DrawGsState;
 extern DrawGsState draw_gs_state AT(0x3e17d0);
 

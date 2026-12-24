@@ -69,6 +69,18 @@ typedef union PacketQuad {
     u64 d[2];                     /* d[0] the low half, d[1] the high */
 } PacketQuad;
 
+/* The same quad with its stores kept in order, as the original's are where a quad's zeros and floats are written. */
+#define VOLATILE_QUAD(quad) ((volatile PacketQuad *)&(quad))
+
+/* The GS's PRIM register and the tag before register data, field by field: Sony's SCE_GS_SET_PRIM and
+ * SCE_GIF_SET_TAG, which are public (inferred: the original combines the constants in just their order). */
+#define GS_PRIM(prim, iip, tme, fge, abe, aa1, fst, ctxt, fix) \
+    ((u64)(prim) | ((u64)(iip) << 3) | ((u64)(tme) << 4) | ((u64)(fge) << 5) | ((u64)(abe) << 6) | \
+     ((u64)(aa1) << 7) | ((u64)(fst) << 8) | ((u64)(ctxt) << 9) | ((u64)(fix) << 10))
+#define GIF_TAG(nloop, eop, pre, prim, flg, nreg) \
+    ((u64)(nloop) | ((u64)(eop) << 15) | ((u64)(pre) << 46) | ((u64)(prim) << 47) | ((u64)(flg) << 58) | \
+     ((u64)(nreg) << 60))
+
 /* A mesh's own packet and its counts, which an instance's word at +0x30 leads to (offsets verified from the words;
  * roles inferred). */
 typedef struct PacketBuffer {
