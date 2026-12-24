@@ -463,6 +463,17 @@ Check these first; each was rediscovered in many batches:
   sound_update): flags pinned to `$4` were passed to `soft_voice_release` in place of the voice on two paths.
   After any pin to an argument register, read every call's argument setup in the `.s` and check that each
   argument register holds the value the C passes.
+- **One name for one value** (player_message, 2026-12-24): with `Actor *actor = &p->actor;` beside `p`, GCC sees two base registers and won't
+  share a load between them. Where the original reads everything off one register, use one name throughout.
+- **A pointer to a local keeps its address in a saved register across calls** (body_pair_push_vector): `XzPoint *centre_a = &pos_a;` gives the
+  original's `addiu s1,sp,208` held over two calls; the plain `&pos_a` is worked out again at each call. A pointer set once and used once, in an
+  earlier block than its use, gives no register but changes the order of the arguments (its move counts as the last use).
+- **One answer variable returned at the end** (body_pair_push_vector, npc_message): `hit = helper(...); ... return hit;` shares the last
+  `return 0` between inline helpers; a `return helper(...)` in each branch leaves a second copy of it.
+- **Declare a vector where it is worked out**: a variable gets its stack slot at its declaration, so declarations between statements (built as
+  C++) follow the original's slots. An inline helper's own locals are freed when its statement ends, a block's when the block ends.
+- **A variable that lives over a call may be set after the call in C** and still be scheduled before it (player_state_machine).
+- **`(x > 50 && x < 80)` in its own parentheses inside a longer test** folds into one unsigned range test.
 
 ## The differences from pass 2's brief
 
