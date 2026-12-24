@@ -35,13 +35,6 @@ static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
     dst->z = src->z;
 }
 
-static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
 static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
 {
     float x = a->x - b->x;
@@ -103,17 +96,6 @@ static __inline__ float point_distance(RwV3d *p, RwV3d *q)
     copy_vec3(&a, p);
     copy_vec3(&b, q);
     return vec3_distance_inline(&a, &b);
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    float x = v->x * k;
-    float y = v->y * k;
-    float z = v->z * k;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
 }
 
 typedef void (*ContactCb)(Actor *, Actor *);
