@@ -65,7 +65,7 @@ typedef struct Actor {
     void (*pre_update)(struct Actor *);   /* +0xb8 hook run before update when flags & 0x800000 (actor_tick; verified) */
     void (*update)(struct Actor *);      /* +0xbc the kind's update function; 0 none (actor_tick; verified) */
     int (*message)(struct Actor *, struct Actor *, int, int, void *);   /* +0xc0 the kind's message handler; 0 none (actor_send_message; verified) */
-    int field_c4;                /* +0xc4 copied from the kind record's +0x24 by actor_init (verified; role open) */
+    void *on_contact;            /* +0xc4 the contact callback (a function), copied from the kind record's +0x24 by actor_init (verified; boss58_enter_retreat installs one) */
     void (*free_hook)(struct Actor *);   /* +0xc8 a kind's hook, run by actor_free first; copied from the kind record's +0x28 (verified) */
     void (*destroy)(struct Actor *);     /* +0xcc a kind's teardown hook: npc_init stores npc_delete_with_weapon here for some types (verified store; use inferred) */
     AnimState *anim;             /* +0xd0 animation record (verified) */
@@ -106,7 +106,7 @@ typedef struct ActorKindRecord {
     void (*init)(struct Actor *actor);   /* +0x18 run by actor_init (verified) */
     void (*update)(struct Actor *);   /* +0x1c copied to Actor.update (verified: actor_init) */
     int (*message)(struct Actor *, struct Actor *, int, int, void *);   /* +0x20 becomes Actor.message; actor_create_body calls it with message 0x74 (verified) */
-    int field_24;                /* +0x24 copied to Actor.field_c4 (verified; role open) */
+    void *on_contact;            /* +0x24 copied to Actor.on_contact (verified) */
     void (*free_hook)(struct Actor *);   /* +0x28 copied to Actor.free_hook (verified) */
     void (*destroy)(struct Actor *);     /* +0x2c copied to Actor.destroy (verified) */
     int (*serialize)(struct Actor *actor, int mode, char *buffer);   /* +0x30 saves / loads the kind's own data; returns bytes used, 0 none (verified: actor_serialize) */

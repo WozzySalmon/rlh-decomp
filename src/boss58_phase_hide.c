@@ -96,14 +96,14 @@ int boss58_phase_hide(Creature *creature)
                 creature->state = CREATURE_STATE_IDLE;
                 creature->flags2 &= ~4;
                 creature->flags &= 0x7fffffff;
-                ((Actor *)creature)->field_c4 = 0;
+                ((Actor *)creature)->on_contact = 0;
             } else {
                 actor_start_clip((Actor *)creature, 11, 17);
                 boss58_point_x = rand_float_range(1.0f, 2.0f);
                 *(int *)(data + 0xf0) = 5;
                 creature->flags2 &= ~4;
                 creature->flags &= 0x7fffffff;
-                ((Actor *)creature)->field_c4 = 0;
+                ((Actor *)creature)->on_contact = 0;
             }
         } else if (creature->state != CREATURE_STATE_MELEE) {
             boss58_enter_retreat(creature);
