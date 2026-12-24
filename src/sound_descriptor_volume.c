@@ -1,8 +1,11 @@
-/* sound_descriptor_volume 0x15fca0: makes a sound voice from a descriptor (the one sound_play starts): reuses a
- * playing voice of the same key and sound if flag 8 says so, else takes a soft voice; fills in its sound, flags
- * (positional, range, falloff kind, stereo, doppler...), random delay, pitch, volume and pans from the descriptor
- * and its sample; returns the handle (serial << 16 | index), -1 with no voice, -2 for no sound or sample, -4 if
- * sound is off. */
+/* sound_descriptor_volume 0x15fca0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the
+ * voice's flags are bit-fields of 64-bit words, one short holds the pitch's random amount and then the volume's, and
+ * only the missing descriptor's release stands at the end).
+ * Takes a soft voice for a sound descriptor and fills it in: the sound, its flags,
+ * a random delay, the pitch, the volume and the pan, each with its random amount, and what the sample says of itself
+ * (verified). A descriptor that wants it takes over a playing voice of the same key and sound instead. Returns the
+ * handle (the serial in the high half, the voice's index in the low), -4 when sound is off, -1 when no voice is
+ * free, -2 for no descriptor, no sound or no sample. */
 #include "sound.h"
 #include "system.h"
 
@@ -10,9 +13,13 @@
 OWN(0x40fb18, unsigned short sound_voice_serial);
 OWN(0x40fb28, SoundVoice *sound_voices);
 
-static unsigned int with_bit(unsigned int word, unsigned int bit, unsigned int value)
+#define ABS(v) ((v) < 0 ? -(v) : (v))
+#define CLAMP01(v) ((v) < 0.0f ? 0.0f : (v) > 1.0f ? 1.0f : (v))
+
+/* a pan of -64..64 as -0.5..0.5 */
+static __inline__ float pan_value(signed char pan)
 {
-    return (word & ~(1u << bit)) | ((value & 1) << bit);
+    return pan < -64 ? -0.5f : pan > 64 ? 0.5f : (float)pan * 0.0078125f;
 }
 
 int sound_descriptor_volume(void *descriptor, int user)
@@ -20,154 +27,113 @@ int sound_descriptor_volume(void *descriptor, int user)
     SoundDescriptor *d = descriptor;
     SoundVoice *v = 0;
     SfxSample *sample;
-    unsigned int pitch;
-    int vol_var, pitch_rand, pan_rand;
-    unsigned int b84, b88;
+    short random;       /* the pitch's random amount, then the volume's in tenths of a step */
+    unsigned short rate;
 
     if (!(sound_system.flags & 1))
         return -4;
-    if (d == 0) {
+    if (d) {
+        if (d->flags & 8) {
+            SoundVoice *playing;
+
+            for (playing = sound_voice_list; playing; playing = playing->next) {
+                if (playing->key == d->key && VOICE_FLAGS(playing)->sound == (unsigned short)d->sound
+                    && playing->state == 4) {
+                    v = playing;
+                    VOICE_FLAGS(v)->reused = 1;
+                    break;
+                }
+            }
+        }
+        if (!v) {
+            v = soft_voice_alloc();
+            if (!v)
+                return -1;
+        }
+        if ((VOICE_FLAGS(v)->sound = d->sound) == 0) {
+            soft_voice_release(v);
+            return -2;
+        }
+        VOICE_FLAGS(v)->word_08 = d->word_08;
+        VOICE_FLAGS(v)->word_0a = d->word_0a;
+        VOICE_FLAGS(v)->group = d->group;
+        VOICE_FLAGS(v)->positional = DESCRIPTOR_FLAGS(d)->positional;
+        VOICE_FLAGS(v)->directional = DESCRIPTOR_FLAGS(d)->positional;
+        VOICE_FLAGS(v)->starts_out_of_range = *(unsigned short *)&d->flags;     /* its bit 0 */
+        VOICE_FLAGS(v)->bit_58 = DESCRIPTOR_FLAGS(d)->bit_2;
+        VOICE_FLAGS(v)->falloff = DESCRIPTOR_FLAGS(d)->falloff;
+        VOICE_FLAGS(v)->own_range = DESCRIPTOR_FLAGS(d)->own_range;
+        VOICE_FLAGS(v)->waits_out_of_range = DESCRIPTOR_FLAGS(d)->waits_out_of_range;
+        VOICE_FLAGS(v)->panned = DESCRIPTOR_FLAGS(d)->panned;
+        VOICE_FLAGS(v)->doppler = DESCRIPTOR_FLAGS(d)->doppler;
+        VOICE_FLAGS(v)->effects = DESCRIPTOR_FLAGS(d)->effects;
+        VOICE_FLAGS(v)->waits_for_voice = DESCRIPTOR_FLAGS(d)->waits_for_voice;
+        VOICE_FLAGS(v)->occludes = DESCRIPTOR_FLAGS(d)->occludes;
+        v->key = d->key;
+        VOICE_FLAGS(v)->range = d->range;
+        if (d->delay_random)
+            VOICE_FLAGS(v)->delay = rand() % d->delay_random;
+        else
+            VOICE_FLAGS(v)->delay = 0;
+
+        random = 0;
+        if (d->pitch_random)
+            random = rand() % (d->pitch_random * 2) - d->pitch_random;
+        {
+            int index = random + 360;
+
+            rate = sound_pitch_table[d->pitch_index + index];
+        }
+        sample = sfx_sample_by_id(d->sound);
+        if (!sample) {
+            soft_voice_release(v);
+            return -2;
+        }
+        v->pitch_base = v->pitch = sample->pitch_rate * rate / 48000;
+
+        if (DESCRIPTOR_FLAGS(d)->volume_random) {
+            unsigned short most = ABS(DESCRIPTOR_FLAGS(d)->volume_random);
+
+            random = rand() % (most * 10) - most * 10;
+            v->volume = CLAMP01(sound_gain(d->volume + random / 10, random % 10));
+        } else {
+            v->volume = sound_gain(d->volume, 0);
+        }
+
+        if (d->flags & 0x80) {
+            signed char by = 0;
+            signed char pan;
+            signed char spread;
+
+            if (d->pan_random)
+                by = rand() % (d->pan_random * 2) - d->pan_random;
+            pan = by + d->pan;
+            v->pan = pan_value(pan);
+            spread = -(float)d->pan_spread + (float)by;
+            v->pan_spread = pan_value(spread);
+        }
+        VOICE_FLAGS(v)->streamed = sample->position >> 24;
+        VOICE_FLAGS(v)->stereo = sample->position >> 25;
+        if (VOICE_FLAG(v, bits_88, 1))
+            VOICE_FLAGS(v)->directional = 0;
+    } else {
         soft_voice_release(0);
         return -2;
     }
 
-    if (d->flags & 8) {
-        SoundVoice *c;
-
-        for (c = sound_voice_list; c != 0; c = c->next) {
-            if (c->key != d->key)
-                continue;
-            if ((short)c->bits_84 != (int)(unsigned short)d->sound)
-                continue;
-            if (c->state != 4)
-                continue;
-            v = c;
-            break;
-        }
-        if (v != 0)
-            v->bits_88 |= 4;
-    }
-    if (v == 0) {
-        v = soft_voice_alloc();
-        if (v == 0)
-            return -1;
-    }
-    *(unsigned short *)&v->bits_84 = d->sound;
-    if (d->sound == 0) {
-        soft_voice_release(v);
-        return -2;
-    }
-    *(unsigned short *)&v->bits_80 = d->word_08;
-    *((unsigned short *)&v->bits_80 + 1) = d->word_0a;
-    *((unsigned char *)&v->bits_84 + 2) = (unsigned char)d->group;
-
-    b84 = v->bits_84;
-    b88 = v->bits_88 & ~0x100u;
-    b84 = with_bit(b84, 25, d->flags >> 1);
-    b88 |= ((d->flags >> 1) & 1) << 8;
-    b84 = with_bit(b84, 24, d->flags);
-    b84 = with_bit(b84, 26, d->flags >> 2);
-    b84 = (b84 & ~(3u << 28)) | (((d->flags >> 11) & 3) << 28);
-    b84 = with_bit(b84, 30, d->flags >> 5);
-    b84 = with_bit(b84, 31, d->flags >> 6);
-    b88 = with_bit(b88, 0, (d->flags & 0xff) >> 7);
-    b88 = with_bit(b88, 4, d->flags >> 9);
-    b88 = with_bit(b88, 5, d->flags >> 13);
-    b88 = with_bit(b88, 6, d->flags >> 14);
-    b88 = with_bit(b88, 7, d->flags >> 15);
-    v->bits_84 = b84;
-    v->bits_88 = b88;
-
-    v->key = d->key;
-    *((unsigned char *)&v->bits_88 + 3) = d->range;
-    if (d->delay_random != 0)
-        *((unsigned char *)&v->bits_88 + 2) = (unsigned char)(rand() % d->delay_random);
-    else
-        *((unsigned char *)&v->bits_88 + 2) = 0;
-
-    pitch_rand = 0;
-    if (d->pitch_random != 0)
-        pitch_rand = (short)((rand() % (d->pitch_random * 2)) - (unsigned short)d->pitch_random);
-    pitch = sound_pitch_table[d->pitch_index + 360 + pitch_rand];
-    sample = sfx_sample_by_id(d->sound);
-    if (sample == 0) {
-        soft_voice_release(v);
-        return -2;
-    }
-    v->pitch = v->pitch_base = (int)sample->pitch_rate * (int)pitch / 48000;
-
-    vol_var = (signed char)(d->flags >> 16);
-    if (vol_var == 0) {
-        v->volume = sound_gain(d->volume, 0);
-    } else {
-        int rem, steps, tenths;
-        float g;
-
-        if (vol_var < 0)
-            vol_var = -vol_var;
-        vol_var = (unsigned short)vol_var;
-        rem = (rand() % (vol_var * 10)) - vol_var * 10;
-        rem = (short)rem;
-        steps = rem / 10;
-        tenths = rem % 10;
-        g = sound_gain(d->volume + steps, tenths);
-        if (g < 0.0f) {
-            g = 0.0f;
-        } else {
-            g = sound_gain(d->volume + steps, tenths);
-            if (1.0f < g) {
-                g = 1.0f;
-            } else {
-                g = sound_gain(d->volume + steps, tenths);
-            }
-        }
-        v->volume = g;
-    }
-
-    if (d->flags & 0x80) {
-        int pan, spread;
-
-        pan_rand = 0;
-        if (d->pan_random != 0)
-            pan_rand = (signed char)((rand() % (d->pan_random * 2)) - (unsigned char)d->pan_random);
-        pan = (signed char)(pan_rand + d->pan);
-        if (pan < -64)
-            v->pan = -0.5f;
-        else if (pan > 64)
-            v->pan = 0.5f;
-        else
-            v->pan = (float)pan * 0.0078125f;
-        spread = (signed char)(int)((float)pan_rand + -(float)d->pan_spread);
-        if (spread < -64)
-            v->pan_spread = -0.5f;
-        else if (spread > 64)
-            v->pan_spread = 0.5f;
-        else
-            v->pan_spread = (float)spread * 0.0078125f;
-    }
-
-    b84 = with_bit(v->bits_84, 27, sample->position >> 24);
-    b88 = (v->bits_88 & ~2u) | (((sample->position >> 25) & 1) << 1);
-    if ((b88 >> 1) & 1)
-        b88 &= ~0x100u;
-    v->bits_84 = b84;
-    v->bits_88 = b88;
-
-    if (user != 0 && ((sound_system.flags >> 4) & 1))
+    if (user && ((sound_system.flags >> 4) & 1))
         v->user = user;
     v->state = 1;
     v->flags |= 1;
-    if ((v->bits_88 >> 7) & 1)
+    if (VOICE_FLAG(v, bits_88, 7))
         v->flags |= 0x400;
-    if ((v->bits_88 >> 4) & 1)
+    if (VOICE_FLAG(v, bits_88, 4))
         v->flags |= 0x800;
-    if ((v->bits_84 >> 27) & 1)
+    if (VOICE_FLAG(v, bits_80, 59))
         v->flags |= 6;
-    if (!((v->bits_88 >> 2) & 1)) {
-        unsigned short n = sound_voice_serial;
-
-        sound_voice_serial = n + 1;
-        v->serial = n & 0x7fff;
+    if (!VOICE_FLAG(v, bits_88, 2)) {
+        v->serial = sound_voice_serial & 0x7fff;
+        sound_voice_serial++;
     }
     return (v->serial << 16) | (v - sound_voices);
 }
