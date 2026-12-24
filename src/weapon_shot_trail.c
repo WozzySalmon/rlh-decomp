@@ -36,26 +36,11 @@ typedef struct ShotData {
     int beam;                    /* +0xe8 (+0x250) */
 } ShotData;
 
-/* A colour from its four numbers. */
-static __inline__ void set_colour(RwRGBA *c, unsigned char red, unsigned char green, unsigned char blue, unsigned char alpha)
-{
-    c->red = red;
-    c->green = green;
-    c->blue = blue;
-    c->alpha = alpha;
-}
-
 static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
 {
     v->x = x;
     v->y = y;
     v->z = z;
-}
-
-/* A vector's length on the FPU. */
-static __inline__ float length_of(RwV3d *v)
-{
-    return sqrtf(v->x * v->x + v->y * v->y + v->z * v->z);
 }
 
 /* o = a - (x, y, z). */
@@ -68,36 +53,6 @@ static __inline__ void sub_xyz(RwV3d *o, RwV3d *a, float bx, float by, float bz)
     o->x = x;
     o->y = y;
     o->z = z;
-}
-
-/* A colour from its four numbers. */
-static __inline__ void set_colour2(RwRGBA *c, int red, int green, int blue, int alpha)
-{
-    c->red = red;
-    c->green = green;
-    c->blue = blue;
-    c->alpha = alpha;
-}
-
-static __inline__ float dot_vec3(RwV3d *a, RwV3d *b)
-{
-    return a->x * b->x + a->y * b->y + a->z * b->z;
-}
-
-static __inline__ float length_of2(RwV3d *v)
-{
-    float r = sqrtf(v->x * v->x + v->y * v->y + v->z * v->z);
-
-    return r;
-}
-
-/* A vector by value: a copy of one. */
-static __inline__ PaddedVec vec_of(RwV3d *v)
-{
-    PaddedVec r;
-
-    copy_vec3(&r.v, v);
-    return r;
 }
 
 static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
