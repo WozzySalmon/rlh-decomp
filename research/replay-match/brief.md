@@ -370,6 +370,32 @@ Check these first; each was rediscovered in many batches:
   weapon_projectile_first_update): `*(void **)&a->field = (void *)2;`. See the note on alias sets below.
 - **A clamp whose test loads the height first** (`lwc1 h` in the branch's delay slot) has the height in a variable set
   before the `if` (fire_update, vermin_explode).
+- **The VU0 helpers' asm names no `"memory"` clobber** (2026-12-23, `maths.h`, `boss.h`): the volatile buffer makes one
+  unneeded, and all 161 matched files that use them still match without it. With one, loads the original keeps across a
+  distance are read again (camera_follow_probe, 420 words to MATCH). Leave it out of a file's own VU0 asm too.
+- **A helper called several times in a row sits in a block of its own each time** (`{ v3_rotate(...); }`): its frame is
+  given back at the block's end, so the calls share one piece of stack (matrix_multiply, frame 416 to 176, MATCH; then
+  actor_joint_world_position and actor_spawn_gib_burst).
+- **`(flags & M) == V` read with a 64-bit load that waits for the store before it is a test of bitfields**
+  (body_collide_walls): GCC merges `!f->moved || f->a || f->b` into one load that may alias anything. A plain
+  `*(long *)` read passes the store.
+- **A vector whose y is read back from the stack after an `if` was copied in both arms** (body_collide_walls): the
+  copy's tail is merged afterwards, and the compiler no longer knows y. With `? :` for the pointer it does.
+- **A constant loaded before calls that come long before its use is a variable set there** (explosion_update: 0.5 and
+  1/120), and a division the compiler could have turned into a multiplication has a variable (`(float)count`) below.
+- **Two results that share a saved register, with the operand in another, are one variable set twice**
+  (explosion_update: the curve position of both sets of curves).
+- **An empty loop of N passes at the top is C++ setting up an array of N parts** (camera_follow_probe, inferred):
+  `for (n = 4; n != -1; n--) ;`.
+- **Try the float parameter in every place of a call when `mov.s $f12` sits among the pointer moves**
+  (`variants/porder.py`; actor_spawn_gibs, send_to_kind_in_radius): the float registers don't show its place.
+- **Fewer locals.** Reading `actor->anim->state` or the data block's field afresh each time matched where a local
+  copy didn't (player_aim_and_fire, npc_remote_input). `variants/mut.py` tries this and other small edits by itself.
+- **`x &= 0xffffffbf` is `lui` / `ori`, `x &= ~0x40` is `addiu -65`** (player_aim_and_fire).
+- **A variable's starting value that is overwritten counts as a statement** in the hash that orders spill slots
+  (body_collide_walls, 4 words to MATCH with `int hit = 0`): use it last, say so in the file. `variants/cuid.py` counts.
+- **Some fields are enums** (weapon_spawn_projectile: hit kind, mode flags): an enum has an alias set of its own, so an
+  int load may pass its store. `variants/tym.py` and `tyg.py` retype one access at a time (lock_marker_set, cct_setup).
 - **An instruction in a call's delay slot runs before the call** (r1700 level_world_load, a behaviour fix): a `movn s3,zero,v0` in the slot of `jal B` tests the result of the call before B, not B's. When the original's words disagree with src/ on which call a test reads, say so in your results; the lead fixes the C (for a function the replays never reach) and the words then match.
 - **A scheduler priority is the insn's own cost plus the largest of its dependents' priorities** (r1709 weapon_muzzle_fx, 2 words to MATCH): a `div.s` (cost 6) outranks a `mul.s` (cost 3) feeding the same chain, so the division can never be pushed later by lowering it; raise the other insn instead. One plain tied copy after a product (`asm("" : "=f"(x) : "0"(x));`) adds a dependent and raises the product by one, without code. Take tied copies off values whose order is already right, or they move too.
 - **To hold a load back until another value exists, give an empty asm the load's memory as a tied output and that value as an extra input** (r1723 actor_move_to_side_of_target, 5 words to MATCH): `asm("" : "=m"(t.x) : "0"(t.x), "f"(px));` before `tx = t.x;` keeps the load after `px` is computed. Use it only on the function's own locals; it emits nothing and leaves the value as it was. Several identity copies can share one asm (`"=f"(a), "=f"(b) : "0"(a), "1"(b)`), which places them differently from separate asms.
