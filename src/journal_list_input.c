@@ -1,12 +1,5 @@
-/* journal_list_input 0x179b38: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 135 words, original 135;
- * the two halfword zero stores are scheduled before the open-entry load and store where the original makes
- * the two halfword stores after them; 2026-11-20: was a forced match, its empty asm dropped by the owner's rule of
- * 2026-11-19). The
- * forced match's notes: the file declares its own gp-relative stick counters (OWN), reads the stick and pressed
- * bits through the pad_ports record (analog[1], pressed), uses journal_view directly instead of a pointer, writes
- * the scroll ease as one min/max expression per direction, and a compiler barrier (nudge) after the entry load
- * keeps the halfword stores in the original's order, with the entry id read into the same temporary as the step
- * compare.
+/* journal_list_input 0x179b38: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since opening an
+ * entry's text is a macro of its own).
  * The entry list's input. The right stick steps the selection one entry at once, then every 5 updates while held,
  * keeping 10 rows in view; the list's pixel offset eases toward its target 20 an update; Cross opens a kind 0
  * entry; pad 0x4000 goes to the goals, 0x4 and 0x8 stay on the list (verified). */
@@ -16,6 +9,14 @@
 
 OWN(0x40ffb4, int journal_stick_fresh);
 OWN(0x40ffb8, int journal_stick_frames);
+
+/* Shows an entry's text from its top. A macro in the original (inferred: its stores stay behind the load of the text's
+ * number, which GCC keeps so only at a do { } while (0)'s edge). */
+#define JOURNAL_SHOW_BODY(view, body) do { \
+    (view)->entry_scroll = 0; \
+    (view)->entry_scroll_target = 0; \
+    journal_view.open_entry = (body); \
+} while (0)
 
 void journal_list_input(void)
 {
@@ -68,12 +69,14 @@ void journal_list_input(void)
     }
 
     if (pad_ports[0].pressed & 0x40) {
+        JournalView *view = &journal_view;
+        unsigned int body;
+
         entry = journal_view.current;
         if (entry != 0 && entry->kind == 0) {
             journal_view.substate = JOURNAL_ENTRY;
-            journal_view.open_entry = entry->extra;
-            journal_view.entry_scroll = 0;
-            journal_view.entry_scroll_target = 0;
+            body = entry->extra;
+            JOURNAL_SHOW_BODY(view, body);
         }
     }
     pressed = pad_ports[0].pressed;
