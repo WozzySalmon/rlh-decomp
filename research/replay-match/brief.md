@@ -493,6 +493,26 @@ Check these first; each was rediscovered in many batches:
 - **A volatile buffer indexed directly** (`buffer[4] = x`) and one written through a pointer to it place the address differently; `vec3_distance_inline`
   uses the first (all its users match).
 
+- **Try the plain, obvious C first** (2026-12-24, 15 of 25 functions): a near miss of 2 to 20 words that was written around the compiler (gotos,
+  copies in extra locals, `char *` offsets, odd statement orders) often matches when it is thrown away and written as anyone would write it: a
+  `for` over the table, early returns, an if / else if chain with a `return` in each arm (camera_message), the textbook quaternion (quat_to_matrix).
+- **The true field types decide the order of loads and stores** (creature_apply_type_record, player_init, bfg_make_shot_gun, player_start_weapon_draw_or_stow,
+  actor_build_model_instance, particle_pipeline_submit). Read fields through the structs, not `*(T *)(p + n)`. Two checks: a `short` read with `lhu`
+  may be the low half of an `int` field (look at who else uses it), and a word that other stores pass is an **enum** (each enum is a type of its own,
+  even against another enum). `*(void **)&field = 0` finds out which one; then give the field a real enum. A twin that already matches shows the types
+  (npc_init_stats for creature_apply_type_record, bfg_make_missile_gun for the other two guns).
+- **No tail call and an odd reload: an inline helper took the pointer's address** (effect_stop): `static inline void unlink(T **slot)`, called with
+  `&instance`, a C++ reference in the original. GCC makes no tail call in a function where a local's address was taken.
+- **A do-while macro inside another, ending in an if / else** (atomic_apply_world_lights): the arm that jumps out of the loop is moved out of line.
+- **RenderWare's own macros:** `RwMatrixSetIdentity` is three chains (`right.x = up.y = at.z = 1.0f;` ...) and then the flags (particle_pipeline_submit).
+- **A zero vector copied field by field** (boss_state_reset): `lwc1 f0,0(sp)` used for x, y and z of several vectors.
+- **A list walk's step** (actor_attacked_by_type): `cur = it.cursor + 1; p = it.pool; it.cursor = cur; DEBUG_STUB();` and the test on `cur` and `p`.
+- **`int i` against `unsigned`, and `(T *)(i * sizeof(T) + (int)table)`** gives an index-first `addu` (stream_channel_alloc). `-g * 4.9f` negates first,
+  `-(g * 4.9f)` last (particle_step). A counter `k += 6` with `indices[k + n]` sets the pointer up after the hoisted constants, a walking pointer
+  before them; four byte stores of one colour can be one word split up (`c >> 24`, `c >> 16`, ...) (debug_draw_cylinder).
+- **Which of two stores of one constant comes first** (bfg_make_shot_gun): the store that is the constant's last use goes earlier. So when both are free
+  to move, the one the original has later was written earlier in the C. `research/lead/variants/oc.py` searches statement orders (and field types) by itself.
+
 ## The differences from pass 2's brief
 
 1. **The run limit depends on how far off the function starts** (match_check runs; scratch builds and
