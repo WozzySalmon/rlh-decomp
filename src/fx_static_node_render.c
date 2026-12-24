@@ -1,59 +1,28 @@
-/* fx_static_node_render 0x181e10: the growth effect's material callback slot 5 (biogrowth): it syncs the GS
- * texture state with the material's raster, writes the effect's DMA packet and counts a use of the buffer.
- * First the sync: a raster new since the last draw sets the alpha state (its pixel format's high nibble 1 or 5) and
- * the texture cache's selection, and a new alpha state sets bit 0 of draw_regs_a. Then it opens a 46-word DMA
- * packet and writes: the tag; a zero quad and the VU program's three-word header; the material's base texture's
- * two words with the cache flags; the texture, colour and test uploads; the growth record's two lookup quads (the
- * gloss and highlight biases and their scroll offsets, each offset plus 0.5); the object-to-camera matrix (the
- * atomic's frame matrix times the inverse of the camera's) with the record's two weights and 0.25 in its spare
- * slots; the record's phases, wave frequencies and amplitude; the instance's colour and vector floats; the
- * clipper-dependent mode quads with draw_word_a and draw_word_b; and one of three tails on whether the instance has
- * a material (the five draw-state words) or draw_regs_a's bit 0 (two zero quads, the state word and the two
- * registers) or neither (five zero quads). Last it references the mesh's texture data when that changed, closes the
- * packet and counts a use of the buffer.
- * The packet's four GS state words (0x6c0103fa, 3fb, 3fc, 6c0303fd) sit between the data quads, not before them:
- * 3fa before the gs quad, 3fb after it, 3fc after the colour quad, 6c0303fd after the vector quad (verified: each
- * was built by a shift chain in the disassembly, and the order was checked against the original's packet in the
- * scratchpad).
- * Offsets are from the disassembly (verified). The material's fields at +0x54, +0x58 and +0x5c are read as blend
- * and test selectors (verified use; what they are is open); the growth record's field names follow the port's
- * biogrowth.md (inferred: word numbers there).
- * Returns 1 (verified: addiu v0,zero,1 before its last test); the header's prototype needs to become
- * `int fx_static_node_render(struct ModelInstance *instance);` (the proposal in build/pass2/w13/proposal/).
- * The 128-bit packet words are built with a pcpyld macro where the original uses one (GCC has no operator that
- * joins two 64-bit halves, as gs_push_alpha_1 does) and through a quad on the stack where the original stores its
- * halves there. It does not match word for word (match_check.py: 955 words differ, ours 949 words, original 973):
- * the original packs its float quads and its colour quad with mfc1 / pexew / ppacw, which this compiler cannot
- * emit from C, so every word after the first such quad is off by four. */
+/* fx_static_node_render 0x181e10: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is
+ * written with RenderWare's packet macros and Sony's GIF tag macros, its colour words are fields of the draw state
+ * block, and the register quads that carry floats keep their stores in order).
+ * Draws one mesh of a biogrowth (the callback for a whole mesh, slot 5 of the static
+ * effects' node): it makes the material's texture resident, sets the blend state when the raster changed, writes the
+ * DMA packet, then counts a use of the mesh's buffer and returns 1. The packet, in order (verified from the words;
+ * what the words mean is inferred from the GS packet format and the port's biogrowth.md):
+ *  - the opening tag, then GS registers for the first pass: the frame and depth buffers, the base texture with its
+ *    alpha, the blend, clamp, offset and scissor words;
+ *  - the VU program's header quad and its tag (a strip or a list), then the registers for the passes after it: the
+ *    base texture, the mask texture and the highlight texture, each with its own frame mask and blend;
+ *  - the gloss and highlight lookups' biases and offsets, the atomic's matrix with three weights in its spare words,
+ *    the ripple's phases and its wave;
+ *  - the alpha blend and draw state words, the instance's colour, scale vector and scale (as bolt_node_render's);
+ *  - the clipper's mode and its two draw tables;
+ *  - the blend registers: set when the instance has a material (+0x40), put back when they were set, else padding;
+ *  - the texture, when it isn't the one already set, and a reference to the mesh's own packet. */
 #include "fx_static.h"
 #include "renderware.h"
 #include "model_instance.h"
 #include "system.h"
-#include "movie_queue.h"
 #include "bolt.h"
 #include "shadow.h"
+#include "packet.h"
 
-typedef unsigned long long u64;
-
-/* 128-bit words of the packet (the game's own pcpyld macro; see gs_push_alpha_1). */
-typedef unsigned int u128 __attribute__((mode(TI)));
-#define MAKE128(ret, hi, lo) __asm__ volatile("pcpyld %0, %2, %1" : "=r"(ret) : "r"(lo), "r"(hi))
-#define MAKE128_LOW0(ret, hi) __asm__ volatile("pcpyld %0, %1, %2" : "=r"(ret) : "r"(hi), "r"(0UL))
-#define PUSH_PAIR(LO, HI) do { u128 _w; MAKE128(_w, (u64)(HI), (u64)(LO)); *((u128 *)dma_cursor)++ = _w; } while (0)
-#define PUSH_HI(HI) do { u128 _w; MAKE128_LOW0(_w, (u64)(HI)); *((u128 *)dma_cursor)++ = _w; } while (0)
-#define PUSH_QUAD(SRC) do { *((u128 *)dma_cursor)++ = *(u128 *)(SRC); } while (0)
-#define PUSH_QVAL(V) do { *((u128 *)dma_cursor)++ = (V); } while (0)
-#define PUSH_FLOATS(X, Y, Z, W) do { float _x = (X), _y = (Y), _z = (Z), _w = (W); float *_f = (float *)dma_cursor; _f[0] = _x; _f[1] = _y; _f[2] = _z; _f[3] = _w; dma_cursor += 2; } while (0)
-
-/* One quad of the packet, as four words, four floats or two 64-bit halves. */
-typedef union GrowthQuad {
-    unsigned int w[4];
-    float f[4];
-    unsigned long long d[2];     /* d[0] the low half, d[1] the high */
-} GrowthQuad;
-
-/* The texture the growth record names: its raster is the first word (verified: the record's words 19, 25 and 26
- * are each loaded once and the result goes to the raster routines). */
 typedef struct GrowthTexture {
     void *raster;                /* +0x00 */
 } GrowthTexture;
@@ -102,277 +71,500 @@ typedef struct GrowthMaterial {
     int test_mode;               /* +0x5c 3 sets bit 2 of draw_regs_b (verified use; role open) */
 } GrowthMaterial;
 
-/* The record the instance's pointer at +0x30 points at (offsets verified, roles open). */
-typedef struct GrowthBufferOwner {
-    char unknown_00[0x18];
-    int uses;                    /* +0x18 counted up with interrupts off */
-    int count;                   /* +0x1c */
-    unsigned int address;        /* +0x20 */
-} GrowthBufferOwner;
+#define GROWTH_MATERIAL(instance) (*(GrowthMaterial **)((char *)(instance) + 0x40))
 
-/* The weight the matrix's up row carries (the .sdata float at 0x410088, which this draw alone reads). */
+/* The weight the matrix's up row carries (this draw alone reads it). */
 OWN(0x410088, float fx_static_view_share);
 
+/* Each DEBUG_STUB() stands where a macro of RenderWare's ends (inferred: the original's instructions are never
+ * moved across those places). */
 int fx_static_node_render(struct ModelInstance *instance)
 {
-    GrowthMaterial *material;
-    GrowthRecord *rec;
-    void *raster;
+    PacketQuad quad;
+    RpMaterial *material;
+    RwRasterInfo *raster;
     RwMatrix matrix;
+    PacketQuad unused;           /* the original leaves 16 bytes here that nothing touches (verified: its frame) */
+    RpAtomic *atomic;
+    GrowthRecord *rec;
     RwMatrix *atomic_ltm;
     RwMatrix *camera_ltm;
-    float *data;
-    GrowthQuad quad;
-    u128 zero = 0;
-    unsigned int word_0, word_1;
-    unsigned int mode, flags;
-    unsigned int *gs_word;
-    BoltQuad *src;
+    unsigned int tex0_a, tex0_b, tex1_a, tex1_b, tex2_a, tex2_b, tex3_a, tex3_b;
+    int mode;
+    u128 word;
+    u128 packed;
+    u64 hi;
+    u64 count, value;
+    u64 address;
+    u64 blend;
     char *shared;
-    int ref;
-    GrowthBufferOwner *owner;
+    PacketBuffer *owner;
     int *buffer;
-    unsigned long long regs;
+    unsigned int flags;
+    int texture, old_texture;
 
-    material = *(GrowthMaterial **)((char *)instance + 0x40);
-    raster = 0;
-    if (material != 0) {
-        rw_sky2_texcache_ensure_resident(material->raster);
-        material = *(GrowthMaterial **)((char *)instance + 0x40);
+    if (*(RpMaterial **)((char *)instance + 0x40) != 0)
+        rw_sky2_texcache_ensure_resident((*(RpMaterial **)((char *)instance + 0x40))->texture);
+    do {
+        material = *(RpMaterial **)((char *)instance + 0x40);
+        raster = 0;
         if (material != 0)
-            raster = material->raster;
-    }
-    if (raster != draw_last_raster) {
+            raster = (RwRasterInfo *)material->texture;
+    } while (0);
+    if ((void *)raster != draw_last_raster) {
+        u64 bits;
+
         draw_last_raster = raster;
         draw_state_a = 0;
         if (raster != 0) {
-            unsigned int format = ((unsigned char *)raster)[0x23] & 0xf;
+            int format = raster->format_high & 0xf;
 
-            draw_state_a = (format == 1) || (format == 5);
-            draw_state_bits |= 0x10;
+            draw_state_a = (format == 1) | (format == 5);
+            bits = draw_state_bits | 0x10;
+            draw_state_bits = bits;
             rw_sky2_texcache_select_raster(raster, 0);
         } else {
-            draw_state_bits &= ~0x10ULL;
+            bits = draw_state_bits & ~0x10ULL;
+            draw_state_bits = bits;
         }
         if (draw_state_a)
             draw_regs_a |= 1;
         else
             draw_regs_a &= ~1ULL;
-        if (material == 0)
-            goto open_packet;
-        regs = draw_regs_c & ~0x1e0ULL;
-        switch (material->blend) {
-        case 6:
-            regs |= 0x160;
-            break;
-        case 5:
-            regs |= 0xc0;
-            break;
-        case 4:
-            regs |= 0x120;
-            break;
-        case 3:
-            regs |= 0x80;
-            break;
-        case 2:
-            regs |= 0x60;
-            break;
-        }
-        draw_regs_c = regs;
-        draw_regs_b = 0;
-        if (material->alpha_mode == 3)
-            draw_regs_b = 1;
-        if (material->test_mode == 3)
-            draw_regs_b |= 4;
-    }
+        if (material != 0) {
+            blend = draw_regs_c & ~0x1e0ULL;
+            BLEND_FUNCTION(blend, *(int *)((char *)material + 0x54));
+            draw_regs_c = blend;
+            draw_regs_b = 0;
+            {
+                int wrap;
 
-open_packet:
+                DEBUG_STUB();
+                wrap = 3;
+                if (*(int *)((char *)material + 0x58) == wrap)
+                    draw_regs_b = 1;
+                if (*(int *)((char *)material + 0x5c) == wrap)
+                    draw_regs_b |= 4;
+            }
+        }
+    }
     rwsky_dma_open_packet(0x88000501, -49);
-    PUSH_PAIR(0x1000002e, 0);                     /* the A+D tag: 46 packet words follow */
+    do {
+        u128 out;
+        u64 low;
+        u64 high;
+
+        low = 0x1000002e;
+        high = 0;
+        MAKE128(out, high, low);
+        PACKET_ADD(out);
+    } while (0);
     memset(&matrix, 0, 64);
-    rec = (GrowthRecord *)fx_static_find_instance(instance->atomic);
-    quad.w[0] = 0;
-    quad.w[1] = 0;
-    quad.w[2] = 0;
-    quad.w[3] = 0x5000000b;
-    PUSH_QUAD(&quad);
-    quad.d[0] = 0x100000000000800aULL;
-    quad.d[1] = 14;
-    PUSH_QUAD(&quad);
-    quad.d[0] = draw_frame_word;
-    quad.d[1] = 77;
-    PUSH_QUAD(&quad);
-    quad.d[0] = draw_zbuf_word;
-    quad.d[1] = 79;
-    PUSH_QUAD(&quad);
-    rw_sky2_raster_get_tex_words(rec->base_texture->raster, &word_0, &word_1);
-    word_0 |= 4;
-    quad.d[0] = ((u64)word_0 << 32) | word_1;
-    quad.d[1] = 7;
-    PUSH_QUAD(&quad);
-    quad.d[0] = 0x100000061ULL;
-    quad.d[1] = 21;
-    PUSH_QUAD(&quad);
-    quad.d[0] = draw_regs_b;
-    quad.d[1] = 9;
-    PUSH_QUAD(&quad);
-    quad.d[0] = 0x50000;
-    quad.d[1] = 72;
-    PUSH_QUAD(&quad);
-    quad.d[0] = 0x8000000058ULL;
-    quad.d[1] = 67;
-    PUSH_QUAD(&quad);
-    quad.d[0] = draw_offset_word;
-    quad.d[1] = 25;
-    PUSH_QUAD(&quad);
-    quad.d[0] = (draw_colour_flag & 1) ? draw_colour_word_b : draw_colour_word_a;
-    quad.d[1] = 65;
-    PUSH_QUAD(&quad);
-    quad.d[0] = 0;
-    quad.d[1] = 75;
-    PUSH_QUAD(&quad);
-    quad.w[0] = 0;                                /* the VU program's header quad */
-    quad.w[1] = 0;
-    quad.w[2] = 0x01000101;
-    quad.w[3] = 0x6c1203be;
-    PUSH_QUAD(&quad);
-    flags = instance->draw_flags;
-    mode = (flags & 4) ? 3 : 4;
-    quad.d[0] = (((u64)(mode | 0x200 | 0x40 | 0x18 | ((flags & 1) << 5))) << 47) | 0x3000400000008003ULL;
-    quad.d[1] = 0x412;
-    PUSH_QUAD(&quad);
-    quad.d[0] = 0x1000000000000003ULL;
-    quad.d[1] = 14;
-    PUSH_QUAD(&quad);
-    quad.d[0] = ((u64)(unsigned int)draw_frame_word) | 0xff00000000000000ULL;
-    quad.d[1] = 77;
-    PUSH_QUAD(&quad);
-    rw_sky2_raster_get_tex_words(rec->base_texture->raster, &word_0, &word_1);
-    quad.d[0] = ((u64)word_0 << 32) | word_1;
-    quad.d[1] = 7;
-    PUSH_QUAD(&quad);
-    quad.d[0] = 0x8000000058ULL;
-    quad.d[1] = 67;
-    PUSH_QUAD(&quad);
-    quad.d[0] = ((u64)(unsigned int)draw_frame_word) | ((material->masked ? 0xffffffffULL : 0xffffffULL) << 32);
-    quad.d[1] = 77;
-    PUSH_QUAD(&quad);
-    rw_sky2_raster_get_tex_words(rec->mask_texture->raster, &word_0, &word_1);
-    quad.d[0] = ((u64)word_0 << 32) | word_1;
-    quad.d[1] = 7;
-    PUSH_QUAD(&quad);
-    quad.d[0] = 0x800000005aULL;
-    quad.d[1] = 67;
-    PUSH_QUAD(&quad);
-    quad.d[0] = ((u64)(unsigned int)draw_frame_word) | (material->masked ? 0xffffffffULL << 32 : 0);
-    quad.d[1] = 77;
-    PUSH_QUAD(&quad);
-    rw_sky2_raster_get_tex_words(rec->spec_texture->raster, &word_0, &word_1);
-    quad.d[0] = ((u64)word_0 << 32) | word_1;
-    quad.d[1] = 7;
-    PUSH_QUAD(&quad);
-    quad.d[0] = 0x8000000058ULL;
-    quad.d[1] = 67;
-    PUSH_QUAD(&quad);
-    quad.f[0] = rec->gloss_bias_x;
-    quad.f[1] = rec->gloss_bias_y;
-    quad.f[2] = rec->gloss_offset_x_now + 0.5f;
-    quad.f[3] = rec->gloss_offset_y_now + 0.5f;
-    PUSH_QUAD(&quad);
-    quad.f[0] = rec->spec_bias_x;
-    quad.f[1] = rec->spec_bias_y;
-    quad.f[2] = rec->spec_offset_x_now + 0.5f;
-    quad.f[3] = rec->spec_offset_y_now + 0.5f;
-    PUSH_QUAD(&quad);
-    atomic_ltm = RwFrameGetLTM(instance->atomic->frame);
-    camera_ltm = RwFrameGetLTM(((RwCamera *)render_camera)->frame);
+    atomic = instance->atomic;
+    rec = (GrowthRecord *)fx_static_find_instance(atomic);
+    {
+        VOLATILE_QUAD(quad)->w[0] = 0;
+        VOLATILE_QUAD(quad)->w[1] = 0;
+        VOLATILE_QUAD(quad)->w[2] = 0;
+        VOLATILE_QUAD(quad)->w[3] = 0x5000000b;
+        PACKET_COPY(&quad);
+    }
+    {
+        quad.d[0] = 0x100000000000800aULL;
+        quad.d[1] = 14;
+        PACKET_COPY(&quad);
+    }
+    {
+        quad.d[0] = draw_frame_word;
+        quad.d[1] = 77;
+        PACKET_COPY(&quad);
+    }
+    {
+        quad.d[0] = draw_zbuf_word;
+        quad.d[1] = 79;
+        PACKET_COPY(&quad);
+    }
+    rw_sky2_raster_get_tex_words(rec->base_texture->raster, &tex0_a, &tex0_b);
+    tex0_a |= 4;
+    {
+        quad.d[1] = 7;
+        quad.d[0] = ((u64)tex0_a << 32) | tex0_b;
+        PACKET_COPY(&quad);
+    }
+    {
+        quad.d[0] = 0x100000061ULL;
+        quad.d[1] = 21;
+        PACKET_COPY(&quad);
+    }
+    {
+        quad.d[0] = draw_regs_b;
+        quad.d[1] = 9;
+        PACKET_COPY(&quad);
+    }
+    {
+        quad.d[0] = 0x50000;
+        quad.d[1] = 72;
+        PACKET_COPY(&quad);
+    }
+    {
+        quad.d[0] = 0x8000000058ULL;
+        quad.d[1] = 67;
+        PACKET_COPY(&quad);
+    }
+    {
+        quad.d[0] = draw_offset_word;
+        quad.d[1] = 25;
+        PACKET_COPY(&quad);
+    }
+    {
+        if (draw_colour_flag & 1)
+            quad.d[0] = draw_gs_state.colour_b;
+        else
+            quad.d[0] = draw_gs_state.colour_a;
+        quad.d[1] = 65;
+        PACKET_COPY(&quad);
+    }
+    {
+        quad.d[0] = 0;
+        quad.d[1] = 75;
+        PACKET_COPY(&quad);
+    }
+    {
+        VOLATILE_QUAD(quad)->w[0] = 0;
+        VOLATILE_QUAD(quad)->w[1] = 0;
+        VOLATILE_QUAD(quad)->w[2] = 0x01000101;
+        VOLATILE_QUAD(quad)->w[3] = 0x6c1203be;
+        PACKET_COPY(&quad);
+    }
+    {
+        u64 prim = 4;
+
+        if (instance->draw_flags & 4)
+            prim = 3;
+        quad.d[0] = GIF_TAG(3, 1, 1, GS_PRIM(prim, 1, 1, instance->draw_flags & 1, 1, 0, 0, 1, 0), 0, 3);
+        quad.d[1] = 0x412;
+        PACKET_COPY(&quad);
+    }
+    {
+        quad.d[0] = 0x1000000000000003ULL;
+        quad.d[1] = 14;
+        PACKET_COPY(&quad);
+    }
+    {
+        quad.d[0] = draw_frame_word;
+        quad.w[1] = 0xff000000;
+        quad.d[1] = 77;
+        PACKET_COPY(&quad);
+    }
+    rw_sky2_raster_get_tex_words(rec->base_texture->raster, &tex1_a, &tex1_b);
+    {
+        address = tex1_a;
+        address <<= 32;
+        address |= tex1_b;
+        quad.d[0] = address;
+        quad.d[1] = 7;
+        PACKET_COPY(&quad);
+    }
+    {
+        quad.d[0] = 0x8000000058ULL;
+        quad.d[1] = 67;
+        PACKET_COPY(&quad);
+    }
+    do {
+        unsigned int mask;
+
+        quad.d[0] = draw_frame_word;
+        if (GROWTH_MATERIAL(instance)->masked == 0) {
+            mask = 0x00ffffff;
+            quad.w[1] = mask;
+        } else {
+            mask = 0xffffffff;
+            quad.w[1] = mask;
+        }
+        quad.d[1] = 77;
+        PACKET_COPY(&quad);
+    } while (0);
+    rw_sky2_raster_get_tex_words(rec->mask_texture->raster, &tex2_a, &tex2_b);
+    {
+        address = tex2_a;
+        address <<= 32;
+        address |= tex2_b;
+        quad.d[0] = address;
+        quad.d[1] = 7;
+        PACKET_COPY(&quad);
+    }
+    {
+        quad.d[0] = 0x800000005aULL;
+        quad.d[1] = 67;
+        PACKET_COPY(&quad);
+    }
+    do {
+        quad.d[0] = draw_frame_word;
+        quad.d[1] = 77;
+        if (GROWTH_MATERIAL(instance)->masked == 0)
+            VOLATILE_QUAD(quad)->w[1] = 0;
+        else
+            VOLATILE_QUAD(quad)->w[1] = 0xffffffff;
+        PACKET_COPY(&quad);
+    } while (0);
+    rw_sky2_raster_get_tex_words(rec->spec_texture->raster, &tex3_a, &tex3_b);
+    {
+        address = tex3_b;
+        hi = tex3_a;
+        hi <<= 32;
+        hi |= address;
+        quad.d[0] = hi;
+        quad.d[1] = 7;
+        PACKET_COPY(&quad);
+    }
+    {
+        quad.d[0] = 0x8000000058ULL;
+        quad.d[1] = 67;
+        PACKET_COPY(&quad);
+    }
+    {
+        VOLATILE_QUAD(quad)->f[0] = rec->gloss_bias_x;
+        VOLATILE_QUAD(quad)->f[1] = rec->gloss_bias_y;
+        VOLATILE_QUAD(quad)->f[2] = rec->gloss_offset_x_now + 0.5f;
+        VOLATILE_QUAD(quad)->f[3] = rec->gloss_offset_y_now + 0.5f;
+        PACKET_COPY(&quad);
+    }
+    {
+        VOLATILE_QUAD(quad)->f[0] = rec->spec_bias_x;
+        VOLATILE_QUAD(quad)->f[1] = rec->spec_bias_y;
+        VOLATILE_QUAD(quad)->f[2] = rec->spec_offset_x_now + 0.5f;
+        VOLATILE_QUAD(quad)->f[3] = rec->spec_offset_y_now + 0.5f;
+        PACKET_COPY(&quad);
+    }
+    {
+        RwCamera *camera = render_camera;
+
+        atomic_ltm = RwFrameGetLTM(atomic->frame);
+        camera_ltm = RwFrameGetLTM(camera->frame);
+    }
     RwMatrixInvert(&matrix, camera_ltm);
     RwMatrixMultiply(&matrix, atomic_ltm, &matrix);
     *(float *)&matrix.flags = rec->spec_weight;
-    *(float *)&matrix.pad1 = 0.25f;
+    *(float *)&matrix.pad1 = fx_static_view_share;
     *(float *)&matrix.pad2 = rec->gloss_weight;
-    PUSH_QUAD(&matrix.right);
-    PUSH_QUAD(&matrix.up);
-    PUSH_QUAD(&matrix.at);
-    quad.f[0] = rec->phase.x;
-    quad.f[1] = rec->phase.y;
-    quad.f[2] = rec->phase.z;
-    quad.w[3] = 0;
-    PUSH_QUAD(&quad);
-    quad.f[0] = rec->wave_x;
-    quad.f[1] = rec->wave_y;
-    quad.f[2] = rec->wave_z;
-    quad.f[3] = rec->amplitude;
-    PUSH_QUAD(&quad);
-    PUSH_HI(0x6c0103fa01000404ULL);
+    DEBUG_STUB();
+    PACKET_COPY(&matrix.right);
+    PACKET_COPY(&matrix.up);
+    PACKET_COPY(&matrix.at);
+    {
+        quad.f[0] = rec->phase.x;
+        quad.f[1] = rec->phase.y;
+        quad.f[2] = rec->phase.z;
+        quad.w[3] = 0;
+        PACKET_COPY(&quad);
+    }
+    {
+        VOLATILE_QUAD(quad)->f[0] = rec->wave_x;
+        VOLATILE_QUAD(quad)->f[1] = rec->wave_y;
+        VOLATILE_QUAD(quad)->f[2] = rec->wave_z;
+        VOLATILE_QUAD(quad)->f[3] = rec->amplitude;
+        PACKET_COPY(&quad);
+    }
+    PACKET_TAG(0x6c0103fa01000404ULL);
     draw_alpha_flag = ((unsigned char *)instance)[0x47] != 0xff;
-    if (draw_alpha_flag | draw_state_a)
-        draw_state_bits |= 0x40;
-    else
-        draw_state_bits &= ~0x40;
-    gs_word = &draw_gs_quad[1];
+    {
+        u64 bits;
+
+        if (draw_alpha_flag | draw_state_a) {
+            bits = draw_state_bits | 0x40;
+            draw_state_bits = bits;
+        } else {
+            bits = draw_state_bits & ~0x40ULL;
+            draw_state_bits = bits;
+        }
+    }
+    do {
+        unsigned int *gs_word = &draw_gs_quad[1];
+
     *gs_word &= 0xfc007fff;
     *gs_word |= (((unsigned int)draw_state_bits | instance->draw_type) & 0x7ff) << 15;
-    PUSH_QUAD(gs_word - 1);
-    PUSH_HI(0x6c0103fb01000404ULL);
-    PUSH_FLOATS(((unsigned char *)instance)[0x44] * 0.0039215689f, ((unsigned char *)instance)[0x45] * 0.0039215689f,
-                ((unsigned char *)instance)[0x46] * 0.0039215689f, ((unsigned char *)instance)[0x47] * 0.0019700117f);
-    PUSH_HI(0x6c0103fc01000404ULL);
-    data = *(float **)((char *)instance + 0x3c);
-    PUSH_FLOATS(data[0] * 255.00002f, data[1] * 255.00002f, data[2] * 255.00002f, instance->scale);
-    PUSH_HI(0x6c0303fd01000404ULL);
+        PACKET_COPY(gs_word - 1);
+    } while (0);
+    PACKET_TAG(0x6c0103fb01000404ULL);
+    do {
+        float x, y, z, w;
+        float scale, alpha_scale;
+        u128 quad;
+
+        scale = 0.0039215689f;
+        DEBUG_STUB();
+        x = ((unsigned char *)instance)[0x44];
+        alpha_scale = 0.0019700117f;
+        y = ((unsigned char *)instance)[0x45];
+        z = ((unsigned char *)instance)[0x46];
+        w = ((unsigned char *)instance)[0x47];
+        FLOATS_SCALED(quad, x, y, z, w, scale, alpha_scale);
+        do { PACKET_ADD(quad); } while (0);
+    } while (0);
+    {
+        u128 out;
+        u64 high;
+
+        high = 0x6c0103fc01000404ULL;
+        MAKE128(out, high, (u64)(0));
+        PACKET_ADD(out);
+    }
+    do {
+        float *data = *(float **)((char *)instance + 0x3c);
+        float scale = 255.00002f;
+        float x, y, z, w;
+        u128 quad;
+
+        x = data[0];
+        y = data[1];
+        z = data[2];
+        w = instance->scale;
+        FLOATS_SCALED_W(quad, x, y, z, w, scale);
+        do { PACKET_ADD(quad); } while (0);
+    } while (0);
     mode = instance->draw_flags & 7;
+    {
+        u64 low;
+
+        low = 0;
+        hi = 0x6c0303fd01000404ULL;
+        MAKE128(packed, hi, low);
+        PACKET_ADD(packed);
+    }
+    DEBUG_STUB();
     if ((true_ts_clipper != 0 && !(mode & 4)) || (true_tl_clipper != 0 && (mode & 4)))
         mode |= 8;
     if (mode & 8) {
-        PUSH_QUAD(&bolt_draw_table_2);
-        src = &bolt_draw_table_3;
+        PACKET_COPY(&bolt_draw_table_2);
+        PACKET_COPY(&bolt_draw_table_3);
     } else {
-        PUSH_QUAD(&bolt_draw_table_0);
-        src = &bolt_draw_table_1;
+        PACKET_COPY(&bolt_draw_table_0);
+        PACKET_COPY(&bolt_draw_table_1);
     }
-    PUSH_QUAD(src);
     draw_word_a = 0;
     if (draw_mode == 3)
         draw_word_a = 32;
-    PUSH_PAIR(mode, ((u64)draw_word_b << 32) | draw_word_a);
-    if (material != 0) {
-        PUSH_HI(0x5000000400000000ULL);
-        PUSH_PAIR(0x1000000000008003ULL, 14);
-        PUSH_PAIR(draw_regs_a, 71);
-        PUSH_PAIR(draw_regs_c, 20);
-        PUSH_PAIR(draw_regs_b, 8);
-    } else if ((int)(draw_regs_a & 1)) {
-        PUSH_QVAL(zero);
-        PUSH_QVAL(zero);
-        draw_regs_a &= ~1ULL;
-        PUSH_HI(0x5000000200000000ULL);
-        PUSH_PAIR(0x1000000000008001ULL, 14);
-        PUSH_PAIR(draw_regs_a, 71);
-    } else {
-        PUSH_QVAL(zero);
-        PUSH_QVAL(zero);
-        PUSH_QVAL(zero);
-        PUSH_QVAL(zero);
-        PUSH_QVAL(zero);
+    {
+        hi = ((u64)draw_word_b << 32) | draw_word_a;
+        MAKE128(packed, hi, (mode));
+        PACKET_ADD(packed);
     }
-    flags = instance->draw_flags;
-    instance->texture_index = (flags & 8) >> 2 | (flags & 0x10) >> 2 | (flags & 0x20) >> 5;
-    shared = instance->shared_record;
-    ref = *(int *)(*(char **)(shared + 0x24) + ((unsigned char)instance->texture_index << 2));
-    if (draw_dma_ref != ref) {
-        PUSH_PAIR(((u64)(unsigned int)ref << 32) | 0x50000000, 0);
-        draw_dma_ref = ref;
+    do {
+        if (*(int *)((char *)instance + 0x40) != 0) {
+            {
+                count = 0x5000000400000000ULL;
+                MAKE128(packed, count, (u64)(0));
+                PACKET_ADD(packed);
+            }
+            DEBUG_STUB();
+            {
+                value = 0x1000000000008003ULL;
+                count = 14;
+                MAKE128(packed, count, value);
+                PACKET_ADD(packed);
+            }
+            DEBUG_STUB();
+            {
+                value = draw_regs_a;
+                count = 71;
+                MAKE128(packed, count, value);
+                PACKET_ADD(packed);
+            }
+            DEBUG_STUB();
+            {
+                value = draw_regs_c;
+                count = 20;
+                MAKE128(packed, count, value);
+                PACKET_ADD(packed);
+            }
+            DEBUG_STUB();
+            {
+                value = draw_regs_b;
+                count = 8;
+                MAKE128(packed, count, value);
+                PACKET_ADD(packed);
+            }
+            DEBUG_STUB();
+        } else if ((int)(draw_regs_a & 1)) {
+            PACKET_ZERO();
+            PACKET_ZERO();
+            draw_regs_a &= ~1ULL;
+            {
+                count = 0x5000000200000000ULL;
+                MAKE128(packed, count, (u64)(0));
+                PACKET_ADD(packed);
+            }
+            DEBUG_STUB();
+            {
+                value = 0x1000000000008001ULL;
+                count = 14;
+                MAKE128(packed, count, value);
+                PACKET_ADD(packed);
+            }
+            DEBUG_STUB();
+            {
+                value = draw_regs_a;
+                count = 71;
+                MAKE128(packed, count, value);
+                PACKET_ADD(packed);
+            }
+            DEBUG_STUB();
+        } else {
+            PACKET_ZERO();
+            PACKET_ZERO();
+            PACKET_ZERO();
+            PACKET_ZERO();
+            PACKET_ZERO();
+        }
+    } while (0);
+    do {
+        flags = instance->draw_flags;
+        instance->texture_index = ((flags & 0x10) >> 2) | ((flags & 8) >> 2) | ((flags & 0x20) >> 5);
+    } while (0);
+    shared = (char *)instance->shared_record;
+    old_texture = draw_dma_ref;
+    texture = (*(int **)(shared + 0x24))[instance->texture_index];
+    if (old_texture != texture) {
+        {
+            u128 out;
+            u64 low;
+
+            low = ((u64)(unsigned int)texture << 32) | 0x50000000;
+            MAKE128(out, (u64)(0), low);
+            PACKET_ADD(out);
+        }
+        DEBUG_STUB();
+        draw_dma_ref = texture;
     }
-    owner = **(GrowthBufferOwner ***)((char *)instance + 0x30);
+    owner = **(PacketBuffer ***)((char *)instance + 0x30);
     buffer = &owner->uses;
-    PUSH_PAIR(((u64)owner->address << 32) | 0x50000000,
-              ((u64)(unsigned int)(*(int *)(shared + 0x20) | 0x02000000) << 32) | 0x03000000);
-    PUSH_PAIR(0xf0000000, 0);
+    {
+        u64 high;
+
+        address = ((u64)(unsigned int)buffer[2] << 32) | 0x50000000;
+        high = ((u64)(unsigned int)(*(int *)(shared + 0x20) | 0x02000000) << 32) | 0x03000000;
+        MAKE128(word, high, address);
+        PACKET_ADD(word);
+    }
+    DEBUG_STUB();
+    {
+        u64 high;
+
+        address = 0xf0000000UL;
+        high = 0;
+        MAKE128(word, high, address);
+        PACKET_ADD(word);
+    }
+    DEBUG_STUB();
     rwsky_dma_open_packet(1, 0);
-    DIntr();
-    owner->uses++;
-    EIntr();
+    {
+        int uses;
+
+        DIntr();
+        uses = owner->uses + 1;
+        owner->uses = uses;
+        EIntr();
+    }
     if (++buffer[1] == 1)
         rwsky_dma_register_buffer(buffer);
     return 1;
