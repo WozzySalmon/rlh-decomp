@@ -43,13 +43,6 @@ static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
     dst->z = src->z;
 }
 
-static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
 static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
 {
     float x = a->x - b->x;
