@@ -1,93 +1,132 @@
-/* particle_trail_emit 0x1c3e80: adds `count` particles to the trail burst `handle` along one update (1/30 s): each
- * starts where the moving point is at its fraction of the step (position and velocity advanced by the
- * acceleration), with a random velocity across the direction of travel scaled by its length, a random spin and the
- * trail colour range's start colour. */
+/* particle_trail_emit 0x1c3e80: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its vectors
+ * are 16-byte ones declared where they are used, with whole-vector helpers and the game's inline length, and it is
+ * built as C++).
+ * Adds `count` particles to the trail burst `handle` along one update (1/30 s): each starts where the moving point
+ * is at its fraction of the step (position and velocity advanced by the acceleration), with a random velocity across
+ * the direction of travel scaled by its length, a random spin and the trail colour range's start colour. */
+#define BUILT_AS_CXX
 #include "ammo.h"
 #include "burst.h"
 #include "rand.h"
 #include "system.h"
 
-static void normalize_in_place(RwV3d *v)
-{
-    float t[4] __attribute__((aligned(16)));
+/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
+typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
 
-    t[0] = v->x; t[1] = v->y; t[2] = v->z;
-    __asm__ __volatile__(
-        "lqc2 $vf5, %0\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vrsqrt Q, $vf0w, $vf4x\n\t"
-        "vwaitq\n\t"
-        "vmulq.xyz $vf5, $vf5, Q\n\t"
-        "vnop\n\t"
-        "sqc2 $vf5, %0\n\t"
-        : "=m"(*(Vec4f *)t) : "0"(*(Vec4f *)t));
-    v->x = t[0]; v->y = t[1]; v->z = t[2];
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
 }
 
-void particle_trail_emit(int handle, RwV3d *position, RwV3d *velocity, RwV3d *accel, int count, float f12, float f13, float f14)
+static __inline__ void set_vec3(RwV3d *dst, float x, float y, float z)
 {
-    RwV3d vel, pos, a, b, v;
-    float rx, ry, rz, len2, length, dt, t, size_rate;
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = a->x + b->x;
+    float y = a->y + b->y;
+    float z = a->z + b->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void times_vec3(RwV3d *dst, RwV3d *v, float k)
+{
+    float x = k * v->x;
+    float y = k * v->y;
+    float z = k * v->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void cross_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = a->y * b->z - a->z * b->y;
+    float y = a->z * b->x - a->x * b->z;
+    float z = a->x * b->y - a->y * b->x;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ float dot_vec3(RwV3d *a, RwV3d *b)
+{
+    return a->x * b->x + a->y * b->y + a->z * b->z;
+}
+
+void particle_trail_emit(int handle, RwV3d *position, RwV3d *velocity, RwV3d *accel, int count, float life, float start_size, float growth)
+{
+    PaddedVec vel;
+    PaddedVec pos;
+    PaddedVec none;              /* set to zero and never read (verified: the original stores the zeros) */
+    float dt;
+    float size;
     int i;
 
-    vel.x = velocity->x;
-    vel.y = velocity->y;
-    vel.z = velocity->z;
-    pos.x = position->x;
-    pos.y = position->y;
-    pos.z = position->z;
+    /* The declarations further down follow the original's stack slots. */
+    copy_vec3(&vel.v, velocity);
+    copy_vec3(&pos.v, position);
+    set_vec3(&none.v, 0.0f, 0.0f, 0.0f);
     dt = 0.033333335f / (float)count;
-    length = vu0_vec3_length(&vel);
+    float length = vec3_length_inline(&vel.v);
+    PaddedVec r;
+    PaddedVec a;                 /* two unit vectors across the direction of travel */
+    PaddedVec b;
+    float squared;
     do {
-        rx = (float)rand();
-        ry = (float)rand();
-        rz = (float)rand();
-        len2 = (rx * rx + ry * ry) + rz * rz;
-        a.x = velocity->y * rz - velocity->z * ry;
-        a.y = velocity->z * rx - velocity->x * rz;
-        a.z = velocity->x * ry - velocity->y * rx;
-    } while ((double)len2 < 1e-6);
-    b.x = velocity->y * a.z - velocity->z * a.y;
-    b.y = velocity->z * a.x - velocity->x * a.z;
-    b.z = velocity->x * a.y - velocity->y * a.x;
-    normalize_in_place(&b);
-    normalize_in_place(&a);
-    t = f13;
-    size_rate = f14 * dt;
+        r.v.x = (float)rand();
+        r.v.y = (float)rand();
+        r.v.z = (float)rand();
+        cross_vec3(&a.v, velocity, &r.v);
+        squared = dot_vec3(&r.v, &r.v);
+    } while (squared < 1e-6);
+    cross_vec3(&b.v, velocity, &a.v);
+    vec3_normalize_inline(&b.v);
+    vec3_normalize_inline(&a.v);
+    size = start_size;
     for (i = 0; i < count; i++) {
-        Vec4f colour;
-        float grow, shrink, kick, s, c, r, half, f12_out, f13_out, f14_out, scatter, spin;
+        Vec4f colour __attribute__((aligned(16)));
+        PaddedVec v;
+        float grow;
+        float life_scale;
+        float scatter;
+        float spin;
         int angle;
 
         colour = *(Vec4f *)particle_colour_range_a;
         grow = rand_bell() * 0.5f + 1.0f;
         angle = rand_angle();
-        r = rand_float_range(0.125f, 1.0f);
-        f13_out = f14 * grow;
-        f12_out = t * grow;
-        scatter = r * length;
-        t = t + size_rate;
-        scatter = scatter * dt;
-        shrink = rand_bell() * 0.1f + 1.0f;
-        s = sin_table[angle & TURN_MASK];
-        c = cos_table[angle & TURN_MASK];
-        v.x = (a.x * c + b.x * s) * scatter;
-        f14_out = -f12 * shrink;
-        kick = rand_bell() * f14;
-        kick = kick + kick;
-        v.y = (a.y * c + b.y * s) * scatter + kick;
-        v.z = (a.z * c + b.z * s) * scatter;
+        scatter = rand_float_range(0.125f, 1.0f) * length * dt;
+        life_scale = rand_bell() * 0.1f + 1.0f;
+        v.v.x = (a.v.x * cos_table[angle & TURN_MASK] + b.v.x * sin_table[angle & TURN_MASK]) * scatter;
+        v.v.y = (a.v.y * cos_table[angle & TURN_MASK] + b.v.y * sin_table[angle & TURN_MASK]) * scatter + rand_bell() * growth * 2.0f;
+        v.v.z = (a.v.z * cos_table[angle & TURN_MASK] + b.v.z * sin_table[angle & TURN_MASK]) * scatter;
         spin = rand_float_range(-360.0f, 360.0f);
-        particle_burst_add(handle, &pos, &v, f12_out, &colour, f13_out, f14_out, spin, rand_bell() * 30.0f, 0);
-        half = dt * 0.5f;
-        half = half * dt;
-        pos.x = pos.x + (dt * vel.x + half * accel->x);
-        pos.y = pos.y + (dt * vel.y + half * accel->y);
-        pos.z = pos.z + (dt * vel.z + half * accel->z);
-        vel.x = vel.x + dt * accel->x;
-        vel.y = vel.y + dt * accel->y;
-        vel.z = vel.z + dt * accel->z;
+        particle_burst_add(handle, &pos.v, &v.v, size * grow, &colour, growth * grow, -life * life_scale, spin, rand_bell() * 30.0f, 0);
+        size += growth * dt;
+        {
+            PaddedVec gain;
+            PaddedVec step;
+            PaddedVec fall;
+
+            times_vec3(&step.v, &vel.v, dt);
+            times_vec3(&fall.v, accel, 0.5f * dt * dt);
+            pos.v.x += step.v.x + fall.v.x;
+            pos.v.y += step.v.y + fall.v.y;
+            pos.v.z += step.v.z + fall.v.z;
+            times_vec3(&gain.v, accel, dt);
+            add_vec3(&vel.v, &vel.v, &gain.v);
+        }
     }
 }
