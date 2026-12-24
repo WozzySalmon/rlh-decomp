@@ -51,7 +51,7 @@ void *model_first_atomic(void *clump);   /* 0x1c1e08 */
 /* The 4-byte colour word callers pass by value to model_create_mesh_clump (verified: the argument is copied with lwl/lwr). */
 typedef struct MeshColour { unsigned char c[4]; } MeshColour;
 
-void *model_create_mesh_clump(int vertex_count, float *positions, int triangle_count, short *indices, float *uvs, int texture, unsigned long colour, int one, int zero);   /* 0x1c2000: a clump of one atomic from the mesh (args from water_grid_create; roles inferred) */
+void *model_create_mesh_clump(int vertex_count, float *positions, int triangle_count, short *indices, float *uvs, int texture, MeshColour colour, int one, int donor);   /* 0x1c2000: a clump of one atomic from the mesh (args from water_grid_create; roles inferred) */
 void *model_first_material(void *clump);   /* 0x1c2570: the clump's first material (inferred from its use as a gib's material) */
 int model_mesh_arrays(void *clump, void **geometry, int *vertex_count, void **vertices, void **normals,
                       int *triangle_count, void **triangles, void **tex_coords, void **matrix, int find_geometry);   /* 0x1c1ec8 */

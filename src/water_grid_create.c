@@ -287,7 +287,7 @@ fail:
     mem_layer_push(9, 0);
     *(WaterColour *)v = *(WaterColour *)colours;   /* the colour word, in v, dead since the normal (the original copies it there too) */
     clump = model_create_mesh_clump(g->vertex_count, g->positions, g->triangles, indices, g->layers[0].uvs, *textures,
-                                    *(unsigned int *)v, 1, 0);
+                                    *(MeshColour *)v, 1, 0);
     mem_layer_pop(9);
     actor_build_model_instance(owner, clump);
     g->owner = owner;

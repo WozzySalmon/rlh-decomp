@@ -185,7 +185,7 @@ void broken_door_make_panel(Actor *actor, Actor *door)
       index_total = 1152;
       triangle_count = index_total / triangle_div;
       corners.view.colour = u.colour_tmp;
-    clump = ((void *(*)(int, float *, int, short *, float *, int, MeshColour, int, int))model_create_mesh_clump)(
+    clump = model_create_mesh_clump(
                 2 * PANEL_FACE, (float *)ppos, triangle_count, indices, (float *)pnew_uvs, 0,
                 corners.view.colour, 0, (int)door->anim->clump); }
     mem_layer_pop(9);

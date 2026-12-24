@@ -14,8 +14,6 @@
 #include "actor_create.h"
 #include "system.h"
 
-typedef void *(*MeshClumpFn)(int, float *, int, short *, float *, int, MeshColour, int, int);
-
 typedef struct MeshCorner { float x, y, z, w; } MeshCorner;
 
 /* The direction of a ring's point: deform->blades[point], reached from the record's start (verified: the original's
@@ -190,7 +188,7 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
     vertex *= 2;   /* the original has it too (inferred): nothing reads it, but it decides which register the count gets */
     mem_layer_push(9, 0);
     mesh_colour = *(MeshColour *)colour;
-    clump = ((MeshClumpFn)model_create_mesh_clump)(360, vertices, 600, (short *)indices, uvs, 54, mesh_colour, 0, 0);
+    clump = model_create_mesh_clump(360, vertices, 600, (short *)indices, uvs, 54, mesh_colour, 0, 0);
     mem_layer_pop(9);
     actor_build_model_instance(actor, clump);
     if (indices)

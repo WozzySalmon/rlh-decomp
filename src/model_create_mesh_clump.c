@@ -1,13 +1,17 @@
-/* model_create_mesh_clump 0x1c2000: UNCHECKED (match_check.py: NO MATCH, 345 words differ, ours 350 words,
- * original 348; without them the registers and the order of the loads and stores differ from +0x4 on (not looked
- * into further: a large difference, left for the matching pass); 2026-11-20: was a forced match, its eight
- * register pins and six empty asms dropped by the owner's rule of 2026-11-19). The forced match's notes: dropping
- * the f3 float pin fixed the cross product, moving the donor-atomic store after RpMaterialCreate fixed the first
- * two words, and tied copies on the two triangle-call pointers fixed the index bases, argument copies and j
- * increment.
- * Builds a clump of one atomic from a mesh: vertex_count positions (16-byte slots), triangle_count triples of vertex indices, optional texture coordinates, a texture slot (bitmap_slots; negative none) and a packed colour. The material is made with RpMaterialCreate; if `donor` (a clump) is given its first material's texture and surface properties are used, else the defaults (ambient 1, specular 0.05, diffuse 1) and the texture slot's texture (its word at +0x54 set to 2). The geometry (flags 0x70, +4 with a texture, +8 when `one`) gets the triangles (vertex indices and the material), vertex normals summed from the triangles' cross products, texture coordinates, per-vertex prelit colour (the colour's bytes reordered) or the material colour, the morph target's bounding sphere, and goes into a new clump with a frame identity and a child frame for the atomic. Returns the clump, 0 when the geometry could not be made (inferred from the words; roles inferred).
- * The triangle loop's second half reads the vertex indices at idx[i], [i+1], [i+2] (stride one, not three), as the original does, and every index load is unsigned (lhu) (verified from the words).
- * The packed colour is read as the low 32 bits of the header's word argument, so the frame and every stack slot are the original's without a header change (verified against the original's words). */
+/* model_create_mesh_clump 0x1c2000: UNCHECKED (match_check.py: NO MATCH, 11 words differ, ours 348 words, original
+ * 348; the triangle's three vertex numbers load in another order, and with them the index's address and the second
+ * corner's swap v0 and v1).
+ * Builds a clump of one atomic from a mesh: vertex_count positions (16-byte slots), triangle_count triples of
+ * vertex indices, optional texture coordinates, a texture slot (bitmap_slots; negative none) and a packed colour.
+ * The material is made with RpMaterialCreate; if `donor` (a clump) is given its first material's texture and
+ * surface properties are used, else the defaults (ambient 1, specular 0.05, diffuse 1) and the texture slot's
+ * texture (its word at +0x54 set to 2). The geometry (flags 0x70, +4 with a texture, +8 when `one`) gets the
+ * triangles (vertex indices and the material), vertex normals summed from the triangles' cross products, texture
+ * coordinates, per-vertex prelit colour (the colour's bytes reordered) or the material colour, the morph target's
+ * bounding sphere, and goes into a new clump with a frame identity and a child frame for the atomic. Returns the
+ * clump, 0 when the geometry could not be made (inferred from the words; roles inferred). The triangle loop's
+ * second half reads the vertex indices at idx[i], [i+1], [i+2] (stride one, not three), as the original does, and
+ * every index load is unsigned (lhu) (verified from the words). */
 #include "model.h"
 #include "bitmap.h"
 #include "light.h"
@@ -32,15 +36,13 @@ static inline void unit_vector(RwV3d *v)
         : : "r"(v) : "memory");
 }
 
-void *model_create_mesh_clump(int vertex_count, float *positions, int triangle_count, short *indices, float *uvs, int texture, unsigned long colour, int one, int donor)
+void *model_create_mesh_clump(int vertex_count, float *positions, int triangle_count, short *indices, float *uvs, int texture, MeshColour cb, int one, int donor)
 {
     MeshVertex16 *position = (MeshVertex16 *)positions;
-    MeshColour cb;
-    unsigned int lo;
     void *material;
     void *geometry;
     void *clump, *frame, *child;
-    void *skin, *donor_atomic;
+    void *skin, *donor_atomic = 0;
     void *tex = 0;
     RpMorphTarget *morph;
     char *triangle;
@@ -57,10 +59,7 @@ void *model_create_mesh_clump(int vertex_count, float *positions, int triangle_c
     unsigned int flags;
     unsigned short *idx = (unsigned short *)indices;
 
-    lo = colour;
-    memcpy(&cb, &lo, 4);
     material = RpMaterialCreate();
-    donor_atomic = 0;
     if (donor) {
 
         skin = model_find_skin((void *)donor);
@@ -109,89 +108,60 @@ void *model_create_mesh_clump(int vertex_count, float *positions, int triangle_c
     }
     memset(normals, 0, vertex_count * 12);
     for (i = 0, j = 0; i < triangle_count; i++) {
-        unsigned short *ix;
-        MeshVertex16 *p0, *p1, *p2;
-        RwV3d *n0, *n1, *n2;
         unsigned short ia, ib, ic;
-        float f0, f1, f2;
-        float f3;
-        float f4, f5, f6, f7;
+        float ax, ay, az, bx, by, bz;
 
-        ix = (unsigned short *)(j * 2 + (int)idx);
+        RpGeometryTriangleSetVertexIndices(geometry, triangle, idx[j], idx[j + 1], idx[j + 2]);
         j += 3;
-        { char *t = triangle;
-          RpGeometryTriangleSetVertexIndices(geometry, t, ix[0], ix[1], ix[2]); }
-        { char *t2 = triangle;
-          RpGeometryTriangleSetMaterial(geometry, t2, material); }
+        RpGeometryTriangleSetMaterial(geometry, triangle, material);
         triangle += 8;
         ia = idx[i];
         ib = idx[i + 1];
         ic = idx[i + 2];
-        p0 = (MeshVertex16 *)(ia * 16 + (int)position);
-        p1 = (MeshVertex16 *)(ib * 16 + (int)position);
-        p2 = (MeshVertex16 *)(ic * 16 + (int)position);
-        n0 = &normals[ia];
-        n1 = &normals[ib];
-        n2 = &normals[ic];
-        f5 = p1->z;
-        f0 = p0->z;
-        f4 = p2->z;
-        f6 = p0->x;
-        f5 = f5 - f0;
-        f1 = p1->x;
-        f4 = f4 - f0;
-        f7 = p0->y;
-        f3 = p1->y;
-        f1 = f1 - f6;
-        f2 = p2->y;
-        f0 = p2->x;
-        f3 = f3 - f7;
-        f0 = f0 - f6;
-        f2 = f2 - f7;
-        f6 = f4 * f1;
-        f7 = f0 * f3;
-        f1 = f1 * f2;
-        f3 = f3 * f4;
-        f0 = f5 * f0;
-        f2 = f2 * f5;
-        f1 = f1 - f7;
-        f3 = f3 - f2;
-        f0 = f0 - f6;
-        cross.z = f1;
-        cross.x = f3;
-        cross.y = f0;
-        n0->x += cross.x; n0->y += cross.y; n0->z += cross.z;
-        n1->x += cross.x; n1->y += cross.y; n1->z += cross.z;
-        n2->x += cross.x; n2->y += cross.y; n2->z += cross.z;
+        ax = position[ib].x - position[ia].x;
+        ay = position[ib].y - position[ia].y;
+        az = position[ib].z - position[ia].z;
+        bx = position[ic].x - position[ia].x;
+        by = position[ic].y - position[ia].y;
+        bz = position[ic].z - position[ia].z;
+        cross.x = ay * bz - by * az;
+        cross.y = az * bx - bz * ax;
+        cross.z = ax * by - bx * ay;
+        normals[ia].x += cross.x;
+        normals[ia].y += cross.y;
+        normals[ia].z += cross.z;
+        normals[ib].x += cross.x;
+        normals[ib].y += cross.y;
+        normals[ib].z += cross.z;
+        normals[ic].x += cross.x;
+        normals[ic].y += cross.y;
+        normals[ic].z += cross.z;
     }
-    {
-        int k;
-        for (k = 0; k < vertex_count; k++) {
+    for (i = 0; i < vertex_count; i++) {
         RwV3d unit;
         RwV3d *u = &unit;
 
-        vertices[k].x = position[k].x;
-        vertices[k].y = position[k].y;
-        vertices[k].z = position[k].z;
+        vertices[i].x = position[i].x;
+        vertices[i].y = position[i].y;
+        vertices[i].z = position[i].z;
         if (tex) {
-            texcoords[k].u = uvs[k * 2];
-            texcoords[k].v = uvs[k * 2 + 1];
+            texcoords[i].u = uvs[i * 2];
+            texcoords[i].v = uvs[i * 2 + 1];
         }
         if (prelit) {
-            prelit[k * 4] = cb.c[2];
-            prelit[k * 4 + 2] = cb.c[1];
-            prelit[k * 4 + 1] = cb.c[0];
-            prelit[k * 4 + 3] = cb.c[3];
+            prelit[i * 4] = cb.c[2];
+            prelit[i * 4 + 2] = cb.c[1];
+            prelit[i * 4 + 1] = cb.c[0];
+            prelit[i * 4 + 3] = cb.c[3];
         }
-        unit.x = normals[k].x;
-        u->y = normals[k].y;
-        u->z = normals[k].z;
+        unit.x = normals[i].x;
+        u->y = normals[i].y;
+        u->z = normals[i].z;
         unit_vector(&unit);
-        normals[k].x = unit.x;
-        normals[k].y = u->y;
-        normals[k].z = u->z;
+        normals[i].x = unit.x;
+        normals[i].y = u->y;
+        normals[i].z = u->z;
         }
-    }
     {
         rw_vertices_bounding_sphere(morph, &scratch.sphere);
         ((RpMorphTarget *)(morph))->boundingSphere = scratch.sphere;
