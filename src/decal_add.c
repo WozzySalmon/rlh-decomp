@@ -1,19 +1,18 @@
-/* decal_add 0x1deb98: puts a decal (a square of `size`, from the 4x4 sheet cell `kind`) on the surface at
+/* decal_add 0x1deb98: UNCHECKED (match_check.py: NO MATCH, 94 words differ, ours 304 words, original 304; the same
+ * length; the order of the sums between the random axes and the vertices, and the registers that follow from it. The
+ * original works out the top edge first, yet stores it last).
+ * Puts a decal (a square of `size`, from the 4x4 sheet cell `kind`) on the surface at
  * `position`, facing `normal`, in the next slot of the round-robin decal pool. Nothing before the particle texture
  * has loaded (bitmap_slots[1], fx.h's particle_texture: the pointer itself is tested, then its first word taken;
  * verified). Random axes in the surface plane orient it; the square sits 0.01 along the normal.
  *
- * NO MATCH (match_check.py, 2026-11-19: 121 words differ, ours 304 words, original 304; was 303 of 312). What gave
- * the original's shape (verified by match_check):
+ * What gives the original's shape (verified by match_check):
  * - the texture read as bitmap_slots[1] (the original builds its address; impact_spark_streak_add does the same);
  * - decal_next this file's own gp-relative global (OWN), read once more for the vertex block and not again;
  * - the normal copied float by float, the offsets scaled in place, by small vector helpers;
  * - the corners by a helper whose two edge temporaries are its own (the bottom one's stores then die under the
  *   vertex copy's temporary, as in the original);
- * - each vertex written by a macro in a do { } while (0) block, over one pointer stepped by v++.
- * Still different (open): the order of the set-up arithmetic between the call and the vertices (the original
- * computes the top edge before the bottom one) and the registers it uses; a search over the statements' orders
- * finds nothing much better. */
+ * - each vertex written by a macro in a do { } while (0) block, over one pointer stepped by v++. */
 #include "decal.h"
 #include "fx.h"
 #include "bitmap.h"
@@ -52,13 +51,14 @@ static __inline__ void v3_sub(RwV3d *o, RwV3d *a, RwV3d *b)
 /* The four corners of the square: centre minus and plus `up`, each minus and plus `side`. */
 static __inline__ void quad_corners(RwV3d *a, RwV3d *b, RwV3d *c, RwV3d *d, RwV3d *centre, RwV3d *up, RwV3d *side)
 {
-    RwV3d bottom, top;
+    RwV3d bottom;
+    RwV3d top;
 
-    v3_add(&top, centre, up);
     v3_sub(&bottom, centre, up);
+    v3_add(&top, centre, up);
+    v3_sub(c, &top, side);
     v3_add(a, &bottom, side);
     v3_sub(b, &bottom, side);
-    v3_sub(c, &top, side);
     v3_add(d, &top, side);
 }
 
@@ -100,10 +100,10 @@ void decal_add(RwV3d *position, int kind, RwV3d *normal, unsigned char *colour_a
     random_cross_axes(normal, &axis_u, &axis_v);
     cell_u = (float)col;
     cell_v = (float)row;
+    v3_scale(&axis_u, &axis_u, size);
+    v3_scale(&axis_v, &axis_v, size);
     v3_scale(&n, &n, 0.01f);
     v3_add(&centre, position, &n);
-    v3_scale(&axis_v, &axis_v, size);
-    v3_scale(&axis_u, &axis_u, size);
     quad_corners(&a, &b, &c, &d, &centre, &axis_v, &axis_u);
     cell_u = cell_u * 0.25f;
     cell_v = cell_v * 0.25f;
