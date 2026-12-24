@@ -1,36 +1,30 @@
-/* boss5a_update 0x10ae68: UNCHECKED (match_check.py: NO MATCH, 765 words differ, ours 957 words, original 982; the
- * local axis pointers, the f1 x pin and the drag's f1 x pin took 630 to 620; four alignment words in the forward-
- * copy and negated-right macros and the state 5/10 forward-copy schedule remain; 2026-11-20: its two register pins
- * and eleven empty asms dropped by the owner's rule of 2026-11-19 (620 words off with them); 2026-11-21: the
- * distance written out where it is used, on a pointer to its frame slot, took 911 to 765).
+/* boss5a_update 0x10ae68: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its vectors sit in
+ * blocks of their own, state by state, the push is worked out in both arms of its test, and the egg sack is a
+ * pointer, and it is built as C++).
  * Per-update behaviour of boss 0x5a, run by creature_update with the boss stage (the stage-1 fight only; other
  * stages return 0). The first update picks the nearest target (boss5a_flag). Returns 0 while the state has
- * CREATURE_STATE_DEAD_MASK (dying; the animation's rate and root scale are set to 1.0). A new stage resets boss_phase, makes the
- * player the creature's target and boss5a_counter the first actor of kind 0x48. Stage 1 takes the flat distance to the
- * player (the VU0 distance, the boss's y set to the player's) and runs the state machine on Creature.boss_phase (the
- * jump table at 0x3f57f0, 13 entries; 2 and 11 do nothing), always returning 1 (verified: disassembly; roles of the
- * states inferred from the clips and messages):
- *  0  runs toward the player at 30 (boss_move_toward_target); arrived: state 1, idle.
- *  1  within 3.75: state 9; else turns to the player; turned: clip 152, state 3.
- *  3  within 3.75: state 9; else when the clip is done: state 4.
- *  4  runs at 7; arrived: state 5, clip 42 (rate 1.5), timer 2.
- *  5  within 2.4: asks the player (113); if he is not down and in front (dot of the unit direction with the forward
- *     axis above 0.7071) hits him twice (message 10: damage 2 type 12, then 150 type 0) and sets the hit flag; else
- *     if he is alive pushes him sideways by the armour record's +0x08 along the negated right axis (last_pos kept,
- *     actor_set_body_position, flags2 0x40000). Further away, with flags2 0x20000: turns along the wall normal
- *     (+0x150 / +0x158) or, when it is not within 0.7071 of the forward axis, state 6 (clip 11, timer 3, tells
- *     boss5a_counter message 1). When the distance has grown since the last update the timer runs down; at 0:
- *     state 7, clip 12.
- *  6  the timer runs down; then state 7, clip 12.
- *  7  when the clip is done: state 8, idle.
- *  8  turns to the player; turned: state 0.
- *  9  runs at 3.75 while beyond 4.75 (or running and beyond 3.75); else turns to the player (clip 1 if it was
- *     running) and, turned: clip 75, state 10.
- * 10  on the event frame within 3.75 and in front (dot above 0.866): hits him as in state 5, sets the hit flag; with
- *     the flag set and him within 3.75 and (message 113) caught drags him by (forward - right) x 0.7071 x the armour
- *     speed; when the clip is done: state 12 (clip 12, timer 3) if the flag is set, else state 0.
- * 12  the timer runs down; at 0 clip 1 and state 0; with the flag set the player within 3.75 is dragged again, or
- *     the flag cleared when he is not caught. */
+ * CREATURE_STATE_DEAD_MASK (dying; the animation's rate and root scale are set to 1.0). A new stage resets
+ * boss_phase, makes the player the creature's target and boss5a_counter the first actor of kind 0x48. Stage 1 takes
+ * the flat distance to the player (the VU0 distance, the boss's y set to the player's) and runs the state machine on
+ * Creature.boss_phase (the jump table at 0x3f57f0, 13 entries; 2 and 11 do nothing), always returning 1 (verified:
+ * disassembly; roles of the states inferred from the clips and messages):  0  runs toward the player at 30
+ * (boss_move_toward_target); arrived: state 1, idle.  1  within 3.75: state 9; else turns to the player; turned:
+ * clip 152, state 3.  3  within 3.75: state 9; else when the clip is done: state 4.  4  runs at 7; arrived: state 5,
+ * clip 42 (rate 1.5), timer 2.  5  within 2.4: asks the player (113); if he is not down and in front (dot of the
+ * unit direction with the forward     axis above 0.7071) hits him twice (message 10: damage 2 type 12, then 150 type
+ * 0) and sets the hit flag; else     if he is alive pushes him sideways by the armour record's +0x08 along the
+ * negated right axis (last_pos kept,     actor_set_body_position, flags2 0x40000). Further away, with flags2
+ * 0x20000: turns along the wall normal     (+0x150 / +0x158) or, when it is not within 0.7071 of the forward axis,
+ * state 6 (clip 11, timer 3, tells     boss5a_counter message 1). When the distance has grown since the last update
+ * the timer runs down; at 0:     state 7, clip 12.  6  the timer runs down; then state 7, clip 12.  7  when the clip
+ * is done: state 8, idle.  8  turns to the player; turned: state 0.  9  runs at 3.75 while beyond 4.75 (or running
+ * and beyond 3.75); else turns to the player (clip 1 if it was     running) and, turned: clip 75, state 10. 10  on
+ * the event frame within 3.75 and in front (dot above 0.866): hits him as in state 5, sets the hit flag; with
+ * the flag set and him within 3.75 and (message 113) caught drags him by (forward - right) x 0.7071 x the armour
+ * speed; when the clip is done: state 12 (clip 12, timer 3) if the flag is set, else state 0. 12  the timer runs
+ * down; at 0 clip 1 and state 0; with the flag set the player within 3.75 is dragged again, or     the flag cleared
+ * when he is not caught. */
+#define BUILT_AS_CXX
 #include "creature_update.h"
 #include "actor_kind.h"
 #include "path.h"
@@ -38,117 +32,184 @@
 #include "anim.h"
 
 OWN(0x40f560, int boss57_last_stage);
-OWN(0x40f570, int boss5a_counter);
+OWN(0x40f570, void *boss5a_egg_sack);
 OWN(0x40f5a4, int boss5a_started);
 OWN(0x41111c, float boss5a_timer);
 OWN(0x411120, int boss5a_hit);
 OWN(0x411124, float boss5a_last_distance);
 
-/* The original's locals are one 0xd0-byte frame of 16-byte slots, reused by each state (verified: the offsets of the
- * disassembly): S(n) is the vector at sp + 16 n; the four words after the seven slots are the replies of message 113. */
-typedef struct { RwV3d v; float pad; } Slot;
+/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
+typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
 
-/* Copies the boss's forward axis (the attach matrix's row at +32, else the actor's forward axis at +0x80) to *dst, the
- * x loaded in each arm of the choice as the original does (verified: the order of its loads). */
-#define COPY_FORWARD_F(creature, dst, p, x, att) \
-    do { \
-        if ((att)) { \
-            (p) = (RwV3d *)((char *)path_point_position((att)) + 32); \
-            (x) = (p)->x; \
-        } else { \
-            (p) = &((Actor *)(creature))->forward; \
-            (x) = (p)->x; \
-        } \
-        (dst)->x = (x); (dst)->y = (p)->y; (dst)->z = (p)->z; \
- \
-    } while (0)
-
-#define COPY_FORWARD(creature, dst, p, x, att) \
-    do { \
-        RwV3d *q; \
-        float xx; \
-        if ((att)) { \
-            q = (RwV3d *)((char *)path_point_position((att)) + 32); \
-            xx = q->x; \
-        } else { \
-            q = &((Actor *)(creature))->forward; \
-            xx = q->x; \
-        } \
-        (dst)->x = xx; (dst)->y = q->y; (dst)->z = q->z; \
-         \
-    } while (0)
-
-/* The negated right axis: the attach matrix's first row, else the actor's (+0x60). Written z, x, y, the order the
- * original loads and stores them in both arms (verified: its lwc1/neg.s runs). */
-#define NEGATED_RIGHT(creature, dst, p) \
-    do { \
-        float nx, ny, nz; \
-        RwV3d *q; \
-        if ((creature)->attach) { \
-            q = &path_point_position((creature)->attach)->right; \
-            nz = -(q)->z; nx = -(q)->x; ny = -(q)->y; \
-        } else { \
-            q = &(creature)->back_axis; \
-            nz = -(q)->z; nx = -(q)->x; ny = -(q)->y; \
-        } \
-        (dst)->z = nz; (dst)->x = nx; (dst)->y = ny; \
-    } while (0)
-
-/* Drags the player: by (forward - right) x 0.7071 x the armour record's +0x08 from `from` (states 10 and 12). The
- * slots are the original's: the forward axis in s4, scaled into s3; the negated right axis in s6, scaled into s5; the
- * difference in s2, the push in s4, the new position in s3. */
-static __inline__ void boss5a_drag(Creature *creature, RwV3d *from, RwV3d *s2, RwV3d *s3, RwV3d *s4, RwV3d *s5, RwV3d *s6)
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
 {
-    RwV3d *p;
-    float x;
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
 
-    COPY_FORWARD_F(creature, s4, p, x, creature->attach);
-    {
-        float fx = s4->x, fy = s4->y, fz = s4->z;
-        float scale = 0.707f;
+static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
+{
+    v->x = x;
+    v->y = y;
+    v->z = z;
+}
 
-        s3->x = fx * scale; s3->y = fy * scale; s3->z = fz * scale;
+static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = a->x - b->x;
+    float y = a->y - b->y;
+    float z = a->z - b->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = a->x + b->x;
+    float y = a->y + b->y;
+    float z = a->z + b->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void neg_vec3(RwV3d *dst, RwV3d *src)
+{
+    float x = -src->x;
+    float y = -src->y;
+    float z = -src->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
+{
+    float x = v->x * k;
+    float y = v->y * k;
+    float z = v->z * k;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void times_vec3(RwV3d *dst, RwV3d *v, float k)
+{
+    float x = k * v->x;
+    float y = k * v->y;
+    float z = k * v->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+/* The distance between two points, each copied first. */
+static __inline__ float point_distance(RwV3d *p, RwV3d *q)
+{
+    RwV3d a;
+    RwV3d b;
+
+    copy_vec3(&a, p);
+    copy_vec3(&b, q);
+    return vec3_distance_inline(&a, &b);
+}
+
+/* The boss's own data block at actor +0x168, only the word this function reads. */
+typedef struct BossData {
+    int unknown_00[60];
+    int phase;                   /* +0xf0 */
+} BossData;
+
+#define POSITION(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
+
+/* o = the way an actor faces: its forward row, or that of what it is attached to. */
+static __inline__ void actor_forward(RwV3d *o, Actor *a)
+{
+    if (a->attach)
+        copy_vec3(o, &((RwMatrix *)path_point_position(a->attach))->at);
+    else
+        copy_vec3(o, &a->forward);
+}
+
+/* o = the direction to the actor's left: its right row (or that of what it is attached to) turned round. */
+static __inline__ void actor_left(RwV3d *o, Actor *a)
+{
+    if (a->attach)
+        neg_vec3(o, (RwV3d *)path_point_position(a->attach));
+    else
+        neg_vec3(o, &a->right);
+}
+
+static __inline__ float dot_vec3(RwV3d *a, RwV3d *b)
+{
+    return a->x * b->x + a->y * b->y + a->z * b->z;
+}
+
+/* Hits the player twice: 2 of type 12, then 150 of type 0. */
+#define HIT_TWICE(self) \
+    { \
+        CreatureHit hit; \
+ \
+        hit.damage = 2; \
+        hit.type = 12; \
+        hit.joint = 0; \
+        actor_send_message(controlled_actor, self, MSG_HIT, (int)&hit, 0); \
+        hit.damage = 150; \
+        hit.type = 0; \
+        hit.joint = 0; \
+        actor_send_message(controlled_actor, self, MSG_HIT, (int)&hit, 0); \
+        boss5a_hit = 1; \
     }
-    NEGATED_RIGHT(creature, s6, p);
-    {
-        float nx = s6->x, ny = s6->y, nz = s6->z;   /* nudge: raise the loads' priority over the scale factor */
 
-        s5->x = nx * 0.707f; s5->y = ny * 0.707f; s5->z = nz * 0.707f;
-    }
-    s2->x = s3->x - s5->x; s2->y = s3->y - s5->y; s2->z = s3->z - s5->z;
-       /* the original reloads the difference when scaling it */
-    {
-        float speed = creature->armor->field_08;   /* the original keeps the armour speed in one register */
-
-        s4->x = speed * s2->x;
-        s4->y = speed * s2->y;
-        s4->z = speed * s2->z;
-    }
-       /* the original reloads the push before adding it */
-    s3->x = from->x + s4->x; s3->y = from->y + s4->y; s3->z = from->z + s4->z;
-    /* x folded into the record, y and z through a register holding the same address (the original's form) */
-    {
-        RwV3d *lp = &controlled_actor->last_pos;
-
-        controlled_actor->last_pos.x = from->x;
-        lp->y = from->y; lp->z = from->z;
-    }
-    actor_set_body_position(controlled_actor, s3);
+/* Moves the player from `from` to `to`. */
+static __inline__ void player_move(RwV3d *from, RwV3d *to)
+{
+    copy_vec3(&controlled_actor->last_pos, from);
+    actor_set_body_position(controlled_actor, to);
     controlled_actor->flags2 |= 0x40000;
 }
+
+/* Drags the player ahead of the boss and to its left, at the armour record's speed. */
+#define PLAYER_DRAG(self, player) \
+    { \
+        PaddedVec way; \
+ \
+        { \
+            PaddedVec ahead; \
+            PaddedVec forward; \
+            PaddedVec aside; \
+            PaddedVec left; \
+ \
+            actor_forward(&forward.v, self); \
+            scale_vec3(&ahead.v, &forward.v, 0.707f); \
+            actor_left(&left.v, self); \
+            scale_vec3(&aside.v, &left.v, 0.707f); \
+            sub_vec3(&way.v, &ahead.v, &aside.v); \
+        } \
+        { \
+            PaddedVec spot; \
+            PaddedVec push; \
+ \
+            times_vec3(&push.v, &way.v, ACTOR_ARMOR(self)->field_08); \
+            add_vec3(&spot.v, player, &push.v); \
+            player_move(player, &spot.v); \
+        } \
+    }
 
 int boss5a_update(Creature *creature, int stage)
 {
     Actor *self = (Actor *)creature;
-    char *data = ACTOR_DATA(creature);   /* the original works from the data block's address; its word +240 is boss_phase */
-    struct { Slot s[7]; int reply[4]; } f;
-#define PHASE (*(int *)(data + 240))
-#define S(n) (&f.s[n].v)
-#define BOSS S(0)
-#define PLAYER S(1)
-#define hit ((CreatureHit *)S(4))
-    RwV3d *p;
-    float dist, dot, mag;
+    BossData *data = (BossData *)ACTOR_DATA(creature);
+    PaddedVec own;
+    PaddedVec player;
+    float distance;
 
     if (!boss5a_flag) {
         boss_pick_nearest_target(creature);
@@ -160,240 +221,213 @@ int boss5a_update(Creature *creature, int stage)
         return 0;
     }
     if (boss57_last_stage != stage) {
+        boss5a_egg_sack = kind_lists[KIND_EGG_SACK].first;
         creature->target = controlled_actor;
-        boss5a_counter = (int)kind_lists[KIND_EGG_SACK].first;
-        PHASE = 0;
+        data->phase = 0;
     }
     boss57_last_stage = stage;
     if (stage != 1)
         return 0;
-    {
-    p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
-    BOSS->x = p->x; BOSS->y = p->y; BOSS->z = p->z;
-    p = controlled_actor->attach ? actor_target_position(controlled_actor->attach) : &controlled_actor->pos;
-    PLAYER->x = p->x; PLAYER->y = p->y; PLAYER->z = p->z;
-    BOSS->y = PLAYER->y;
-    {
-        float *pa = (float *)S(4);   /* the distance's aligned pair: the first store folds, the rest go through pa */
-
-        S(2)->x = BOSS->x; S(2)->y = BOSS->y; S(2)->z = BOSS->z;
-        S(3)->x = PLAYER->x; S(3)->y = PLAYER->y; S(3)->z = PLAYER->z;
-        pa[0] = S(2)->x; pa[1] = S(2)->y; pa[2] = S(2)->z;
-        pa[4] = S(3)->x; pa[5] = S(3)->y; pa[6] = S(3)->z;
-        __asm__ __volatile__("lqc2 $vf4, 0(%1)\n\tlqc2 $vf5, 0(%2)\n\tvsub.xyz $vf5, $vf5, $vf4\n\tvmul.xyz $vf4, $vf5, $vf5\n\tvaddy.x $vf4, $vf4, $vf4\n\tvaddz.x $vf4, $vf4, $vf4\n\tvsqrt Q, $vf4x\n\tvwaitq\n\tcfc2 $2, $vi22\n\tmtc1 $2, %0" : "=f"(dist) : "r"(pa), "r"(pa + 4) : "memory");
-    }
+    copy_vec3(&own.v, POSITION(self));
+    copy_vec3(&player.v, POSITION(controlled_actor));
+    own.v.y = player.v.y;
+    distance = point_distance(&own.v, &player.v);
     if (!boss5a_started) {
-        boss5a_last_distance = dist;
+        boss5a_last_distance = distance;
         boss5a_started = 1;
     }
-    switch (PHASE) {
+    switch (data->phase) {
     case 0:
         if (boss_move_toward_target(creature, 1, 1, 0, 30.0f, 0)) {
-            PHASE = 1;
+            data->phase = 1;
             actor_start_idle(self);
         }
         break;
     case 1:
-        if (dist < 3.75f)
-            PHASE = 9;
-        else if (actor_turn_toward_point(self, PLAYER, 0)) {
-            PHASE = 3;
+        if (distance < 3.75f) {
+            data->phase = 9;
+        } else if (actor_turn_toward_point(self, &player.v, 0)) {
+            data->phase = 3;
             actor_start_clip(self, 152, 18);
         }
         break;
     case 3:
-        if (dist < 3.75f)
-            PHASE = 9;
+        if (distance < 3.75f)
+            data->phase = 9;
         else if (actor_clip_done(self))
-            PHASE = 4;
+            data->phase = 4;
         else
-            actor_turn_toward_point(self, PLAYER, 0);
+            actor_turn_toward_point(self, &player.v, 0);
         break;
     case 4:
         if (boss_move_toward_target(creature, 1, 1, 1, 7.0f, 0)) {
-            PHASE = 5;
+            data->phase = 5;
             if (creature->anim->clip != 42)
                 actor_start_clip(self, 42, 17);
             creature->anim->rate = 1.5f;
             boss5a_timer = 2.0f;
-            goto clear_hit;
+            boss5a_hit = 0;
         }
         break;
     case 5:
-        if (dist < 2.4f) {
-            actor_send_message(controlled_actor, self, MSG_IS_DOWN, (int)&f.reply[0], 0);
-            S(2)->x = (PLAYER->x - BOSS->x) / dist;
-            S(2)->y = (PLAYER->y - BOSS->y) / dist;
-            S(2)->z = (PLAYER->z - BOSS->z) / dist;
-            if (!f.reply[0]) {
-                COPY_FORWARD(creature, S(3), p, x, creature->attach);
-                dot = S(3)->x * S(2)->x + S(3)->y * S(2)->y + S(3)->z * S(2)->z;
-                if (0.707f < dot) {
-                    hit->damage = 2;
-                    hit->type = 12;
-                    hit->joint = 0;
-                    actor_send_message(controlled_actor, self, MSG_HIT, (int)hit, 0);
-                    hit->damage = 150;
-                    hit->type = 0;
-                    hit->joint = 0;
-                    actor_send_message(controlled_actor, self, MSG_HIT, (int)hit, 0);
-                    boss5a_hit = 1;
-                }
-            } else if (ACTOR_HEALTH(controlled_actor) > 0) {
-                NEGATED_RIGHT(creature, S(3), p);
-                S(4)->x = PLAYER->x; S(4)->y = PLAYER->y; S(4)->z = PLAYER->z;
-                dot = S(3)->x * S(2)->x + S(3)->y * S(2)->y + S(3)->z * S(2)->z;
-                if (dot < 0.0f)
-                    mag = -creature->armor->field_08;
-                else
-                    mag = creature->armor->field_08;
-                S(2)->x = mag * S(3)->x; S(2)->y = mag * S(3)->y; S(2)->z = mag * S(3)->z;
-                S(5)->x = S(2)->x; S(5)->y = S(2)->y; S(5)->z = S(2)->z;
-                   /* the original reloads the push after storing it */
-                S(4)->x = S(4)->x + S(2)->x; S(4)->y = S(4)->y + S(2)->y; S(4)->z = S(4)->z + S(2)->z;
-                {
-                    RwV3d *lp = &controlled_actor->last_pos;   /* x folded, y and z through the register */
+        if (distance < 2.4f) {
+            PaddedVec way;
+            int down;
 
-                    controlled_actor->last_pos.x = PLAYER->x;
-                    lp->y = PLAYER->y; lp->z = PLAYER->z;
+            actor_send_message(controlled_actor, self, MSG_IS_DOWN, (int)&down, 0);
+            way.v.x = (player.v.x - own.v.x) / distance;
+            way.v.y = (player.v.y - own.v.y) / distance;
+            way.v.z = (player.v.z - own.v.z) / distance;
+            if (!down) {
+                PaddedVec ahead;
+
+                actor_forward(&ahead.v, self);
+                if (dot_vec3(&ahead.v, &way.v) > 0.707f)
+                    HIT_TWICE(self)
+            } else if (ACTOR_HEALTH(controlled_actor) > 0) {
+                PaddedVec left;
+                PaddedVec place;
+
+                actor_left(&left.v, self);
+                copy_vec3(&place.v, &player.v);
+                if (dot_vec3(&left.v, &way.v) < 0.0f) {
+                    PaddedVec push;
+
+                    times_vec3(&push.v, &left.v, -creature->armor->field_08);
+                    copy_vec3(&way.v, &push.v);
+                } else {
+                    PaddedVec push;
+
+                    times_vec3(&push.v, &left.v, creature->armor->field_08);
+                    copy_vec3(&way.v, &push.v);
                 }
-                actor_set_body_position(controlled_actor, S(4));
+                add_vec3(&place.v, &place.v, &way.v);
+                copy_vec3(&controlled_actor->last_pos, &player.v);
+                actor_set_body_position(controlled_actor, &place.v);
                 controlled_actor->flags2 |= 0x40000;
             }
             if (boss5a_timer < 0.13333334f)
                 boss5a_timer = 0.13333334f;
         } else if (creature->flags2 & 0x20000) {
-            S(2)->x = -ACTOR_FIELD(creature, float, 344);
-            S(2)->y = 0.0f;
-            S(2)->z = ACTOR_FIELD(creature, float, 336);
-            {
-                void *att = creature->attach;   /* nudge: load the attach pointer before the forward copy's test */
+            PaddedVec way;
+            PaddedVec ahead;
+            float side;
 
-                COPY_FORWARD(creature, S(3), p, x, att);
-                S(4)->x = S(2)->x; S(4)->y = S(2)->y; S(4)->z = S(2)->z;
-            }
-            boss_vu0_normalize_in_place(S(4));
-            S(2)->x = S(4)->x; S(2)->y = S(4)->y; S(2)->z = S(4)->z;
-            dot = S(2)->x * S(3)->x + S(2)->y * S(3)->y + S(2)->z * S(3)->z;
-            if (0.707f < __builtin_fabsf(dot)) {
-                if (dot < 0.0f) {
-                    S(2)->x = -S(4)->x; S(2)->y = -S(4)->y; S(2)->z = -S(4)->z;
-                    S(4)->x = S(2)->x; S(4)->y = S(2)->y; S(4)->z = S(2)->z;
+            set_vec3(&way.v, -ACTOR_FIELD(creature, float, 344), 0.0f, ACTOR_FIELD(creature, float, 336));
+            actor_forward(&ahead.v, self);
+            vec3_normalize_inline(&way.v);
+            side = dot_vec3(&way.v, &ahead.v);
+            if (__builtin_fabsf(side) > 0.707f) {
+                if (side < 0.0f) {
+                    PaddedVec back;
+
+                    neg_vec3(&back.v, &way.v);
+                    copy_vec3(&way.v, &back.v);
                 }
-                p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
-                S(4)->x = p->x + S(2)->x; S(4)->y = p->y + S(2)->y; S(4)->z = p->z + S(2)->z;
-                actor_turn_toward_point(self, S(4), 0);
+                {
+                    PaddedVec spot;
+
+                    add_vec3(&spot.v, POSITION(self), &way.v);
+                    actor_turn_toward_point(self, &spot.v, 0);
+                }
             } else {
                 actor_start_clip(self, 11, 18);
                 boss5a_timer = 3.0f;
                 creature->anim->rate = 1.0f;
-                PHASE = 6;
-                if (boss5a_counter)
-                    actor_send_message((Actor *)boss5a_counter, self, MSG_START, 0, 0);
+                data->phase = 6;
+                if (boss5a_egg_sack)
+                    actor_send_message((Actor *)boss5a_egg_sack, self, MSG_START, 0, 0);
             }
         }
-        if (boss5a_last_distance < dist) {
-            boss5a_timer = boss5a_timer - 0.033333335f;
+        if (boss5a_last_distance < distance) {
+            boss5a_timer -= 0.033333335f;
             if (boss5a_timer <= 0.0f) {
                 creature->anim->rate = 1.0f;
-                PHASE = 7;
+                data->phase = 7;
                 actor_start_clip(self, 12, 18);
             }
         }
         break;
     case 6:
-        boss5a_timer = boss5a_timer - 0.033333335f;
+        boss5a_timer -= 0.033333335f;
         if (boss5a_timer <= 0.0f) {
-            PHASE = 7;
+            data->phase = 7;
             actor_start_clip(self, 12, 18);
         }
         break;
     case 7:
         if (actor_clip_done(self)) {
-            PHASE = 8;
+            data->phase = 8;
             actor_start_idle(self);
         }
         break;
     case 8:
-        if (actor_turn_toward_point(self, PLAYER, 0))
-            PHASE = 0;
+        if (actor_turn_toward_point(self, &player.v, 0))
+            data->phase = 0;
         break;
     case 9:
-        if (4.75f < dist || (creature->anim->clip == 42 && 3.75f < dist)) {
+        if (distance > 4.75f || (creature->anim->clip == 42 && distance > 3.75f)) {
             boss_move_toward_target(creature, 1, 1, 1, 3.75f, 0);
         } else {
             if (creature->anim->clip == 42)
                 actor_start_clip(self, 1, 17);
-            if (actor_turn_toward_point(self, PLAYER, 0)) {
+            if (actor_turn_toward_point(self, &player.v, 0)) {
                 actor_start_clip(self, 75, 18);
-                PHASE = 10;
-                goto clear_hit;
+                data->phase = 10;
+                boss5a_hit = 0;
             }
         }
         break;
     case 10:
         if (actor_clip_on_event_frame(self)) {
-            actor_send_message(controlled_actor, self, MSG_IS_DOWN, (int)&f.reply[1], 0);
-            if (dist <= 3.75f && !f.reply[1]) {
-                {
-                    void *att = creature->attach;   /* nudge: load the attach pointer before the division */
+            int down;
 
-                    S(2)->x = (PLAYER->x - BOSS->x) / dist;
-                    S(2)->y = (PLAYER->y - BOSS->y) / dist;
-                    S(2)->z = (PLAYER->z - BOSS->z) / dist;
-                    COPY_FORWARD(creature, S(3), p, x, att);
-                }
-                dot = S(3)->x * S(2)->x + S(3)->y * S(2)->y + S(3)->z * S(2)->z;
-                if (0.866f < dot) {
-                    hit->damage = 2;
-                    hit->type = 12;
-                    hit->joint = 0;
-                    actor_send_message(controlled_actor, self, MSG_HIT, (int)hit, 0);
-                    hit->damage = 150;
-                    hit->type = 0;
-                    hit->joint = 0;
-                    actor_send_message(controlled_actor, self, MSG_HIT, (int)hit, 0);
-                    boss5a_hit = 1;
-                }
+            actor_send_message(controlled_actor, self, MSG_IS_DOWN, (int)&down, 0);
+            if (distance <= 3.75f && !down) {
+                PaddedVec way;
+                PaddedVec ahead;
+
+                way.v.x = (player.v.x - own.v.x) / distance;
+            way.v.y = (player.v.y - own.v.y) / distance;
+            way.v.z = (player.v.z - own.v.z) / distance;
+                actor_forward(&ahead.v, self);
+                if (dot_vec3(&ahead.v, &way.v) > 0.866f)
+                    HIT_TWICE(self)
             }
-        } else if (boss5a_hit) {
-            if (dist < 3.75f) {
-                actor_send_message(controlled_actor, self, MSG_IS_DOWN, (int)&f.reply[2], 0);
-                if (f.reply[2])
-                    boss5a_drag(creature, PLAYER, S(2), S(3), S(4), S(5), S(6));
-            }
+        } else if (boss5a_hit && distance < 3.75f) {
+            int down;
+
+            actor_send_message(controlled_actor, self, MSG_IS_DOWN, (int)&down, 0);
+            if (down)
+                PLAYER_DRAG(self, &player.v);
         }
         if (actor_clip_done(self)) {
             if (boss5a_hit) {
-                PHASE = 12;
+                data->phase = 12;
                 actor_start_clip(self, 12, 17);
                 boss5a_timer = 3.0f;
-            } else
-                PHASE = 0;
-        }
-        break;
-    case 12:
-        boss5a_timer = boss5a_timer - 0.033333335f;
-        if (boss5a_timer <= 0.0f) {
-            actor_start_clip(self, 1, 17);
-            PHASE = 0;
-        }
-        if (boss5a_hit) {
-            if (dist < 3.75f) {
-                actor_send_message(controlled_actor, self, MSG_IS_DOWN, (int)&f.reply[3], 0);
-                if (!f.reply[3])
-                    boss5a_hit = 0;
-                else
-                    boss5a_drag(creature, PLAYER, S(2), S(3), S(4), S(5), S(6));
+            } else {
+                data->phase = 0;
             }
         }
         break;
+    case 12:
+        boss5a_timer -= 0.033333335f;
+        if (boss5a_timer <= 0.0f) {
+            actor_start_clip(self, 1, 17);
+            data->phase = 0;
+        }
+        if (boss5a_hit && distance < 3.75f) {
+            int down;
+
+            actor_send_message(controlled_actor, self, MSG_IS_DOWN, (int)&down, 0);
+            if (down)
+                PLAYER_DRAG(self, &player.v)
+            else
+                boss5a_hit = 0;
+        }
+        break;
     }
-    goto tail;
-clear_hit:
-    boss5a_hit = 0;
-tail:
-    boss5a_last_distance = dist;
+    boss5a_last_distance = distance;
     return 1;
-    }
 }
