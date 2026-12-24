@@ -356,6 +356,14 @@ Check these first; each was rediscovered in many batches:
   `set_flag(h, 0x10000000)` sets the parameter first, then reads the flags.
 - **Lead with statement order in a sweep.** Hashing the compiler's output first (`tryv.py`'s `cc`) makes 700 orders
   of six statements a few seconds' work, since most give the same code.
+- **Take the actor as the parameter gives it** (weapon_area_fire): `Actor *a = &weapon->actor;` makes a second register
+  for one pointer, and the global pass then no longer sees that `a->attach` was read before. Write `weapon->actor.attach`.
+- **When only the numbers of two spill slots, or two registers of hoisted addresses, are swapped, count statements**
+  (weapon_area_fire, 4 words to MATCH): the global pass numbers its registers by a hash whose table size is half the
+  instruction count, so one statement more or less anywhere turns the order. `if (alt) x = a; else x = b;` is one more
+  than `x = alt ? a : b;`. `gdb` on `compute_expr_hash_table` prints the size (`expr_hash_table_size`).
+- **RenderWare's macros are `do { } while (0)`** (RwMatrixSetIdentity): the scheduler doesn't move code across them.
+  Where the original keeps a block of stores apart from what follows, write the macro's shape.
 - **Compare by the aligned count, not the in-place count, while the length is off** (`research/lead/variants/al.py`):
   one missing instruction makes hundreds of words "differ".
 - **Store a pointer, or read a word, when a load passes a store of the same type in the original** (ammo_message,
