@@ -1,5 +1,7 @@
-/* actor_select_lights 0x129618: NO MATCH (match_check.py, 2026-11-24: 21 words differ, ours 302 words, original
- * 302; replays: gate.py swap, see the commit). Chooses the lights nearest an actor's model for the frame it is
+/* actor_select_lights 0x129618: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the vector to
+ * the light is an inline subtraction, the setting of the query's kind sits in a do { } while (0), and the last loop
+ * indexes each slot's four lights as an array).
+ * Chooses the lights nearest an actor's model for the frame it is
  * about to draw. It searches for the Light actors (kind 17) around the model's bounding sphere, widened to at
  * least 15, and keeps the four best that are on, light models (word 7 bit 0) and do not exclude the actor: by the
  * actor's kind (words 34-37), its type (words 38-41) or its declaration (words 42-45). A light scores its squared
@@ -7,20 +9,7 @@
  * the four shared light slots for the four best, and adds their intensity to the actor's tone (+0x18); kinds 5 to
  * 7 keep the best two in their data block (+0x94 and +0x98) for the shadow to follow.
  * The scoring arithmetic, the exclusion lists and the slots are verified from the disassembly; that the light's
- * +0x30 field is its radius is inferred (the port's lighting code reads it so).
- *
- * What the original's shape needed (each verified by match_check):
- * - the three skip lists as pointers set at the top of the loop body, tested in one condition joined by || with
- *   the actor's field on the left (one shared "excluded" block, as the original's);
- * - the vector to the light in three float locals, stored to the scratch after all six loads;
- * - the score in two statements (the sum of squares, then less the two radii squared);
- * - prelit set by an if; the 15 minimum as one ?: ; word 37 read as the fourth kind slot (kinds[3]);
- * - the follow-light search as one for loop that stores and breaks;
- * - the final slot loop with a named `slots` base, `step = 24`, block-local `ld` and DEBUG_STUB() (gets s7/s8,
- *   the madd/mult slot addressing, a0, plain bc1f and the 302-word length).
- * Still different (open): +0xec call delay slot swap (2 words), three instructions of the score's scheduling at
- * +0x19c (the original loads the on flag earlier), and 0.0f hoisted into $f20 instead of mtc1 zero,$f0 in the
- * tone falloff check (with a matching .p2align 3 nop at +0x434). */
+ * +0x30 field is its radius is inferred (the port's lighting code reads it so). */
 #include "light.h"
 #include "actor_kind.h"
 #include "attach.h"
@@ -62,6 +51,26 @@ typedef union LightScratch {
     RwRGBAReal colour;
 } LightScratch;
 
+/* o = a - b (a macro or inline of the original's; it is written out in several functions) */
+static __inline__ void vec_sub(RwV3d *o, RwV3d *a, RwV3d *b)
+{
+    float x = a->x - b->x;
+    float y = a->y - b->y;
+    float z = a->z - b->z;
+
+    o->x = x;
+    o->y = y;
+    o->z = z;
+}
+
+/* A LightSlot with its four lights (point, directional, spot, soft spot) as one array, as the last loop walks them (the
+ * original's words need the array: verified). */
+typedef struct SlotLights {
+    void *light;
+    void *lights[4];
+    void *frame;
+} SlotLights;
+
 void actor_select_lights(Actor *self)
 {
     AnimState *anim = self->anim;
@@ -73,10 +82,10 @@ void actor_select_lights(Actor *self)
     RwV3d *from, *to;
     LightScratch scratch;
     Actor *cand;
-    void **light;
     float radius, score, intensity, lit_radius;
     int prelit, excluded;
     int i, j;
+    SlotLights *slots;
 
     if (!anim)
         return;
@@ -96,11 +105,10 @@ void actor_select_lights(Actor *self)
             prelit = 1;   /* geometry flag 8: the model's lighting is baked in (inferred) */
     radius = 15.0f < sphere[3] ? sphere[3] : 15.0f;
     actor_query_init_ret(&query, (int)self, (RwV3d *)sphere, radius, 0.0f);
-    actor_query_set_kind(&query, KIND_LIGHT);
+    do { actor_query_set_kind(&query, KIND_LIGHT); } while (0);
     while ((cand = actor_query_iterate(&query)) != 0) {
         LightSkip *skip;
         int *kinds, *types, *entities;
-        float dx, dy, dz;
 
         data = (LightData *)(ACTOR_DATA(cand));
         skip = (LightSkip *)((char *)data + 0x88);
@@ -109,13 +117,8 @@ void actor_select_lights(Actor *self)
         entities = skip->entities;
         from = self->attach ? actor_target_position(self->attach) : &self->pos;
         to = cand->attach ? actor_target_position(cand->attach) : &cand->pos;
-        dx = from->x - to->x;
-        dy = from->y - to->y;
-        dz = from->z - to->z;
-        scratch.offset.x = dx;
-        scratch.offset.y = dy;
-        scratch.offset.z = dz;
-        score = dx * dx + dy * dy + dz * dz;
+        vec_sub(&scratch.offset, from, to);
+        score = scratch.offset.x * scratch.offset.x + scratch.offset.y * scratch.offset.y + scratch.offset.z * scratch.offset.z;
         score -= data->radius * data->radius + self->bounding_radius * self->bounding_radius;
         if (data->on == 0)
             continue;
@@ -163,35 +166,25 @@ void actor_select_lights(Actor *self)
         }
     }
     self->tone_a = 0.0f;
-    /* nudge: named `slots` base and `step = 24` stride keep 0x54 hoisted in s8,
-     * actor_light_slots in s7, and the original madd/mult slot addressing;
-     * block-local `ld` puts the LightData pointer in a0 (plain bc1f); DEBUG_STUB()
-     * aligns the tail to 302 words. */
-    {
-        LightSlot *slots = actor_light_slots;
-        int step = 24;
+    slots = (SlotLights *)actor_light_slots;
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 4; j++) {
+            memset(&scratch, 0, sizeof(scratch));
+            RpLightSetColor(slots[i].lights[j], &scratch.offset);
+            ((RwObject *)slots[i].lights[j])->flags = 0;
+        }
+        slots[i].light = 0;
+        if (near[i].light != 0) {
+            LightData *ld;
 
-        for (i = 0; i < 4; i++) {
-            light = (void **)((char *)&actor_light_slots[0].point + i * step);
-            for (j = 0; j < 4; j++) {
-                memset(&scratch, 0, sizeof(scratch));
-                RpLightSetColor(*light, &scratch.offset);
-                ((RwObject *)*light)->flags = 0;
-                light++;
-            }
-            DEBUG_STUB();
-            slots[i].light = 0;
-            if (near[i].light != 0) {
-                LightData *ld;
-                intensity = actor_light_slot_setup(i, near[i].light, self->tint);
-                ld = (LightData *)((char *)near[i].light + 0x168);
-                if (ld->type == 0x54) {   /* directional light (actor_light_slot_setup's case 0x54) */
-                    self->tone_a += intensity;
-                } else if (near[i].score < 0.0f) {
-                    /* inside the light's sphere: its share falls off with the radius squared */
-                    lit_radius = ld->radius;
-                    self->tone_a += intensity * -near[i].score / (lit_radius * lit_radius);
-                }
+            intensity = actor_light_slot_setup(i, near[i].light, self->tint);
+            ld = (LightData *)(ACTOR_DATA(near[i].light));
+            if (ld->type == 0x54) {   /* a directional light (actor_light_slot_setup's case 0x54) */
+                self->tone_a += intensity;
+            } else if (near[i].score < 0.0f) {
+                /* inside the light's sphere: its share falls off with the radius squared */
+                lit_radius = ld->radius;
+                self->tone_a += intensity * -near[i].score / (lit_radius * lit_radius);
             }
         }
     }
