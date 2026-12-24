@@ -99,7 +99,7 @@ static __inline__ void boss_vu0_normalize_in_place(RwV3d *v)
         "vmulq.xyz $vf5, $vf5, Q\n\t"
         "vnop\n\t"
         "sqc2 $vf5, 0(%0)"
-        : : "r"(v) : "memory");
+        : : "r"(v));
 }
 
 static __inline__ float boss_vu0_length_in_place(RwV3d *v)
@@ -114,7 +114,7 @@ static __inline__ float boss_vu0_length_in_place(RwV3d *v)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(v) : "$2", "memory");
+        : "=f"(r) : "r"(v) : "$2");
     return r;
 }
 
@@ -133,7 +133,7 @@ static __inline__ float boss_vu0_distance_in_place(RwV3d *a, RwV3d *b)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(a), "r"(b) : "$2", "memory");
+        : "=f"(r) : "r"(a), "r"(b) : "$2");
     return r;
 }
 
@@ -154,7 +154,7 @@ static __inline__ float boss_vu0_vec3_length(RwV3d *v)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(t) : "$2", "memory");
+        : "=f"(r) : "r"(t) : "$2");
     return r;
 }
 

@@ -72,7 +72,7 @@ static __inline__ float vu0_sqrt(float x)
         "vwaitq\n\t" \
         "cfc2 $2, $vi22\n\t" \
         "mtc1 $2, %0" \
-        : "=f"(OUT) : "r"(PA), "r"(PB) : "memory")
+        : "=f"(OUT) : "r"(PA), "r"(PB))
 #define VU0_DISTANCE_T8_ASM_V0(OUT, PA, PB) \
     __asm__ __volatile__( \
         "lqc2 $vf4, 0(%1)\n\t" \
@@ -85,7 +85,7 @@ static __inline__ float vu0_sqrt(float x)
         "vwaitq\n\t" \
         "cfc2 $2, $vi22\n\t" \
         "mtc1 $2, %0" \
-        : "=f"(OUT) : "r"(PA), "r"(PB) : "$2", "memory")
+        : "=f"(OUT) : "r"(PA), "r"(PB) : "$2")
 #define VU0_DISTANCE_T8_BODY(OUT, T, A, B, ASM) \
     { \
         float *pa_ = (T); \
@@ -114,7 +114,7 @@ static __inline__ float vu0_sqrt(float x)
         "vmulq.xyz $vf5, $vf5, Q\n\t" \
         "vnop\n\t" \
         "sqc2 $vf5, 0(%0)" \
-        : : "r"(PA) : "memory")
+        : : "r"(PA))
 
 /* The game's own inline vector helpers on VU0: the vector goes through a 16-byte scratch buffer in the helper, which
  * is VOLATILE. That the original's is (inferred, 2026-12-23) rests on this: called in place of a hand-placed buffer,
@@ -122,7 +122,9 @@ static __inline__ float vu0_sqrt(float x)
  * too), and swarm_return, swarm_attack, swarm_launch, boss58_fire and creature_fire match for the first time; the same
  * helpers without `volatile` match in none. It shows in the words as a buffer that takes over the stack slot of an
  * earlier inline helper's vector while that vector's own stores, dead by then, are still made. So this `volatile` is
- * what was written, not a steer (the owner has not ruled on it yet). */
+ * what was written, not a steer (the owner has not ruled on it yet).
+ * Their asm names no "memory" clobber (2026-12-23): the volatile buffer makes one unneeded, every file that matched
+ * still matches without it, and camera_follow_probe keeps loads across the distance that a clobber would repeat. */
 static __inline__ void vec3_normalize_inline(RwV3d *v)
 {
     RwV3d buffer __attribute__((aligned(16)));
@@ -155,7 +157,7 @@ static __inline__ float vec3_length_inline(RwV3d *v)
         "vwaitq\n\t"
         "cfc2 $2, $vi22\n\t"
         "mtc1 $2, %0"
-        : "=f"(r) : "r"(p) : "memory");
+        : "=f"(r) : "r"(p));
     return r;
 }
 
