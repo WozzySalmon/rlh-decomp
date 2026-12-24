@@ -1,103 +1,133 @@
-/* scene_mgr_update 0x141560: one update of the scene manager: waits for its trigger to start, then runs the
+/* scene_mgr_update 0x141560: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since each way out of
+ * the bars scene ends it itself and returns, the array pointers are set after the time and the current scene, and
+ * the random range is worked out before rand() is called).
+ * One update of the scene manager: waits for its trigger to start, then runs the
  * struggle scene (mode 2) or the bars scene (mode 3: moving bars the player stops with the button). */
 #include "scene_mgr.h"
 #include "system.h"
 #include "screen.h"
 #include "trigger.h"
+#include "rand.h"
+
+/* the manager's data block, which the original keeps in a register of its own */
+#define DATA DATA_OWNER(SceneMgr, block)
+
+/* 0..1 */
+#define RAND_FRACTION() ((float)rand() * 4.6566128730773926e-10f)
+
+/* The bars scene is over. */
+static __inline__ void scene_bars_end(char *block)
+{
+    DATA->started = 0;
+    scene_bars_current = 0;
+}
+
+/* 0 to range */
+static __inline__ float rand_to(float range)
+{
+    return RAND_FRACTION() * range;
+}
 
 void scene_mgr_update(SceneMgr *mgr)
 {
-    unsigned int i;
-    unsigned int range;
-    int *value_from = &mgr->bar_value;      /* +0x1d4 */
-    int *value_to = mgr->bar_value_to;      /* +0x1e4 */
+    char *block = (char *)mgr + 0x168;
 
-    if (mgr->started == 0) {
-        if (trigger_get(mgr->run_trigger))
+    if (!DATA->started) {
+        if (trigger_get(DATA->run_trigger))
             scene_mgr_start(mgr);
-        return;
-    }
-    if (mgr->mode == 2) {
-        if (mgr->struggle_progress < mgr->struggle_goal
-            && actor_alive(mgr->actor_a)
-            && (mgr->actor_b == 0 || actor_alive(mgr->actor_b))
-            && (mgr->actor_c == 0 || actor_alive(mgr->actor_c))
-            && trigger_get(mgr->run_trigger)) {
-            if (pad_pressed & 0x40)
-                mgr->struggle_count += mgr->struggle_add;
-            scene_mgr_struggle_step(mgr, pad_pressed & 0x40);
+    } else if (DATA->mode == 2) {
+        if (DATA->struggle_progress >= DATA->struggle_goal || !actor_alive(DATA->actor_a)
+            || (DATA->actor_b && !actor_alive(DATA->actor_b)) || (DATA->actor_c && !actor_alive(DATA->actor_c))
+            || !trigger_get(DATA->run_trigger)) {
+            trigger_set(DATA->run_trigger, 0);
+            DATA->started = 0;
+            scene_mgr_current = 0;
+            if (DATA->struggle_progress >= DATA->struggle_goal)
+                trigger_set(DATA->start_trigger, 1);
+        } else {
+            int pressed = pad_pressed & 0x40;
+
+            if (pressed)
+                DATA->struggle_count += DATA->struggle_add;
+            scene_mgr_struggle_step(mgr, pressed);
+        }
+    } else if (DATA->mode == 3) {
+        float *zone_start;
+        float *zone_length;
+        int *random;
+        int *on;
+        int *values;
+        int *from;
+        int *to;
+        unsigned int i;
+
+        DATA->bars_time += 0.033333335f;
+        scene_bars_current = mgr;
+        zone_start = mgr->bar_zone_start;
+        zone_length = mgr->bar_zone_length;
+        random = mgr->bar_random;
+        on = mgr->bar_on;
+        values = mgr->bar_values;
+        from = &mgr->bar_value;
+        to = mgr->bar_value_to;
+        if (!trigger_get(DATA->run_trigger)) {
+            scene_bars_end(block);
             return;
         }
-        trigger_set(mgr->run_trigger, 0);
-        mgr->started = 0;
-        scene_mgr_current = 0;
-        if (mgr->struggle_goal <= mgr->struggle_progress)
-            trigger_set(mgr->start_trigger, 1);
-        return;
-    }
-    if (mgr->mode != 3)
-        return;
-
-    scene_bars_current = mgr;
-    mgr->bars_time = mgr->bars_time + 0.033333335f;
-    if (!trigger_get(mgr->run_trigger))
-        goto end;
-    if (pad_pressed & 0x800) {
-        trigger_set(mgr->run_trigger, 0);
-        trigger_set(mgr->cancel_trigger, 1);
-        goto end;
-    }
-    if (mgr->time_limit < mgr->bars_time) {     /* out of time */
-        if (mgr->retry_on_timeout == 0) {
-            trigger_set(mgr->run_trigger, 0);
-            trigger_set(mgr->cancel_trigger, 1);
-        } else {
-            if (trigger_get(mgr->run_trigger)) {
-                scene_mgr_bars_reset(mgr);
+        if (pad_pressed & 0x800) {
+            trigger_set(DATA->run_trigger, 0);
+            trigger_set(DATA->cancel_trigger, 1);
+            scene_bars_end(block);
+            return;
+        }
+        if (DATA->bars_time > DATA->time_limit) {
+            if (DATA->retry_on_timeout) {
+                if (trigger_get(DATA->run_trigger)) {
+                    scene_mgr_bars_reset(mgr);
+                    return;
+                }
+                trigger_set(DATA->run_trigger, 0);
+                scene_bars_end(block);
                 return;
             }
-            trigger_set(mgr->run_trigger, 0);
+            trigger_set(DATA->run_trigger, 0);
+            trigger_set(DATA->cancel_trigger, 1);
+            scene_bars_end(block);
+            return;
         }
-        goto end;
-    }
-    if (pad_pressed & 0x40) {                   /* button: test the bar being played */
-        unsigned int b = mgr->bar_index;
-        int zone_start, zone_len;
+        if (pad_pressed & 0x40) {
+            unsigned int bar = DATA->bar_index;
+            int start = (int)(zone_start[bar] * (float)(unsigned int)DATA->bar_range);
+            int end = start + (int)(zone_length[bar] * (float)(unsigned int)DATA->bar_range);
 
-        range = mgr->bar_range;
-        zone_start = (int)(mgr->bar_zone_start[b] * (float)range);
-        zone_len = (int)(mgr->bar_zone_length[b] * (float)range);
-        if (mgr->bar_random[b] < zone_start || zone_start + zone_len < mgr->bar_random[b] + 10) {
-            /* missed: the bar jumps to one end */
-            mgr->bar_random[b] = ((float)rand() * 4.6566128730773926e-10f < 0.5f) ? 0 : mgr->bar_range - 10;
-        } else if (b < mgr->bar_count - 1) {
-            mgr->bar_index = b + 1;
-        } else {
-            trigger_set(mgr->run_trigger, 0);
-            trigger_set(mgr->start_trigger, 1);
-            goto end;
+            if (random[bar] >= start && random[bar] + 10 <= end) {
+                if ((unsigned int)DATA->bar_index >= DATA->bar_count - 1) {
+                    trigger_set(DATA->run_trigger, 0);
+                    trigger_set(DATA->start_trigger, 1);
+                    scene_bars_end(block);
+                    return;
+                }
+                DATA->bar_index++;
+            } else {
+                random[bar] = RAND_FRACTION() < 0.5f ? 0 : DATA->bar_range - 10;
+            }
+        }
+        for (i = DATA->bar_index; i < DATA->bar_count; i++) {
+            if (on[i] != -1 && on[i] != 1)
+                on[i] = 1;
+            if (from[i] != to[i]) {
+                if ((update_counter + i * 2) % 30 == 0)
+                    values[i] = from[i] + (int)(rand_to((unsigned int)(to[i] - from[i])));
+            }
+            random[i] += on[i] * values[i];
+            if (random[i] < 0) {
+                random[i] = 0;
+                on[i] = 1;
+            }
+            if (random[i] > DATA->bar_range - 10) {
+                random[i] = DATA->bar_range - 10;
+                on[i] = -1;
+            }
         }
     }
-    for (i = mgr->bar_index; i < mgr->bar_count; i++) {
-        if (mgr->bar_on[i] != -1 && mgr->bar_on[i] != 1)
-            mgr->bar_on[i] = 1;
-        if (value_from[i] != value_to[i]) {
-            if ((update_counter + i * 2) % 30 == 0)
-                mgr->bar_values[i] = value_from[i]
-                    + (int)((float)rand() * 4.6566128730773926e-10f * (float)(unsigned int)(value_to[i] - value_from[i]));
-        }
-        mgr->bar_random[i] += mgr->bar_on[i] * mgr->bar_values[i];
-        if (mgr->bar_random[i] < 0) {
-            mgr->bar_random[i] = 0;
-            mgr->bar_on[i] = 1;
-        }
-        if (mgr->bar_range - 10 < mgr->bar_random[i]) {
-            mgr->bar_random[i] = mgr->bar_range - 10;
-            mgr->bar_on[i] = -1;
-        }
-    }
-    return;
-end:
-    mgr->started = 0;
-    scene_bars_current = 0;
 }
