@@ -97,7 +97,7 @@ void inv_weapons_draw(void);                           /* 0x176aa8 */
 extern char inv_rounds_format[] AT_ABS(0x40ff38);      /* "%d/%d", the centre weapon's rounds loaded and in reserve (verified bytes; the address is built in a register, so AT_ABS) */
 
 /* The save list's row names (a string_lookup table, open). */
-extern char menu_row_names[] AT(0x3bd9a8);
+extern char *menu_row_names[] AT(0x3bd9a8);
 
 void menu_draw(void);                                  /* 0x16c0e8 */
 void screen65_draw(void);                              /* 0x16d7d0 */

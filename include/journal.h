@@ -58,7 +58,7 @@ extern int journal_goals[2] AT(0x40ffc0);           /* the goals, two bits each 
 extern int journal_stick_fresh AT(0x40ffb4);        /* 1: the stick may step the list now (verified use) */
 extern int journal_stick_frames AT(0x40ffb8);       /* updates the stick has been held since the last step; a step repeats at 5 (verified) */
 extern int journal_stick_y AT(0x34fedc);            /* the right stick's vertical axis, signed (inferred from the port's notes) */
-extern char journal_titles[] AT(0x3bcd70);          /* the offset table string_lookup reads entry titles from (verified use) */
+extern char *journal_titles[] AT(0x3bcd70);          /* the offset table string_lookup reads entry titles from (verified use) */
 
 extern char journal_email_block[100] AT(0x30fc20);   /* cleared by journal_clear; role open */
 void journal_clear(void);   /* 0x17a8d8 */
@@ -74,7 +74,7 @@ int journal_serialize(char *buffer, int mode);   /* 0x17a498 */
 extern unsigned char journal_row_colour_dim[4] AT(0x40ff88);      /* 128, 128, 128, 128: the rows other than the selected one */
 extern unsigned char journal_row_colour_bright[4] AT(0x40ff90);   /* 255, 255, 255, 255: the selected row and the open entry's text */
 extern unsigned char journal_heading_colour[4] AT_ABS(0x40ffa0);      /* 64, 64, 128, 255: the list's two headings */
-extern char journal_bodies[] AT(0x3bce88);          /* the offset table string_lookup reads an open entry's text from (verified use) */
+extern char *journal_bodies[] AT(0x3bce88);          /* the offset table string_lookup reads an open entry's text from (verified use) */
 
 void journal_entry_draw(int body, int *rect, int scroll);   /* 0x1792b8: the entry's text in the rect {x, y, width, height}, scrolled up by `scroll` */
 void journal_rows_draw(JournalNode *list, JournalNode *highlight, int *picture_rect, int *text_rect, int scroll, int picture_width, int picture_height);   /* 0x179378 (scroll is unused) */

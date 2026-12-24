@@ -70,6 +70,12 @@
  * function that doesn't match as C (test_match_check.py checks); the file stays C otherwise. Owner's decision,
  * 2026-12-23. */
 
+/* STATIC_INIT: `#define STATIC_INIT name`, a line of its own beside BUILT_AS_CXX, is for a file with no function of its
+ * own: globals with starting values worked out at run time. For those the C++ compiler writes a start-up function by
+ * itself, and names it after the file's first global; scripts/build.sh gives it the export's NAME instead. Declare each
+ * global in a header with AT(address), so match_check.py checks where the code puts it, and define it in the file. The
+ * normal build leaves the definitions out, so the function fills the game's own globals (strings_table_init.c). */
+
 typedef struct { float x, y, z; } RwV3d;   /* RenderWare's vector (verified) */
 
 #endif

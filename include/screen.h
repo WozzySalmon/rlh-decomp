@@ -182,7 +182,7 @@ void keypad_open(struct Actor *target, int code);   /* 0x16a390: passes its argu
 extern unsigned char menu_label_colour[4] AT_ABS(0x40fc18);   /* the main menu labels' colour; its alpha byte is rewritten for each label */
 extern unsigned char continue_colour[4] AT_ABS(0x40fc10);     /* the continue screen's text colour (alpha rewritten) */
 extern int continue_message_id AT(0x40fc88);              /* the continue screen's message (a string_lookup id into continue_messages); 0 none */
-extern char continue_messages[] AT(0x3bdbe0);             /* the offset table string_lookup reads it from (open) */
+extern char *continue_messages[] AT(0x3bdbe0);             /* the offset table string_lookup reads it from (open) */
 void screen32_draw(void);                      /* 0x1695a0: the main menu's draw */
 void screen35_draw(void);                      /* 0x169290: the continue screen's draw */
 
@@ -374,9 +374,9 @@ typedef struct ControlsRow {
 extern ControlsRow controls_rows[14] AT(0x2ef7b8);
 extern char *controls_row_prefixes[14] AT(0x2ef828);   /* each row's leading text (an icon code or a name, e.g. "left analog stick "; verified use) */
 extern int *controls_scheme_actions[3] AT(0x2ef860);   /* per control scheme, the string-table action number of each row (verified use; the port's SCHEMES) */
-extern char controls_action_names[] AT(0x3bda48);      /* the offset table string_lookup reads the actions' names from (verified use) */
+extern char *controls_action_names[] AT(0x3bda48);      /* the offset table string_lookup reads the actions' names from (verified use) */
 void controls_rows_draw(void);                /* 0x16e590: draws screen 7's 14 rows */
-extern char controls_scheme_names[] AT(0x3bda38);       /* the offset table string_lookup reads the control schemes' names from, by scheme 0 to 2 (verified use) */
+extern char *controls_scheme_names[] AT(0x3bda38);       /* the offset table string_lookup reads the control schemes' names from, by scheme 0 to 2 (verified use) */
 void screen07_draw(void);                     /* 0x16e798 */
 void screen42_draw(void);                     /* 0x141e58: draws screen 10 (verified) */
 void screen42_input(void);                    /* 0x141e60 */

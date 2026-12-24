@@ -82,7 +82,7 @@ typedef struct ExamineData {
 /* The receipt shown after taking (6 items) and the text buffer of the empty-container message. */
 extern ContainerItem container_receipt[6] AT(0x411500);
 extern char container_text[0x40] AT(0x411530);
-extern char item_names[] AT(0x3bd158);       /* the table string_lookup reads item names from (open) */
+extern char *item_names[] AT(0x3bd158);       /* the table string_lookup reads item names from (open) */
 
 void container_take(Actor *container, Actor *taker);       /* 0x100778 */
 void container_give(Actor *container, Actor *user);        /* 0x1009f8 */

@@ -143,8 +143,8 @@ void list_init(AutomapList *list, void (*free_cb)(void *), int (*compare_cb)(voi
 int list_add(AutomapList *list, AutomapNode *after, void *item);   /* 0x17af60: links a new node after `after` (0: at the head); returns 0, or -1 when the allocation fails (verified) */
 int list_remove(AutomapList *list, AutomapNode *prev, void **data_out);   /* 0x17b020: unlinks the node after `prev` (0: the head), gives its data in *data_out and frees it; 0 done, -1 nothing to remove (verified) */
 void *list_find(AutomapList *list, void *key);    /* 0x17aed0: nonzero when an item compares equal to key (inferred) */
-extern char automap_label_names[] AT(0x3bd120);   /* the offset table string_lookup reads label names from (open) */
-extern char automap_legend_names[] AT(0x3bcfa0);  /* likewise the legend texts (open) */
+extern char *automap_label_names[] AT(0x3bd120);   /* the offset table string_lookup reads label names from (open) */
+extern char *automap_legend_names[] AT(0x3bcfa0);  /* likewise the legend texts (open) */
 void automap_reveal(void);
 void automap_explore(void);
 void automap_open(void);

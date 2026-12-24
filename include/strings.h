@@ -14,10 +14,13 @@ extern int string_offset_from_11f AT(0x4112e0);   /* ids 0x11f to 0x134 */
 extern int string_offset_from_135 AT(0x4112e4);   /* ids 0x135 up */
 char *string_lookup(void *table, int id);          /* 0x1de578 */
 
-/* strings_table_init 0x1d95b0 fills these tables (and the ones above, journal.h, screen.h and others name by their
- * starts) with string pointers: strings_res plus a fixed offset per entry. Each is an array of char * (verified from
- * the stores); the sizes are open. goal_texts_slotN: the goal text table in slot N of goal_text_tables (0x30fbf8;
- * verified: the slots hold these addresses). The string_table_ ones are used by string_lookup (inferred), meaning open. */
+/* The game's text tables. strings_table_init 0x1d95b0, the start-up code of the file that defines them, fills each entry
+ * with strings_res + a fixed offset; it runs while strings_res is still 0, so an entry holds the text's plain offset in
+ * strings.res, which string_lookup adds to strings_res once the file is loaded (verified from both functions' words).
+ * More of them in journal.h, screen.h, automap.h, container.h, ui_draw.h, player.h and script_actions.h. goal_texts_slotN:
+ * the goal text table in slot N of goal_text_tables (0x30fbf8; verified: the slots hold these addresses). The other names
+ * say what the texts at those offsets are (verified by reading them in strings.res; what draws them is open where no src
+ * file names the table). */
 extern char *goal_texts_slot2[] AT(0x3bcbf0);
 extern char *goal_texts_slot3[] AT(0x3bcc08);
 extern char *goal_texts_slot4[] AT(0x3bcc38);
@@ -26,13 +29,19 @@ extern char *goal_texts_slot6[] AT(0x3bcca8);
 extern char *goal_texts_slot7[] AT(0x3bccc0);
 extern char *goal_texts_slot8[] AT(0x3bcce0);
 extern char *goal_texts_slot9[] AT(0x3bcd30);
-extern char *string_table_3bd688[] AT(0x3bd688);
-extern char *string_table_3bdab8[] AT(0x3bdab8);
-extern char *string_table_3bdaf8[] AT(0x3bdaf8);
-extern char *string_table_3bdb10[] AT(0x3bdb10);
-extern char *string_table_3bdb28[] AT(0x3bdb28);
-extern char *string_table_3bdb50[] AT(0x3bdb50);
-void strings_table_init(void);                    /* 0x1d95b0 */
+extern char *item_descriptions[] AT(0x3bd688);        /* by item type - 109 (inv_info_draw, verified) */
+extern char *system_texts[] AT(0x3bd9c8);             /* "You Received:", the save and load screens' lines, "Checkpoint Reached" */
+extern char *audio_setting_names[] AT(0x3bda88);      /* stereo, mono, surround, volume */
+extern char *button_prompt_texts[] AT(0x3bda98);      /* yes, no, retry, cancel, continue, more, each with its button */
+extern char *inventory_texts[] AT(0x3bdab8);          /* the inventory's headings and button lines */
+extern char *cct_option_names[] AT(0x3bdaf8);         /* ventilation, elevator, robot, security field, exit (a CCT's choices: inferred) */
+extern char *inventory_tab_names[] AT(0x3bdb10);      /* automap, inventory, journal, between two button pictures */
+extern char *item_combine_texts[] AT(0x3bdb28);
+extern char *journal_texts[] AT(0x3bdb50);            /* the journal's headings and button lines */
+extern char *automap_texts[] AT(0x3bdb70);            /* "Location unknown." and the automap's button lines */
+extern char *controller_card_texts[] AT(0x3bdb80);    /* the controller and memory card messages */
+extern char *main_menu_texts[] AT(0x3bdc10);          /* new game, load game, options, and the menu's button lines */
+void strings_table_init(void);                    /* 0x1d95b0: the compiler's own function (STATIC_INIT, rlh.h) */
 
 void strings_chapter_offsets(void);               /* 0x1de408 */
 void strings_load(void);                          /* 0x1de4f0 (tail-calls strings_chapter_offsets) */

@@ -84,7 +84,7 @@ void inv_info_draw(void)
         if (inv_description_active()) {
             text_set_clip(185, 310, 350, 615);
             text_from_fb_x(310, 185);
-            text_layout(string_lookup(string_table_3bd688, item->actor.type - 109),
+            text_layout(string_lookup(item_descriptions, item->actor.type - 109),
                         0, 0, 1, 0, 1.0f);
         } else {
             text_set_clip(10, 10, 438, 630);
@@ -153,7 +153,7 @@ void inv_info_draw(void)
         if (MENU_VIEW()->page == MENU_PAGE_ITEMS) {
             text_set_clip(185, 310, 350, 615);
             text_from_fb_x(310, 185);
-            text_layout(string_lookup(string_table_3bd688, item->actor.type - 109),
+            text_layout(string_lookup(item_descriptions, item->actor.type - 109),
                         0, 0, 1, 0, 1.0f);
         }
     }

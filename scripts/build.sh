@@ -28,6 +28,14 @@ if grep -q '^#define BUILT_AS_CXX\b' "$1" && [ -z "$RLH_AS_C" ]; then
     { echo 'extern "C" {'; cat "$tmp/$base.i"; echo '}'; } > "$unit"
 fi
 CC_S_ONLY=1 "$D/scripts/cc.sh" ee-gcc2.9-991111 "$flags ${CFLAGS_EXTRA}" "$unit" "$2" 2>"$tmp/cc.err" || { cat "$tmp/cc.err" >&2; exit 1; }
+# `#define STATIC_INIT name` (include/rlh.h): the file is globals with starting values, and its only function is the
+# start-up function the C++ compiler writes for them: name it as the export does. The normal build leaves out the
+# globals' own definitions (all before the first .text), so it fills the game's.
+init=$(sed -n -E 's/^#define STATIC_INIT ([A-Za-z_][A-Za-z_0-9]*)[[:space:]]*$/\1/p' "$1")
+if [ -n "$init" ]; then
+    sed -i -E "s/_GLOBAL_\\\$I\\\$[A-Za-z_0-9]+/$init/g" "${2%.o}.s"
+    [ -z "$MATCH_BUILD" ] && sed -i -E '1,/^\t\.text/{/^\t\.(file|text)|^[a-z_0-9]+\.?:$/!d; /^[a-z_0-9]+:$/{/^__gnu/!d}}' "${2%.o}.s"
+fi
 if [ -n "$MATCH_BUILD" ]; then
     # The match build assembles as the game was: SN Systems' ps2eeas 1.8.19.316 at -G8 (Windows; under Wine).
     # Verified 2026-11-08 (research/matching-run/README.md, "The assembler"): it writes another file's small

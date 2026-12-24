@@ -16,7 +16,7 @@ extern int checkpoint_timer AT(0x4105c0);        /* action 0x4c sets it to 60 un
 extern int cutscene_voice_blocked AT(0x4102f8);  /* nonzero: actions 0x48 and 0x49 do nothing (verified use, role open) */
 extern int script_toggle_34212c AT(0x34212c);    /* action 0x20 sets it to (argument == 0) (verified store, role open) */
 extern char *script_action_names[] AT(0x3938a0); /* the name of each action id, printed by the dispatcher's debug line (verified) */
-extern char script_texts[] AT(0x410768);         /* the table action 0x33 reads message-box text from with string_lookup (inferred) */
+extern char *script_texts[] AT(0x410768);         /* the table action 0x33 reads message-box text from with string_lookup (inferred) */
 
 /* Callees the headers do not declare (arguments from the dispatcher's calls: verified). */
 int cnd_test_actor_attacked(Actor *actor, int *args);   /* 0x1c87c8 */

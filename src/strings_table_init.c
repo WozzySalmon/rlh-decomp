@@ -1,23 +1,10 @@
-/* strings_table_init 0x1d95b0: UNCHECKED (match_check.py: NO MATCH, 4549 words differ, ours 4918 words, original
- * 5014; the store order matches for much of each table, but the original walks 14 of the 25 pointers in a stack
- * slot and its scheduler hoists offsets far ahead of their store, so the two schedules drift apart and ours is 96
- * instructions shorter).
+/* strings_table_init 0x1d95b0: the game's text tables and the start-up function that fills them.
  *
- * Boot-time static constructor, no calls (verified from the disassembly): fills the game's string pointer tables
- * with strings_res plus a fixed offset per entry. The 1026 stores, their (table, offset) pairs and the order they
- * run in are verified: extracted from the original's own stores. Each table is walked with a pointer bumped by 4,
- * one pointer variable per table, and ends in one unwritten word (a terminator left zero, inferred); the exception
- * is script_texts (0x410768), a single word. The eight goal text tables are the ones named by goal_text_tables
- * (verified); journal_titles, journal_bodies, automap_legend_names, automap_label_names, item_names,
- * menu_row_names, controls_scheme_names, controls_action_names, continue_messages and weapon_disabled_texts each
- * start where a header's AT says (verified from the stores).
- *
- * The original loads strings_res three times (verified: lw 0x410770 at +0x4, +0x1af8 and +0x3a1c), so the base is
- * declared again in two nested blocks, at the two statements those loads fall at in its store order. What still
- * differs (open): the original walks 14 of the 25 pointers in a stack slot and spills a few more string offsets
- * than this version does, and its scheduler hoists some offsets far ahead of the store that uses them; our store
- * order only lines up for part of the table, from where the two schedules drift apart.
- */
+ * Byte for byte the original's (match_check.py: MATCH, 2026-12-24). The function is never written out: these are globals
+ * whose starting values depend on another global (strings_res), so the C++ compiler writes the function that fills them,
+ * and the game runs it before main (STATIC_INIT, include/rlh.h). strings_res is still 0 then, so each entry comes out as
+ * the plain offset of its text in strings.res, which is what string_lookup reads (verified). The tables, their order and
+ * every offset are read from the original's stores (verified: 1026 of them). script_texts holds one entry. */
 #include "strings.h"
 #include "screen.h"
 #include "journal.h"
@@ -27,1140 +14,315 @@
 #include "player.h"
 #include "script_actions.h"
 
-void strings_table_init(void)
-{
-    char **p_goal_texts_slot2;              /* walks goal_texts_slot2 */
-    char **p_goal_texts_slot3;              /* walks goal_texts_slot3 */
-    char **p_goal_texts_slot4;              /* walks goal_texts_slot4 */
-    char **p_goal_texts_slot5;              /* walks goal_texts_slot5 */
-    char **p_goal_texts_slot6;              /* walks goal_texts_slot6 */
-    char **p_goal_texts_slot7;              /* walks goal_texts_slot7 */
-    char **p_goal_texts_slot8;              /* walks goal_texts_slot8 */
-    char **p_goal_texts_slot9;              /* walks goal_texts_slot9 */
-    char **p_journal_titles;              /* walks journal_titles */
-    char **p_journal_bodies;              /* walks journal_bodies */
-    char **p_automap_legend_names;              /* walks automap_legend_names */
-    char **p_automap_label_names;              /* walks automap_label_names */
-    char **p_item_names;              /* walks item_names */
-    char **p_string_table_3bd688;              /* walks string_table_3bd688 */
-    char **p_menu_row_names;              /* walks menu_row_names */
-    char **p_controls_scheme_names;              /* walks controls_scheme_names */
-    char **p_controls_action_names;              /* walks controls_action_names */
-    char **p_string_table_3bdab8;              /* walks string_table_3bdab8 */
-    char **p_string_table_3bdaf8;              /* walks string_table_3bdaf8 */
-    char **p_string_table_3bdb10;              /* walks string_table_3bdb10 */
-    char **p_string_table_3bdb28;              /* walks string_table_3bdb28 */
-    char **p_string_table_3bdb50;              /* walks string_table_3bdb50 */
-    char **p_continue_messages;              /* walks continue_messages */
-    char **p_weapon_disabled_texts;              /* walks weapon_disabled_texts */
-    char **p_script_texts;              /* walks script_texts */
-    char *s = strings_res;
-    /* goal_texts_slot2 (0x3bcbf0) */
-    p_goal_texts_slot2 = (char **)goal_texts_slot2;
-    *p_goal_texts_slot2++ = s;
-    *p_goal_texts_slot2++ = s + 46;
-    *p_goal_texts_slot2++ = s + 78;
-    *p_goal_texts_slot2++ = s + 120;
-    *p_goal_texts_slot2++ = s + 162;
-    *p_goal_texts_slot2++ = s + 198;
+#define BUILT_AS_CXX
+#define STATIC_INIT strings_table_init
 
-    /* goal_texts_slot3 (0x3bcc08) */
-    p_goal_texts_slot3 = (char **)goal_texts_slot3;
-    *p_goal_texts_slot3++ = s + 243;
-    *p_goal_texts_slot3++ = s + 291;
-    *p_goal_texts_slot3++ = s + 324;
-    *p_goal_texts_slot3++ = s + 372;
-    *p_goal_texts_slot3++ = s + 393;
-    *p_goal_texts_slot3++ = s + 416;
-    *p_goal_texts_slot3++ = s + 439;
-    *p_goal_texts_slot3++ = s + 496;
-    *p_goal_texts_slot3++ = s + 531;
-    *p_goal_texts_slot3++ = s + 587;
-    *p_goal_texts_slot3++ = s + 629;
-    *p_goal_texts_slot3++ = s + 672;
+char *goal_texts_slot2[] = {
+    strings_res + 0, strings_res + 46, strings_res + 78, strings_res + 120, strings_res + 162,
+    strings_res + 198,
+};
 
-    /* goal_texts_slot4 (0x3bcc38) */
-    p_goal_texts_slot4 = (char **)goal_texts_slot4;
-    *p_goal_texts_slot4++ = s + 714;
-    *p_goal_texts_slot4++ = s + 747;
-    *p_goal_texts_slot4++ = s + 770;
-    *p_goal_texts_slot4++ = s + 789;
-    *p_goal_texts_slot4++ = s + 809;
-    *p_goal_texts_slot4++ = s + 826;
-    *p_goal_texts_slot4++ = s + 860;
-    *p_goal_texts_slot4++ = s + 890;
-    *p_goal_texts_slot4++ = s + 922;
-    *p_goal_texts_slot4++ = s + 971;
-    *p_goal_texts_slot4++ = s + 996;
+char *goal_texts_slot3[] = {
+    strings_res + 243, strings_res + 291, strings_res + 324, strings_res + 372, strings_res + 393,
+    strings_res + 416, strings_res + 439, strings_res + 496, strings_res + 531, strings_res + 587,
+    strings_res + 629, strings_res + 672,
+};
 
-    /* goal_texts_slot5 (0x3bcc68) */
-    p_goal_texts_slot5 = (char **)goal_texts_slot5;
-    *p_goal_texts_slot5++ = s + 1030;
-    *p_goal_texts_slot5++ = s + 1068;
-    *p_goal_texts_slot5++ = s + 1101;
-    *p_goal_texts_slot5++ = s + 1157;
-    *p_goal_texts_slot5++ = s + 1206;
-    *p_goal_texts_slot5++ = s + 1241;
-    *p_goal_texts_slot5++ = s + 1280;
-    *p_goal_texts_slot5++ = s + 1307;
-    *p_goal_texts_slot5++ = s + 1345;
-    *p_goal_texts_slot5++ = s + 1368;
-    *p_goal_texts_slot5++ = s + 1401;
-    *p_goal_texts_slot5++ = s + 1435;
-    *p_goal_texts_slot5++ = s + 1464;
-    *p_goal_texts_slot5++ = s + 1497;
-    *p_goal_texts_slot5++ = s + 1532;
-    *p_goal_texts_slot5++ = s + 1578;
+char *goal_texts_slot4[] = {
+    strings_res + 714, strings_res + 747, strings_res + 770, strings_res + 789, strings_res + 809,
+    strings_res + 826, strings_res + 860, strings_res + 890, strings_res + 922, strings_res + 971,
+    strings_res + 996,
+};
 
-    /* goal_texts_slot6 (0x3bcca8) */
-    p_goal_texts_slot6 = (char **)goal_texts_slot6;
-    *p_goal_texts_slot6++ = s + 1614;
-    *p_goal_texts_slot6++ = s + 1640;
-    *p_goal_texts_slot6++ = s + 1699;
-    *p_goal_texts_slot6++ = s + 1735;
-    *p_goal_texts_slot6++ = s + 1763;
+char *goal_texts_slot5[] = {
+    strings_res + 1030, strings_res + 1068, strings_res + 1101, strings_res + 1157, strings_res + 1206,
+    strings_res + 1241, strings_res + 1280, strings_res + 1307, strings_res + 1345, strings_res + 1368,
+    strings_res + 1401, strings_res + 1435, strings_res + 1464, strings_res + 1497, strings_res + 1532,
+    strings_res + 1578,
+};
 
-    /* goal_texts_slot7 (0x3bccc0) */
-    p_goal_texts_slot7 = (char **)goal_texts_slot7;
-    *p_goal_texts_slot7++ = s + 1801;
-    *p_goal_texts_slot7++ = s + 1844;
-    *p_goal_texts_slot7++ = s + 1873;
-    *p_goal_texts_slot7++ = s + 1923;
-    *p_goal_texts_slot7++ = s + 1962;
-    *p_goal_texts_slot7++ = s + 1991;
-    *p_goal_texts_slot7++ = s + 2054;
-    *p_goal_texts_slot7++ = s + 2081;
+char *goal_texts_slot6[] = {
+    strings_res + 1614, strings_res + 1640, strings_res + 1699, strings_res + 1735, strings_res + 1763,
+};
 
-    /* goal_texts_slot8 (0x3bcce0) */
-    p_goal_texts_slot8 = (char **)goal_texts_slot8;
-    *p_goal_texts_slot8++ = s + 2130;
-    *p_goal_texts_slot8++ = s + 2159;
-    *p_goal_texts_slot8++ = s + 2194;
-    *p_goal_texts_slot8++ = s + 2234;
-    *p_goal_texts_slot8++ = s + 2264;
-    *p_goal_texts_slot8++ = s + 2294;
-    *p_goal_texts_slot8++ = s + 2321;
-    *p_goal_texts_slot8++ = s + 2348;
-    *p_goal_texts_slot8++ = s + 2374;
-    *p_goal_texts_slot8++ = s + 2392;
-    *p_goal_texts_slot8++ = s + 2469;
-    *p_goal_texts_slot8++ = s + 2526;
-    *p_goal_texts_slot8++ = s + 2551;
-    *p_goal_texts_slot8++ = s + 2589;
-    *p_goal_texts_slot8++ = s + 2624;
-    *p_goal_texts_slot8++ = s + 2652;
-    *p_goal_texts_slot8++ = s + 2689;
-    *p_goal_texts_slot8++ = s + 2717;
-    *p_goal_texts_slot8++ = s + 2770;
-    *p_goal_texts_slot8++ = s + 2813;
+char *goal_texts_slot7[] = {
+    strings_res + 1801, strings_res + 1844, strings_res + 1873, strings_res + 1923, strings_res + 1962,
+    strings_res + 1991, strings_res + 2054, strings_res + 2081,
+};
 
-    /* goal_texts_slot9 (0x3bcd30) */
-    p_goal_texts_slot9 = (char **)goal_texts_slot9;
-    *p_goal_texts_slot9++ = s + 2863;
-    *p_goal_texts_slot9++ = s + 2899;
-    *p_goal_texts_slot9++ = s + 2945;
-    *p_goal_texts_slot9++ = s + 3001;
-    *p_goal_texts_slot9++ = s + 3046;
-    *p_goal_texts_slot9++ = s + 3100;
-    *p_goal_texts_slot9++ = s + 3146;
-    *p_goal_texts_slot9++ = s + 3228;
-    *p_goal_texts_slot9++ = s + 3286;
-    *p_goal_texts_slot9++ = s + 3329;
-    *p_goal_texts_slot9++ = s + 3364;
-    *p_goal_texts_slot9++ = s + 3397;
-    *p_goal_texts_slot9++ = s + 3442;
-    *p_goal_texts_slot9++ = s + 3491;
-    *p_goal_texts_slot9++ = s + 3540;
+char *goal_texts_slot8[] = {
+    strings_res + 2130, strings_res + 2159, strings_res + 2194, strings_res + 2234, strings_res + 2264,
+    strings_res + 2294, strings_res + 2321, strings_res + 2348, strings_res + 2374, strings_res + 2392,
+    strings_res + 2469, strings_res + 2526, strings_res + 2551, strings_res + 2589, strings_res + 2624,
+    strings_res + 2652, strings_res + 2689, strings_res + 2717, strings_res + 2770, strings_res + 2813,
+};
 
-    /* journal_titles (0x3bcd70) */
-    p_journal_titles = (char **)journal_titles;
-    *p_journal_titles++ = s + 3588;
-    *p_journal_titles++ = s + 3589;
-    *p_journal_titles++ = s + 3601;
-    *p_journal_titles++ = s + 3616;
-    *p_journal_titles++ = s + 3634;
-    *p_journal_titles++ = s + 3648;
-    *p_journal_titles++ = s + 3670;
-    *p_journal_titles++ = s + 3692;
-    *p_journal_titles++ = s + 3714;
-    *p_journal_titles++ = s + 3736;
-    *p_journal_titles++ = s + 3749;
-    *p_journal_titles++ = s + 3761;
-    *p_journal_titles++ = s + 3779;
-    *p_journal_titles++ = s + 3795;
-    *p_journal_titles++ = s + 3811;
-    *p_journal_titles++ = s + 3827;
-    *p_journal_titles++ = s + 3843;
-    *p_journal_titles++ = s + 3861;
-    *p_journal_titles++ = s + 3880;
-    *p_journal_titles++ = s + 3907;
-    *p_journal_titles++ = s + 3934;
-    *p_journal_titles++ = s + 3944;
-    *p_journal_titles++ = s + 3954;
-    *p_journal_titles++ = s + 3963;
-    *p_journal_titles++ = s + 3980;
-    *p_journal_titles++ = s + 4004;
-    *p_journal_titles++ = s + 4020;
-    *p_journal_titles++ = s + 4037;
-    *p_journal_titles++ = s + 4056;
-    *p_journal_titles++ = s + 4074;
-    *p_journal_titles++ = s + 4093;
-    *p_journal_titles++ = s + 4107;
-    *p_journal_titles++ = s + 4121;
-    *p_journal_titles++ = s + 4135;
-    *p_journal_titles++ = s + 4150;
-    *p_journal_titles++ = s + 4170;
-    *p_journal_titles++ = s + 4182;
-    *p_journal_titles++ = s + 4196;
-    *p_journal_titles++ = s + 4210;
-    *p_journal_titles++ = s + 4220;
-    *p_journal_titles++ = s + 4236;
-    *p_journal_titles++ = s + 4245;
-    *p_journal_titles++ = s + 4263;
-    *p_journal_titles++ = s + 4276;
-    *p_journal_titles++ = s + 4296;
-    *p_journal_titles++ = s + 4310;
-    *p_journal_titles++ = s + 4330;
-    *p_journal_titles++ = s + 4342;
-    *p_journal_titles++ = s + 4353;
-    *p_journal_titles++ = s + 4370;
-    *p_journal_titles++ = s + 4382;
-    *p_journal_titles++ = s + 4406;
-    *p_journal_titles++ = s + 4423;
-    *p_journal_titles++ = s + 4435;
-    *p_journal_titles++ = s + 4461;
-    *p_journal_titles++ = s + 4478;
-    *p_journal_titles++ = s + 4490;
-    *p_journal_titles++ = s + 4515;
-    *p_journal_titles++ = s + 4522;
-    *p_journal_titles++ = s + 4550;
-    *p_journal_titles++ = s + 4574;
-    *p_journal_titles++ = s + 4589;
-    *p_journal_titles++ = s + 4609;
-    *p_journal_titles++ = s + 4628;
-    *p_journal_titles++ = s + 4641;
-    *p_journal_titles++ = s + 4669;
-    *p_journal_titles++ = s + 4689;
-    *p_journal_titles++ = s + 4695;
-    *p_journal_titles++ = s + 4708;
+char *goal_texts_slot9[] = {
+    strings_res + 2863, strings_res + 2899, strings_res + 2945, strings_res + 3001, strings_res + 3046,
+    strings_res + 3100, strings_res + 3146, strings_res + 3228, strings_res + 3286, strings_res + 3329,
+    strings_res + 3364, strings_res + 3397, strings_res + 3442, strings_res + 3491, strings_res + 3540,
+};
 
-    /* journal_bodies (0x3bce88) */
-    p_journal_bodies = (char **)journal_bodies;
-    *p_journal_bodies++ = s + 4718;
-    *p_journal_bodies++ = s + 4719;
-    *p_journal_bodies++ = s + 4831;
-    *p_journal_bodies++ = s + 5129;
-    *p_journal_bodies++ = s + 5295;
-    *p_journal_bodies++ = s + 5354;
-    *p_journal_bodies++ = s + 5512;
-    *p_journal_bodies++ = s + 5608;
-    *p_journal_bodies++ = s + 5704;
-    *p_journal_bodies++ = s + 5847;
-    *p_journal_bodies++ = s + 5977;
-    *p_journal_bodies++ = s + 6025;
-    *p_journal_bodies++ = s + 6085;
-    *p_journal_bodies++ = s + 6245;
-    *p_journal_bodies++ = s + 6340;
-    *p_journal_bodies++ = s + 6424;
-    *p_journal_bodies++ = s + 6506;
-    *p_journal_bodies++ = s + 6575;
-    *p_journal_bodies++ = s + 6772;
-    *p_journal_bodies++ = s + 7026;
-    *p_journal_bodies++ = s + 7214;
-    *p_journal_bodies++ = s + 7464;
-    *p_journal_bodies++ = s + 7624;
-    *p_journal_bodies++ = s + 7870;
-    *p_journal_bodies++ = s + 7965;
-    *p_journal_bodies++ = s + 8199;
-    *p_journal_bodies++ = s + 8290;
-    *p_journal_bodies++ = s + 8409;
-    *p_journal_bodies++ = s + 8518;
-    *p_journal_bodies++ = s + 8580;
-    *p_journal_bodies++ = s + 8817;
-    *p_journal_bodies++ = s + 8903;
-    *p_journal_bodies++ = s + 8941;
-    *p_journal_bodies++ = s + 8994;
-    *p_journal_bodies++ = s + 9175;
-    *p_journal_bodies++ = s + 9314;
-    *p_journal_bodies++ = s + 9434;
-    *p_journal_bodies++ = s + 9505;
-    *p_journal_bodies++ = s + 9577;
-    *p_journal_bodies++ = s + 9875;
-    *p_journal_bodies++ = s + 9956;
-    *p_journal_bodies++ = s + 10040;
-    *p_journal_bodies++ = s + 10118;
-    *p_journal_bodies++ = s + 10267;
-    *p_journal_bodies++ = s + 10378;
-    *p_journal_bodies++ = s + 10396;
-    *p_journal_bodies++ = s + 10576;
-    *p_journal_bodies++ = s + 10650;
-    *p_journal_bodies++ = s + 10716;
-    *p_journal_bodies++ = s + 10856;
-    *p_journal_bodies++ = s + 10928;
-    *p_journal_bodies++ = s + 11031;
-    *p_journal_bodies++ = s + 11101;
-    *p_journal_bodies++ = s + 11212;
-    *p_journal_bodies++ = s + 11223;
-    *p_journal_bodies++ = s + 11529;
-    *p_journal_bodies++ = s + 11581;
-    *p_journal_bodies++ = s + 11629;
-    *p_journal_bodies++ = s + 11736;
-    *p_journal_bodies++ = s + 11794;
-    *p_journal_bodies++ = s + 11878;
-    *p_journal_bodies++ = s + 12035;
-    *p_journal_bodies++ = s + 12321;
-    *p_journal_bodies++ = s + 12397;
-    *p_journal_bodies++ = s + 12644;
-    *p_journal_bodies++ = s + 12866;
-    *p_journal_bodies++ = s + 12965;
-    *p_journal_bodies++ = s + 13013;
-    *p_journal_bodies++ = s + 13059;
+char *journal_titles[] = {
+    strings_res + 3588, strings_res + 3589, strings_res + 3601, strings_res + 3616, strings_res + 3634,
+    strings_res + 3648, strings_res + 3670, strings_res + 3692, strings_res + 3714, strings_res + 3736,
+    strings_res + 3749, strings_res + 3761, strings_res + 3779, strings_res + 3795, strings_res + 3811,
+    strings_res + 3827, strings_res + 3843, strings_res + 3861, strings_res + 3880, strings_res + 3907,
+    strings_res + 3934, strings_res + 3944, strings_res + 3954, strings_res + 3963, strings_res + 3980,
+    strings_res + 4004, strings_res + 4020, strings_res + 4037, strings_res + 4056, strings_res + 4074,
+    strings_res + 4093, strings_res + 4107, strings_res + 4121, strings_res + 4135, strings_res + 4150,
+    strings_res + 4170, strings_res + 4182, strings_res + 4196, strings_res + 4210, strings_res + 4220,
+    strings_res + 4236, strings_res + 4245, strings_res + 4263, strings_res + 4276, strings_res + 4296,
+    strings_res + 4310, strings_res + 4330, strings_res + 4342, strings_res + 4353, strings_res + 4370,
+    strings_res + 4382, strings_res + 4406, strings_res + 4423, strings_res + 4435, strings_res + 4461,
+    strings_res + 4478, strings_res + 4490, strings_res + 4515, strings_res + 4522, strings_res + 4550,
+    strings_res + 4574, strings_res + 4589, strings_res + 4609, strings_res + 4628, strings_res + 4641,
+    strings_res + 4669, strings_res + 4689, strings_res + 4695, strings_res + 4708,
+};
 
-    /* automap_legend_names (0x3bcfa0) */
-    p_automap_legend_names = (char **)automap_legend_names;
-    *p_automap_legend_names++ = s + 13114;
-    *p_automap_legend_names++ = s + 13115;
-    *p_automap_legend_names++ = s + 13129;
-    *p_automap_legend_names++ = s + 13138;
-    *p_automap_legend_names++ = s + 13156;
-    *p_automap_legend_names++ = s + 13171;
-    *p_automap_legend_names++ = s + 13179;
-    *p_automap_legend_names++ = s + 13188;
-    *p_automap_legend_names++ = s + 13204;
-    *p_automap_legend_names++ = s + 13219;
-    *p_automap_legend_names++ = s + 13236;
-    *p_automap_legend_names++ = s + 13246;
-    *p_automap_legend_names++ = s + 13261;
-    *p_automap_legend_names++ = s + 13272;
-    *p_automap_legend_names++ = s + 13283;
-    *p_automap_legend_names++ = s + 13291;
-    *p_automap_legend_names++ = s + 13296;
-    *p_automap_legend_names++ = s + 13312;
-    *p_automap_legend_names++ = s + 13331;
-    *p_automap_legend_names++ = s + 13350;
-    *p_automap_legend_names++ = s + 13364;
-    *p_automap_legend_names++ = s + 13384;
-    *p_automap_legend_names++ = s + 13399;
-    *p_automap_legend_names++ = s + 13418;
-    *p_automap_legend_names++ = s + 13428;
-    *p_automap_legend_names++ = s + 13446;
-    *p_automap_legend_names++ = s + 13458;
-    *p_automap_legend_names++ = s + 13476;
-    *p_automap_legend_names++ = s + 13494;
-    *p_automap_legend_names++ = s + 13513;
-    *p_automap_legend_names++ = s + 13526;
-    *p_automap_legend_names++ = s + 13541;
-    *p_automap_legend_names++ = s + 13557;
-    *p_automap_legend_names++ = s + 13566;
-    *p_automap_legend_names++ = s + 13585;
-    *p_automap_legend_names++ = s + 13604;
-    *p_automap_legend_names++ = s + 13617;
-    *p_automap_legend_names++ = s + 13637;
-    *p_automap_legend_names++ = s + 13652;
-    *p_automap_legend_names++ = s + 13669;
-    *p_automap_legend_names++ = s + 13689;
-    *p_automap_legend_names++ = s + 13701;
-    *p_automap_legend_names++ = s + 13721;
-    *p_automap_legend_names++ = s + 13738;
-    *p_automap_legend_names++ = s + 13745;
-    *p_automap_legend_names++ = s + 13754;
-    *p_automap_legend_names++ = s + 13770;
-    *p_automap_legend_names++ = s + 13784;
-    *p_automap_legend_names++ = s + 13799;
-    *p_automap_legend_names++ = s + 13808;
-    *p_automap_legend_names++ = s + 13824;
-    *p_automap_legend_names++ = s + 13833;
-    *p_automap_legend_names++ = s + 13843;
-    *p_automap_legend_names++ = s + 13852;
-    *p_automap_legend_names++ = s + 13866;
-    *p_automap_legend_names++ = s + 13875;
-    *p_automap_legend_names++ = s + 13884;
-    *p_automap_legend_names++ = s + 13898;
-    *p_automap_legend_names++ = s + 13913;
-    *p_automap_legend_names++ = s + 13931;
-    *p_automap_legend_names++ = s + 13942;
-    *p_automap_legend_names++ = s + 13957;
-    *p_automap_legend_names++ = s + 13972;
-    *p_automap_legend_names++ = s + 13988;
-    *p_automap_legend_names++ = s + 14006;
-    *p_automap_legend_names++ = s + 14023;
-    *p_automap_legend_names++ = s + 14037;
-    *p_automap_legend_names++ = s + 14054;
-    *p_automap_legend_names++ = s + 14063;
-    *p_automap_legend_names++ = s + 14076;
-    *p_automap_legend_names++ = s + 14092;
-    *p_automap_legend_names++ = s + 14111;
-    *p_automap_legend_names++ = s + 14124;
-    *p_automap_legend_names++ = s + 14130;
-    *p_automap_legend_names++ = s + 14147;
-    *p_automap_legend_names++ = s + 14154;
-    *p_automap_legend_names++ = s + 14167;
-    *p_automap_legend_names++ = s + 14181;
-    *p_automap_legend_names++ = s + 14197;
-    *p_automap_legend_names++ = s + 14215;
-    *p_automap_legend_names++ = s + 14233;
-    *p_automap_legend_names++ = s + 14251;
-    *p_automap_legend_names++ = s + 14269;
-    *p_automap_legend_names++ = s + 14287;
-    *p_automap_legend_names++ = s + 14305;
-    *p_automap_legend_names++ = s + 14323;
-    *p_automap_legend_names++ = s + 14341;
-    *p_automap_legend_names++ = s + 14359;
-    *p_automap_legend_names++ = s + 14377;
-    *p_automap_legend_names++ = s + 14396;
-    *p_automap_legend_names++ = s + 14415;
-    *p_automap_legend_names++ = s + 14429;
-    *p_automap_legend_names++ = s + 14442;
-    *p_automap_legend_names++ = s + 14456;
-    *p_automap_legend_names++ = s + 14470;
-    *p_automap_legend_names++ = s + 14484;
+char *journal_bodies[] = {
+    strings_res + 4718, strings_res + 4719, strings_res + 4831, strings_res + 5129, strings_res + 5295,
+    strings_res + 5354, strings_res + 5512, strings_res + 5608, strings_res + 5704, strings_res + 5847,
+    strings_res + 5977, strings_res + 6025, strings_res + 6085, strings_res + 6245, strings_res + 6340,
+    strings_res + 6424, strings_res + 6506, strings_res + 6575, strings_res + 6772, strings_res + 7026,
+    strings_res + 7214, strings_res + 7464, strings_res + 7624, strings_res + 7870, strings_res + 7965,
+    strings_res + 8199, strings_res + 8290, strings_res + 8409, strings_res + 8518, strings_res + 8580,
+    strings_res + 8817, strings_res + 8903, strings_res + 8941, strings_res + 8994, strings_res + 9175,
+    strings_res + 9314, strings_res + 9434, strings_res + 9505, strings_res + 9577, strings_res + 9875,
+    strings_res + 9956, strings_res + 10040, strings_res + 10118, strings_res + 10267, strings_res + 10378,
+    strings_res + 10396, strings_res + 10576, strings_res + 10650, strings_res + 10716, strings_res + 10856,
+    strings_res + 10928, strings_res + 11031, strings_res + 11101, strings_res + 11212, strings_res + 11223,
+    strings_res + 11529, strings_res + 11581, strings_res + 11629, strings_res + 11736, strings_res + 11794,
+    strings_res + 11878, strings_res + 12035, strings_res + 12321, strings_res + 12397, strings_res + 12644,
+    strings_res + 12866, strings_res + 12965, strings_res + 13013, strings_res + 13059,
+};
 
-    /* automap_label_names (0x3bd120) */
-    p_automap_label_names = (char **)automap_label_names;
-    *p_automap_label_names++ = s + 14501;
-    *p_automap_label_names++ = s + 14502;
-    *p_automap_label_names++ = s + 14504;
-    *p_automap_label_names++ = s + 14507;
-    *p_automap_label_names++ = s + 14511;
-    *p_automap_label_names++ = s + 14514;
-    *p_automap_label_names++ = s + 14516;
-    *p_automap_label_names++ = s + 14519;
-    *p_automap_label_names++ = s + 14523;
-    *p_automap_label_names++ = s + 14528;
-    *p_automap_label_names++ = s + 14531;
-    *p_automap_label_names++ = s + 14533;
-    *p_automap_label_names++ = s + 14536;
-    *p_automap_label_names++ = s + 14539;
+char *automap_legend_names[] = {
+    strings_res + 13114, strings_res + 13115, strings_res + 13129, strings_res + 13138, strings_res + 13156,
+    strings_res + 13171, strings_res + 13179, strings_res + 13188, strings_res + 13204, strings_res + 13219,
+    strings_res + 13236, strings_res + 13246, strings_res + 13261, strings_res + 13272, strings_res + 13283,
+    strings_res + 13291, strings_res + 13296, strings_res + 13312, strings_res + 13331, strings_res + 13350,
+    strings_res + 13364, strings_res + 13384, strings_res + 13399, strings_res + 13418, strings_res + 13428,
+    strings_res + 13446, strings_res + 13458, strings_res + 13476, strings_res + 13494, strings_res + 13513,
+    strings_res + 13526, strings_res + 13541, strings_res + 13557, strings_res + 13566, strings_res + 13585,
+    strings_res + 13604, strings_res + 13617, strings_res + 13637, strings_res + 13652, strings_res + 13669,
+    strings_res + 13689, strings_res + 13701, strings_res + 13721, strings_res + 13738, strings_res + 13745,
+    strings_res + 13754, strings_res + 13770, strings_res + 13784, strings_res + 13799, strings_res + 13808,
+    strings_res + 13824, strings_res + 13833, strings_res + 13843, strings_res + 13852, strings_res + 13866,
+    strings_res + 13875, strings_res + 13884, strings_res + 13898, strings_res + 13913, strings_res + 13931,
+    strings_res + 13942, strings_res + 13957, strings_res + 13972, strings_res + 13988, strings_res + 14006,
+    strings_res + 14023, strings_res + 14037, strings_res + 14054, strings_res + 14063, strings_res + 14076,
+    strings_res + 14092, strings_res + 14111, strings_res + 14124, strings_res + 14130, strings_res + 14147,
+    strings_res + 14154, strings_res + 14167, strings_res + 14181, strings_res + 14197, strings_res + 14215,
+    strings_res + 14233, strings_res + 14251, strings_res + 14269, strings_res + 14287, strings_res + 14305,
+    strings_res + 14323, strings_res + 14341, strings_res + 14359, strings_res + 14377, strings_res + 14396,
+    strings_res + 14415, strings_res + 14429, strings_res + 14442, strings_res + 14456, strings_res + 14470,
+    strings_res + 14484,
+};
 
-    /* item_names (0x3bd158) */
-    p_item_names = (char **)item_names;
-    *p_item_names++ = s + 14544;
-    *p_item_names++ = s + 14549;
-    *p_item_names++ = s + 14554;
-    *p_item_names++ = s + 14561;
-    *p_item_names++ = s + 14565;
-    *p_item_names++ = s + 14575;
-    *p_item_names++ = s + 14594;
-    *p_item_names++ = s + 14611;
-    *p_item_names++ = s + 14617;
-    *p_item_names++ = s + 14623;
-    *p_item_names++ = s + 14628;
-    *p_item_names++ = s + 14635;
-    *p_item_names++ = s + 14639;
-    *p_item_names++ = s + 14645;
-    *p_item_names++ = s + 14656;
-    *p_item_names++ = s + 14671;
-    *p_item_names++ = s + 14680;
-    *p_item_names++ = s + 14688;
-    *p_item_names++ = s + 14705;
-    *p_item_names++ = s + 14710;
-    *p_item_names++ = s + 14715;
-    *p_item_names++ = s + 14726;
-    *p_item_names++ = s + 14732;
-    *p_item_names++ = s + 14742;
+char *automap_label_names[] = {
+    strings_res + 14501, strings_res + 14502, strings_res + 14504, strings_res + 14507, strings_res + 14511,
+    strings_res + 14514, strings_res + 14516, strings_res + 14519, strings_res + 14523, strings_res + 14528,
+    strings_res + 14531, strings_res + 14533, strings_res + 14536, strings_res + 14539,
+};
 
-    {
-        char *s = strings_res;   /* the original loads the base again here (verified by its lw) */
-        *p_item_names++ = s + 14752;
-        *p_item_names++ = s + 14761;
-        *p_item_names++ = s + 14767;
-        *p_item_names++ = s + 14774;
-        *p_item_names++ = s + 14786;
-        *p_item_names++ = s + 14792;
-        *p_item_names++ = s + 14798;
-        *p_item_names++ = s + 14807;
-        *p_item_names++ = s + 14814;
-        *p_item_names++ = s + 14824;
-        *p_item_names++ = s + 14830;
-        *p_item_names++ = s + 14842;
-        *p_item_names++ = s + 14855;
-        *p_item_names++ = s + 14867;
-        *p_item_names++ = s + 14876;
-        *p_item_names++ = s + 14887;
-        *p_item_names++ = s + 14899;
-        *p_item_names++ = s + 14914;
-        *p_item_names++ = s + 14923;
-        *p_item_names++ = s + 14941;
-        *p_item_names++ = s + 14957;
-        *p_item_names++ = s + 14976;
-        *p_item_names++ = s + 14987;
-        *p_item_names++ = s + 14998;
-        *p_item_names++ = s + 15007;
-        *p_item_names++ = s + 15020;
-        *p_item_names++ = s + 15028;
-        *p_item_names++ = s + 15037;
-        *p_item_names++ = s + 15050;
-        *p_item_names++ = s + 15066;
-        *p_item_names++ = s + 15073;
-        *p_item_names++ = s + 15084;
-        *p_item_names++ = s + 15096;
-        *p_item_names++ = s + 15111;
-        *p_item_names++ = s + 15123;
-        *p_item_names++ = s + 15132;
-        *p_item_names++ = s + 15144;
-        *p_item_names++ = s + 15155;
-        *p_item_names++ = s + 15172;
-        *p_item_names++ = s + 15185;
-        *p_item_names++ = s + 15197;
-        *p_item_names++ = s + 15209;
-        *p_item_names++ = s + 15226;
-        *p_item_names++ = s + 15233;
-        *p_item_names++ = s + 15242;
-        *p_item_names++ = s + 15264;
-        *p_item_names++ = s + 15276;
-        *p_item_names++ = s + 15293;
-        *p_item_names++ = s + 15311;
-        *p_item_names++ = s + 15326;
-        *p_item_names++ = s + 15340;
-        *p_item_names++ = s + 15355;
-        *p_item_names++ = s + 15362;
-        *p_item_names++ = s + 15370;
-        *p_item_names++ = s + 15379;
-        *p_item_names++ = s + 15394;
-        *p_item_names++ = s + 15408;
-        *p_item_names++ = s + 15420;
-        *p_item_names++ = s + 15425;
-        *p_item_names++ = s + 15441;
-        *p_item_names++ = s + 15458;
-        *p_item_names++ = s + 15470;
-        *p_item_names++ = s + 15476;
-        *p_item_names++ = s + 15481;
-        *p_item_names++ = s + 15490;
-        *p_item_names++ = s + 15498;
-        *p_item_names++ = s + 15505;
-        *p_item_names++ = s + 15523;
-        *p_item_names++ = s + 15543;
-        *p_item_names++ = s + 15550;
-        *p_item_names++ = s + 15556;
-        *p_item_names++ = s + 15560;
-        *p_item_names++ = s + 15566;
-        *p_item_names++ = s + 15578;
-        *p_item_names++ = s + 15591;
-        *p_item_names++ = s + 15601;
-        *p_item_names++ = s + 15608;
-        *p_item_names++ = s + 15615;
-        *p_item_names++ = s + 15620;
-        *p_item_names++ = s + 15629;
-        *p_item_names++ = s + 15635;
-        *p_item_names++ = s + 15645;
-        *p_item_names++ = s + 15654;
-        *p_item_names++ = s + 15661;
-        *p_item_names++ = s + 15666;
-        *p_item_names++ = s + 15676;
-        *p_item_names++ = s + 15692;
-        *p_item_names++ = s + 15699;
-        *p_item_names++ = s + 15707;
-        *p_item_names++ = s + 15727;
-        *p_item_names++ = s + 15741;
-        *p_item_names++ = s + 15748;
-        *p_item_names++ = s + 15762;
-        *p_item_names++ = s + 15767;
-        *p_item_names++ = s + 15780;
-        *p_item_names++ = s + 15794;
-        *p_item_names++ = s + 15803;
-        *p_item_names++ = s + 15814;
-        *p_item_names++ = s + 15836;
-        *p_item_names++ = s + 15857;
-        *p_item_names++ = s + 15862;
-        *p_item_names++ = s + 15870;
-        *p_item_names++ = s + 15881;
-        *p_item_names++ = s + 15896;
-        *p_item_names++ = s + 15906;
-        *p_item_names++ = s + 15917;
-        *p_item_names++ = s + 15928;
-        *p_item_names++ = s + 15940;
-        *p_item_names++ = s + 15952;
-        *p_item_names++ = s + 15962;
-        *p_item_names++ = s + 15979;
-        *p_item_names++ = s + 15994;
-        *p_item_names++ = s + 16011;
-        *p_item_names++ = s + 16021;
-        *p_item_names++ = s + 16031;
-        *p_item_names++ = s + 16046;
-        *p_item_names++ = s + 16052;
-        *p_item_names++ = s + 16068;
-        *p_item_names++ = s + 16082;
-        *p_item_names++ = s + 16097;
-        *p_item_names++ = s + 16115;
-        *p_item_names++ = s + 16131;
-        *p_item_names++ = s + 16149;
-        *p_item_names++ = s + 16167;
-        *p_item_names++ = s + 16181;
-        *p_item_names++ = s + 16200;
-        *p_item_names++ = s + 16211;
-        *p_item_names++ = s + 16217;
-        *p_item_names++ = s + 16221;
-        *p_item_names++ = s + 16233;
-        *p_item_names++ = s + 16242;
-        *p_item_names++ = s + 16252;
-        *p_item_names++ = s + 16270;
-        *p_item_names++ = s + 16275;
-        *p_item_names++ = s + 16291;
-        *p_item_names++ = s + 16307;
-        *p_item_names++ = s + 16319;
-        *p_item_names++ = s + 16339;
-        *p_item_names++ = s + 16350;
-        *p_item_names++ = s + 16361;
-        *p_item_names++ = s + 16375;
-        *p_item_names++ = s + 16395;
-        *p_item_names++ = s + 16401;
-        *p_item_names++ = s + 16409;
-        *p_item_names++ = s + 16423;
-        *p_item_names++ = s + 16440;
-        *p_item_names++ = s + 16455;
-        *p_item_names++ = s + 16472;
-        *p_item_names++ = s + 16491;
-        *p_item_names++ = s + 16504;
-        *p_item_names++ = s + 16525;
-        *p_item_names++ = s + 16541;
-        *p_item_names++ = s + 16560;
-        *p_item_names++ = s + 16580;
-        *p_item_names++ = s + 16596;
-        *p_item_names++ = s + 16612;
-        *p_item_names++ = s + 16629;
-        *p_item_names++ = s + 16647;
-        *p_item_names++ = s + 16665;
-        *p_item_names++ = s + 16684;
-        *p_item_names++ = s + 16703;
-        *p_item_names++ = s + 16720;
-        *p_item_names++ = s + 16738;
-        *p_item_names++ = s + 16767;
-        *p_item_names++ = s + 16794;
-        *p_item_names++ = s + 16822;
-        *p_item_names++ = s + 16844;
-        *p_item_names++ = s + 16866;
-        *p_item_names++ = s + 16889;
-        *p_item_names++ = s + 16912;
-        *p_item_names++ = s + 16935;
-        *p_item_names++ = s + 16959;
-        *p_item_names++ = s + 16988;
-        *p_item_names++ = s + 17015;
-        *p_item_names++ = s + 17043;
-        *p_item_names++ = s + 17072;
-        *p_item_names++ = s + 17099;
-        *p_item_names++ = s + 17127;
-        *p_item_names++ = s + 17149;
-        *p_item_names++ = s + 17169;
-        *p_item_names++ = s + 17190;
-        *p_item_names++ = s + 17215;
-        *p_item_names++ = s + 17240;
-        *p_item_names++ = s + 17266;
-        *p_item_names++ = s + 17290;
-        *p_item_names++ = s + 17314;
-        *p_item_names++ = s + 17339;
-        *p_item_names++ = s + 17359;
-        *p_item_names++ = s + 17374;
-        *p_item_names++ = s + 17390;
-        *p_item_names++ = s + 17402;
-        *p_item_names++ = s + 17413;
-        *p_item_names++ = s + 17436;
-        *p_item_names++ = s + 17448;
-        *p_item_names++ = s + 17456;
-        *p_item_names++ = s + 17477;
-        *p_item_names++ = s + 17489;
-        *p_item_names++ = s + 17498;
-        *p_item_names++ = s + 17514;
-        *p_item_names++ = s + 17521;
-        *p_item_names++ = s + 17539;
-        *p_item_names++ = s + 17551;
-        *p_item_names++ = s + 17565;
-        *p_item_names++ = s + 17579;
-        *p_item_names++ = s + 17592;
-        *p_item_names++ = s + 17608;
-        *p_item_names++ = s + 17624;
-        *p_item_names++ = s + 17645;
-        *p_item_names++ = s + 17661;
-        *p_item_names++ = s + 17676;
-        *p_item_names++ = s + 17690;
-        *p_item_names++ = s + 17705;
-        *p_item_names++ = s + 17721;
-        *p_item_names++ = s + 17739;
-        *p_item_names++ = s + 17756;
-        *p_item_names++ = s + 17772;
-        *p_item_names++ = s + 17789;
-        *p_item_names++ = s + 17797;
-        *p_item_names++ = s + 17811;
-        *p_item_names++ = s + 17824;
-        *p_item_names++ = s + 17832;
-        *p_item_names++ = s + 17851;
-        *p_item_names++ = s + 17862;
-        *p_item_names++ = s + 17882;
-        *p_item_names++ = s + 17906;
-        *p_item_names++ = s + 17929;
-        *p_item_names++ = s + 17954;
-        *p_item_names++ = s + 17974;
-        *p_item_names++ = s + 17992;
-        *p_item_names++ = s + 18001;
-        *p_item_names++ = s + 18012;
-        *p_item_names++ = s + 18029;
-        *p_item_names++ = s + 18046;
-        *p_item_names++ = s + 18060;
-        *p_item_names++ = s + 18075;
-        *p_item_names++ = s + 18085;
-        *p_item_names++ = s + 18096;
-        *p_item_names++ = s + 18107;
-        *p_item_names++ = s + 18119;
-        *p_item_names++ = s + 18129;
-        *p_item_names++ = s + 18143;
-        *p_item_names++ = s + 18154;
-        *p_item_names++ = s + 18167;
-        *p_item_names++ = s + 18173;
-        *p_item_names++ = s + 18188;
-        *p_item_names++ = s + 18202;
-        *p_item_names++ = s + 18211;
-        *p_item_names++ = s + 18225;
-        *p_item_names++ = s + 18239;
-        *p_item_names++ = s + 18251;
-        *p_item_names++ = s + 18263;
-        *p_item_names++ = s + 18275;
-        *p_item_names++ = s + 18287;
-        *p_item_names++ = s + 18305;
-        *p_item_names++ = s + 18328;
-        *p_item_names++ = s + 18352;
-        *p_item_names++ = s + 18372;
-        *p_item_names++ = s + 18396;
-        *p_item_names++ = s + 18420;
-        *p_item_names++ = s + 18444;
-        *p_item_names++ = s + 18468;
-        *p_item_names++ = s + 18492;
-        *p_item_names++ = s + 18505;
-        *p_item_names++ = s + 18523;
-        *p_item_names++ = s + 18530;
-        *p_item_names++ = s + 18536;
-        *p_item_names++ = s + 18542;
-        *p_item_names++ = s + 18558;
-        *p_item_names++ = s + 18575;
-        *p_item_names++ = s + 18583;
-        *p_item_names++ = s + 18591;
-        *p_item_names++ = s + 18604;
-        *p_item_names++ = s + 18614;
-        *p_item_names++ = s + 18627;
-        *p_item_names++ = s + 18644;
-        *p_item_names++ = s + 18656;
-        *p_item_names++ = s + 18669;
-        *p_item_names++ = s + 18683;
-        *p_item_names++ = s + 18697;
-        *p_item_names++ = s + 18706;
-        *p_item_names++ = s + 18719;
-        *p_item_names++ = s + 18733;
-        *p_item_names++ = s + 18748;
-        *p_item_names++ = s + 18771;
-        *p_item_names++ = s + 18788;
-        *p_item_names++ = s + 18804;
-        *p_item_names++ = s + 18816;
-        *p_item_names++ = s + 18827;
-        *p_item_names++ = s + 18838;
-        *p_item_names++ = s + 18859;
-        *p_item_names++ = s + 18881;
-        *p_item_names++ = s + 18894;
-        *p_item_names++ = s + 18907;
-        *p_item_names++ = s + 18926;
-        *p_item_names++ = s + 18941;
-        *p_item_names++ = s + 18959;
-        *p_item_names++ = s + 18981;
-        *p_item_names++ = s + 18998;
-        *p_item_names++ = s + 19016;
-        *p_item_names++ = s + 19035;
-        *p_item_names++ = s + 19060;
-        *p_item_names++ = s + 19074;
-        *p_item_names++ = s + 19092;
-        *p_item_names++ = s + 19103;
-        *p_item_names++ = s + 19123;
-        *p_item_names++ = s + 19138;
-        *p_item_names++ = s + 19157;
+char *item_names[] = {
+    strings_res + 14544, strings_res + 14549, strings_res + 14554, strings_res + 14561, strings_res + 14565,
+    strings_res + 14575, strings_res + 14594, strings_res + 14611, strings_res + 14617, strings_res + 14623,
+    strings_res + 14628, strings_res + 14635, strings_res + 14639, strings_res + 14645, strings_res + 14656,
+    strings_res + 14671, strings_res + 14680, strings_res + 14688, strings_res + 14705, strings_res + 14710,
+    strings_res + 14715, strings_res + 14726, strings_res + 14732, strings_res + 14742, strings_res + 14752,
+    strings_res + 14761, strings_res + 14767, strings_res + 14774, strings_res + 14786, strings_res + 14792,
+    strings_res + 14798, strings_res + 14807, strings_res + 14814, strings_res + 14824, strings_res + 14830,
+    strings_res + 14842, strings_res + 14855, strings_res + 14867, strings_res + 14876, strings_res + 14887,
+    strings_res + 14899, strings_res + 14914, strings_res + 14923, strings_res + 14941, strings_res + 14957,
+    strings_res + 14976, strings_res + 14987, strings_res + 14998, strings_res + 15007, strings_res + 15020,
+    strings_res + 15028, strings_res + 15037, strings_res + 15050, strings_res + 15066, strings_res + 15073,
+    strings_res + 15084, strings_res + 15096, strings_res + 15111, strings_res + 15123, strings_res + 15132,
+    strings_res + 15144, strings_res + 15155, strings_res + 15172, strings_res + 15185, strings_res + 15197,
+    strings_res + 15209, strings_res + 15226, strings_res + 15233, strings_res + 15242, strings_res + 15264,
+    strings_res + 15276, strings_res + 15293, strings_res + 15311, strings_res + 15326, strings_res + 15340,
+    strings_res + 15355, strings_res + 15362, strings_res + 15370, strings_res + 15379, strings_res + 15394,
+    strings_res + 15408, strings_res + 15420, strings_res + 15425, strings_res + 15441, strings_res + 15458,
+    strings_res + 15470, strings_res + 15476, strings_res + 15481, strings_res + 15490, strings_res + 15498,
+    strings_res + 15505, strings_res + 15523, strings_res + 15543, strings_res + 15550, strings_res + 15556,
+    strings_res + 15560, strings_res + 15566, strings_res + 15578, strings_res + 15591, strings_res + 15601,
+    strings_res + 15608, strings_res + 15615, strings_res + 15620, strings_res + 15629, strings_res + 15635,
+    strings_res + 15645, strings_res + 15654, strings_res + 15661, strings_res + 15666, strings_res + 15676,
+    strings_res + 15692, strings_res + 15699, strings_res + 15707, strings_res + 15727, strings_res + 15741,
+    strings_res + 15748, strings_res + 15762, strings_res + 15767, strings_res + 15780, strings_res + 15794,
+    strings_res + 15803, strings_res + 15814, strings_res + 15836, strings_res + 15857, strings_res + 15862,
+    strings_res + 15870, strings_res + 15881, strings_res + 15896, strings_res + 15906, strings_res + 15917,
+    strings_res + 15928, strings_res + 15940, strings_res + 15952, strings_res + 15962, strings_res + 15979,
+    strings_res + 15994, strings_res + 16011, strings_res + 16021, strings_res + 16031, strings_res + 16046,
+    strings_res + 16052, strings_res + 16068, strings_res + 16082, strings_res + 16097, strings_res + 16115,
+    strings_res + 16131, strings_res + 16149, strings_res + 16167, strings_res + 16181, strings_res + 16200,
+    strings_res + 16211, strings_res + 16217, strings_res + 16221, strings_res + 16233, strings_res + 16242,
+    strings_res + 16252, strings_res + 16270, strings_res + 16275, strings_res + 16291, strings_res + 16307,
+    strings_res + 16319, strings_res + 16339, strings_res + 16350, strings_res + 16361, strings_res + 16375,
+    strings_res + 16395, strings_res + 16401, strings_res + 16409, strings_res + 16423, strings_res + 16440,
+    strings_res + 16455, strings_res + 16472, strings_res + 16491, strings_res + 16504, strings_res + 16525,
+    strings_res + 16541, strings_res + 16560, strings_res + 16580, strings_res + 16596, strings_res + 16612,
+    strings_res + 16629, strings_res + 16647, strings_res + 16665, strings_res + 16684, strings_res + 16703,
+    strings_res + 16720, strings_res + 16738, strings_res + 16767, strings_res + 16794, strings_res + 16822,
+    strings_res + 16844, strings_res + 16866, strings_res + 16889, strings_res + 16912, strings_res + 16935,
+    strings_res + 16959, strings_res + 16988, strings_res + 17015, strings_res + 17043, strings_res + 17072,
+    strings_res + 17099, strings_res + 17127, strings_res + 17149, strings_res + 17169, strings_res + 17190,
+    strings_res + 17215, strings_res + 17240, strings_res + 17266, strings_res + 17290, strings_res + 17314,
+    strings_res + 17339, strings_res + 17359, strings_res + 17374, strings_res + 17390, strings_res + 17402,
+    strings_res + 17413, strings_res + 17436, strings_res + 17448, strings_res + 17456, strings_res + 17477,
+    strings_res + 17489, strings_res + 17498, strings_res + 17514, strings_res + 17521, strings_res + 17539,
+    strings_res + 17551, strings_res + 17565, strings_res + 17579, strings_res + 17592, strings_res + 17608,
+    strings_res + 17624, strings_res + 17645, strings_res + 17661, strings_res + 17676, strings_res + 17690,
+    strings_res + 17705, strings_res + 17721, strings_res + 17739, strings_res + 17756, strings_res + 17772,
+    strings_res + 17789, strings_res + 17797, strings_res + 17811, strings_res + 17824, strings_res + 17832,
+    strings_res + 17851, strings_res + 17862, strings_res + 17882, strings_res + 17906, strings_res + 17929,
+    strings_res + 17954, strings_res + 17974, strings_res + 17992, strings_res + 18001, strings_res + 18012,
+    strings_res + 18029, strings_res + 18046, strings_res + 18060, strings_res + 18075, strings_res + 18085,
+    strings_res + 18096, strings_res + 18107, strings_res + 18119, strings_res + 18129, strings_res + 18143,
+    strings_res + 18154, strings_res + 18167, strings_res + 18173, strings_res + 18188, strings_res + 18202,
+    strings_res + 18211, strings_res + 18225, strings_res + 18239, strings_res + 18251, strings_res + 18263,
+    strings_res + 18275, strings_res + 18287, strings_res + 18305, strings_res + 18328, strings_res + 18352,
+    strings_res + 18372, strings_res + 18396, strings_res + 18420, strings_res + 18444, strings_res + 18468,
+    strings_res + 18492, strings_res + 18505, strings_res + 18523, strings_res + 18530, strings_res + 18536,
+    strings_res + 18542, strings_res + 18558, strings_res + 18575, strings_res + 18583, strings_res + 18591,
+    strings_res + 18604, strings_res + 18614, strings_res + 18627, strings_res + 18644, strings_res + 18656,
+    strings_res + 18669, strings_res + 18683, strings_res + 18697, strings_res + 18706, strings_res + 18719,
+    strings_res + 18733, strings_res + 18748, strings_res + 18771, strings_res + 18788, strings_res + 18804,
+    strings_res + 18816, strings_res + 18827, strings_res + 18838, strings_res + 18859, strings_res + 18881,
+    strings_res + 18894, strings_res + 18907, strings_res + 18926, strings_res + 18941, strings_res + 18959,
+    strings_res + 18981, strings_res + 18998, strings_res + 19016, strings_res + 19035, strings_res + 19060,
+    strings_res + 19074, strings_res + 19092, strings_res + 19103, strings_res + 19123, strings_res + 19138,
+    strings_res + 19157,
+};
 
-        /* string_table_3bd688 (0x3bd688) */
-        p_string_table_3bd688 = (char **)string_table_3bd688;
-        *p_string_table_3bd688++ = s + 19171;
-        *p_string_table_3bd688++ = s + 19188;
-        *p_string_table_3bd688++ = s + 19196;
-        *p_string_table_3bd688++ = s + 19205;
-        *p_string_table_3bd688++ = s + 19226;
-        *p_string_table_3bd688++ = s + 19241;
-        *p_string_table_3bd688++ = s + 19249;
-        *p_string_table_3bd688++ = s + 19264;
-        *p_string_table_3bd688++ = s + 19270;
-        *p_string_table_3bd688++ = s + 19284;
-        *p_string_table_3bd688++ = s + 19299;
-        *p_string_table_3bd688++ = s + 19309;
-        *p_string_table_3bd688++ = s + 19321;
-        *p_string_table_3bd688++ = s + 19344;
-        *p_string_table_3bd688++ = s + 19366;
-        *p_string_table_3bd688++ = s + 19372;
-        *p_string_table_3bd688++ = s + 19381;
-        *p_string_table_3bd688++ = s + 19393;
-        *p_string_table_3bd688++ = s + 19409;
-        *p_string_table_3bd688++ = s + 19420;
-        *p_string_table_3bd688++ = s + 19432;
-        *p_string_table_3bd688++ = s + 19444;
-        *p_string_table_3bd688++ = s + 19457;
-        *p_string_table_3bd688++ = s + 19470;
-        *p_string_table_3bd688++ = s + 19481;
-        *p_string_table_3bd688++ = s + 19499;
-        *p_string_table_3bd688++ = s + 19515;
-        *p_string_table_3bd688++ = s + 19533;
-        *p_string_table_3bd688++ = s + 19544;
-        *p_string_table_3bd688++ = s + 19581;
-        *p_string_table_3bd688++ = s + 19616;
-        *p_string_table_3bd688++ = s + 19623;
-        *p_string_table_3bd688++ = s + 19640;
-        *p_string_table_3bd688++ = s + 19655;
-        *p_string_table_3bd688++ = s + 19671;
-        *p_string_table_3bd688++ = s + 19690;
-        *p_string_table_3bd688++ = s + 19707;
-        *p_string_table_3bd688++ = s + 19726;
-        *p_string_table_3bd688++ = s + 19745;
-        *p_string_table_3bd688++ = s + 19760;
-        *p_string_table_3bd688++ = s + 19780;
-        *p_string_table_3bd688++ = s + 19792;
-        *p_string_table_3bd688++ = s + 19799;
-        *p_string_table_3bd688++ = s + 19804;
-        *p_string_table_3bd688++ = s + 19817;
-        *p_string_table_3bd688++ = s + 19827;
-        *p_string_table_3bd688++ = s + 19838;
-        *p_string_table_3bd688++ = s + 19857;
-        *p_string_table_3bd688++ = s + 19880;
-        *p_string_table_3bd688++ = s + 19909;
-        *p_string_table_3bd688++ = s + 19953;
-        *p_string_table_3bd688++ = s + 19983;
-        *p_string_table_3bd688++ = s + 20011;
-        *p_string_table_3bd688++ = s + 20046;
-        *p_string_table_3bd688++ = s + 20083;
-        *p_string_table_3bd688++ = s + 20114;
-        *p_string_table_3bd688++ = s + 20145;
-        *p_string_table_3bd688++ = s + 20152;
-        *p_string_table_3bd688++ = s + 20175;
-        *p_string_table_3bd688++ = s + 20227;
-        *p_string_table_3bd688++ = s + 20245;
-        *p_string_table_3bd688++ = s + 20261;
-        *p_string_table_3bd688++ = s + 20279;
-        *p_string_table_3bd688++ = s + 20375;
-        *p_string_table_3bd688++ = s + 20389;
-        *p_string_table_3bd688++ = s + 20411;
-        *p_string_table_3bd688++ = s + 20476;
-        *p_string_table_3bd688++ = s + 20583;
-        *p_string_table_3bd688++ = s + 20689;
-        *p_string_table_3bd688++ = s + 20753;
-        *p_string_table_3bd688++ = s + 20814;
-        *p_string_table_3bd688++ = s + 20919;
-        *p_string_table_3bd688++ = s + 20985;
-        *p_string_table_3bd688++ = s + 21048;
-        *p_string_table_3bd688++ = s + 21155;
-        *p_string_table_3bd688++ = s + 21252;
-        *p_string_table_3bd688++ = s + 21349;
-        *p_string_table_3bd688++ = s + 21446;
-        *p_string_table_3bd688++ = s + 21521;
-        *p_string_table_3bd688++ = s + 21593;
-        *p_string_table_3bd688++ = s + 21709;
-        *p_string_table_3bd688++ = s + 21779;
-        *p_string_table_3bd688++ = s + 21846;
-        *p_string_table_3bd688++ = s + 21957;
-        *p_string_table_3bd688++ = s + 22028;
-        *p_string_table_3bd688++ = s + 22096;
-        *p_string_table_3bd688++ = s + 22208;
-        *p_string_table_3bd688++ = s + 22280;
-        *p_string_table_3bd688++ = s + 22349;
-        *p_string_table_3bd688++ = s + 22462;
-        *p_string_table_3bd688++ = s + 22541;
-        *p_string_table_3bd688++ = s + 22617;
-        *p_string_table_3bd688++ = s + 22737;
-        *p_string_table_3bd688++ = s + 22834;
-        *p_string_table_3bd688++ = s + 22931;
-        *p_string_table_3bd688++ = s + 23028;
-        *p_string_table_3bd688++ = s + 23101;
-        *p_string_table_3bd688++ = s + 23163;
-        *p_string_table_3bd688++ = s + 23269;
-        *p_string_table_3bd688++ = s + 23342;
-        *p_string_table_3bd688++ = s + 23412;
-        *p_string_table_3bd688++ = s + 23526;
-        *p_string_table_3bd688++ = s + 23564;
-        *p_string_table_3bd688++ = s + 23607;
-        *p_string_table_3bd688++ = s + 23624;
-        *p_string_table_3bd688++ = s + 23637;
+char *item_descriptions[] = {
+    strings_res + 19171, strings_res + 19188, strings_res + 19196, strings_res + 19205, strings_res + 19226,
+    strings_res + 19241, strings_res + 19249, strings_res + 19264, strings_res + 19270, strings_res + 19284,
+    strings_res + 19299, strings_res + 19309, strings_res + 19321, strings_res + 19344, strings_res + 19366,
+    strings_res + 19372, strings_res + 19381, strings_res + 19393, strings_res + 19409, strings_res + 19420,
+    strings_res + 19432, strings_res + 19444, strings_res + 19457, strings_res + 19470, strings_res + 19481,
+    strings_res + 19499, strings_res + 19515, strings_res + 19533, strings_res + 19544, strings_res + 19581,
+    strings_res + 19616, strings_res + 19623, strings_res + 19640, strings_res + 19655, strings_res + 19671,
+    strings_res + 19690, strings_res + 19707, strings_res + 19726, strings_res + 19745, strings_res + 19760,
+    strings_res + 19780, strings_res + 19792, strings_res + 19799, strings_res + 19804, strings_res + 19817,
+    strings_res + 19827, strings_res + 19838, strings_res + 19857, strings_res + 19880, strings_res + 19909,
+    strings_res + 19953, strings_res + 19983, strings_res + 20011, strings_res + 20046, strings_res + 20083,
+    strings_res + 20114, strings_res + 20145, strings_res + 20152, strings_res + 20175, strings_res + 20227,
+    strings_res + 20245, strings_res + 20261, strings_res + 20279, strings_res + 20375, strings_res + 20389,
+    strings_res + 20411, strings_res + 20476, strings_res + 20583, strings_res + 20689, strings_res + 20753,
+    strings_res + 20814, strings_res + 20919, strings_res + 20985, strings_res + 21048, strings_res + 21155,
+    strings_res + 21252, strings_res + 21349, strings_res + 21446, strings_res + 21521, strings_res + 21593,
+    strings_res + 21709, strings_res + 21779, strings_res + 21846, strings_res + 21957, strings_res + 22028,
+    strings_res + 22096, strings_res + 22208, strings_res + 22280, strings_res + 22349, strings_res + 22462,
+    strings_res + 22541, strings_res + 22617, strings_res + 22737, strings_res + 22834, strings_res + 22931,
+    strings_res + 23028, strings_res + 23101, strings_res + 23163, strings_res + 23269, strings_res + 23342,
+    strings_res + 23412, strings_res + 23526, strings_res + 23564, strings_res + 23607, strings_res + 23624,
+    strings_res + 23637, strings_res + 23693, strings_res + 23741, strings_res + 23856, strings_res + 23865,
+    strings_res + 23932, strings_res + 23945, strings_res + 23955, strings_res + 23972, strings_res + 24008,
+    strings_res + 24035, strings_res + 24067, strings_res + 24086, strings_res + 24115, strings_res + 24129,
+    strings_res + 24158, strings_res + 24187, strings_res + 24214, strings_res + 24258, strings_res + 24286,
+    strings_res + 24301, strings_res + 24338, strings_res + 24368, strings_res + 24399, strings_res + 24424,
+    strings_res + 24448, strings_res + 24473, strings_res + 24519, strings_res + 24568, strings_res + 24582,
+    strings_res + 24590, strings_res + 24610, strings_res + 24660, strings_res + 24693, strings_res + 24738,
+    strings_res + 24796, strings_res + 24822, strings_res + 24858, strings_res + 24900, strings_res + 24910,
+    strings_res + 24922, strings_res + 24940, strings_res + 24958, strings_res + 24973, strings_res + 24989,
+    strings_res + 25000, strings_res + 25012, strings_res + 25024, strings_res + 25037, strings_res + 25048,
+    strings_res + 25063, strings_res + 25075, strings_res + 25089, strings_res + 25096, strings_res + 25112,
+    strings_res + 25127, strings_res + 25137, strings_res + 25190, strings_res + 25205, strings_res + 25218,
+    strings_res + 25236, strings_res + 25255, strings_res + 25274, strings_res + 25328, strings_res + 25366,
+    strings_res + 25408, strings_res + 25467, strings_res + 25492, strings_res + 25517, strings_res + 25542,
+    strings_res + 25567, strings_res + 25592, strings_res + 25606, strings_res + 25625, strings_res + 25633,
+    strings_res + 25728, strings_res + 25823, strings_res + 25840, strings_res + 25858, strings_res + 25951,
+    strings_res + 25960, strings_res + 26022, strings_res + 26033, strings_res + 26047, strings_res + 26150,
+    strings_res + 26283, strings_res + 26395, strings_res + 26491, strings_res + 26534, strings_res + 26630,
+    strings_res + 26644, strings_res + 26770, strings_res + 26880, strings_res + 26904,
+};
 
-        {
-            char *s = strings_res;   /* the original loads the base again here (verified by its lw) */
-            *p_string_table_3bd688++ = s + 23693;
-            *p_string_table_3bd688++ = s + 23741;
-            *p_string_table_3bd688++ = s + 23856;
-            *p_string_table_3bd688++ = s + 23865;
-            *p_string_table_3bd688++ = s + 23932;
-            *p_string_table_3bd688++ = s + 23945;
-            *p_string_table_3bd688++ = s + 23955;
-            *p_string_table_3bd688++ = s + 23972;
-            *p_string_table_3bd688++ = s + 24008;
-            *p_string_table_3bd688++ = s + 24035;
-            *p_string_table_3bd688++ = s + 24067;
-            *p_string_table_3bd688++ = s + 24086;
-            *p_string_table_3bd688++ = s + 24115;
-            *p_string_table_3bd688++ = s + 24129;
-            *p_string_table_3bd688++ = s + 24158;
-            *p_string_table_3bd688++ = s + 24187;
-            *p_string_table_3bd688++ = s + 24214;
-            *p_string_table_3bd688++ = s + 24258;
-            *p_string_table_3bd688++ = s + 24286;
-            *p_string_table_3bd688++ = s + 24301;
-            *p_string_table_3bd688++ = s + 24338;
-            *p_string_table_3bd688++ = s + 24368;
-            *p_string_table_3bd688++ = s + 24399;
-            *p_string_table_3bd688++ = s + 24424;
-            *p_string_table_3bd688++ = s + 24448;
-            *p_string_table_3bd688++ = s + 24473;
-            *p_string_table_3bd688++ = s + 24519;
-            *p_string_table_3bd688++ = s + 24568;
-            *p_string_table_3bd688++ = s + 24582;
-            *p_string_table_3bd688++ = s + 24590;
-            *p_string_table_3bd688++ = s + 24610;
-            *p_string_table_3bd688++ = s + 24660;
-            *p_string_table_3bd688++ = s + 24693;
-            *p_string_table_3bd688++ = s + 24738;
-            *p_string_table_3bd688++ = s + 24796;
-            *p_string_table_3bd688++ = s + 24822;
-            *p_string_table_3bd688++ = s + 24858;
-            *p_string_table_3bd688++ = s + 24900;
-            *p_string_table_3bd688++ = s + 24910;
-            *p_string_table_3bd688++ = s + 24922;
-            *p_string_table_3bd688++ = s + 24940;
-            *p_string_table_3bd688++ = s + 24958;
-            *p_string_table_3bd688++ = s + 24973;
-            *p_string_table_3bd688++ = s + 24989;
-            *p_string_table_3bd688++ = s + 25000;
-            *p_string_table_3bd688++ = s + 25012;
-            *p_string_table_3bd688++ = s + 25024;
-            *p_string_table_3bd688++ = s + 25037;
-            *p_string_table_3bd688++ = s + 25048;
-            *p_string_table_3bd688++ = s + 25063;
-            *p_string_table_3bd688++ = s + 25075;
-            *p_string_table_3bd688++ = s + 25089;
-            *p_string_table_3bd688++ = s + 25096;
-            *p_string_table_3bd688++ = s + 25112;
-            *p_string_table_3bd688++ = s + 25127;
-            *p_string_table_3bd688++ = s + 25137;
-            *p_string_table_3bd688++ = s + 25190;
-            *p_string_table_3bd688++ = s + 25205;
-            *p_string_table_3bd688++ = s + 25218;
-            *p_string_table_3bd688++ = s + 25236;
-            *p_string_table_3bd688++ = s + 25255;
-            *p_string_table_3bd688++ = s + 25274;
-            *p_string_table_3bd688++ = s + 25328;
-            *p_string_table_3bd688++ = s + 25366;
-            *p_string_table_3bd688++ = s + 25408;
-            *p_string_table_3bd688++ = s + 25467;
-            *p_string_table_3bd688++ = s + 25492;
-            *p_string_table_3bd688++ = s + 25517;
-            *p_string_table_3bd688++ = s + 25542;
-            *p_string_table_3bd688++ = s + 25567;
-            *p_string_table_3bd688++ = s + 25592;
-            *p_string_table_3bd688++ = s + 25606;
-            *p_string_table_3bd688++ = s + 25625;
-            *p_string_table_3bd688++ = s + 25633;
-            *p_string_table_3bd688++ = s + 25728;
-            *p_string_table_3bd688++ = s + 25823;
-            *p_string_table_3bd688++ = s + 25840;
-            *p_string_table_3bd688++ = s + 25858;
-            *p_string_table_3bd688++ = s + 25951;
-            *p_string_table_3bd688++ = s + 25960;
-            *p_string_table_3bd688++ = s + 26022;
-            *p_string_table_3bd688++ = s + 26033;
-            *p_string_table_3bd688++ = s + 26047;
-            *p_string_table_3bd688++ = s + 26150;
-            *p_string_table_3bd688++ = s + 26283;
-            *p_string_table_3bd688++ = s + 26395;
-            *p_string_table_3bd688++ = s + 26491;
-            *p_string_table_3bd688++ = s + 26534;
-            *p_string_table_3bd688++ = s + 26630;
-            *p_string_table_3bd688++ = s + 26644;
-            *p_string_table_3bd688++ = s + 26770;
-            *p_string_table_3bd688++ = s + 26880;
-            *p_string_table_3bd688++ = s + 26904;
+char *menu_row_names[] = {
+    strings_res + 26922, strings_res + 26927, strings_res + 26932, strings_res + 26937, strings_res + 26946,
+    strings_res + 26952, strings_res + 26958, strings_res + 26968,
+};
 
-            /* menu_row_names (0x3bd9a8) */
-            p_menu_row_names = (char **)menu_row_names;
-            *p_menu_row_names++ = s + 26922;
-            *p_menu_row_names++ = s + 26927;
-            *p_menu_row_names++ = s + 26932;
-            *p_menu_row_names++ = s + 26937;
-            *p_menu_row_names++ = s + 26946;
-            *p_menu_row_names++ = s + 26952;
-            *p_menu_row_names++ = s + 26958;
-            *p_menu_row_names++ = s + 26968;
-            *p_menu_row_names++ = s + 26976;
-            *p_menu_row_names++ = s + 26990;
-            *p_menu_row_names++ = s + 27000;
-            *p_menu_row_names++ = s + 27015;
-            *p_menu_row_names++ = s + 27045;
-            *p_menu_row_names++ = s + 27055;
-            *p_menu_row_names++ = s + 27083;
-            *p_menu_row_names++ = s + 27105;
-            *p_menu_row_names++ = s + 27116;
-            *p_menu_row_names++ = s + 27132;
-            *p_menu_row_names++ = s + 27143;
-            *p_menu_row_names++ = s + 27146;
-            *p_menu_row_names++ = s + 27150;
-            *p_menu_row_names++ = s + 27160;
-            *p_menu_row_names++ = s + 27165;
-            *p_menu_row_names++ = s + 27172;
-            *p_menu_row_names++ = s + 27187;
-            *p_menu_row_names++ = s + 27194;
-            *p_menu_row_names++ = s + 27203;
-            *p_menu_row_names++ = s + 27213;
-            *p_menu_row_names++ = s + 27227;
-            *p_menu_row_names++ = s + 27255;
-            *p_menu_row_names++ = s + 27262;
-            *p_menu_row_names++ = s + 27267;
-            *p_menu_row_names++ = s + 27273;
-            *p_menu_row_names++ = s + 27288;
-            *p_menu_row_names++ = s + 27300;
-            *p_menu_row_names++ = s + 27306;
+char *system_texts[] = {
+    strings_res + 26976, strings_res + 26990, strings_res + 27000, strings_res + 27015, strings_res + 27045,
+    strings_res + 27055, strings_res + 27083, strings_res + 27105, strings_res + 27116, strings_res + 27132,
+    strings_res + 27143, strings_res + 27146, strings_res + 27150, strings_res + 27160, strings_res + 27165,
+    strings_res + 27172, strings_res + 27187, strings_res + 27194, strings_res + 27203, strings_res + 27213,
+    strings_res + 27227, strings_res + 27255, strings_res + 27262, strings_res + 27267, strings_res + 27273,
+    strings_res + 27288, strings_res + 27300, strings_res + 27306,
+};
 
-            /* controls_scheme_names (0x3bda38) */
-            p_controls_scheme_names = (char **)controls_scheme_names;
-            *p_controls_scheme_names++ = s + 27325;
-            *p_controls_scheme_names++ = s + 27332;
-            *p_controls_scheme_names++ = s + 27339;
+char *controls_scheme_names[] = {
+    strings_res + 27325, strings_res + 27332, strings_res + 27339,
+};
 
-            /* controls_action_names (0x3bda48) */
-            p_controls_action_names = (char **)controls_action_names;
-            *p_controls_action_names++ = s + 27346;
-            *p_controls_action_names++ = s + 27355;
-            *p_controls_action_names++ = s + 27375;
-            *p_controls_action_names++ = s + 27389;
-            *p_controls_action_names++ = s + 27404;
-            *p_controls_action_names++ = s + 27421;
-            *p_controls_action_names++ = s + 27439;
-            *p_controls_action_names++ = s + 27452;
-            *p_controls_action_names++ = s + 27464;
-            *p_controls_action_names++ = s + 27476;
-            *p_controls_action_names++ = s + 27485;
-            *p_controls_action_names++ = s + 27493;
-            *p_controls_action_names++ = s + 27497;
-            *p_controls_action_names++ = s + 27512;
-            *p_controls_action_names++ = s + 27525;
-            *p_controls_action_names++ = s + 27538;
-            *p_controls_action_names++ = s + 27550;
-            *p_controls_action_names++ = s + 27557;
-            *p_controls_action_names++ = s + 27562;
-            *p_controls_action_names++ = s + 27571;
-            *p_controls_action_names++ = s + 27600;
-            *p_controls_action_names++ = s + 27609;
-            *p_controls_action_names++ = s + 27617;
-            *p_controls_action_names++ = s + 27638;
-            *p_controls_action_names++ = s + 27665;
-            *p_controls_action_names++ = s + 27694;
-            *p_controls_action_names++ = s + 27708;
+char *controls_action_names[] = {
+    strings_res + 27346, strings_res + 27355, strings_res + 27375, strings_res + 27389, strings_res + 27404,
+    strings_res + 27421, strings_res + 27439, strings_res + 27452, strings_res + 27464, strings_res + 27476,
+    strings_res + 27485, strings_res + 27493, strings_res + 27497, strings_res + 27512, strings_res + 27525,
+    strings_res + 27538,
+};
 
-            /* string_table_3bdab8 (0x3bdab8) */
-            p_string_table_3bdab8 = (char **)string_table_3bdab8;
-            *p_string_table_3bdab8++ = s + 27718;
-            *p_string_table_3bdab8++ = s + 27726;
-            *p_string_table_3bdab8++ = s + 27732;
-            *p_string_table_3bdab8++ = s + 27740;
-            *p_string_table_3bdab8++ = s + 27761;
-            *p_string_table_3bdab8++ = s + 27782;
-            *p_string_table_3bdab8++ = s + 27803;
-            *p_string_table_3bdab8++ = s + 27817;
-            *p_string_table_3bdab8++ = s + 27834;
-            *p_string_table_3bdab8++ = s + 27852;
-            *p_string_table_3bdab8++ = s + 27869;
-            *p_string_table_3bdab8++ = s + 27886;
-            *p_string_table_3bdab8++ = s + 27902;
-            *p_string_table_3bdab8++ = s + 27918;
-            *p_string_table_3bdab8++ = s + 27930;
+char *audio_setting_names[] = {
+    strings_res + 27550, strings_res + 27557, strings_res + 27562, strings_res + 27571,
+};
 
-            /* string_table_3bdaf8 (0x3bdaf8) */
-            p_string_table_3bdaf8 = (char **)string_table_3bdaf8;
-            *p_string_table_3bdaf8++ = s + 27935;
-            *p_string_table_3bdaf8++ = s + 27947;
-            *p_string_table_3bdaf8++ = s + 27956;
-            *p_string_table_3bdaf8++ = s + 27962;
-            *p_string_table_3bdaf8++ = s + 27977;
+char *script_texts[] = {
+    strings_res + 27578,
+};
 
-            /* string_table_3bdb10 (0x3bdb10) */
-            p_string_table_3bdb10 = (char **)string_table_3bdb10;
-            *p_string_table_3bdb10++ = s + 27982;
-            *p_string_table_3bdb10++ = s + 27985;
-            *p_string_table_3bdb10++ = s + 27993;
-            *p_string_table_3bdb10++ = s + 28003;
-            *p_string_table_3bdb10++ = s + 28011;
+char *button_prompt_texts[] = {
+    strings_res + 27600, strings_res + 27609, strings_res + 27617, strings_res + 27638, strings_res + 27665,
+    strings_res + 27694, strings_res + 27708,
+};
 
-            /* string_table_3bdb28 (0x3bdb28) */
-            p_string_table_3bdb28 = (char **)string_table_3bdb28;
-            *p_string_table_3bdb28++ = s + 28014;
-            *p_string_table_3bdb28++ = s + 28030;
-            *p_string_table_3bdb28++ = s + 28043;
-            *p_string_table_3bdb28++ = s + 28061;
-            *p_string_table_3bdb28++ = s + 28084;
-            *p_string_table_3bdb28++ = s + 28104;
-            *p_string_table_3bdb28++ = s + 28111;
-            *p_string_table_3bdb28++ = s + 28115;
-            *p_string_table_3bdb28++ = s + 28118;
+char *inventory_texts[] = {
+    strings_res + 27718, strings_res + 27726, strings_res + 27732, strings_res + 27740, strings_res + 27761,
+    strings_res + 27782, strings_res + 27803, strings_res + 27817, strings_res + 27834, strings_res + 27852,
+    strings_res + 27869, strings_res + 27886, strings_res + 27902, strings_res + 27918, strings_res + 27930,
+};
 
-            /* string_table_3bdb50 (0x3bdb50) */
-            p_string_table_3bdb50 = (char **)string_table_3bdb50;
-            *p_string_table_3bdb50++ = s + 28128;
-            *p_string_table_3bdb50++ = s + 28171;
-            *p_string_table_3bdb50++ = s + 28191;
-            *p_string_table_3bdb50++ = s + 28227;
-            *p_string_table_3bdb50++ = s + 28243;
-            *p_string_table_3bdb50++ = s + 28249;
-            *p_string_table_3bdb50++ = s + 28255;
-            *p_string_table_3bdb50++ = s + 28263;
-            *p_string_table_3bdb50++ = s + 28268;
-            *p_string_table_3bdb50++ = s + 28286;
-            *p_string_table_3bdb50++ = s + 28304;
-            *p_string_table_3bdb50++ = s + 28322;
-            *p_string_table_3bdb50++ = s + 28338;
-            *p_string_table_3bdb50++ = s + 28443;
-            *p_string_table_3bdb50++ = s + 28501;
-            *p_string_table_3bdb50++ = s + 28610;
-            *p_string_table_3bdb50++ = s + 28777;
-            *p_string_table_3bdb50++ = s + 28909;
-            *p_string_table_3bdb50++ = s + 29043;
-            *p_string_table_3bdb50++ = s + 29167;
-            *p_string_table_3bdb50++ = s + 29266;
-            *p_string_table_3bdb50++ = s + 29389;
-            *p_string_table_3bdb50++ = s + 29440;
-            *p_string_table_3bdb50++ = s + 29459;
-            *p_string_table_3bdb50++ = s + 29476;
-            *p_string_table_3bdb50++ = s + 29557;
-            *p_string_table_3bdb50++ = s + 29654;
-            *p_string_table_3bdb50++ = s + 29683;
-            *p_string_table_3bdb50++ = s + 29742;
-            *p_string_table_3bdb50++ = s + 29836;
-            *p_string_table_3bdb50++ = s + 29976;
-            *p_string_table_3bdb50++ = s + 30059;
-            *p_string_table_3bdb50++ = s + 30140;
-            *p_string_table_3bdb50++ = s + 30236;
-            *p_string_table_3bdb50++ = s + 30400;
-            *p_string_table_3bdb50++ = s + 30487;
+char *cct_option_names[] = {
+    strings_res + 27935, strings_res + 27947, strings_res + 27956, strings_res + 27962, strings_res + 27977,
+};
 
-            /* continue_messages (0x3bdbe0) */
-            p_continue_messages = (char **)continue_messages;
-            *p_continue_messages++ = s + 30570;
-            *p_continue_messages++ = s + 30588;
-            *p_continue_messages++ = s + 30669;
-            *p_continue_messages++ = s + 30707;
-            *p_continue_messages++ = s + 30781;
-            *p_continue_messages++ = s + 30808;
-            *p_continue_messages++ = s + 30874;
-            *p_continue_messages++ = s + 30884;
+char *inventory_tab_names[] = {
+    strings_res + 27982, strings_res + 27985, strings_res + 27993, strings_res + 28003, strings_res + 28011,
+};
 
-            /* weapon_disabled_texts (0x3bdc00) */
-            p_weapon_disabled_texts = (char **)weapon_disabled_texts;
-            *p_weapon_disabled_texts++ = s + 30970;
-            *p_weapon_disabled_texts++ = s + 30999;
-            *p_weapon_disabled_texts++ = s + 31037;
-            *p_weapon_disabled_texts++ = s + 31094;
-            *p_weapon_disabled_texts++ = s + 31144;
-            *p_weapon_disabled_texts++ = s + 31153;
-            *p_weapon_disabled_texts++ = s + 31163;
-            *p_weapon_disabled_texts++ = s + 31171;
-            *p_weapon_disabled_texts++ = s + 31197;
-            *p_weapon_disabled_texts++ = s + 31225;
+char *item_combine_texts[] = {
+    strings_res + 28014, strings_res + 28030, strings_res + 28043, strings_res + 28061, strings_res + 28084,
+    strings_res + 28104, strings_res + 28111, strings_res + 28115, strings_res + 28118,
+};
 
-            /* script_texts (0x410768) */
-            p_script_texts = (char **)script_texts;
-            *p_script_texts++ = s + 27578;
-        }
-    }
-}
+char *journal_texts[] = {
+    strings_res + 28128, strings_res + 28171, strings_res + 28191, strings_res + 28227, strings_res + 28243,
+    strings_res + 28249, strings_res + 28255, strings_res + 28263,
+};
+
+char *automap_texts[] = {
+    strings_res + 28268, strings_res + 28286, strings_res + 28304, strings_res + 28322,
+};
+
+char *controller_card_texts[] = {
+    strings_res + 28338, strings_res + 28443, strings_res + 28501, strings_res + 28610, strings_res + 28777,
+    strings_res + 28909, strings_res + 29043, strings_res + 29167, strings_res + 29266, strings_res + 29389,
+    strings_res + 29440, strings_res + 29459, strings_res + 29476, strings_res + 29557, strings_res + 29654,
+    strings_res + 29683, strings_res + 29742, strings_res + 29836, strings_res + 29976, strings_res + 30059,
+    strings_res + 30140, strings_res + 30236, strings_res + 30400, strings_res + 30487,
+};
+
+char *continue_messages[] = {
+    strings_res + 30570, strings_res + 30588, strings_res + 30669, strings_res + 30707, strings_res + 30781,
+    strings_res + 30808, strings_res + 30874, strings_res + 30884,
+};
+
+char *weapon_disabled_texts[] = {
+    strings_res + 30970, strings_res + 30999, strings_res + 31037, strings_res + 31094,
+};
+
+char *main_menu_texts[] = {
+    strings_res + 31144, strings_res + 31153, strings_res + 31163, strings_res + 31171, strings_res + 31197,
+    strings_res + 31225,
+};

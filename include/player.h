@@ -299,7 +299,7 @@ int collision_player_probe(Player *p, float distance);   /* 0x1a2bc0 */
 
 extern int player_fire_cycle_done AT(0x40f76c);   /* player_try_fire: the fire clip's cycle is over (set from actor_upper_done; verified use, role inferred) */
 extern int player_fire_started AT(0x40f770);      /* player_try_fire: the shot's message 1 has been sent and message 0x61 is due at the clip's end frame (verified use, role inferred) */
-extern char weapon_disabled_texts[] AT(0x3bdc00);   /* the table string_lookup reads the "this weapon is disabled" texts from (verified use: player_try_fire) */
+extern char *weapon_disabled_texts[] AT(0x3bdc00);   /* the table string_lookup reads the "this weapon is disabled" texts from (verified use: player_try_fire) */
 
 /* A state command (player_change_state's second argument), as npc.h's
  * NpcCommand; only the words read. The command's number in .state is the script's
