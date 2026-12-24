@@ -1,133 +1,92 @@
-/* fx_pipeline_node_render 0x180930: UNCHECKED (match_check.py: NO MATCH, 315 words differ, ours 633 words,
- * original 631; packet-constant pins, a cached atomic pointer read after the memset, &ortho after the LTM calls;
- * the table arms still reload dma_cursor where the original forwards a0, so the mode pair and the tails shift;
- * 2026-11-20: its 33 register pins and fifteen empty asms dropped by the owner's rule of 2026-11-19 (151 words off
- * with them)).
- * What r1833 changed, each free-built
- * and measured: (1) MAKE128 now lists the low half first, `pcpyld %0, %2, %1`, as bolt_node_write_draw_params
- * does, so a packed word coalesces with its low half (the tails' `pcpyld v0,v1,v0`) as the original's does; the
- * head push keeps the other order through PUSH_PAIR_HI, whose word coalesces with its high half (a0, the zero).
- * (2) the mode pair is pushed through a local cursor pinned to a0, which makes cse read dma_cursor there (as the
- * original does at +0x6cc) and leaves a0, one word later, as the three tails' base, so their stores sit at
- * offsets 0, 16, 32, 48, 64 off a0 like the original's. (3) one extra reference to draw_regs_a raises its
- * global-alloc priority so it takes t2: the hoisted load block at +0x2c0 is now word for word the original's
- * (the hoisted draw_mode and draw_word_b already held t5/t6). r1896 added the r1884 packet-constant pins
- * (the bone tag, the GS mask, the mode byte and tag, the reference and texture pushes and the buffer close),
- * a cached atomic pointer read after the memset (the original's load is also after the call), and &ortho built after
- * the two RwFrameGetLTM calls. r1906 moved that load past the memset (155 to 151) and removed the two volatile byte
- * casts, which changed no word with the surrounding no-op asms in place. Two more no-code nudges were dropped after
- * measuring them individually. What is left is register choice: the two table arms still read dma_cursor again at
- * their end where the original forwards the arm's a0 into the shared push, so the mode pair and the tails sit about
- * three words late (most of the remaining count is that shift). Several shapes that carried a0 across the join were
- * built and measured; each lost more words elsewhere, so they were kept out.
- * Material callback slot 5 of the effects pipelines' nodes: builds the VU1 packet of one effects-material object (verified from the words, roles inferred).
- * It opens a DMA packet sized for the object (20 quads, and 4 per bone plus 1 when the atomic is skinned: the instance's word at +0x2c is the mesh's own data), then pushes: a cnt tag; a header quad; the colour quad (the material's four colour bytes as floats); three rows of the camera-relative matrix (the atomic's orthonormalised world matrix times the transposed 3x3 of the camera's, its flags word replaced by the material's first word); for a skinned atomic the bone matrices; then the draw state: the alpha flag and draw_state_bits (bit 6), the GS quad with the instance's draw type, the instance's colour bytes scaled to 0-1 (alpha by another factor), its vector scaled to 0-255 and its scale, the clipper-dependent mode quads (as bolt_node_write_draw_params), and one of three tails picked by the instance's word at +0x40; last it refers to the mesh's texture data in the packet when that changed, closes the packet and counts a use of the buffer. Returns 1.
- * The 128-bit words are built with a pcpyld macro (GCC has no operator that joins two 64-bit halves, as gs_push_alpha_1 does); a zero quad is a plain 128-bit zero store, which this compiler builds with por (verified).
- * The draw mode is pinned to a2 ($6), &ortho to $18, the table source, the alpha flag and one colour byte to v1 and the
- * bone loop's first lq to v0; each was measured alone and still changes words. The pins r1694 put on data ($19), &m ($20),
- * atomic_ltm ($17) and the float quads' word/pair are gone: with this length and register order they changed no word.
- * The packet's two float quads are the original's mfc1 / pexew / ppacw packs, written as two short asm blocks around the C
- * scaling (PACK_PAIR1/2: this compiler has no operator for the MMI pack) with the values, the factors and the products pinned
- * to the original's float registers; the pack at +0x4f8 and the one at +0x590 are word for word the original's (verified).
- * 2026-11-21: RenderWare-style packet pushes (each branch pushes both its draw tables; a 64-bit mode where
- * the original keeps one).
- */
+/* fx_pipeline_node_render 0x180930: UNCHECKED (match_check.py: NO MATCH, 38 words differ, ours 631 words, original
+ * 631; the packet pointer's register across the blend registers' part, and the order of the pointer's steps in the
+ * five zero words after them).
+ * Draws one mesh of an effects atomic, with or without bones (the callback for a
+ * whole mesh, slot 5 of the effects pipeline's node): it writes the DMA packet, then counts a use of the mesh's
+ * buffer and returns 1. It is overlay_node_render with the effects material's words in place of the overlay's
+ * settings (verified: every other word of the two is the same). The packet, in order (verified from the words; what
+ * the words mean is inferred from the GS packet format):
+ *  - the opening tag (its size counts the bones), a header quad and the material's four bytes as floats;
+ *  - the atomic's matrix, its rows made square to each other, times the camera's turned over (its transpose), with
+ *    the material's first float in a spare word;
+ *  - for a mesh with bones, a tag and each bone's matrix;
+ *  - the alpha blend and draw state words, the instance's colour, scale vector and scale (as bolt_node_render's);
+ *  - the clipper's mode and its two draw tables;
+ *  - the blend registers: set when the instance asks for it (+0x40), put back when they were set, else padding;
+ *  - the texture, when it isn't the one already set, and a reference to the mesh's own packet. */
 #include "renderware.h"
 #include "model_instance.h"
 #include "overlay.h"
 #include "bolt.h"
 #include "shadow.h"
 #include "system.h"
-#include "movie_queue.h"
+#include "packet.h"
 
-typedef unsigned long long u64;
-
-/* 128-bit words of the packet. GCC has no operator that joins two 64-bit halves (the game's code used a pcpyld macro, as gs_push_alpha_1 does). */
-typedef unsigned int u128 __attribute__((mode(TI)));
-#define MAKE128(ret, hi, lo) __asm__ volatile("pcpyld %0, %2, %1" : "=r"(ret) : "r"(lo), "r"(hi))
-#define MAKE128_LOW0(ret, hi) __asm__ volatile("pcpyld %0, %1, %2" : "=r"(ret) : "r"(hi), "r"(0UL))
-#define PUSH_PAIR(LO, HI) do { u128 _w; MAKE128(_w, (u64)(HI), (u64)(LO)); *((u128 *)dma_cursor)++ = _w; } while (0)
-/* The same join with the halves listed the other way round: this form lets the word coalesce with the high half,
- * which the head push's pcpyld does (a0 = the zero half). */
-#define PUSH_PAIR_HI(LO, HI) do { u128 _w; __asm__ volatile("pcpyld %0, %1, %2" : "=r"(_w) : "r"((u64)(HI)), "r"((u64)(LO))); *((u128 *)dma_cursor)++ = _w; } while (0)
-#define PUSH_HI(HI) do { u128 _w; MAKE128_LOW0(_w, (u64)(HI)); *((u128 *)dma_cursor)++ = _w; } while (0)
-#define PUSH_QUAD(SRC) do { *((u128 *)dma_cursor)++ = *(u128 *)(SRC); } while (0)
-#define PUSH_QVAL(V) do { *((u128 *)dma_cursor)++ = (V); } while (0)
-
-/* The float quads of the packet: the original packs four float words into one register with mfc1 / pexew / ppacw,
- * which this compiler has no operator for (verified: the original's pack at +0x4f8 is mfc1 v0 / mfc1 v1 / pexew /
- * pexew / mfc1 / mfc1 / ppacw around four mul.s). PACK_PAIR1 takes the values the first pair of mfc1s reads (the
- * 4th and 2nd of the quad), PACK_PAIR2 the second pair (the 3rd and 1st). */
-#define PACK_PAIR1(W, T, D, B) __asm__ volatile("mfc1 %0, %2\n\tmfc1 %1, %3\n\tpexew %0, %0\n\tpexew %1, %1" : "=&r"(W), "=&r"(T) : "f"(D), "f"(B))
-#define PACK_PAIR2(W, T, C, A) __asm__ volatile("mfc1 %0, %2\n\tmfc1 %1, %3\n\tppacw %0, %0, %1" : "=&r"(W), "=&r"(T) : "f"(C), "f"(A), "0"(W), "1"(T))
-
-/* The record the instance's pointer at +0x30 points at (offsets verified, roles open). */
-typedef struct FxBufferOwner {
-    char unknown_00[0x18];
-    int uses;                    /* +0x18 counted up with interrupts off */
-    int count;                   /* +0x1c */
-    unsigned int address;        /* +0x20 */
-} FxBufferOwner;
-
-typedef union FxQuad {
-    unsigned int w[4];
-    float f[4];
-    BoltQuad q;
-} FxQuad;
-
+typedef int s128 __attribute__((mode(TI)));
+/* Each DEBUG_STUB() stands where a macro of RenderWare's ends (inferred: the original's instructions are never
+ * moved across those places). */
 int fx_pipeline_node_render(void *instance_arg)
 {
     ModelInstance *instance = instance_arg;
-    RpAtomic *atomic = instance->atomic;
-    RpGeometry *geometry = atomic->geometry;
-    int extra = 0;
+    unsigned int bone_quads = 0;
     unsigned int bones = 0;
-    void *skin;
-    int quads;
-    FxQuad head;
+    RpAtomic *atomic = instance->atomic;
+    void *skin = *(void **)((char *)atomic->geometry + rp_skin_geometry_offset);
+    volatile PacketQuad quad;
     RwMatrix m;
     RwMatrix ortho;
-    float *data;
-    float *bone;
+    RpAtomic *object;
     RwMatrix *camera_ltm;
     RwMatrix *atomic_ltm;
-    int i;
-    unsigned int mode;
-    unsigned char flags;
+    float *data;
+    u128 *bone;
+    int quads;
+    unsigned int i;
+    int mode;
+    u128 word;
+    u128 packed;
+    u64 hi;
+    u64 count, value;
+    u64 address;
     char *shared;
-    int ref;
-    FxBufferOwner *owner;
+    PacketBuffer *owner;
     int *buffer;
-    unsigned int *gs_word;
-    unsigned int alpha;
-    unsigned char c0;
-    unsigned char c1, c2, c3;
-    RwMatrix *pm;
-    RpAtomic *atomic_head;
-    RwMatrix *po;
+    unsigned int flags;
+    int texture, old_texture;
 
-    skin = *(void **)((char *)geometry + rp_skin_geometry_offset);
     if (instance->mesh_record == (char *)instance->mesh + (instance->mesh->record_offset + 16)) {
         bones = RpSkinGetNumBones(skin);
-        extra = bones * 4 + 1;
+        bone_quads = bones * 4 + 1;
     }
-    quads = extra + 20;
-    rwsky_dma_open_packet(0x88000501, -(extra + 23));
-    if (quads != 0)
-        PUSH_PAIR_HI((unsigned int)(quads | 0x10000000), 0);
-    pm = &m;
-    memset(pm, 0, 64);
-    atomic_head = instance->atomic;
-    data = fx_material_plugin_data(atomic_head);
-    head.w[0] = 0;
-    head.w[1] = 0;
-    head.w[2] = 0x01000101;
-    head.w[3] = 0x6c0403cc;
-    PUSH_QUAD(&head.q);
-    atomic_ltm = RwFrameGetLTM(atomic_head->frame);
-    camera_ltm = RwFrameGetLTM(((RwCamera *)render_camera)->frame);
-    po = &ortho;
-    RwMatrixOrthoNormalize(po, atomic_ltm);
+    quads = bone_quads + 20;
+    do { rwsky_dma_open_packet(0x88000501, -(bone_quads + 23)); } while (0);
+    if (quads != 0) {
+        do {
+            u128 out;
+            u64 low;
+
+            low = (unsigned int)(quads | 0x10000000);
+            MAKE128(out, (u64)(0), low);
+            PACKET_ADD(out);
+        } while (0);
+    }
+    memset(&m, 0, 64);
+    object = instance->atomic;
+    data = fx_material_plugin_data(object);
+    {
+        quad.w[0] = 0;
+        quad.w[1] = 0;
+        quad.w[2] = 0x01000101;
+        quad.w[3] = 0x6c0403cc;
+        PACKET_COPY(&quad);
+    }
+    {
+        RwCamera *camera = render_camera;
+
+        atomic_ltm = RwFrameGetLTM(object->frame);
+        camera_ltm = RwFrameGetLTM(camera->frame);
+    }
+    RwMatrixOrthoNormalize(&ortho, atomic_ltm);
     m.right.x = camera_ltm->right.x;
     m.right.y = camera_ltm->up.x;
     m.right.z = camera_ltm->at.x;
@@ -137,164 +96,293 @@ int fx_pipeline_node_render(void *instance_arg)
     m.at.x = camera_ltm->right.z;
     m.at.y = camera_ltm->up.z;
     m.at.z = camera_ltm->at.z;
-    RwMatrixMultiply(pm, po, pm);
+    RwMatrixMultiply(&m, &ortho, &m);
     *(float *)&m.flags = data[0];
-    head.f[0] = ((unsigned char *)data)[4];
-    head.f[1] = ((unsigned char *)data)[5];
-    head.f[2] = ((unsigned char *)data)[6];
-    head.f[3] = ((unsigned char *)data)[7];
-    PUSH_QUAD(&head.q);
-    PUSH_QUAD((BoltQuad *)&m.right);
-    PUSH_QUAD((BoltQuad *)&m.up);
-    PUSH_QUAD((BoltQuad *)&m.at);
-    if (extra != 0) {
-        bone = rw_skin_compute_bone_matrices(atomic, skin);
-        PUSH_PAIR(0, ((u64)(unsigned int)((((bones << 2) & 0xff) << 16) | 0x6c0002cc) << 32) | 0x01000404);
-        for (i = 0; i < bones; i++, bone += 16) {
-            u128 q0 = *(u128 *)(bone + 0);
-            u128 q1 = *(u128 *)(bone + 4);
-            u128 q2 = *(u128 *)(bone + 8);
-            u128 q3 = *(u128 *)(bone + 12);
-            PUSH_QVAL(q0);
-            PUSH_QVAL(q1);
-            PUSH_QVAL(q2);
-            PUSH_QVAL(q3);
+    DEBUG_STUB();
+    {
+        quad.f[0] = ((unsigned char *)data)[4];
+        quad.f[1] = ((unsigned char *)data)[5];
+        quad.f[2] = ((unsigned char *)data)[6];
+        quad.f[3] = ((unsigned char *)data)[7];
+        PACKET_COPY(&quad);
+    }
+    do {
+        u128 out;
+
+        out = *(u128 *)&m.right;
+        PACKET_ADD(out);
+    } while (0);
+    do {
+        u128 out;
+
+        out = *(u128 *)&m.up;
+        PACKET_ADD(out);
+    } while (0);
+    do {
+        u128 out;
+
+        out = *(u128 *)&m.at;
+        PACKET_ADD(out);
+    } while (0);
+    if (bone_quads != 0) {
+        bone = (u128 *)rw_skin_compute_bone_matrices(atomic, skin);
+        do {
+            u128 out;
+            u64 low;
+
+            low = 0;
+            MAKE128(out, (u64)(((u64)(unsigned int)((((bones << 2) & 0xff) << 16) | 0x6c0002cc) << 32) | 0x01000404), low);
+            PACKET_ADD(out);
+        } while (0);
+        for (i = 0; i < bones; i++) {
+            u128 q0, q1, q2, q3;
+
+            do {
+                q0 = bone[0];
+                q1 = bone[1];
+                q2 = bone[2];
+                q3 = bone[3];
+                do { PACKET_ADD(q0); } while (0);
+                do { PACKET_ADD(q1); } while (0);
+                do { PACKET_ADD(q2); } while (0);
+                do { PACKET_ADD(q3); } while (0);
+            } while (0);
+            bone += 4;
         }
     }
-    { u64 hi; hi = 0x6c0103fa01000404ULL; PUSH_HI(hi); }
-    /* nudge: one no-op asm shifts the pseudo numbers so the bone loop's draw_state_a and draw_regs_a
-     * loads land in the original's t3 and t2. Five more were dropped: they changed no word. */
-    alpha = ((unsigned char *)instance)[0x47] != 0xff;
-    draw_alpha_flag = alpha;
-    if (alpha | draw_state_a)
-        draw_state_bits |= 0x40;
-    else
-        draw_state_bits &= ~0x40ULL;
-    gs_word = &draw_gs_quad[1];
-    { unsigned int mask = 0xfc007fff;
-      *gs_word &= mask; }
-    *gs_word |= (((unsigned int)draw_state_bits | instance->draw_type) & 0x7ff) << 15;
-    PUSH_QUAD(gs_word - 1);
-    PUSH_HI(0x6c0103fb01000404ULL);
     {
-        /* nudge: the original's colour quad is one mfc1 / pexew / ppacw word, its values in $f0-$f3, its two
-         * factors in $f6/$f7 and its two products in $f5/$f4 (verified against the original's +0x4f8) : without
-         * the pins this compiler puts every product in the register of the value it multiplies. */
-        float k, ka;
-        float va, vb, vc, vd;
-        float p5, p4;
-        u128 word;
-        unsigned int pair;
-        k = 0.0039215689f;
-        c0 = ((unsigned char *)instance)[0x44];
-        ka = 0.0019700117f;
-        c1 = ((unsigned char *)instance)[0x46];
-        c2 = ((unsigned char *)instance)[0x45];
-        c3 = ((unsigned char *)instance)[0x47];
-        va = c0;
-        vc = c1;
-        vb = c2;
-        vd = c3;
-        p5 = vd * ka;
-        p4 = vb * k;
-        PACK_PAIR1(word, pair, p5, p4);
-        p4 = va * k;     /* written in this order: the original's second pair of mul.s comes out a then c */
-        p5 = vc * k;
-        PACK_PAIR2(word, pair, p5, p4);
-        *((u128 *)dma_cursor)++ = word;
+        hi = 0x6c0103fa01000404ULL;
+        address = 0;
+        MAKE128(word, hi, address);
+        PACKET_ADD(word);
     }
-    PUSH_HI(0x6c0103fc01000404ULL);
+    DEBUG_STUB();
+    draw_alpha_flag = ((unsigned char *)instance)[0x47] != 0xff;
     {
-        /* nudge: the same quad shape for the vector and scale: values $f0 (scale) - $f3, one factor $f4, the
-         * products $f5 and $f6 (verified against the original's +0x584). The vector pointer is a fresh local: the
-         * original loads it into a caller-saved register (verified: lw v0,60(s5)), not into the plugin data's s3. */
-        float *vec = *(float **)((char *)instance + 0x3c);
-        float kf = 255.00002f;
-        float vx, vy, vz, vd;
-        float p5, p6;
-        u128 word;
-        unsigned int pair;
-        vx = vec[0];
-        vy = vec[1];
-        vz = vec[2];
-        vd = instance->scale;
-        p5 = vy * kf;
-        PACK_PAIR1(word, pair, vd, p5);
-        p5 = vx * kf;    /* written in this order: the original's mul.s comes out z then x */
-        p6 = vz * kf;
-        PACK_PAIR2(word, pair, p6, p5);
-        *((u128 *)dma_cursor)++ = word;
+        u64 bits;
+
+        if (draw_alpha_flag | draw_state_a) {
+            bits = draw_state_bits | 0x40;
+            draw_state_bits = bits;
+        } else {
+            bits = draw_state_bits & ~0x40ULL;
+            draw_state_bits = bits;
+        }
     }
-    { unsigned char df;
-      df = instance->draw_flags; mode = df & 7; }
-    { u64 h = 0x6c0303fd01000404ULL; u64 l = 0; u128 w; __asm__ volatile("pcpyld %0, %1, %2" : "=&r"(w) : "r"(h), "r"(l)); *((u128 *)dma_cursor)++ = w; }
+    do {
+        unsigned int *gs_word = &draw_gs_quad[1];
+
+        *gs_word &= 0xfc007fff;
+        *gs_word |= (((unsigned int)draw_state_bits | instance->draw_type) & 0x7ff) << 15;
+        PACKET_COPY(gs_word - 1);
+    } while (0);
+    do {
+        u128 out;
+        u64 high;
+
+        high = 0x6c0103fb01000404ULL;
+        MAKE128(out, high, (u64)(0));
+        PACKET_ADD(out);
+    } while (0);
+    do {
+        float x, y, z, w;
+        float scale, alpha_scale;
+        u128 quad;
+
+        scale = 0.0039215689f;
+        DEBUG_STUB();
+        x = ((unsigned char *)instance)[0x44];
+        alpha_scale = 0.0019700117f;
+        y = ((unsigned char *)instance)[0x45];
+        z = ((unsigned char *)instance)[0x46];
+        w = ((unsigned char *)instance)[0x47];
+        FLOATS_SCALED(quad, x, y, z, w, scale, alpha_scale);
+        do { PACKET_ADD(quad); } while (0);
+    } while (0);
+    {
+        u128 out;
+
+        MAKE128(out, (u64)(0x6c0103fc01000404ULL), (u64)(0));
+        PACKET_ADD(out);
+    }
+    DEBUG_STUB();
+    do {
+        float *data = *(float **)((char *)instance + 0x3c);
+        float scale = 255.00002f;
+        float x, y, z, w;
+        u128 quad;
+
+        x = data[0];
+        y = data[1];
+        z = data[2];
+        w = instance->scale;
+        FLOATS_SCALED_W(quad, x, y, z, w, scale);
+        do { PACKET_ADD(quad); } while (0);
+    } while (0);
+    mode = instance->draw_flags & 7;
+    {
+        u64 low;
+
+        low = 0;
+        hi = 0x6c0303fd01000404ULL;
+        MAKE128(packed, hi, low);
+        PACKET_ADD(packed);
+    }
+    DEBUG_STUB();
     if ((true_ts_clipper != 0 && !(mode & 4)) || (true_tl_clipper != 0 && (mode & 4)))
         mode |= 8;
     if (mode & 8) {
-        PUSH_QUAD(&bolt_draw_table_2);
-        PUSH_QUAD(&bolt_draw_table_3);
+        PACKET_COPY(&bolt_draw_table_2);
+        PACKET_COPY(&bolt_draw_table_3);
     } else {
-        PUSH_QUAD(&bolt_draw_table_0);
-        PUSH_QUAD(&bolt_draw_table_1);
+        PACKET_COPY(&bolt_draw_table_0);
+        PACKET_COPY(&bolt_draw_table_1);
     }
     draw_word_a = 0;
     if (draw_mode == 3)
         draw_word_a = 32;
     {
-        /* nudge: a local cursor for the mode push, pinned to a0: the original reloads dma_cursor here and keeps
-         * that base (a0, already +16) for the three tails, whose stores then sit at offsets 0, 16, 32, 48, 64. */
-        u128 *mc;
-        unsigned int _lo = mode;
-        u64 _hi = ((u64)draw_word_b << 32) | draw_word_a;
-        u128 _w;
-        __asm__ volatile("pcpyld %0, %1, %2" : "=r"(_w) : "r"(_hi), "r"(_lo));
-        mc = (u128 *)dma_cursor;
-        *mc = _w;
-        mc++;
-        dma_cursor = (unsigned long long *)mc;
+        hi = ((u64)draw_word_b << 32) | draw_word_a;
+        MAKE128(packed, hi, (mode));
+        PACKET_ADD(packed);
     }
-    if (*(int *)((char *)instance + 0x40) != 0) {
-        { u64 h = 0x5000000400000000ULL; u64 l = 0; register u128 w; __asm__ volatile("pcpyld %0, %1, %2" : "=r"(w) : "r"(h), "r"(l)); *((u128 *)dma_cursor)++ = w; }
-        PUSH_PAIR(0x1000000000008003ULL, 14);
-        PUSH_PAIR(draw_regs_a, 71);
-        PUSH_PAIR(draw_regs_c, 20);
-        PUSH_PAIR(draw_regs_b, 8);
-    } else if ((int)(draw_regs_a & 1)) {
-        u128 z = 0;
-        *((u128 *)dma_cursor)++ = z;
-        *((u128 *)dma_cursor)++ = z;
-        draw_regs_a &= ~1ULL;
-        PUSH_HI(0x5000000200000000ULL);
-        PUSH_PAIR(0x1000000000008001ULL, 14);
-        PUSH_PAIR(draw_regs_a, 71);
-    } else {
-        u128 z = 0;
-        *((u128 *)dma_cursor)++ = z;
-        *((u128 *)dma_cursor)++ = z;
-        *((u128 *)dma_cursor)++ = z;
-        *((u128 *)dma_cursor)++ = z;
-        *((u128 *)dma_cursor)++ = z;
+    do {
+        if (*(int *)((char *)instance + 0x40) != 0) {
+            {
+                count = 0x5000000400000000ULL;
+                MAKE128(packed, count, (u64)(0));
+                PACKET_ADD(packed);
+            }
+            do {
+                value = 0x1000000000008003ULL;
+                count = 14;
+                MAKE128(packed, count, value);
+                PACKET_ADD(packed);
+            } while (0);
+            {
+                u64 low;
+                u64 high;
+
+                low = draw_regs_a;
+                high = 71;
+                MAKE128(packed, high, low);
+                PACKET_ADD(packed);
+            }
+            DEBUG_STUB();
+            {
+                value = draw_regs_c;
+                count = 20;
+                MAKE128(packed, count, value);
+                PACKET_ADD(packed);
+            }
+            DEBUG_STUB();
+            {
+                value = draw_regs_b;
+                count = 8;
+                MAKE128(packed, count, value);
+                PACKET_ADD(packed);
+            }
+            DEBUG_STUB();
+        } else if ((int)(draw_regs_a & 1)) {
+            do {
+                u128 z = 0;
+                PACKET_ADD(z);
+            } while (0);
+            do {
+                u128 z = 0;
+                PACKET_ADD(z);
+            } while (0);
+            draw_regs_a &= ~1ULL;
+            {
+                u64 low;
+
+                count = 0x5000000200000000ULL;
+                low = 0;
+                MAKE128(packed, count, low);
+                PACKET_ADD(packed);
+            }
+            do {
+                value = 0x1000000000008001ULL;
+                count = 14;
+                MAKE128(packed, count, value);
+                PACKET_ADD(packed);
+            } while (0);
+            {
+                u64 low;
+                u64 high;
+
+                low = draw_regs_a;
+                high = 71;
+                MAKE128(packed, high, low);
+                PACKET_ADD(packed);
+            }
+        } else {
+            do {
+                u128 z = 0;
+                PACKET_ADD(z);
+            } while (0);
+            {
+                u128 z = 0;
+                PACKET_ADD(z);
+            }
+            {
+                u128 z = 0;
+                PACKET_ADD(z);
+            }
+            {
+                u128 z = 0;
+                PACKET_ADD(z);
+            }
+            do {
+                u128 z = 0;
+                PACKET_ADD(z);
+            } while (0);
+        }
+    } while (0);
+    do {
+        flags = instance->draw_flags;
+        instance->texture_index = ((flags & 0x10) >> 2) | ((flags & 8) >> 2) | ((flags & 0x20) >> 5);
+    } while (0);
+    shared = (char *)instance->shared_record;
+    old_texture = draw_dma_ref;
+    texture = (*(int **)(shared + 0x24))[instance->texture_index];
+    if (old_texture != texture) {
+        do {
+            u128 out;
+            u64 low;
+            u64 high;
+
+            low = ((u64)(unsigned int)texture << 32) | 0x50000000;
+            high = 0;
+            MAKE128(out, high, low);
+            PACKET_ADD(out);
+        } while (0);
+        draw_dma_ref = texture;
     }
-    flags = instance->draw_flags;
-    instance->texture_index = (flags & 8) >> 2 | (flags & 0x10) >> 2 | (flags & 0x20) >> 5;
-    shared = instance->shared_record;
-    ref = *(int *)(*(char **)(shared + 0x24) + ((unsigned char)instance->texture_index << 2));
-    if (draw_dma_ref != ref) {
-        PUSH_PAIR(((u64)(unsigned int)ref << 32) | 0x50000000, 0);
-        draw_dma_ref = ref;
-    }
-    owner = **(FxBufferOwner ***)((char *)instance + 0x30);
+    owner = **(PacketBuffer ***)((char *)instance + 0x30);
     buffer = &owner->uses;
-    { u64 lo, hi;
-      lo = ((u64)owner->address << 32) | 0x50000000;
-      hi = ((u64)(unsigned int)(*(int *)(shared + 0x20) | 0x02000000) << 32) | 0x03000000;
-      PUSH_PAIR(lo, hi); }
-    { u64 hi; hi = 0xf0000000; PUSH_PAIR(hi, 0); }
+    {
+        address = ((u64)(unsigned int)buffer[2] << 32) | 0x50000000;
+        MAKE128(word, (u64)(((u64)(unsigned int)(*(int *)(shared + 0x20) | 0x02000000) << 32) | 0x03000000), address);
+        PACKET_ADD(word);
+    }
+    DEBUG_STUB();
+    {
+        address = 0xf0000000UL;
+        MAKE128(word, (u64)(0), address);
+        PACKET_ADD(word);
+    }
+    DEBUG_STUB();
     rwsky_dma_open_packet(1, 0);
-    DIntr();
-    owner->uses++;
-    EIntr();
+    {
+        int uses;
+
+        DIntr();
+        uses = owner->uses + 1;
+        owner->uses = uses;
+        EIntr();
+    }
     if (++buffer[1] == 1)
-        rwsky_dma_register_buffer(buffer);
+        do { rwsky_dma_register_buffer(buffer); } while (0);
     return 1;
 }
