@@ -97,14 +97,21 @@ void hud_scope_alt_models_draw(void);   /* 0x1714a0 */
 extern void *scope_alt_shaft AT(0x40fe20);   /* the alternate scope's "HUDshaft" atomic (hud_scope_alt_models_draw; verified store) */
 /* The scope view's readouts (the block at 0x2b8980, which also holds scope_forward at +0x10; offsets verified from the HUD draws, roles inferred). */
 typedef struct ScopeView {
-    char unknown_00[0x10];
+    RwV3d eye;                   /* +0x00 where the scope looks from (verified: player_fire_shot) */
+    char unknown_0c[0x04];
     RwV3d forward;               /* +0x10 the scope's forward unit vector (player.h's scope_forward, 0x2b8990; verified: player_fire_shot reads it off scope_view's base) */
-    char unknown_1c[0x34];
+    char unknown_1c[0x04];
+    RwV3d right;                 /* +0x20 the camera's right unit vector (verified: player_fire_shot) */
+    char unknown_2c[0x04];
+    RwV3d hit;                   /* +0x30 copied to a shot's second vector (verified; role inferred) */
+    char unknown_3c[0x04];
+    RwV3d normal;                /* +0x40 copied to a shot's third vector (verified; role inferred) */
+    char unknown_4c[0x04];
     float range;                 /* +0x50 the distance to the target, metres: shown as "%6.2fm" below 1000, else "999.99m" */
     struct Actor *target;        /* +0x54 the actor in the sights; 0 none */
     char unknown_58[0x04];
     float zoom;                  /* +0x5c the magnification shown as "...x" */
-    char unknown_60[0x04];
+    float fov;                   /* +0x60 the view angle, radians (verified: player_fire_shot) */
     float angle_a;               /* +0x64 an angle readout (shown negated) */
     float angle_b;               /* +0x68 an angle readout */
     float ready;                 /* +0x6c the ready bar's fill 0 to 1 (passed to scope_ready_bar) */
