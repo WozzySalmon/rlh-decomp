@@ -33,7 +33,8 @@ typedef struct WaterGrid {
     int shape;                   /* +0x04 1 cylinder, 2 or other a plane (verified) */
     int columns;                 /* +0x08 points along a row (verified) */
     int rows;                    /* +0x0c (verified) */
-    char unknown_10[0x10];
+    RwV3d unknown_10;            /* +0x10 zeroed as a vector by water_grid_create (verified); role open */
+    char unknown_1c[0x04];
     RwV3d normal;                /* +0x20 the plane's unit normal; the cylinder's centre (verified) */
     char unknown_2c[0x04];
     RwV3d corner_a;              /* +0x30 the first corner (verified) */
