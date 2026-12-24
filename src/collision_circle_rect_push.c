@@ -1,117 +1,105 @@
-/* collision_circle_rect_push 0x1aa8f0: UNCHECKED (match_check.py: NO MATCH, 13 words differ, ours 130 words,
- * original 130; d.z is computed before d.x to keep them in $f3 and $f8, corner cz*cz/cx*cx swap $f0/$f1, and the
- * first push-along-x block swaps swc1 $f7,4(a3) and sub.s $f0,$f6,$f4).
- * Tests a circle (centre `circle`, radius) against an axis-aligned rectangle (centre `rect`, half extents `half`)
- * in x/z, working from d = circle - rect (the arguments are the original's first and second points; which is which
- * is inferred from the oriented caller); when they overlap writes the push direction (the sign of d on an axis, or
- * the corner's unit direction) to *push and the penetration depth to *depth and returns 1, else 0 (verified). */
+/* collision_circle_rect_push 0x1aa8f0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is
+ * written plainly, with small inline helpers for the size and the sign of a number and for setting a point).
+ * Tests a circle (centre `circle`, radius) against an axis-aligned rectangle (centre `rect`, half extents `half`) in
+ * x/z, working from d = circle - rect (the arguments are the original's first and second points; which is which is
+ * inferred from the oriented caller); when they overlap writes the push direction (the sign of d on an axis, or the
+ * corner's unit direction) to *push and the penetration depth to *depth and returns 1, else 0 (verified). */
 #include "collision.h"
 #include "maths.h"
+
+static inline float sign_f(float x)
+{
+    return x >= 0.0f ? 1.0f : -1.0f;
+}
+#define SIGN_F(x) ((x) >= 0.0f ? 1.0f : -1.0f)
+static inline float abs_f(float x)
+{
+    return x >= 0.0f ? x : -x;
+}
+#define ABS_F(x) ((x) >= 0.0f ? (x) : -(x))
+
+static inline float fabs_i(float x)
+{
+    if (x < 0.0f)
+        x = -x;
+    return x;
+}
+
+static inline void set_xz(XzPoint *p, float x, float z)
+{
+    p->x = x;
+    p->z = z;
+}
+
+static inline void vec_abs(XzPoint *to, XzPoint *from)
+{
+    to->x = from->x >= 0.0f ? from->x : -from->x;
+    to->z = from->z >= 0.0f ? from->z : -from->z;
+}
+
+static inline void set_zx(XzPoint *p, float x, float z)
+{
+    p->z = z;
+    p->x = x;
+}
 
 int collision_circle_rect_push(XzPoint *rect, XzPoint *circle, XzPoint *half, float radius, XzPoint *push,
                                float *depth)
 {
-    XzPoint d, a, c;
-    float ax, az;
-    float hx, hz, rx, rz, dep, sx, sz;
-    float zero = 0.0f;
+    XzPoint d;
+    XzPoint a;
+    float rx, rz;
 
-    /* nudge: computing d.z before d.x gives d.z $f3 and d.x $f8; wrapping ax = d.x in do { ... } while (0) keeps
-     * the original's mov.s $f4, $f8 before the sign test */
-    d.z = circle->z - rect->z;
     d.x = circle->x - rect->x;
-    do {
-        ax = d.x;
-    } while (0);
-    if (!(zero <= ax))
-        ax = -ax;
-    az = d.z;
-    if (!(zero <= az))
-        az = -az;
-    a.x = ax;
-    a.z = az;
-    hx = half->x;
-    rx = radius + hx;
-    if (rx <= ax)
-        return 0;
-    hz = half->z;
-    rz = radius + hz;
-    if (rz <= az)
-        return 0;
-    if (hx < ax) {
-        if (hz < az) {
-            float cz = az - hz;
-            float cx = ax - hx;
-            float d2, dist, px, cx2, cz2, csx, csz;
-
-            c.x = cx;
-            c.z = cz;
-            cz2 = cz * cz;
-            cx2 = cx * cx;
-            d2 = cz2 + cx2;
-            if (d2 < radius * radius) {
-                dist = vu0_sqrt(d2);
-                csx = -1.0f;
-                if (zero <= d.x)
-                    csx = 1.0f;
-                px = (csx * cx) / dist;
-                csz = -1.0f;
-                if (zero <= d.z)
-                    csz = 1.0f;
-                push->x = px;
-                push->z = (csz * cz) / dist;
-                *depth = radius - dist;
-                goto out1;
-            }
-            return 0;
-        }
-        /* nudge: duplicating push->z = zero across the sign branch stops jump2 merging this block with the
-         * second push-along-x block below */
-        sx = -1.0f;
-        if (zero <= d.x) {
-            sx = 1.0f;
-            push->z = zero;
-        } else {
-            push->z = zero;
-        }
-        dep = rx - ax;
-        push->x = sx;
-        goto fin;
-    }
-    if (hz < az) {
-        sz = -1.0f;
-        if (zero <= d.z)
-            sz = 1.0f;
-        dep = rz - az;
-        push->x = zero;
-        push->z = sz;
-        goto fin;
-    }
-    if ((hx - ax) <= (hz - az)) {
-        dep = rx - ax;
-        /* nudge: duplicating the push stores in both arms keeps this block distinct from the one above */
-        sx = -1.0f;
-        if (zero <= d.x) {
-            sx = 1.0f;
-            push->x = sx;
-            push->z = zero;
-        } else {
-            push->x = sx;
-            push->z = zero;
-        }
-        goto fin;
-    }
-    /* nudge: a block-local sign puts the z-push sign in $f1 (like the original) instead of reusing $f3 */
+    d.z = circle->z - rect->z;
     {
-        float t = -1.0f;
-        if (zero <= d.z)
-            t = 1.0f;
-        push->x = zero;
-        push->z = t;
-        dep = rz - az;
+        float x = abs_f(d.x);
+        float z = abs_f(d.z);
+
+        a.x = x;
+        a.z = z;
     }
-fin:
-    *depth = dep;
-out1:
+    rx = radius + half->x;
+    if (rx <= a.x)
+        return 0;
+    rz = radius + half->z;
+    if (rz <= a.z)
+        return 0;
+    if (a.x > half->x) {
+        if (a.z > half->z) {
+            XzPoint c;
+            float distance;
+
+            c.x = a.x - half->x;
+            c.z = a.z - half->z;
+            distance = c.x * c.x + c.z * c.z;
+            if (distance < radius * radius) {
+                float x, z;
+
+                distance = vu0_sqrt(distance);
+                x = (sign_f(d.x)) * c.x / distance;
+                z = (sign_f(d.z)) * c.z / distance;
+                push->x = x;
+                push->z = z;
+                *depth = radius - distance;
+            } else {
+                return 0;
+            }
+        } else {
+            push->x = sign_f(d.x);
+            push->z = 0.0f;
+            *depth = rx - a.x;
+        }
+    } else if (a.z > half->z) {
+        set_xz(push, 0.0f, sign_f(d.z));
+        *depth = rz - a.z;
+    } else if (half->x - a.x <= half->z - a.z) {
+        push->x = sign_f(d.x);
+        push->z = 0.0f;
+        *depth = rx - a.x;
+    } else {
+        set_xz(push, 0.0f, sign_f(d.z));
+        *depth = rz - a.z;
+    }
     return 1;
 }
