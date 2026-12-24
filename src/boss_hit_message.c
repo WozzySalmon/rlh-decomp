@@ -66,7 +66,7 @@ int boss_hit_message(Creature *creature, int stage, Actor *sender, int message, 
         n.x = -dir.x;
         n.y = -dir.y;
         n.z = -dir.z;
-        impact_sparks(&joint_pos, 3, 8, 0, &dir, &n, 0, 2.0f, 4.905f);
+        impact_sparks(&joint_pos, 3, 2.0f, 8, 4.905f, 0, &dir, &n, 0);
         return 1;
     case MSG_CAN_TURN:
         if (*(int *)(d + 240) == 0) {

@@ -157,7 +157,7 @@ void prop_beam_update(Actor *actor)
                 copy_vec3(&prop_beam_last_decal, &point.v);
             }
         }
-        impact_sparks(&point.v, 3, 20, 0, 0, 0, 0, 2.0f, 4.905f);
+        impact_sparks(&point.v, 3, 2.0f, 20, 4.905f, 0, 0, 0, 0);
     }
     if (hit != 0 && p->beam_damage > 0) {
         CreatureHit damage;

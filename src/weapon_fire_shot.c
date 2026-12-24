@@ -64,6 +64,6 @@ void weapon_fire_shot(Weapon *weapon, void *a1, void *a2, void *a3, int a4)
         dir.y = to->y - from->y;
         dir.z = to->z - from->z;
         weapon_shot_trail(weapon, &n, from, (RwV3d *)a3);
-        impact_sparks(to, 3, 8, 0, &dir, (RwV3d *)a3, 0, 2.0f, 4.905f);
+        impact_sparks(to, 3, 2.0f, 8, 4.905f, 0, &dir, (RwV3d *)a3, 0);
     }
 }

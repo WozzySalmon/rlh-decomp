@@ -137,9 +137,9 @@ Actor *weapon_spawn_projectile(Weapon *w, Actor *target, RwV3d *position, RwV3d 
         RwMatrix *R = &scratch[0], *wm = &scratch[1];
 
         R->flags = 0x20003;
-        R->right = wave_rows[0].v;
-        R->up = wave_rows[1].v;
-        R->at = wave_rows[2].v;
+        R->right = wave_row_right.v;
+        R->up = wave_row_up.v;
+        R->at = wave_row_at.v;
         R->pos.x = 0.0f; R->pos.y = 0.0f; R->pos.z = 0.0f;
         *wm = M;
         wm->pos = muzzle;

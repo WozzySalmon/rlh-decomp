@@ -80,7 +80,7 @@ void impact_random_perpendicular_pair(RwV3d *axis, RwV3d *a, RwV3d *b);    /* 0x
 void impact_spread_vectors(RwV3d *axis, RwV3d *a, RwV3d *b, float degrees);   /* 0x1c2fd0 */
 void impact_player_hit_hook(void);                                         /* 0x1c36f0: empty */
 void impact_spark_streak_add(RwV3d *position, RwV3d *velocity, unsigned char *colour, int rising, int mote, float seconds, float gravity);   /* 0x1c4a30 */
-void impact_sparks(RwV3d *position, int count, int life, unsigned char *colour, RwV3d *incoming, RwV3d *surface, int mote, float speed, float gravity);   /* 0x1c43f0: a burst of count particles (verified); incoming / surface: reflected about when both given (inferred) */
+void impact_sparks(RwV3d *position, int count, float speed, int life, float gravity, unsigned char *colour, RwV3d *incoming, RwV3d *surface, int mote);   /* 0x1c43f0: a burst of count particles (verified); speed comes between count and life (verified: weapon_area_fire matches only so; where gravity goes is not told apart); incoming / surface: reflected about when both given (inferred) */
 void sparks_update(void);        /* 0x1c4df0 */
 void sparks_draw(void);          /* 0x1c5568: draws the spark trails (inferred: the caller's note) */
 void fx_emitters_update(void);   /* 0x1bd6a0 */

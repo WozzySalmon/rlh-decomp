@@ -257,7 +257,7 @@ void player_on_hit(Player *p, Actor *attacker, int *hit, int *given_side)
             }
             break;
         case 5:
-            impact_sparks(&point, 6, 20, 0, 0, 0, 0, 2.0f, 4.905f);
+            impact_sparks(&point, 6, 2.0f, 20, 4.905f, 0, 0, 0, 0);
             break;
         }
     } else if (hit[1] > 0 && (hit[1] < 3 || hit[1] == 5)) {
@@ -278,7 +278,7 @@ void player_on_hit(Player *p, Actor *attacker, int *hit, int *given_side)
             vb[1] = -dy;
             vb[2] = -dz;
         }
-        impact_sparks(&point, 3, 8, 0, (RwV3d *)va, (RwV3d *)vb, 0, 2.0f, 4.905f);
+        impact_sparks(&point, 3, 2.0f, 8, 4.905f, 0, (RwV3d *)va, (RwV3d *)vb, 0);
     }
 
     if (p->health > 0) {

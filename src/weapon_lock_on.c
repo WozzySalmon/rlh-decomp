@@ -155,7 +155,7 @@ void weapon_lock_on(Weapon *weapon, Actor *hit, int alt, RwV3d *point, int a4)
         neg_vec3(&r.v, &q.v);
         water_shot_ripple(hit, &p.v, 1.0f);
         if (data->hit_kind != 9)
-            impact_sparks(&p.v, 3, 8, 0, &q.v, &r.v, 0, 2.0f, 4.905000209808350f);
+            impact_sparks(&p.v, 3, 2.0f, 8, 4.905000209808350f, 0, &q.v, &r.v, 0);
         return;
     }
     if (hit->kind != KIND_CREATURE && hit->kind != KIND_PLAYER && hit->kind != KIND_NPC && hit->kind != KIND_VERMIN
@@ -166,7 +166,7 @@ void weapon_lock_on(Weapon *weapon, Actor *hit, int alt, RwV3d *point, int a4)
             copy_vec3(&r.v, &((RwMatrix *)path_point_position(actor->attach))->at);
         else
             copy_vec3(&r.v, &actor->forward);
-        impact_sparks(&p.v, 3, 8, 0, &r.v, &r.v, 0, 2.0f, 4.905000209808350f);
+        impact_sparks(&p.v, 3, 2.0f, 8, 4.905000209808350f, 0, &r.v, &r.v, 0);
     }
     {
         CreatureHit r;

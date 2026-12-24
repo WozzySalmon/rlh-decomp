@@ -17,7 +17,7 @@ OWN(0x410580, int spark_particle_next);
 #include "rand.h"
 #include "renderware.h"
 
-void impact_sparks(RwV3d *position, int count, int life, unsigned char *colour, RwV3d *incoming, RwV3d *surface, int mote, float speed, float gravity)
+void impact_sparks(RwV3d *position, int count, float speed, int life, float gravity, unsigned char *colour, RwV3d *incoming, RwV3d *surface, int mote)
 {
     RwV3d spread_a;
     RwV3d spread_b;

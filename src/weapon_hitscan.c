@@ -52,6 +52,6 @@ int weapon_hitscan(Weapon *weapon, RwV3d *from, RwV3d *direction, Actor *target,
     normal.y = actor_point.y;
     normal.z = actor_point.z;
     weapon_shot_trail(weapon, &normal, from, &point);
-    impact_sparks(&actor_point, 3, 8, 0, direction, &point, 0, 2.0f, 4.905000209808350f);
+    impact_sparks(&actor_point, 3, 2.0f, 8, 4.905000209808350f, 0, direction, &point, 0);
     return 0;
 }

@@ -56,13 +56,13 @@ void weapon_world_impact(Weapon *weapon, RwV3d *position, RwV3d *normal, int kin
                 colour[2] = 255;
             }
             decal_add(position, (d->mode_flags & 0x100) ? 6 : 10, normal, colour, 0, size);
-            impact_sparks(position, 6, 0x28, colour, 0, 0, 1, 0.5f, 0.9810000658035278f);
+            impact_sparks(position, 6, 0.5f, 0x28, 0.9810000658035278f, colour, 0, 0, 1);
         }
         if (actor->attach)
             copy_vec3(&direction, &((RwMatrix *)path_point_position(actor->attach))->at);
         else
             copy_vec3(&direction, &actor->forward);
-        impact_sparks(position, 3, 8, 0, normal, &direction, 0, 2.0f, 4.90500020980835f);
+        impact_sparks(position, 3, 2.0f, 8, 4.90500020980835f, 0, normal, &direction, 0);
     } else {
         memcpy(colour, impact_colour_a, 4);
         memcpy(colour2, impact_colour_b, 4);

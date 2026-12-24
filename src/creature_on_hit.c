@@ -162,7 +162,7 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
             scratch.x = -dir.x;
             scratch.y = -dir.y;
             scratch.z = -dir.z;
-            impact_sparks(&joint_pos, 3, 8, 0, &dir, &scratch, 0, 2.0f, 4.905f);
+            impact_sparks(&joint_pos, 3, 2.0f, 8, 4.905f, 0, &dir, &scratch, 0);
             return;
         }
         f = FLOAT_FIELD(creature->field_1cc) + (float)hit->damage * 0.01f;
@@ -203,7 +203,7 @@ void creature_on_hit(Creature *creature, Actor *source, CreatureHit *hit)
             spark.x = joint_pos.x + dir.x * 0.4f;
             spark.y = joint_pos.y + dir.y * 0.4f;
             spark.z = joint_pos.z + dir.z * 0.4f;
-            impact_sparks(&spark, 6, 8, 0, &dir, &away, 0, 2.0f, 4.905f);
+            impact_sparks(&spark, 6, 2.0f, 8, 4.905f, 0, &dir, &away, 0);
         } else {
             creature->flags2 = creature->flags2 | 0x8000;
             if (hit->type == 1 && (unsigned int)taken < creature->field_180) {

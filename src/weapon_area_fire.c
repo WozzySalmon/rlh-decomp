@@ -123,9 +123,9 @@ void weapon_area_fire(Weapon *weapon, int alt, Actor *holder)
 
         src = *(a->attach ? path_point_position(a->attach) : (RwMatrix *)&a->right);
         weapon_muzzle_position(weapon, &muzzle);
-        rows.right = wave_rows[0].v;
-        rows.up = wave_rows[1].v;
-        rows.at = wave_rows[2].v;
+        rows.right = wave_row_right.v;
+        rows.up = wave_row_up.v;
+        rows.at = wave_row_at.v;
         rows.pos.x = 0.0f; rows.pos.y = 0.0f; rows.pos.z = 0.0f;
         rows.flags = 0x20003;   /* the original ORs it into stack the checker clears (verified) */
         wave = src;
@@ -184,7 +184,7 @@ void weapon_area_fire(Weapon *weapon, int alt, Actor *holder)
                 colour[0] = 255;
                 colour[1] = 255;
             }
-            impact_sparks(&point, 2, 40, colour, 0, 0, 1, 0.5f, 0.9810000658035278f);
+            impact_sparks(&point, 2, 0.5f, 40, 0.9810000658035278f, colour, 0, 0, 1);
             size = (rand_bell() * 0.5f + 1.0f) * 0.02500000037252903f;
             if (kind == 2) {
                 size = size + size;

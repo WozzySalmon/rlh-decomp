@@ -74,8 +74,8 @@ static void npc_hit(Actor *actor, Actor *sender, int *d)
             colour[1] = n->hit_colour >> 8;
             colour[2] = n->hit_colour;
             colour[3] = 0xff;
-            impact_sparks(&hit_pos, 6, 0x14, 0, 0, 0, 0, 2.0f, 4.905f);
-            impact_sparks(&hit_pos, 0xc, 0x28, colour, 0, 0, 1, 0.5f, 0.98100007f);
+            impact_sparks(&hit_pos, 6, 2.0f, 0x14, 4.905f, 0, 0, 0, 0);
+            impact_sparks(&hit_pos, 0xc, 0.5f, 0x28, 0.98100007f, colour, 0, 0, 1);
         } else if (effect_container) {
             effect_start(actor, effect_container->hit_effect, 0, 1, 0.3f, joint);
         }

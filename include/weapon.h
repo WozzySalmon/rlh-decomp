@@ -174,7 +174,10 @@ void rumble_large(int pad, int strength, float seconds, float f13);   /* 0x1ac99
  * RwMatrixMultiply as the right, up and at of a type 128 shot's wave
  * matrix (verified addresses; meaning open). */
 typedef struct WaveRow { RwV3d v; float pad; } WaveRow;
-extern WaveRow wave_rows[3] AT(0x2b8bc0);
+/* Three globals, not an array: the original builds each address (verified: weapon_area_fire). */
+extern WaveRow wave_row_right AT(0x2b8bc0);
+extern WaveRow wave_row_up AT(0x2b8bd0);
+extern WaveRow wave_row_at AT(0x2b8be0);
 void weapon_aim_trace(void *data);                                   /* 0x1481d0 */
 /* The aim record weapon_aim_trace fills (message 0x64's data; layout from its words, roles inferred). */
 typedef struct AimRecord {
