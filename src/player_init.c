@@ -1,6 +1,6 @@
 /* player_init 0x1370d8: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the data block's
- * fields have their real types: the shorts are the low halves of whole words, and the run lock is stored as a
- * pointer).
+ * fields have their real types: the shorts are the low halves of whole words, and the run lock is
+ * an enum).
  * The player kind's init: clears the talk and run-lock globals, loads the model from the data block's first word
  * when it differs from the actor's, makes him the controlled actor (upper-body state UPPER_HOLD), sets the
  * pre-update hook to player_build_input and the flags, copies the saved health/sight values into the stat block,
@@ -17,6 +17,11 @@ OWN(0x40f734, int player_run_disabled);
 OWN(0x40f764, float player_timer_764);
 OWN(0x40f75c, Actor *talk_owner);
 
+typedef enum RunLock {
+    RUN_ALLOWED,
+    RUN_LOCKED
+} RunLock;
+
 #define PD(type, off) (*(type *)(d + (off)))   /* a field of the data block at +0x168, by its offset in the block */
 
 void player_init(Player *p)
@@ -25,9 +30,9 @@ void player_init(Player *p)
     NpcStats *stats;
 
     player_init_clear_758 = 0;
-    /* Stored as a pointer (verified: the loads below pass this store, which they could not if it were an int; the
-     * other users read it as an int, so its real type is open). */
-    *(void **)&player_run_disabled = 0;
+    /* Stored as an enum (verified: the loads below pass this store, which they could not if it were an int; the other
+     * users read it as an int). */
+    *(RunLock *)&player_run_disabled = RUN_ALLOWED;
     DATA_OWNER(Player, d)->weapon = 0;
     DATA_OWNER(Player, d)->item = 0;
     if (p->actor.model != DATA_OWNER(Player, d)->template_model)
