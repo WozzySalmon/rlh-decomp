@@ -1,6 +1,5 @@
-/* card_delete_save_dir 0x1a0df0: UNCHECKED (match_check.py: NO MATCH, 9 words differ, ours 221 words, original
- * 221; the first save-record block puts the 40 and 320 strides in v1 and a0 instead of a0 and v1, swapping the two
- * address sums and stores).
+/* card_delete_save_dir 0x1a0df0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, the save's status
+ * an enum, the retried card calls as inline functions).
  * Deletes the save directory `name` on `port` (verified: the words): needs the card ready (flag 4) and the name
  * in the card's directory list (card_find_dir_entry_index; -1 when not); makes "/" + region prefix + game code +
  * name the current directory (sceMcChdir, retried), lists it ("/*", sceMcGetDir, 8 entries) and marks the save's
@@ -15,102 +14,46 @@ int card_delete_save_dir(CardObject *card, char *name, int port)
 {
     int index;
     int result = -1;
-    int status;
-    int status_list, status_file, status_dir, tries, count;
-    int i;
-    int slot;
-    int slot_file, slot_dir;
-    char *dir1;
-    char *dir2;
-    char *dir3;
+    int flags = card_get_status_flags(card, port);
 
-    {
-        int flags = card_get_status_flags(card, port);
-        index = 0;
-        if (flags & 4) {
-            if (!card_find_dir_entry_index(card, name, &index, port))
-                return -1;
-            {   /* original declares path after the lookup (its initialiser's code follows the call) */
-                char path[1023] = "/";
+    index = 0;
+    if (flags & 4) {
+        if (!card_find_dir_entry_index(card, name, &index, port))
+            return -1;
+        {
+            char path[1023] = "/";
+            int count;
+            int i;
 
-                strcat(path, card_region_prefix);
-                strcat(path, card_game_code);
-                strcat(path, name);
-                status = result;
-                dir1 = path;
-                tries = card->retries;
-                do {
-                    status = sceMcChdir(port, 0, dir1, 0);
-                    if (status >= 0)
-                        sceMcSync(0, 0, &status);
-                    tries--;
-                    if (status >= 0)
-                        break;
-                } while (tries != 0);
-                result = status;
-                if (result < 0)
-                    return result;
-                strcat(path, "/*");
-                slot = card->slot;
-                status_list = -1;
-                tries = card->retries;
-                dir2 = path;
-                do {
-                    status_list = sceMcGetDir(port, slot, dir2, 0, 8, card->contents);
-                    if (status_list >= 0)
-                        sceMcSync(0, 0, &status_list);
-                    tries--;
-                    if (status_list >= 0)
-                        break;
-                } while (tries != 0);
-                count = status_list;
-                if (count < 0)
-                    return result;
-                card->saves[port][index].status = 3;
-                card->saves[port][index].size = 0;
-                result = 0;
-                for (i = 2; result >= 0 && i < count; i++) {
-                    if (*(int *)((char *)card + (i << 6) + 656) != 0) {   /* card->contents[i].size */
-                        if (!(card_get_status_flags(card, port) & 4))
-                            return -1;
-                        slot_file = card->slot;
-                        status_file = -1;
-                        tries = card->retries;
-                        {
-                            char *fname = (char *)card + (i << 6) + 672;
-                            do {
-                                status_file = sceMcDelete(port, slot_file, fname);
-                                if (status_file >= 0)
-                                    sceMcSync(0, 0, &status_file);
-                                tries--;
-                                if (status_file >= 0)
-                                    break;
-                            } while (tries != 0);
-                        }
-                        result = status_file;
-                    }
+            strcat(path, card_region_prefix);
+            strcat(path, card_game_code);
+            strcat(path, name);
+            result = card_change_dir(card, port, 0, path);
+            if (result < 0)
+                return result;
+            strcat(path, "/*");
+            count = card_list_dir(card, port, card->slot, path, 8, card->contents);
+            if (count < 0)
+                return result;
+            card->saves[port][index].status = CARD_SAVE_CORRUPT;
+            card->saves[port][index].size = 0;
+            result = 0;
+            /* the size is card->contents[i].size, its address written as the sum the original adds up (offset, then card) */
+            for (i = 2; result >= 0 && i < count; i++) {
+                if (*(int *)((char *)card + (i << 6) + 656) != 0) {
+                    if (!(card_get_status_flags(card, port) & 4))
+                        return -1;
+                    result = card_delete_file(card, port, card->slot, card->contents[i].name);
                 }
-                if (result < 0)
-                    return result;
-                path[strlen(path) - 2] = 0;
-                slot_dir = card->slot;
-                status_dir = -1;
-                tries = card->retries;
-                dir3 = path;
-                do {
-                    status_dir = sceMcDelete(port, slot_dir, dir3);
-                    if (status_dir >= 0)
-                        sceMcSync(0, 0, &status_dir);
-                    tries--;
-                    if (status_dir >= 0)
-                        break;
-                } while (tries != 0);
-                result = status_dir;
-                if (result < 0)
-                    return result;
-                card->saves[port][index].size = 0;
-                card->saves[port][index].status = 2;
             }
+            if (result < 0)
+                return result;
+            path[strlen(path) - 2] = 0;
+            result = card_delete_file(card, port, card->slot, path);
+            if (result < 0)
+                return result;
+            card->saves[port][index].status = CARD_SAVE_DELETED;
+            card->saves[port][index].size = 0;
         }
     }
     return result;
