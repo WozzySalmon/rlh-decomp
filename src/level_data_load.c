@@ -1,7 +1,6 @@
-/* level_data_load 0x1ea250: UNCHECKED (match_check.py: NO MATCH, 18 words differ, ours 495 words, original 495;
- * 12 are the load order and registers of the ten header copies, 6 are the movie loop's loads and stores around
- * the branch).
- * Loads a level's data file: reads the 16-byte start, allocates the whole header block in memory layer 2,
+/* level_data_load 0x1ea250: UNCHECKED (match_check.py: NO MATCH, 12 words differ, ours 495 words, original 495; all
+ * of them the load order and registers of the ten header copies).
+ * * Loads a level's data file: reads the 16-byte start, allocates the whole header block in memory layer 2,
  * reads the rest into it, then turns every offset in the header into a pointer (adds the block's address), points
  * the level's tables (fonts, paths, splines, models, bitmaps, sections, animation clips, effects, sounds, movies,
  * lip sync, text ...) at the relocated records, and calls level_world_load to build the world (verified from the
@@ -272,11 +271,8 @@ void level_data_load(const char *name)
         n = level_header->movie_count;
         movie_record_count = n;
         for (i = 0; i < n; i++) {
-            char **names = (char **)movie_names;
-            char *name_pointer = (char *)(movie_records[i].word[0] + (int)level_header);
-
-            names[movie_records[i].word[2]] = name_pointer;
-            movie_records[i].word[0] = (int)name_pointer;
+            movie_records[i].word[0] += (int)level_header;
+            ((int *)movie_names)[movie_records[i].word[2]] = movie_records[i].word[0];
         }
     } else {
         movie_records = 0;
