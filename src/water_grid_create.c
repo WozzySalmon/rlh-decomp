@@ -30,8 +30,8 @@ OWN(0x410928, WaterColour water_default_colour);   /* the colour of a layer give
  * makes in its prologue. With those registers busy, the address base lands in s8. The declarations' order sets
  * which stack slot each local gets: total, nrows, indices, rows_less_one and result land where the original has
  * them (indices at 108, rows_less_one at 112, result at 116). */
-int water_grid_create(float amplitude_limit, float coupling, float damping, float velocity_gain, int shape, RwV3d *a, RwV3d *b, RwV3d *c,
-                      int columns, int rows, int layer_count, int *uv_modes, int *layer_word_4, int *textures, unsigned char *colours,
+int water_grid_create(int shape, RwV3d *a, RwV3d *b, RwV3d *c, int columns, int rows,
+                      float amplitude_limit, float coupling, float damping, float velocity_gain, int layer_count, int *uv_modes, int *layer_word_4, int *textures, unsigned char *colours,
                       float *uv_scales, Actor *owner)
 {
     int slot;
