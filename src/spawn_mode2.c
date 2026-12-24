@@ -1,12 +1,8 @@
-/* spawn_mode2 0x1038d0: UNCHECKED (match_check.py: NO MATCH, 2 words differ, ours 130 words, original 130; reading
- * the serial first gives the original's v0/v1 registers, but the stack reload still precedes the actor store).
- * The volatile view of spawned that was already here keeps that
- * reload; a plain-C version without it is 120 words off.
- * Spawner mode 2: respawns the whole group. Reaps
- * gone creatures; does nothing while any template slot still has a
- * creature; otherwise, with a delay it starts the countdown when something
- * was reaped, and when there is no delay or the countdown is 0 it refills
- * every template slot. Returns the last copy made (0 if none). */
+/* spawn_mode2 0x1038d0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since spawn_copy's result
+ * goes through a local of its own, as in spawn_mode1).
+ * Spawner mode 2: respawns the whole group. Reaps gone creatures; does nothing while any template slot still has a
+ * creature; otherwise, with a delay it starts the countdown when something was reaped, and when there is no delay or
+ * the countdown is 0 it refills every template slot. Returns the last copy made (0 if none). */
 #include "scriptent.h"
 
 Actor *spawn_mode2(Actor *spawner)
@@ -45,19 +41,19 @@ Actor *spawn_mode2(Actor *spawner)
         }
         d->countdown = delay;
     }
-    if (delay != 0.0f && d->countdown != 0.0f)
-        return spawned;
-    for (k = 0; k < 4; k++) {
-        if (decl[k] == -1)
-            continue;
-        if (slots[k].actor && !spawn_copy_dead(&slots[k], d->keep_corpses == 0))
-            continue;
-        if (spawn_allowed(spawner)) {
-            int serial;
-            spawned = spawn_copy(spawner, k);
-            serial = OFS(*(Actor *volatile *)&spawned, int, 0x28);
-            slots[k].actor = spawned;
-            slots[k].serial = serial;
+    if (delay == 0.0f || d->countdown == 0.0f) {
+        for (k = 0; k < 4; k++) {
+            if (decl[k] == -1)
+                continue;
+            if (slots[k].actor && !spawn_copy_dead(&slots[k], d->keep_corpses == 0))
+                continue;
+            if (spawn_allowed(spawner)) {
+                Actor *copy = spawn_copy(spawner, k);
+
+                slots[k].actor = copy;
+                spawned = copy;
+                slots[k].serial = ACTOR_SERIAL(spawned);
+            }
         }
     }
     return spawned;
