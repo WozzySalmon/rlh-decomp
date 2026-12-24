@@ -1,17 +1,18 @@
-/* ammo_homing_move 0x14c760: UNCHECKED (match_check.py: NO MATCH, 533 words differ, ours 573 words, original 577;
- * block order: phase 0's float register and store order (its first subtraction is z where the original's is y, so
- * every register in the block is one place off), phase 1's own factor register and three extra reloads, phase 2's
- * e/g base shape (ours addresses g off the frame, 128(sp), the original off e's base, 16(v0)); 2026-11-20: its six
- * register pins and an empty asm dropped by the owner's rule of 2026-11-19 (420 words off with them)).
+/* ammo_homing_move 0x14c760: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its frame is
+ * scoped 16-byte vectors with inline helpers, and it is built as C++).
  * The step of a homing projectile (flag 0x1000), by its phase (actor +0x270, AMMO_ACTOR_0X270; the
  * `ammo_homing_phase` below). Writes the step (a position delta) to `out`; returns `out` (verified: v0). Position
- * and heading (forward axis, attach matrix row +0x20 or the actor's own) are taken first. Phases (verified from
- * the words, meanings inferred):
- *  0 approach: steer at the tangent point AMMO_AIM_POINT (the point heading + 10 x forward leads to), step = unit direction x speed / 30, turning the model when flag 0x100; once the point is within 1 unit in x and z, phase 1.
- *  1 circle the homing target (record +0x94) at the average of its radius floats (+0x14, +0x18) on its centre, height from +0x1c, +0x20; then, if the real target (AMMO_TARGET) is within 30 degrees ahead (cos 0.866) and the line to it is clear of the world, phase 2 and the closest distance resets.
- *  2 attack: ammo_steer_to_target's step; within 15 units and heading within 0.999 of the target (cos, the original's 0x3f7fbe77 at 0x14ce94), phase 3; and while it is closing keeps the closest distance, ending its life (life_frames = 0) once within the record's f30 and receding.
- *  3 dive: speed grows by 1/30 of itself per update, straight along the heading; the same closest-distance end test.
- * Other values leave the step unset. */
+ * and heading (forward axis, attach matrix row +0x20 or the actor's own) are taken first. Phases (verified from the
+ * words, meanings inferred):  0 approach: steer at the tangent point AMMO_AIM_POINT (the point heading + 10 x
+ * forward leads to), step = unit direction x speed / 30, turning the model when flag 0x100; once the point is within
+ * 1 unit in x and z, phase 1.  1 circle the homing target (record +0x94) at the average of its radius floats (+0x14,
+ * +0x18) on its centre, height from +0x1c, +0x20; then, if the real target (AMMO_TARGET) is within 30 degrees ahead
+ * (cos 0.866) and the line to it is clear of the world, phase 2 and the closest distance resets.  2 attack:
+ * ammo_steer_to_target's step; within 15 units and heading within 0.999 of the target (cos, the original's
+ * 0x3f7fbe77 at 0x14ce94), phase 3; and while it is closing keeps the closest distance, ending its life (life_frames
+ * = 0) once within the record's f30 and receding.  3 dive: speed grows by 1/30 of itself per update, straight along
+ * the heading; the same closest-distance end test. Other values leave the step unset. */
+#define BUILT_AS_CXX
 #include "ammo.h"
 #include "attach.h"
 #include "collision.h"
@@ -21,334 +22,236 @@
 
 OWN(0x40f8cc, float homing_closest_distance);   /* the least distance to the target seen so far by phases 2 and 3; phase 1 resets it to 1e37 (verified) */
 
-/* v must be 16-byte aligned with 16 bytes of room (lqc2 / sqc2 move all four words). */
-static inline void unit_vector(RwV3d *v)
+/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
+typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
+
+/* The homing target's data block, only the words this function reads: a ring to fly round. */
+typedef struct RingData {
+    char unknown_00[0x14];
+    float inner;                 /* +0x14 */
+    float outer;                 /* +0x18 */
+    float low;                   /* +0x1c */
+    float high;                  /* +0x20 */
+} RingData;
+
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
 {
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%0)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vrsqrt Q, $vf0w, $vf4x\n\t"
-        "vwaitq\n\t"
-        "vmulq.xyz $vf5, $vf5, Q\n\t"
-        "vnop\n\t"
-        "sqc2 $vf5, 0(%0)\n\t"
-        : : "r"(v) : "memory");
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
 }
 
-/* The length of v on VU0 with the root left in v0 ($2) (verified). */
-static inline float length_v0(RwV3d *v)
+static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
 {
-    float r;
-
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%1)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(v) : "$2", "memory");
-    return r;
+    v->x = x;
+    v->y = y;
+    v->z = z;
 }
 
-/* The distance from *a to *b on VU0, each in a 16-byte slot, root through v0 ($2) (verified). */
-static inline float distance_v0(RwV3d *a, RwV3d *b)
+static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
 {
-    float r;
+    float x = a->x - b->x;
+    float y = a->y - b->y;
+    float z = a->z - b->z;
 
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(a), "r"(b) : "$2", "memory");
-    return r;
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = a->x + b->x;
+    float y = a->y + b->y;
+    float z = a->z + b->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
+{
+    dst->x = k * v->x;
+    dst->y = k * v->y;
+    dst->z = k * v->z;
+}
+
+/* o = v x k, worked out in a vector of its own. */
+static __inline__ void set_scaled(RwV3d *o, RwV3d *v, float k)
+{
+    RwV3d p;
+
+    scale_vec3(&p, v, k);
+    copy_vec3(o, &p);
+}
+
+static __inline__ void div_vec3(RwV3d *v, float k)
+{
+    float x = v->x / k;
+    float y = v->y / k;
+    float z = v->z / k;
+
+    v->x = x;
+    v->y = y;
+    v->z = z;
+}
+
+/* The distance between two points, each copied first. */
+static __inline__ float point_distance(RwV3d *p, RwV3d *q)
+{
+    RwV3d a;
+    RwV3d b;
+
+    copy_vec3(&a, p);
+    copy_vec3(&b, q);
+    return vec3_distance_inline(&a, &b);
 }
 
 RwV3d *ammo_homing_move(RwV3d *out, Actor *ammo)
 {
     AmmoRecord *r = &((Ammo *)ammo)->r;
-    RwV3d pos __attribute__((aligned(16)));
-    RwV3d fwd __attribute__((aligned(16)));
-    RwV3d step __attribute__((aligned(16)));
-    RwV3d aim __attribute__((aligned(16)));
-    RwV3d t __attribute__((aligned(16)));
-    RwV3d w __attribute__((aligned(16)));
-    RwV3d u __attribute__((aligned(16)));
-    RwV3d e __attribute__((aligned(16)));
-    RwV3d g __attribute__((aligned(16)));
-    RwV3d *p, *q, *ap;   /* the other vector pointers are declared in the case that uses them: one declared out
-                          * here stays live across the switch and takes a saved register the original gives to
-                          * the record and to `out` */
-    float k, len, dist, h;
+    PaddedVec pos;
+    PaddedVec fwd;
+    PaddedVec step;
 
+    copy_vec3(&pos.v, ammo->attach ? actor_target_position(ammo->attach) : &ammo->pos);
     if (ammo->attach)
-        p = actor_target_position(ammo->attach);
+        copy_vec3(&fwd.v, &((RwMatrix *)path_point_position(ammo->attach))->at);
     else
-        p = &ammo->pos;
-    pos.x = p->x;
-    pos.y = p->y;
-    pos.z = p->z;
-    /* The original reads the first word through the unadjusted pointer (32(v0) / 128(s1), then addiu v0,
-     * in the join branch's delay slot), so the load is in each arm and only the pointer becomes common. */
-    {
-        float fx;
-        if (ammo->attach) {
-            q = path_point_position(ammo->attach);
-            fx = ((RwV3d *)((char *)q + 32))->x;
-            fwd.x = fx;
-            p = (RwV3d *)((char *)q + 32);
-        } else {
-            fx = ammo->forward.x;
-            fwd.x = fx;
-            p = &ammo->forward;
-        }
-    }
-    fwd.y = p->y;
-    fwd.z = p->z;
-    /* Says the copy is in memory here. Without it the compiler moves the phase load (lw v1,624) and the
-     * constant 1 up into the middle of the copy and puts the pending store in the first test's delay slot;
-     * the original copies all three, then tests, and fills the delay slot from case 1's first word. */
-
+        copy_vec3(&fwd.v, &ammo->forward);
     switch (AMMO_ACTOR_0X270(ammo)) {
     case 0: {
-        RwV3d *pw;
+        PaddedVec d;
+        PaddedVec dir;
 
-        /* Through the struct's address the original builds s1+640 once and reads y and z off it (4(v0),
-         * 8(v0)) while x stays folded into the base (640(s1)); and it subtracts y and z before x. */
-        ap = &AMMO_AIM_POINT(ammo);
-        aim.y = ap->y - pos.y;
-        aim.z = ap->z - pos.z;
-        aim.x = ap->x - pos.x;
-        w.x = fwd.x * 10.0f;
-        w.y = fwd.y * 10.0f;
-        w.z = fwd.z * 10.0f;
-        t.x = w.x + aim.x;
-        t.y = w.y + aim.y;
-        t.z = w.z + aim.z;
-        w.x = t.x;
-        pw = &w;
-        pw->y = t.y;
-        pw->z = t.z;
-        unit_vector(pw);
-        t.x = w.x;
-        t.y = pw->y;
-        t.z = pw->z;
-        k = r->speed * 0.033333335f;
-        step.x = k * t.x;
-        step.y = k * t.y;
-        step.z = k * t.z;
-        w.x = step.x;
-        w.y = step.y;
-        w.z = step.z;
+        sub_vec3(&d.v, &AMMO_AIM_POINT(ammo), &pos.v);
+        {
+            PaddedVec p;
+
+            scale_vec3(&p.v, &fwd.v, 10.0f);
+            add_vec3(&dir.v, &p.v, &d.v);
+        }
+        vec3_normalize_inline(&dir.v);
+        set_scaled(&step.v, &dir.v, r->speed * (1.0f / 30.0f));
         if (r->flags & 0x100)
-            weapon_orient_to_direction(ammo, &t);
-        if (fabsf(aim.x) < 1.0f && fabsf(aim.z) < 1.0f)
+            weapon_orient_to_direction(ammo, &dir.v);
+        if (__builtin_fabsf(d.v.x) < 1.0f && __builtin_fabsf(d.v.z) < 1.0f)
             AMMO_ACTOR_0X270(ammo) = 1;
         break;
     }
     case 1: {
-        RwV3d *pw, *pe;
-        RwV3d *pg;
-        unsigned int flags;
-        Actor *target = r->homing_target;
-        char *tr = (char *)target + 360;
-        float ratio;
+        RingData *ring = (RingData *)ACTOR_DATA(r->homing_target);
+        PaddedVec centre;
+        PaddedVec d;
+        float k;
+        float length;
+        float radius;
 
-        if (target->attach) {
-            p = actor_target_position(target->attach);
-            aim.x = p->x;
-        } else {
-            p = &target->pos;
-            aim.x = p->x;
+        copy_vec3(&centre.v, r->homing_target->attach ? actor_target_position(r->homing_target->attach) : &r->homing_target->pos);
+        centre.v.y += (ring->high + ring->low) * 0.5f;
+        k = r->speed * (1.0f / 30.0f);
+        scale_vec3(&step.v, &fwd.v, k);
+        {
+            PaddedVec ahead;
+
+            add_vec3(&ahead.v, &pos.v, &step.v);
+            d.v.x = centre.v.x - ahead.v.x;
+            d.v.y = 0.0f;
+            d.v.z = centre.v.z - ahead.v.z;
         }
-        aim.y = p->y;
-        aim.z = p->z;
-        k = r->speed * 0.033333335f;
-        step.x = k * fwd.x;
-        step.y = k * fwd.y;
-        step.z = k * fwd.z;
-        w.x = pos.x + step.x;
-        w.y = pos.y + step.y;
-        w.z = pos.z + step.z;
-        h = (*(float *)(tr + 0x1c) + *(float *)(tr + 0x20)) * 0.5f;
-        t.y = 0.0f;
-        w.x = aim.x - w.x;
-        w.z = aim.z - w.z;
-        aim.y = aim.y + h;
-        /* Order shaping only: the second radius average is computed before this arm's tail copies, as the
-         * original's words have it; `h` is not read again until the test after length_v0. */
-        h = (*(float *)(tr + 0x14) + *(float *)(tr + 0x18)) * 0.5f;
-        t.z = w.z;
-        pw = &w;
-        pw->y = t.y;
-        len = length_v0(pw);
-        t.x = w.x;
-        if (h < len) {
-            ratio = len / h;
-            w.x = aim.x + ratio * t.x;
-            w.y = aim.y + ratio * t.y;
-            w.z = aim.z + ratio * t.z;
-            u.x = w.x - pos.x;
-            u.y = w.y - pos.y;
-            u.z = w.z - pos.z;
-            e.x = u.x;
-            pe = &e;
-            pe->y = u.y;
-            pe->z = u.z;
-            unit_vector(pe);
-            u.x = e.x;
-            u.y = pe->y;
-            u.z = pe->z;
-            g.x = fwd.x * 20.0f;
-            g.y = fwd.y * 20.0f;
-            g.z = fwd.z * 20.0f;
-            e.x = g.x + pe->x;
-            e.y = t.y;
-            e.z = g.z + pe->z;
-            g.x = e.x;
-            pg = &g;
-            pg->y = t.y;
-            pg->z = e.z;
-            unit_vector(pg);
-            e.x = g.x;
-            e.y = pg->y;
-            e.z = pg->z;
-            step.x = k * g.x;
-            step.y = k * pg->y;
-            step.z = k * pg->z;
-            g.x = step.x;
-            g.y = step.y;
-            g.z = step.z;
-            flags = r->flags;
-            if (flags & 0x100)
-                weapon_orient_to_direction(ammo, &e);
+        length = vec3_length_inline(&d.v);
+        radius = (ring->inner + ring->outer) * 0.5f;
+        if (radius < length) {
+            PaddedVec spot;
+            PaddedVec way;
+            float ratio = length / radius;
+
+            set_vec3(&spot.v, centre.v.x + ratio * d.v.x, centre.v.y + ratio * d.v.y, centre.v.z + ratio * d.v.z);
+            sub_vec3(&way.v, &spot.v, &pos.v);
+            vec3_normalize_inline(&way.v);
+            {
+                PaddedVec dir;
+
+                {
+                    PaddedVec p;
+
+                    scale_vec3(&p.v, &fwd.v, 20.0f);
+                    add_vec3(&dir.v, &p.v, &way.v);
+                }
+                dir.v.y = 0.0f;
+                vec3_normalize_inline(&dir.v);
+                set_scaled(&step.v, &dir.v, k);
+                if (r->flags & 0x100)
+                    weapon_orient_to_direction(ammo, &dir.v);
+            }
         }
-        if (AMMO_TARGET(ammo) == 0)
-            break;
-        actor_send_message(AMMO_TARGET(ammo), ammo, MSG_AIM_POINT, (int)&w, 0);
-        u.x = w.x - pos.x;
-        u.y = 0.0f;
-        u.z = w.z - pos.z;
-        e.x = u.x;
-        pe = &e;
-        pe->y = u.y;
-        pe->z = u.z;
-        unit_vector(pe);
-        u.x = e.x;
-        u.y = pe->y;
-        u.z = pe->z;
-        if (0.866f < fwd.x * u.x + fwd.y * u.y + fwd.z * u.z) {
-            if (!collision_line_hits_world(world_sections[31].world, &pos, &w)) {
-                AMMO_ACTOR_0X270(ammo) = 2;
-                homing_closest_distance = 1e37f;
+        if (AMMO_TARGET(ammo)) {
+            PaddedVec aim;
+            PaddedVec dir;
+
+            actor_send_message(AMMO_TARGET(ammo), ammo, MSG_AIM_POINT, (int)&aim, 0);
+            dir.v.x = aim.v.x - pos.v.x;
+            dir.v.y = 0.0f;
+            dir.v.z = aim.v.z - pos.v.z;
+            vec3_normalize_inline(&dir.v);
+            if (fwd.v.x * dir.v.x + fwd.v.y * dir.v.y + fwd.v.z * dir.v.z > 0.866f) {
+                if (!collision_line_hits_world(world_sections[WORLD_BASE].world, &pos.v, &aim.v)) {
+                    AMMO_ACTOR_0X270(ammo) = 2;
+                    homing_closest_distance = 1e37f;
+                }
             }
         }
         break;
     }
     case 2: {
-        RwV3d *pe, *q;
+        PaddedVec aim;
+        PaddedVec dir;
+        float distance;
 
-        ammo_steer_to_target(&aim, ammo);
-        step.x = aim.x;
-        step.y = aim.y;
-        step.z = aim.z;
+        ammo_steer_to_target(&aim.v, ammo);
+        copy_vec3(&step.v, &aim.v);
         actor_send_message(AMMO_TARGET(ammo), ammo, MSG_AIM_POINT, (int)&aim, 0);
-        /* Dead here (nothing reads t afterwards), but the original stores it in this phase too, so it stays. */
-        u.x = pos.x;
-        u.y = pos.y;
-        u.z = pos.z;
-        w.z = aim.z;
-        e.x = aim.x;
-        pe = &e;
-        pe->y = aim.y;
-        pe->z = w.z;
-        g.x = u.x;
-        g.y = u.y;
-        g.z = u.z;
-        dist = distance_v0(&e, &g);
-        t.x = aim.x - pos.x;
-        t.y = aim.y - pos.y;
-        t.z = aim.z - pos.z;
-        w.x = aim.x;
-        w.y = aim.y;
-        t.x = t.x / dist;
-        t.y = t.y / dist;
-        t.z = t.z / dist;
-        if (ammo->attach) {
-            q = path_point_position(ammo->attach);
-            w.x = ((RwV3d *)((char *)q + 32))->x;
-            p = (RwV3d *)((char *)q + 32);
-        } else {
-            w.x = ammo->forward.x;
-            p = &ammo->forward;
+        sub_vec3(&dir.v, &aim.v, &pos.v);
+        distance = point_distance(&aim.v, &pos.v);
+        div_vec3(&dir.v, distance);
+        {
+            PaddedVec f;
+
+            if (ammo->attach)
+                copy_vec3(&f.v, &((RwMatrix *)path_point_position(ammo->attach))->at);
+            else
+                copy_vec3(&f.v, &ammo->forward);
+            if (distance < 15.0f && dir.v.x * f.v.x + dir.v.y * f.v.y + dir.v.z * f.v.z > 0.999f)
+                AMMO_ACTOR_0X270(ammo) = 3;
         }
-        w.y = p->y;
-        w.z = p->z;
-        if (dist < 15.0f && 0.999f < t.x * w.x + t.y * w.y + t.z * w.z)
-            AMMO_ACTOR_0X270(ammo) = 3;
-        if (dist < r->f30 && homing_closest_distance < dist)
+        if (distance < r->f30 && homing_closest_distance < distance)
             r->life_frames = 0;
         else
-            homing_closest_distance = dist;
+            homing_closest_distance = distance;
         break;
     }
     case 3: {
-        RwV3d *pe;
-        float kk;
-        float fy;
-        float fz;
+        float k = r->speed * (1.0f / 30.0f);
 
-        kk = r->speed * 0.033333335f;
-        fy = fwd.y;
-        fz = fwd.z;
-        aim.x = kk * fwd.x;
-        aim.y = kk * fy;
-        aim.z = kk * fz;
-        step.x = aim.x;
-        step.y = aim.y;
-        step.z = aim.z;
-        r->speed = r->speed + kk;
-        actor_send_message(AMMO_TARGET(ammo), ammo, MSG_AIM_POINT, (int)&aim, 0);
-        /* Dead here (nothing reads t afterwards), but the original stores it in this phase too, so it stays. */
-        t.x = aim.x - pos.x;
-        t.y = aim.y - pos.y;
-        t.z = aim.z - pos.z;
-        w.z = aim.z;
-        u.x = pos.x;
-        u.y = pos.y;
-        u.z = pos.z;
-        w.x = aim.x;
-        w.y = aim.y;
-        e.x = aim.x;
-        pe = &e;
-        pe->y = aim.y;
-        g.x = u.x;
-        /* Order shaping only: this store sits one statement later than e.y's; both write e and are read only by
-         * distance_v0 below. */
-        pe->z = w.z;
-        g.y = u.y;
-        g.z = u.z;
-        dist = distance_v0(&e, &g);
-        if (dist < r->f30 && homing_closest_distance < dist)
-            r->life_frames = 0;
-        else
-            homing_closest_distance = dist;
+        set_scaled(&step.v, &fwd.v, k);
+        r->speed += k;
+        {
+            PaddedVec aim;
+            PaddedVec dir;
+            float distance;
+
+            actor_send_message(AMMO_TARGET(ammo), ammo, MSG_AIM_POINT, (int)&aim, 0);
+            sub_vec3(&dir.v, &aim.v, &pos.v);
+            distance = point_distance(&aim.v, &pos.v);
+            if (distance < r->f30 && homing_closest_distance < distance)
+                r->life_frames = 0;
+            else
+                homing_closest_distance = distance;
+        }
         break;
     }
     }
-    out->x = step.x;
-    out->y = step.y;
-    out->z = step.z;
+    copy_vec3(out, &step.v);
     return out;
 }
