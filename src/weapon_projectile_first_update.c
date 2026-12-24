@@ -1,61 +1,94 @@
-/* weapon_projectile_first_update 0x14d758: the set-up of a projectile on
- * its first update (verified from the disassembly; roles inferred from the
- * port's notes). Type 114 paints its model's vertex colours with the
- * doubled tint once per tint (and halves the velocity with a blast);
- * types 120 and 133 open a beam from the place back along the facing;
- * flag 0x800 gives the model the material effect, 0x4000 starts clip 104,
- * and 0x1000 picks the tangent point of the homing target's circle nearer
+/* weapon_projectile_first_update 0x14d758: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since
+ * its frame is scoped 16-byte vectors moved by whole-vector inline helpers, each beam end goes to beam_create with
+ * its width, and it is built as C++).
+ * The set-up of a projectile on its first update (verified from the disassembly; roles inferred from the port's
+ * notes). Type 114 paints its model's vertex colours with the doubled tint once per tint (and halves the velocity
+ * with a blast); types 120 and 133 open a beam from the place back along the facing; flag 0x800 gives the model the
+ * material effect, 0x4000 starts clip 104, and 0x1000 picks the tangent point of the homing target's circle nearer
  * the facing. */
+#define BUILT_AS_CXX
 #include "ammo.h"
 #include "attach.h"
 #include "fx.h"
 #include "gameplay.h"
 #include "model.h"
+#include "maths.h"
 
 /* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
 OWN(0x40f8d4, unsigned int ammo_last_tint);
 
 
-#define POSITION(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
+/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
+typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
 
-/* Stays here: only lays out this function's 16-byte stack slots (a vector and a word each). */
-typedef struct Slot { RwV3d v; float pad; } Slot;
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
 
-/* normalise a slot in place on VU0 (as ammo_init does) */
-#define NORMALISE(s) \
-    __asm__ __volatile__( \
-        "lqc2 $vf5, %0\n\t" \
-        "vmul.xyz $vf4, $vf5, $vf5\n\t" \
-        "vaddy.x $vf4, $vf4, $vf4\n\t" \
-        "vaddz.x $vf4, $vf4, $vf4\n\t" \
-        "vrsqrt Q, $vf0w, $vf4x\n\t" \
-        "vwaitq\n\t" \
-        "vmulq.xyz $vf5, $vf5, Q\n\t" \
-        "vnop\n\t" \
-        "sqc2 $vf5, %0" \
-        : "=m"(s) : "0"(s))
+static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = a->x - b->x;
+    float y = a->y - b->y;
+    float z = a->z - b->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
+{
+    dst->x = k * v->x;
+    dst->y = k * v->y;
+    dst->z = k * v->z;
+}
+
+/* o = a - b, worked out in a vector of its own. */
+static __inline__ void set_sub(RwV3d *o, RwV3d *a, RwV3d *b)
+{
+    RwV3d r;
+
+    sub_vec3(&r, a, b);
+    copy_vec3(o, &r);
+}
+
+static __inline__ float dot_vec3(RwV3d *a, RwV3d *b)
+{
+    return a->x * b->x + a->y * b->y + a->z * b->z;
+}
+
+static __inline__ float min_float(float a, float b)
+{
+    return a < b ? a : b;
+}
+
+static __inline__ PaddedVec sub_of(RwV3d *a, RwV3d *b)
+{
+    PaddedVec r;
+
+    sub_vec3(&r.v, a, b);
+    return r;
+}
 
 void weapon_projectile_first_update(Actor *a)
 {
     AmmoRecord *r = &((Ammo *)a)->r;
-    Slot S[10] __attribute__((aligned(16)));   /* 16-byte slots; the original's locals start 16 bytes up */
-    RwV3d *p;
-    float f20;
-    unsigned int flags;
-    int type = r->type;
 
-    if (type == 114) {
+    switch (r->type) {
+    case 114: {
         unsigned int t = r->tint;
 
         if (t != ammo_last_tint) {
-            unsigned int red = (t >> 16) & 0xff, green = (t & 0xff00) >> 8, blue = t & 0xff;
-            int s4 = 255, s3 = 255, s1 = 255;
+            int red = (t >> 16) & 0xff, green = (t & 0xff00) >> 8, blue = t & 0xff;
             void *geometry;
             int count;
 
-            if (!(126 < blue)) s4 = blue << 1;
-            if (!(126 < green)) s3 = green << 1;
-            if (!(126 < red)) s1 = red << 1;
+            blue = blue > 126 ? 255 : blue * 2;
+            green = green > 126 ? 255 : green * 2;
+            red = red > 126 ? 255 : red * 2;
             if (a->anim) {
                 if (model_mesh_arrays(a->anim->clump, &geometry, &count, 0, 0, 0, 0, 0, 0, 0)) {
                     unsigned char *colours;
@@ -63,11 +96,11 @@ void weapon_projectile_first_update(Actor *a)
 
                     RpGeometryLock(geometry, 8);
                     colours = (unsigned char *)((RpGeometry *)geometry)->preLitLum;
-                    if (colours && count > 0) {
+                    if (colours) {
                         for (i = 0; i < count; i++) {
-                            colours[0] = s4;
-                            colours[1] = s3;
-                            colours[2] = s1;
+                            colours[0] = blue;
+                            colours[1] = green;
+                            colours[2] = red;
                             colours += 4;
                         }
                     }
@@ -77,97 +110,102 @@ void weapon_projectile_first_update(Actor *a)
             ammo_last_tint = r->tint;
         }
         if (0.0f < r->f30) {
-            r->velocity.x = r->velocity.x * 0.5f;
-            r->velocity.y = r->velocity.y * 0.5f;
-            r->velocity.z = r->velocity.z * 0.5f;
-        }
-    } else if (type == 120 || type == 133) {
-        float length = AMMO_WORD88(r);
+            float x = r->velocity.x * 0.5f;
+            float y = r->velocity.y * 0.5f;
+            float z = r->velocity.z * 0.5f;
 
-        f20 = r->f58 < length ? r->f58 : length;
-        p = POSITION(a);
-        S[1].v = *p;
-        if (a->attach)
-            p = (RwV3d *)((char *)path_point_position(a->attach) + 0x20);
-        else
-            p = &a->forward;
-        S[4].v = *p;
-        S[3].v.x = f20 * S[4].v.x;
-        S[3].v.y = f20 * S[4].v.y;
-        S[3].v.z = f20 * S[4].v.z;
-        S[2].v.x = S[1].v.x - S[3].v.x;
-        S[2].v.y = S[1].v.y - S[3].v.y;
-        S[2].v.z = S[1].v.z - S[3].v.z;
+            r->velocity.x = x;
+            r->velocity.y = y;
+            r->velocity.z = z;
+        }
+        break;
+    }
+    case 120:
+    case 133: {
+        PaddedVec from;
+        PaddedVec to;
+        float length = r->f58 < AMMO_WORD88(r) ? r->f58 : AMMO_WORD88(r);
+        RwV3d *place = a->attach ? actor_target_position(a->attach) : &a->pos;
+        RwV3d *start = &from.v;
+
+        copy_vec3(start, place);
         {
-            unsigned char *c = (unsigned char *)&S[3];
+            PaddedVec d;
+            PaddedVec f;
 
-            c[2] = r->tint & 0xff;
-            c[1] = (r->tint >> 8) & 0xff;
-            c[0] = r->tint >> 16;
-            c[3] = 255;
+            if (a->attach)
+                copy_vec3(&f.v, &((RwMatrix *)path_point_position(a->attach))->at);
+            else
+                copy_vec3(&f.v, &a->forward);
+            scale_vec3(&d.v, &f.v, length);
+            sub_vec3(&to.v, start, &d.v);
         }
-        S[4].v = S[1].v;
-        S[5].v = S[2].v;
-        r->beam = beam_create(&S[4].v, r->f5c * 0.25f, &S[5].v, r->f5c * 0.25f, *(RwRGBA *)&S[3],
-                              r->f5c, 1, 0.20000000298023224f, -255.0f) + 1;
+        {
+            RwRGBA colour;
+            PaddedVec p;
+            PaddedVec q;
+
+            colour.blue = r->tint;
+            colour.green = (r->tint & 0xff00) >> 8;
+            colour.red = r->tint >> 16;
+            colour.alpha = 255;
+            copy_vec3(&p.v, &from.v);
+            copy_vec3(&q.v, &to.v);
+            r->beam = beam_create(&p.v, r->f5c * 0.25f, &q.v, r->f5c * 0.25f, colour, r->f5c, 1, 0.2f, -255.0f) + 1;
+        }
+        break;
+    }
     }
 
-    flags = r->flags;
-    if (flags & 0x800) {
+    if (r->flags & 0x800) {
         if (a->anim && a->anim->clump) {
             actor_fx_pipeline_set(a->anim->clump, r->f50, 0x80808080);
-            a->fx_mode = 2;
-            flags = r->flags;
+            *(void **)&a->fx_mode = (void *)2;   /* stored as a pointer: the original reads the flags before this store (verified order) */
         }
     }
-    if (flags & 0x4000) {
+    if (r->flags & 0x4000) {
         if (anim_clip_lookup(104, a->anim->group)) {
             actor_start_clip(a, 104, 2);
-            flags = r->flags;
         }
     }
-    if (!(flags & 0x1000))
+    if (!(r->flags & 0x1000))
         return;
     weapon_nearest_target(a);
-    if (!r->homing_target) {
-        r->flags &= ~0x1000;
-        return;
-    }
-    AMMO_ACTOR_0X270(a) = 0;
-    {
-        Actor *t = r->homing_target;
-        char *rec;
-        float d_a, d_b;
+    if (r->homing_target) {
+        AMMO_ACTOR_0X270(a) = 0;
+        {
+            PaddedVec here;
+            PaddedVec there;
+            PaddedVec facing;
+            PaddedVec left;
+            PaddedVec right;
+            PaddedVec to_left;
+            PaddedVec to_right;
+            char *rec;
+            float left_dot;
+            float right_dot;
 
-        p = POSITION(a);
-        S[0].v = *p;
-        p = t->attach ? actor_target_position(t->attach) : &t->pos;
-        S[1].v = *p;
-        if (a->attach)
-            p = (RwV3d *)((char *)path_point_position(a->attach) + 0x20);
-        else
-            p = &a->forward;
-        S[2].v = *p;
-        rec = (char *)r->homing_target + 0x168;
-        tangent_points_to_circle_xz(&S[0].v, &S[1].v, &S[3].v, &S[4].v, *(float *)(rec + 0x14));
-        S[8].v.x = S[3].v.x - S[0].v.x;
-        S[8].v.y = S[3].v.y - S[0].v.y;
-        S[8].v.z = S[3].v.z - S[0].v.z;
-        S[6].v = S[8].v;
-        NORMALISE(S[8]);
-        S[6].v = S[8].v;
-        S[8].v.x = S[4].v.x - S[0].v.x;
-        S[8].v.y = S[4].v.y - S[0].v.y;
-        S[8].v.z = S[4].v.z - S[0].v.z;
-        S[7].v = S[8].v;
-        NORMALISE(S[8]);
-        S[7].v = S[8].v;
-        d_a = S[2].v.x * S[8].v.x + S[2].v.y * S[8].v.y + S[2].v.z * S[8].v.z;
-        d_b = S[2].v.x * S[6].v.x + S[2].v.y * S[6].v.y + S[2].v.z * S[6].v.z;
-        if (d_a < d_b)
-            AMMO_AIM_POINT(a) = S[3].v;
-        else
-            AMMO_AIM_POINT(a) = S[4].v;
-        AMMO_AIM_POINT(a).y = S[1].v.y + (*(float *)(rec + 0x20) + *(float *)(rec + 0x1c)) * 0.5f;
+            copy_vec3(&here.v, a->attach ? actor_target_position(a->attach) : &a->pos);
+            copy_vec3(&there.v, r->homing_target->attach ? actor_target_position(r->homing_target->attach) : &r->homing_target->pos);
+            if (a->attach)
+                copy_vec3(&facing.v, &((RwMatrix *)path_point_position(a->attach))->at);
+            else
+                copy_vec3(&facing.v, &a->forward);
+            rec = ACTOR_DATA(r->homing_target);
+            tangent_points_to_circle_xz(&here.v, &there.v, &left.v, &right.v, *(float *)(rec + 0x14));
+            set_sub(&to_left.v, &left.v, &here.v);
+            vec3_normalize_inline(&to_left.v);
+            set_sub(&to_right.v, &right.v, &here.v);
+            vec3_normalize_inline(&to_right.v);
+            left_dot = dot_vec3(&facing.v, &to_left.v);
+            right_dot = dot_vec3(&facing.v, &to_right.v);
+            if (right_dot < left_dot)
+                copy_vec3(&AMMO_AIM_POINT(a), &left.v);
+            else
+                copy_vec3(&AMMO_AIM_POINT(a), &right.v);
+            AMMO_AIM_POINT(a).y = there.v.y + (*(float *)(rec + 0x20) + *(float *)(rec + 0x1c)) * 0.5f;
+        }
+    } else {
+        r->flags &= ~0x1000;
     }
 }
