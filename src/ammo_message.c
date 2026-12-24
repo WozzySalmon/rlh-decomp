@@ -1,15 +1,10 @@
-/* ammo_message 0x14eb30: UNCHECKED (match_check.py: NO MATCH, 266 words differ, ours 582 words, original 582; the
- * record base and the data argument still take s3 and s2 instead of the original's s2 and s3, and the muzzle
- * case's float registers and tail scheduling move after that). 2026-11-21: the VU0 scratch is two u_long128
- * blocks filled through one float pointer, with $2 left off the asm's clobbers; that put the block pointers in
- * v0 and v1 and took 280 to 266. The forced match's notes: a0 pinned to the case's actor copy and used as an
- * extra input of the tied message asm, so reorg skips the redundant
- * a0 reload and fills the MSG_USE branch delay slot with a1.
- * The projectile's message handler. Message 1 (placed / thrown) sets up the type's effects
- * and light, then moves it to the sender's muzzle and sets its owner; 2 clears flag 0x40000000; 5 and 6 attach or
- * pick it up (5: kills it, with message 7 to the sender, when within 1.5 of it); 32 uses the grenade types and
- * hands the copy to the player; 46 and 47 set its position, or position and matrix; 100 aims a trace; the rest go
- * to item_message. */
+/* ammo_message 0x14eb30: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its vectors are
+ * 16-byte locals moved by whole-vector inline helpers, the distance is maths.h's inline VU0 one, and MSG_USE's two
+ * ends share one return).
+ * The projectile's message handler. Message 1 (placed / thrown) sets up the type's effects and light, then moves it
+ * to the sender's muzzle and sets its owner; 2 clears flag 0x40000000; 5 and 6 attach or pick it up (5: kills it,
+ * with message 7 to the sender, when within 1.5 of it); 32 uses the grenade types and hands the copy to the player;
+ * 46 and 47 set its position, or position and matrix; 100 aims a trace; the rest go to item_message. */
 #include "ammo.h"
 #include "attach.h"
 #include "gameplay.h"
@@ -19,6 +14,7 @@
 #include "system.h"
 #include "weapon.h"
 #include "actor.h"
+#include "maths.h"
 
 
 /* The attacher of an item: the actor it hangs on, 0 when free or when its matrix is the world one. */
@@ -41,51 +37,70 @@ static __inline__ RwV3d *sender_position(Actor *sender)
     return &sender->pos;
 }
 
-/* The VU0 distance as this file inlines it: two 16-byte blocks (u_long128, maths.h) filled each through its own
- * float pointer, with the asm writing $2 (cfc2) without naming it as a clobber. GCC then
- * gives the first block v0 and the second v1, as the original does (verified: 0x76c/0x770). */
-static __inline__ float ammo_distance(RwV3d *a, RwV3d *b)
-{
-    u_long128 vb, va;
-    float *p, *q;
-    float r;
+/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
+typedef struct { RwV3d v; float unused; } PaddedVec;
 
-    p = (float *)&va;
-    q = (float *)&vb;
-    p[0] = a->x; p[1] = a->y; p[2] = a->z;
-    q[0] = b->x; q[1] = b->y; q[2] = b->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(p), "r"(q) : "memory");
-    return r;
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static __inline__ void copy_all(RwV3d *dst, RwV3d *src)
+{
+    float x = src->x;
+    float y = src->y;
+    float z = src->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
+{
+    v->x = x;
+    v->y = y;
+    v->z = z;
+}
+
+static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
+{
+    dst->x = k * v->x;
+    dst->y = k * v->y;
+    dst->z = k * v->z;
+}
+
+static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    dst->x = a->x + b->x;
+    dst->y = a->y + b->y;
+    dst->z = a->z + b->z;
+}
+
+/* The distance between two points, each copied first. */
+static __inline__ float point_distance(RwV3d *p, RwV3d *q)
+{
+    RwV3d a;
+    RwV3d b;
+
+    copy_vec3(&a, p);
+    copy_vec3(&b, q);
+    return vec3_distance_inline(&a, &b);
 }
 
 int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply)
 {
     AmmoRecord *r = &((Ammo *)actor)->r;
-    float offset[3];
-    RwV3d muzzle;
+    PaddedVec offset;
 
-    *(int *)&offset[0] = 0;
-    *(int *)&offset[1] = 0;
-    *(int *)&offset[2] = 0;
+    set_vec3(&offset.v, 0.0f, 0.0f, 0.0f);
 
     switch (message) {
-    case MSG_START: {
+    case MSG_START:
         /* message 1: set up the type's effects */
-        {
-        int ty;
-        ty = r->type;
-        switch (ty) {
+        switch (r->type) {
         case 118: {
             Actor *light;
 
@@ -102,7 +117,7 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
             r->w98 = 1;
             r->word6c = 0;
             if (effect_container != 0) {
-                effect_data = ACTOR_DATA(effect_container);
+                effect_data = ACTOR_DATA((Actor *)effect_container);
                 r->trail = effect_start(actor, *(int *)(effect_data + 104), sender_position(sender), 1, 0.0f, 0);
             }
             break;
@@ -112,48 +127,50 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
             break;
         case 110: {
             Actor *light;
-            Actor *cont;
+            EffectContainer *cont;
 
             muzzle_light_template(255, 100.0f, 2.0f);
             light = actor_spawn_attached(actor, &muzzle_light_record);
-            cont = effect_container;
+            cont = (EffectContainer *)*(int *)&effect_container;   /* read as a word: the original keeps this before the stores (verified order) */
             r->word6c = (int)light;
             ACTOR_FIELD(light, int, 0x1c0) = 1;
             if (cont != 0 && r->w98 == 0) {
-                char *effect_data = ACTOR_DATA(cont);
+                char *effect_data = ACTOR_DATA((Actor *)cont);
 
+                /* stored as a pointer: the original reads the next effect id before this store (verified order) */
                 *(void **)&r->trail = (void *)effect_start(actor, *(int *)(effect_data + 84), 0, 1, 0.0f, 2);
-                *(void **)&r->trail2 = (void *)effect_start(actor, *(int *)(effect_data + 92), 0, 1, 0.0f, 2);
+                r->trail2 = effect_start(actor, *(int *)(effect_data + 92), 0, 1, 0.0f, 2);
             }
             break;
         }
         case 114:
         case 119: {
             float k = __builtin_fabsf(rand_bell());
-            float vx = r->velocity.x, vy = r->velocity.y, vz = r->velocity.z;
-            float inv = 1.0f / 30.0f;
+            float x = r->velocity.x * k * (1.0f / 30.0f);
+            float y = r->velocity.y * k * (1.0f / 30.0f);
+            float z = r->velocity.z * k * (1.0f / 30.0f);
 
-            offset[0] = vx * k * inv;
-            offset[1] = vy * k * inv;
-            offset[2] = vz * k * inv;
+            offset.v.x = x;
+            offset.v.y = y;
+            offset.v.z = z;
             break;
         }
         case 117:
             if (effect_container != 0)
-                r->trail = effect_start(actor, ACTOR_FIELD(effect_container, int, 0x1c8), 0, 1, 1.75f, 2);
+                r->trail = effect_start(actor, ACTOR_FIELD((Actor *)effect_container, int, 0x1c8), 0, 1, 1.75f, 2);
             break;
         case 123: {
             char *effect_data;
 
             if (effect_container != 0) {
-                effect_data = ACTOR_DATA(effect_container);
+                effect_data = ACTOR_DATA((Actor *)effect_container);
                 r->trail = effect_start(actor, *(int *)(effect_data + 20), sender_position(sender), 1, 0.0f, 0);
             }
             break;
         }
         case 131:
             if (effect_container != 0) {
-                char *effect_data = ACTOR_DATA(effect_container);
+                char *effect_data = ACTOR_DATA((Actor *)effect_container);
 
                 r->trail = effect_start(actor, *(int *)(effect_data + 36), sender_position(sender), 0, 2.0f, 0);
                 effect_start(sender, *(int *)(effect_data + 48), sender_position(sender), 1, 0.0f, 0);
@@ -162,11 +179,11 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
         case 121:
         case 122:
             r->life_frames = 450;
-            actor_play_sound(r->spawn_sound, actor, 0, offset[0], offset[0], 0);
+            actor_play_sound(r->spawn_sound, actor, 0, offset.v.x, offset.v.x, 0);
             break;
         case 125:
             if (effect_container != 0) {
-                char *effect_data = ACTOR_DATA(effect_container);
+                char *effect_data = ACTOR_DATA((Actor *)effect_container);
                 float scale = 1.0f;
 
                 if (0.0f < r->f2c)
@@ -184,7 +201,7 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
 
         case 126:
             if (effect_container != 0) {
-                char *effect_data = ACTOR_DATA(effect_container);
+                char *effect_data = ACTOR_DATA((Actor *)effect_container);
                 float scale = 1.0f;
 
                 if (0.0f < r->f2c)
@@ -197,7 +214,6 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
         default:
             break;
         }
-        }
 
         if (r->flags & 1) {
             if (AMMO_TARGET(actor) != 0)
@@ -205,31 +221,16 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
         }
         if ((unsigned int)(r->type - 121) >= 2)
             actor_set_owner(actor, sender);
-        if (actor->type != 112 && weapon_muzzle_position((Weapon *)sender, &muzzle)
-            && scope_view_active == 0) {
-            RwV3d *pos = &actor->pos;
-            float fx, fy, fz, ox;
-            float oy, oz;
+        if (actor->type != 112) {
+            PaddedVec muzzle;
 
-            int fl;
-            ox = offset[0];
-            fx = muzzle.x + ox;
-            oy = offset[1];
-            fy = muzzle.y + oy;
-            muzzle.x = fx;
-            pos->x = fx;
-            pos->y = fy;
-            muzzle.y = fy;
-            oz = offset[2];
-            fz = muzzle.z + oz;
-            fl = actor->flags;
-            fl |= 0x2000000;
-            muzzle.z = fz;
-            pos->z = muzzle.z;
-            actor->flags = fl;
+            if (weapon_muzzle_position((Weapon *)sender, &muzzle.v) && scope_view_active == 0) {
+                add_vec3(&muzzle.v, &muzzle.v, &offset.v);
+                actor->flags |= 0x2000000;
+                copy_vec3(&actor->pos, &muzzle.v);
+            }
         }
         return 1;
-    }
 
     case MSG_STOP:
         r->flags &= 0xbfffffff;
@@ -239,21 +240,17 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
         RwV3d *p = (RwV3d *)data;
         RwV3d *pos = &actor->pos;
 
-        pos->x = p->x;
         actor->flags |= 0x2000000;
-        pos->y = p->y;
-        pos->z = p->z;
+        copy_vec3(pos, p);
         return 1;
     }
 
     case 47: {
-        RwV3d *m = (RwV3d *)data;
-        RwV3d *dr = &actor->right, *du = &actor->up, *df = &actor->forward;
-        RwV3d *sr = &m->x, *su = (RwV3d *)((float *)m + 4), *sf = (RwV3d *)((float *)m + 8);
+        RwMatrix *m = (RwMatrix *)data;
 
-        dr->x = sr->x; dr->y = sr->y; dr->z = sr->z;
-        du->x = su->x; du->y = su->y; du->z = su->z;
-        df->x = sf->x; df->y = sf->y; df->z = sf->z;
+        copy_vec3(&actor->right, &m->right);
+        copy_vec3(&actor->up, &m->up);
+        copy_vec3(&actor->forward, &m->at);
         return 1;
     }
 
@@ -263,30 +260,24 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
 
     case 5:
         if (held_by(actor) != 0)
-            return item_message(actor, sender, message, data, reply);
+            break;
         {
-            RwV3d a;
+            PaddedVec here;
+            PaddedVec from;
 
-            {
-                RwV3d *here = actor->attach != 0 ? actor_target_position(actor->attach) : &actor->pos;
-
-                muzzle.x = here->x; muzzle.y = here->y; muzzle.z = here->z;
+            copy_vec3(&here.v, actor->attach ? actor_target_position(actor->attach) : &actor->pos);
+            copy_vec3(&from.v, sender_position(sender));
+            if (vec3_distance_inline(&here.v, &from.v) <= 1.5f) {
+                r->life_frames = -1;
+                actor_send_message(sender, actor, MSG_PICK_UP, 0, 0);
+                return 1;
             }
-            {
-                RwV3d *from = sender_position(sender);
-
-                a.x = from->x; a.y = from->y; a.z = from->z;
-            }
-            if (!(ammo_distance(&muzzle, &a) <= 1.5f))
-                return item_message(actor, sender, message, data, reply);
         }
-        r->life_frames = -1;
-        actor_send_message(sender, actor, MSG_PICK_UP, 0, 0);
-        return 1;
+        break;
 
     case MSG_TAKE_ITEM:
         if (held_by(actor) != 0)
-            return item_message(actor, sender, message, data, reply);
+            break;
         attach_to_actor(actor, sender);
         actor->flags |= 8;
         return 1;
@@ -294,28 +285,24 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
     case MSG_USE: {
         int local;
         Actor *item;
-        int lv;
 
         if ((unsigned int)(actor->type - 121) >= 2)
-            return item_message(actor, sender, message, data, reply);
+            break;
         item_use(actor);
         local = 0;
         item = actor_spawn_item_at(actor);
         item->flags = (item->flags | 8) & 0xf7ffffff;
         actor_send_message(controlled_actor, actor, 16, (int)item, &local);
-        lv = local;
-        if (lv != 0) {
+        if (local != 0) {
             inventory_remove((Weapon *)actor);
             actor_send_message(actor, 0, MSG_DELETE, 0, 0);
             if (reply != 0)
                 *(int *)reply = 1;
-            return 1;
+        } else {
+            actor_send_message(item, actor, MSG_DELETE, 0, 0);
         }
-        actor_send_message(item, actor, MSG_DELETE, 0, 0);
         return 1;
     }
-
-    default:
-        return item_message(actor, sender, message, data, reply);
     }
+    return item_message(actor, sender, message, data, reply);
 }
