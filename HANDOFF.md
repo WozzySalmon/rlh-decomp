@@ -547,7 +547,7 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
   water_grid_create, water_update, water_surface_rebuild, pad_update_ports, scene_mgr_update, anim_update, collision_triangle_sphere_test, the two
   collision_clip_polygon_band ones, collision_segment_box_entry, sound_out_of_range, sound_positional_falloff, sound_descriptor_volume,
   sound_track_frame, emitter_spawn, effect_set_matrix and decal_add. The rules are in `brief.md`, down to "After a header change".
-  Closer texts in `research/lead/nearstart/`: sound_update (5 words; two causes, both written down there), weapon_lob_for_creature (11, as C++),
+  Closer texts in `research/lead/nearstart/`: sound_update (3 words; two causes, both written down there), weapon_lob_for_creature (11, as C++),
   card_list_save_dirs (122), water_ripple_step. Tried again and stuck: actor_send_message (4), effect_instance_alloc and emitter_run_init (3).
   Next: broken_door_dent and broken_door_make_panel, bsp_build_from_geometry, player_build_input, actor_draw_pass, movie_subtitle_draw_text_line,
   rwsky_light_pipeline_build_packet, capture_copy_framebuffer (34 in nearstart/), inv_items_draw, then the giants.
@@ -562,6 +562,19 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
   - rwsky_light_pipeline_node_setup (6): the first six stores; the orders tried are many, the cache's address comes first in the original.
   - fx_pipeline_node_render (38): written with overlay_node_render's matched text it is right but for the zero words' spare register (v0, where the
     original turns to v1), which GCC hands out in turn; nothing before it in the file matters (tried).
+- **7 more, 2026-12-24** (212 to 5014 instructions): bsp_build_from_geometry, strings_table_init (C++ start-up code: the text tables' starting values;
+  4549 words to 0), movie_frame_upload_and_draw, bsp_insert_polygon (forced: a `volatile` debug flag), card_list_save_dirs (410 to 0),
+  card_delete_save_dir, player_serialize. The rules are at the end of the lessons in `brief.md`. Stuck, with what is known:
+  - menu_view_init (6 in nearstart/, 18 in src/): start-up code as well; two registers tie (3 uses over 42 against 3 over 44) and fall the other way.
+  - capture_copy_framebuffer (25): both spots hang on when the packet pointer is loaded: in the picture's own block it is loaded before the
+    word is stored; before the size loops after the frame's height. It must be C (its packet macro isn't C++).
+  - shadow_project_onto_world (4): two stack slots; right if `nodes_pushed` had a number from 138 on, or T were 93 or 107 (ours 87).
+  - broken_door_make_panel (14 in nearstart/): no T gives the order; the actor must have a register number of 114 to 128, where a parameter has 84.
+  - emitter_run_init, effect_instance_alloc (3): the original has the zero in a register of its own inside a real loop; every form of ours stores a
+    constant, whose reload takes v0 and v1.
+  - sound_update (3 in nearstart/), water_ripple_step (8 instructions, all about `settled`: the original keeps a 1 in s0 over the first memset, stores it, then
+    `movn`s it to 0 when force_rebuild; ours folds to one `sltiu`), broken_door_dent (330: only the first arm of the rows' loop, and the registers after it),
+    goal_fire (3: the plain text; one `addiu` sits elsewhere).
 - **The owner's decisions, 2026-12-23:** a function that matches only as C++ may be built so (`BUILT_AS_CXX`,
   `include/rlh.h`). The `volatile` buffer in `maths.h`'s inline VU0 helpers counts as plain C, since the evidence beside
   it says it was written: put to the owner, who didn't object.

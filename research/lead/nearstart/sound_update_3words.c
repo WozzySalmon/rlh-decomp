@@ -1,5 +1,6 @@
-/* sound_update 0x15e060: 5 words off, by a goto and a stream helper the original has no trace of; see
- * sound_update.c beside it for the plain text and the two causes. */
+/* sound_update 0x15e060: 3 words off, by a goto and a stream helper the original has no trace of; see
+ * sound_update.c beside it for the plain text and the two causes (the third, two stores' order, was voice = -1 before
+ * voice2 = -1 as two statements, 2026-12-24). */
 #include "sound.h"
 
 /* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
@@ -146,7 +147,8 @@ release:
                     VOICE_FLAGS(v)->occluded = 0;
                     sound_voice_stop(v);
                     soft_voice_set_volume(v, 1.0f, sound_system.occlusion_fade);
-                    v->voice = v->voice2 = -1;
+                    v->voice = -1;
+                    v->voice2 = -1;
                     goto skip;
                 }
                 if (v->flags & 0x800) {

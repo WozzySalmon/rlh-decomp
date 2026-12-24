@@ -655,6 +655,34 @@ Check these first; each was rediscovered in many batches:
   stands before a function in its file doesn't matter (tried).
 - **`mv.py`** climbs the order of a run of statements (`mvclimb`: one move at a time, `mvrand`: up to four); many orders give the same code, so it is quick.
 
+### Last of 2026-12-24: C++ start-up code, stack slots worked out by formula, inline helpers
+
+- **The stack slots tell how many instructions the original had** (player_serialize: 6 words to 0, on the prediction). Values that GCC's gcse pass keeps in
+  the stack get their slots in the order of its expression table: bucket = (14029 + register number + constant) mod T for `register + constant` (a shift adds
+  12 more, an `and` 8; the stack pointer is register 1, the first parameter 84, the second 85), and T is the number of instructions then, halved, made odd.
+  Verified on 18 entries of 3 functions. So when two `sw x,N(sp)` of kept addresses swap: `gidx.py DUMP.gcse REGEX` shows ours, solve for the T (or the
+  register numbers) that gives the original's order, then look for a plain form that has that many more or fewer instructions. player_serialize had to
+  have T = 105 where ours was 97: an inline helper returning `buffer + serialize_u32(...)`, one instruction more at each of 16 calls. `tn.py` measures T
+  for many texts at once. Variables declared later get higher numbers: a counter declared where its loop starts (card_list_save_dirs) did the same job.
+- **Inline helpers show in how an argument is added up**: `prefix + (i * 64 + card)`, then `+ 32` (the variable first, the constant last) is how this
+  compiler works out an argument of an inline call; written out in place it is `(card + i * 64) + (prefix + 32)` (card_list_save_dirs). The same loop
+  three times over (call, sync, count down) is an inline helper too, and its parameters' order shows in which register gets which.
+- **A field written before an int but free to move past it is an enum** (card.h's save status): a load of a count, then a store of the status, then
+  the count's store. `enumf.py NAME...` tries every int field and global a file uses as an enum (or other types); run on 26 of the unfinished ones, it
+  found nothing more.
+- **`lui` and `addiu` apart** for an array's address: the array is over 8 bytes (card_set_name: `[7]` in our header, 20 or so in the game).
+- **A store of `0 << 32` nobody reads** beside a loop: an `unsigned int` 0 passed as a 64-bit argument inside it; the widening is moved out, its use folds
+  away (movie_frame_upload_and_draw's transfer direction).
+- **A compare whose branches do nothing**: every case of a `switch` (or if / else if) sets the same things; GCC merges the copies and leaves the bare
+  test (movie_frame_upload_and_draw: the rectangle set in full in each of three cases).
+- **A store of a constant to the stack that nothing reads** is a `volatile` local, a flag for the debugger (bsp_insert_polygon); it counts as forced.
+- **A `for` that isn't optimised as a loop** doesn't mean a `goto`: with the right types and helpers the plain `for` came out right by itself. Its
+  loop notes still count double in the registers' ranking, so a `goto` gives other registers.
+- **Start-up code** (strings_table_init; menu_view_init): globals whose starting values are worked out at run time, or arrays of a class with a
+  constructor. Empty countdown loops to -1, the limit loaded again inside the inner one, and clearing loops with a saved row pointer are GCC's own
+  for such arrays. `STATIC_INIT` (include/rlh.h) names the function the compiler writes.
+- **Two registers that tie in the ranking** can be read from the log: refs, life and the register each value got, in order: `blk.py FILE REGEX before after`.
+
 ## The differences from pass 2's brief
 
 1. **The run limit depends on how far off the function starts** (match_check runs; scratch builds and
