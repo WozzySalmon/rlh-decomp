@@ -60,19 +60,6 @@ static __inline__ float dot_vec3(RwV3d *a, RwV3d *b)
     return a->x * b->x + a->y * b->y + a->z * b->z;
 }
 
-static __inline__ float min_float(float a, float b)
-{
-    return a < b ? a : b;
-}
-
-static __inline__ PaddedVec sub_of(RwV3d *a, RwV3d *b)
-{
-    PaddedVec r;
-
-    sub_vec3(&r.v, a, b);
-    return r;
-}
-
 void weapon_projectile_first_update(Actor *a)
 {
     AmmoRecord *r = &((Ammo *)a)->r;
