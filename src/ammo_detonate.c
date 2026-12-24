@@ -97,8 +97,8 @@ void ammo_detonate(Actor *actor, AmmoRecord *record)
         IN(100) = r->w28;
         IN(96) = r->w24;
     }
-    copy4(BY(112), ammo_blast_colour_a);
-    copy4(BY(128), ammo_blast_colour_b);
+    copy4(BY(112), &ammo_blast_colour_a);
+    copy4(BY(128), &ammo_blast_colour_b);
 
     if (!(0.0f < radius) || (flags & 0x200)) {
         /* a direct hit */
@@ -177,8 +177,8 @@ void ammo_detonate(Actor *actor, AmmoRecord *record)
         FL(164) = 1.0f; IN(160) = 0; IN(168) = 0;
         FL(180) = 0.3333333432674408f; IN(176) = 0; IN(184) = 0;
         FL(196) = 0.10000000149011612f; IN(192) = 0; IN(200) = 0;
-        copy4(BY(208), ammo_blast24_colour_a);
-        copy4(BY(224), ammo_blast24_colour_b);
+        copy4(BY(208), &ammo_blast24_colour_a);
+        copy4(BY(224), &ammo_blast24_colour_b);
         p = a->attach ? actor_target_position(a->attach) : &a->pos;
         FL(288) = p->x;
         FL(292) = p->y;

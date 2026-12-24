@@ -7,6 +7,7 @@
 #define AMMO_H
 #include "rlh.h"
 #include "actor.h"
+#include "renderware.h"
 #include "maths.h"
 
 #define AMMO_RECORD_SIZE 0xcc   /* verified: ammo_create clears 204 bytes */
@@ -119,10 +120,10 @@ void ammo_contact(Actor *ammo, Actor *other);   /* 0x14f818: contact handler (ar
 void weapon_nearest_target(Actor *ammo);                /* 0x14a638 */
 int tangent_points_to_circle_xz(RwV3d *from, RwV3d *centre, RwV3d *out_a, RwV3d *out_b, float radius);   /* 0x1b9818 (args inferred) */
 void actor_fx_pipeline_set(void *model, float amount, unsigned int colour);   /* 0x1c2690 (args inferred) */
-extern unsigned char ammo_blast_colour_a[4] AT(0x40f8b0);   /* the colours of a blast with no tint (verified use: ammo_detonate) */
-extern unsigned char ammo_blast_colour_b[4] AT(0x40f8b8);
-extern unsigned char ammo_blast24_colour_a[4] AT(0x40f8c0);   /* the same for type 124 */
-extern unsigned char ammo_blast24_colour_b[4] AT(0x40f8c8);
+extern RwRGBA ammo_blast_colour_a AT_ABS(0x40f8b0);   /* the colours of a blast with no tint (verified use: ammo_detonate) */
+extern RwRGBA ammo_blast_colour_b AT_ABS(0x40f8b8);
+extern RwRGBA ammo_blast24_colour_a AT_ABS(0x40f8c0);   /* the same for type 124 */
+extern RwRGBA ammo_blast24_colour_b AT_ABS(0x40f8c8);
 void weapon_detonation_effects(Actor *ammo);            /* 0x14a7b0 */
 extern unsigned char ammo_colour_impact[4] AT(0x40f8d0);   /* the decal colour of a wall hit (verified use: ammo_move_straight) */
 extern unsigned char ammo_colour_default_a[4] AT(0x40f8e8);
