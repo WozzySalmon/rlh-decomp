@@ -4,7 +4,7 @@
  * Per-update behaviour of boss 0x5a, run by creature_update with the boss stage (the stage-1 fight only; other
  * stages return 0). The first update picks the nearest target (boss5a_flag). Returns 0 while the state has
  * CREATURE_STATE_DEAD_MASK (dying; the animation's rate and root scale are set to 1.0). A new stage resets
- * boss_phase, makes the player the creature's target and boss5a_counter the first actor of kind 0x48. Stage 1 takes
+ * boss_phase, makes the player the creature's target and boss5a_egg_sack the first actor of kind 0x48. Stage 1 takes
  * the flat distance to the player (the VU0 distance, the boss's y set to the player's) and runs the state machine on
  * Creature.boss_phase (the jump table at 0x3f57f0, 13 entries; 2 and 11 do nothing), always returning 1 (verified:
  * disassembly; roles of the states inferred from the clips and messages):  0  runs toward the player at 30
@@ -15,7 +15,7 @@
  * 0) and sets the hit flag; else     if he is alive pushes him sideways by the armour record's +0x08 along the
  * negated right axis (last_pos kept,     actor_set_body_position, flags2 0x40000). Further away, with flags2
  * 0x20000: turns along the wall normal     (+0x150 / +0x158) or, when it is not within 0.7071 of the forward axis,
- * state 6 (clip 11, timer 3, tells     boss5a_counter message 1). When the distance has grown since the last update
+ * state 6 (clip 11, timer 3, tells     boss5a_egg_sack message 1). When the distance has grown since the last update
  * the timer runs down; at 0:     state 7, clip 12.  6  the timer runs down; then state 7, clip 12.  7  when the clip
  * is done: state 8, idle.  8  turns to the player; turned: state 0.  9  runs at 3.75 while beyond 4.75 (or running
  * and beyond 3.75); else turns to the player (clip 1 if it was     running) and, turned: clip 75, state 10. 10  on

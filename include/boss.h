@@ -57,7 +57,7 @@ extern float boss58_point_y AT(0x40f594);       /* y (verified; role open) */
 extern float boss58_point_z AT(0x40f598);       /* z (verified; role open) */
 extern Actor *boss58_weapon AT(0x40f59c);       /* boss 0x58's gun: boss58_arm creates it, boss58_fire fires it, boss_state_reset clears it (verified uses) */
 extern int boss58_shots AT(0x40f5a0);           /* used by boss58_fire and boss58_phase_attack (verified; role open) */
-extern int boss5a_counter AT(0x40f570);         /* set by boss5a_update (verified; role open) */
+extern void *boss5a_egg_sack AT(0x40f570);      /* the first actor of kind 0x48, found by boss5a_update, which tells it to start (verified; a pointer to a type of its own, not Actor, by the order of its loads) */
 extern int boss5a_flag AT(0x40f5d4);            /* read and written by boss5a_update (verified; role open) */
 extern RwV3d boss_reset_point AT(0x411820);     /* cleared by boss_state_reset and nowhere else (verified; role open) */
 extern int boss_bfg_started AT(0x40f5ac);       /* set to 1 by boss_bfg_behaviour's first update; cleared on reset (verified) */

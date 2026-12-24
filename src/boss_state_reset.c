@@ -18,7 +18,7 @@ OWN(0x40f560, int boss57_last_stage);
 OWN(0x40f568, Actor *boss_ambush_actor);
 OWN(0x40f59c, Actor *boss58_weapon);
 OWN(0x40f5a0, int boss58_shots);
-OWN(0x40f570, int boss5a_counter);
+OWN(0x40f570, void *boss5a_egg_sack);
 OWN(0x40f5ac, int boss_bfg_started);
 
 void boss_state_reset(void)
@@ -55,7 +55,7 @@ void boss_state_reset(void)
     boss5a_flag = 0;
     boss58_shots = 0;
     boss5e_started = 0;
-    boss5a_counter = 0;
+    boss5a_egg_sack = 0;
     boss5e_owner = 0;
     boss_bfg_started = 0;
 }
