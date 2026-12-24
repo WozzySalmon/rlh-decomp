@@ -1,7 +1,6 @@
-/* bolt_node_render 0x1851a0: UNCHECKED (match_check.py: NO MATCH, 33 words differ, ours 289 words, original 289;
- * same 289 words: gs_word schedule (+0x194/+0x1a8), colour byte registers (+0x234), flag shift order (+0x350), and
- * v0/v1/a0 rotation in the closing two quads (+0x3e8)).
- * The forced match's notes: the closing pcpyld's
+/* bolt_node_render 0x1851a0: UNCHECKED (match_check.py: NO MATCH, 10 words differ, ours 289 words, original 289; the
+ * load of the draw word against its mask at +0x194, and the order of two colour byte loads at +0x248).
+ * * The forced match's notes: the closing pcpyld's
  * spare early-clobber output and the do/while(0) around the last call.
  * The bolt pipeline node's render callback (slot 5): it opens the bolt's DMA packet and
  * writes: the A+D tag word; the three constant quads (a two-word A+D pair, the GIF register pair's data built from
@@ -112,25 +111,25 @@ int bolt_node_render(struct ModelInstance *instance)
     PUSH_QUAD(gs_word - 1);
     PUSH_HI(0x6c0103fb01000404ULL);
     {
-        /* The colour quad: the game's own pack (one asm block, the four mul.s inside as the original's source had
-         * them, owner 2026-11-15). Values $f3/$f1/$f2/$f0 = the instance's bytes 0x44/0x46/0x45/0x47, factors
-         * $f7 = 0.0039215689 and $f6 = 0.0019700117, products $f5/$f4 (verified: the original's +0x274). */
         float k;
         float ka;
         float va, vb, vc, vd;
         u128 word;
         unsigned int pair;
+        unsigned char c0, c1, c2, c3;
 
-        {
-            unsigned char c0;
-            /* nudge: do/while(0) keeps c0 load between k and ka as in the original */
-            do { k = 0.0039215689f; c0 = ((unsigned char *)instance)[0x44]; } while (0);
-            ka = 0.0019700117f;
-            va = c0;
-        }
-        vc = ((unsigned char *)instance)[0x46];
-        vb = ((unsigned char *)instance)[0x45];
-        vd = ((unsigned char *)instance)[0x47];
+        k = 0.0039215689f;
+        do {
+        c0 = ((unsigned char *)instance)[0x44];
+        ka = 0.0019700117f;
+        c2 = ((unsigned char *)instance)[0x46];
+        va = c0;
+        c1 = ((unsigned char *)instance)[0x45];
+        c3 = ((unsigned char *)instance)[0x47];
+        vc = c2;
+        } while (0);
+        vb = c1;
+        vd = c3;
         __asm__ volatile("mul.s $f5,%5,%7\n\tmul.s $f4,%3,%6\n\tmfc1 %0,$f5\n\tmfc1 %1,$f4\n\t"
                          "pexew %0,%0\n\tpexew %1,%1\n\t"
                          "mul.s $f5,%4,%6\n\tmul.s $f4,%2,%6\n\tmfc1 %0,$f5\n\tmfc1 %1,$f4\n\t"
@@ -163,20 +162,13 @@ int bolt_node_render(struct ModelInstance *instance)
         *((u128 *)dma_cursor)++ = word;
     }
     bolt_node_write_draw_params(instance);
+    do {
     flags = instance->draw_flags;
-    {
-        unsigned int code;
-
-        /* nudge: do/while(0) keeps shared_record load after the texture_index store as in the original */
-        do {
-            unsigned int t = (flags & 0x10) >> 2 | (flags & 8) >> 2;
-            do { code = t | ((flags & 0x20) >> 5); } while (0);
-            instance->texture_index = code;
-        } while (0);
-        shared = (char *)instance->shared_record;
-        old_ref = draw_dma_ref;
-        ref = (*(int **)(shared + 0x24))[instance->texture_index];
-    }
+    instance->texture_index = ((flags & 0x10) >> 2) | ((flags & 8) >> 2) | ((flags & 0x20) >> 5);
+    } while (0);
+    shared = (char *)instance->shared_record;
+    ref = (*(int **)(shared + 0x24))[instance->texture_index];
+    old_ref = draw_dma_ref;
     if (old_ref != ref) {
         PUSH_PAIR(((u64)(unsigned int)ref << 32) | 0x50000000, 0);
         draw_dma_ref = ref;
@@ -184,30 +176,13 @@ int bolt_node_render(struct ModelInstance *instance)
     owner = **(BoltBufferOwner ***)((char *)instance + 0x30);
     buffer = &owner->uses;
     {
-        u128 *cursor;
-        u64 hi;
+        u64 lo, hi;
         u128 word;
-        unsigned int m200 = 0x02000000;
-        unsigned int m300 = 0x03000000;
-        unsigned int m5000 = 0x50000000;
-        u64 lo;
-        u64 shifted;
-        u64 addr = (u64)(unsigned int)buffer[2];
-        shifted = addr << 32;
-        hi = ((u64)(unsigned int)(*(int *)(shared + 0x20) | m200) << 32) | m300;
-        lo = shifted | m5000;
-        MAKE128(word, hi, lo);
-        cursor = (u128 *)dma_cursor;
-        *cursor++ = word;
-        dma_cursor = (unsigned long long *)cursor;
-    }
-    {
-        /* nudge: do/while(0) keeps closing 0xf0000000 build and packet-close call after each dma_cursor store */
-        do {
-            u64 _lo = 0xf0000000, _hi = 0; u128 _w;
-            __asm__ volatile("pcpyld %0, %1, %2" : "=&r"(_w) : "r"(_hi), "r"(_lo));
-            *((u128 *)dma_cursor)++ = _w;
-        } while (0);
+        u64 zero = 0;
+
+        { lo = (((u64)(unsigned int)buffer[2] << 32) | 0x50000000); hi = (((u64)(unsigned int)(*(int *)(shared + 0x20) | 0x02000000) << 32) | 0x03000000); MAKE128(word, hi, lo); *((u128 *)dma_cursor)++ = word; }
+        DEBUG_STUB();
+        { lo = (0xf0000000UL); hi = (zero); MAKE128(word, hi, lo); *((u128 *)dma_cursor)++ = word; }
     }
     do { rwsky_dma_open_packet(1, 0); } while (0);
     {
