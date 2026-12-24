@@ -1,5 +1,5 @@
 /* actor_build_model_instance 0x191180: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the
- * matrix is one 8-aligned struct copy, as in actor_change_model, and the animation's group is cleared as a pointer).
+ * matrix is one 8-aligned struct copy, as in actor_change_model, and the animation's group is cleared as an enum).
  * Like actor_change_model, but from a clump instead of a model group (verified from the disassembly): gives the
  * actor an animation record on the first call (cleared, +0x70 = 1, both scales 1.0), frees the old instance, and
  * with a clump makes the instance (model_instance_bounds, which also measures into actor +0x110), clears
@@ -10,6 +10,11 @@
 #include "system.h"
 #include "actor_create.h"
 #include "anim.h"
+
+/* The model group numbers, as the original types them here (inferred). */
+typedef enum ModelGroupId {
+    MODEL_GROUP_NONE
+} ModelGroupId;
 
 /* The same 64 bytes as a RwMatrix, 8-aligned, so a copy is ld/sd pairs as in the original (actor_change_model's). */
 typedef struct AlignedMatrix {
@@ -41,9 +46,9 @@ void actor_build_model_instance(Actor *actor, void *clump)
         src = (AlignedMatrix *)&actor->right;
     matrix = *src;
     actor->model = 0;
-    /* Cleared as a pointer (verified: the class_flags load below passes this store, which it could not if it were an
+    /* Cleared as an enum (verified: the class_flags load below passes this store, which it could not if it were an
      * int; the header keeps the int the other users read). */
-    *(void **)&actor->anim->group = 0;
+    *(ModelGroupId *)&actor->anim->group = MODEL_GROUP_NONE;
     actor->anim->clump = model_instance_bounds(actor->anim, &actor->field_110, clump, actor->class_flags);
     anim_init_record(actor->anim, &start);
     anim_set_root_matrix(actor->anim, &matrix.matrix);
