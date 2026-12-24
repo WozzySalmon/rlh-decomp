@@ -498,8 +498,9 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
 
 ### 11. Where it stands, and the lost build/ folder (2026-12-23)
 
-- **2574 functions match (52 of them built as C++), 18 more only with a compiler trick (one of those, player_lockon_move, only by the
-  `volatile` buffer of `maths.h`'s helpers in a helper of its own); 103 don't match** (`research/status.md`, regenerated 2026-12-24).
+- **2578 functions match (52 of them built as C++), 22 more only with a compiler trick (player_lockon_move only by the `volatile` buffer of
+  `maths.h`'s helpers in a helper of its own; four of the packet writers below only by a `volatile` scratch quad); 95 don't match**
+  (`research/status.md`, regenerated 2026-12-24).
 - **49 matched on 2026-12-23**, 33 by whole-vector inline helpers and 16 by reading the original's frame as C++ scopes and
   inline helpers. `research/replay-match/brief.md` has the rules found, from "Vector maths goes through" on: read them
   before starting on a function; `research/lead/variants/` tries versions quickly. Every function left was also tried as
@@ -523,6 +524,12 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
   many tries: goal_list_draw (9 words), automap_paint (7), bfg_make_dart_gun (8, registers only), actor_send_message (4), spawn_copy_dead (6),
   actors_free_deleted (5, in `research/lead/nearstart/search/`), light_phase_intensity, emitter_run_init and effect_instance_alloc (3 each),
   decal_draw (12), inv_quick_slots_draw, ambience_for_actor (33) and fx_bsp_draw_back_to_front (10).
+- **The packet writers, 2026-12-24**: static_bridge, bolt_node_render, world_material_bridge, overlay_node_render and fx_static_node_render
+  match (423 to 973 instructions), and fx_pipeline_node_instance, overlay_node_instance and fx_static_node_instance before them. They share
+  `include/packet.h`. fx_mat_bridge (8 words) and fx_pipeline_node_render (38) are left: only the registers of the zero words that pad the blend
+  registers, which break the rule the five matched ones follow (brief.md, "16 bytes of zero"); start files that show each half of it are in
+  `research/lead/nearstart/`. The scratch quad is `volatile` in four of them: the original leaves a jump's slot empty before its stores, which
+  GCC does only for a volatile one, so it was written so (inferred); they count as forced until the owner says otherwise.
 - **The owner's decisions, 2026-12-23:** a function that matches only as C++ may be built so (`BUILT_AS_CXX`,
   `include/rlh.h`). The `volatile` buffer in `maths.h`'s inline VU0 helpers counts as plain C, since the evidence beside
   it says it was written: put to the owner, who didn't object.

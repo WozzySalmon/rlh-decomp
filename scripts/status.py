@@ -65,7 +65,8 @@ FORCED = re.compile(
     + '|' + ASM + '""'                                            # an empty asm statement: writes nothing, but GCC may not
                                                                   # move code across it or fold the values it names
     + '|' + ASM + r'"(?:\s*(?:move|mov\.s)\s[^"\\]*(?:\\n\\t)?)+"'  # asm that only copies one register to another
-    + r'|^[ \t]+(?:const\s+)?volatile\s+[A-Za-z_]',               # a volatile local: its loads and stores keep their order
+    + r'|^[ \t]+(?:const\s+)?volatile\s+[A-Za-z_]'                # a volatile local: its loads and stores keep their order
+    + r'|\bVOLATILE_QUAD\(',                                      # the same, by packet.h's macro
     re.M)
 # a volatile view of a variable or field, `*(volatile T *)&x` (2026-11-21, the Gemini 4 Neon audit: 23 files steer
 # GCC's order with one, as a volatile local does), but not of a constant address (a hardware register) and not
