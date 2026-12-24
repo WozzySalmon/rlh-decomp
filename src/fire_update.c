@@ -1,23 +1,17 @@
-/* fire_update 0x1b0718: UNCHECKED (match_check.py: NO MATCH, 249 words differ, ours 515 words, original 525; 72
- * when aligned: the frame is 32 bytes smaller, the spline step's unit vector block is reached through s0 where the
- * original has v0, and the step's float registers differ; 2026-11-21: the burn loop's distance written out where
- * it is used on an aligned float[8] of the alarm block, through a pointer to it set before the loop (its first store
- * through the array, the rest through the pointer), in place of an inline helper (382 -> 249, 191 -> 72 aligned);
- * 2026-11-20: was a forced match, its four register pins and a volatile cast dropped by the owner's rule of
- * 2026-11-19).
- * The forced
- * match's notes: the buffer's address is computed once into the plain pointer pv that the two lqc2 read, so the
- * loop pass hoists it into the loop entry jump's delay slot, and the pinned $18 store base is set from that
- * pointer, which keeps the six stores base-relative instead of folded into stack offsets.
+/* fire_update 0x1b0718: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its vectors are
+ * scoped 16-byte locals moved by whole-vector inline helpers and maths.h's inline VU0 ones, and it is built as C++:
+ * its sibling scopes share stack slots).
  * One update of a fire. Its triggers (A and B set, C clear) light it for FIRE_LIFETIME seconds (or until they end)
- * and it then burns for FIRE_DURATION, ramping up and down; while burning it can travel along a spline, alarm
- * nearby creatures (message 0x4d) and send message 10 (burn) to the actors of its classes in its radius or region,
- * as many as its strength allows. A fire that is out and was a timed one deletes itself (verified from the
- * disassembly; the meaning of the messages is inferred). */
+ * and it then burns for FIRE_DURATION, ramping up and down; while burning it can travel along a spline, alarm nearby
+ * creatures (message 0x4d) and send message 10 (burn) to the actors of its classes in its radius or region, as many
+ * as its strength allows. A fire that is out and was a timed one deletes itself (verified from the disassembly; the
+ * meaning of the messages is inferred). */
+#define BUILT_AS_CXX
 #include "fire.h"
 #include "actor_update.h"
 #include "camera_track.h"
 #include "container.h"
+#include "creature.h"
 #include "gameplay.h"
 #include "maths.h"
 #include "scene_mgr.h"
@@ -29,21 +23,8 @@
  * reach it through the owning actor, and GCC reads the fields off d's base (verified: this file matches). */
 #define F(field) FIRE_##field(DATA_OWNER(Actor, d))
 
-/* the unit vector of t[0..2] on VU0, in place (lqc2, vmul, vaddy/vaddz, vrsqrt, vmulq; verified) */
-static __inline__ void vu0_normalize(float *t)
-{
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%0)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vrsqrt Q, $vf0w, $vf4x\n\t"
-        "vwaitq\n\t"
-        "vmulq.xyz $vf5, $vf5, Q\n\t"
-        "vnop\n\t"
-        "sqc2 $vf5, 0(%0)"
-        : : "r"(t) : "memory");
-}
+/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
+typedef struct { RwV3d v; float unused; } PaddedVec;
 
 /* the point an attached actor is drawn at, else its own position */
 static __inline__ RwV3d *position_of(Actor *a)
@@ -68,70 +49,65 @@ static __inline__ void fire_burn_down(char *d)
     }
 }
 
-/* a vector copied component by component, as the original's lwc1/lwc1/swc1/swc1/... triples show */
-static __inline__ void copy_vec(RwV3d *dst, RwV3d *src)
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
 {
     dst->x = src->x;
     dst->y = src->y;
     dst->z = src->z;
 }
 
-/* Travel along the spline: one step of the fire's speed times TICK towards the nearest spline point, the new
- * facing from the step, and the position moved along (verified). A file-local inline, so its vectors are temps. */
-static __inline__ void fire_travel(Actor *actor, char *d)
+static __inline__ void copy_all(RwV3d *dst, RwV3d *src)
 {
-    RwV3d pos, dir, ahead;
-    float unit[4] __attribute__((aligned(16)));
-    RwMatrix m;
-    RwV3d *body;
-    float step;
+    float x = src->x;
+    float y = src->y;
+    float z = src->z;
 
-    RwV3d *p;
-    RwV3d *dv;
-    float *up = unit;
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
 
-    body = &actor->pos;
-    p = position_of(actor);
-    pos.x = p->x;
-    pos.y = p->y;
-    pos.z = p->z;
-    if (actor->attach) {
-        p = (RwV3d *)((char *)path_point_position(actor->attach) + 0x20);
-        copy_vec(&dir, p);
-    } else {
-        copy_vec(&dir, &actor->forward);
-    }
-    step = F(SPEED) * TICK;
-    unit[0] = step * dir.x;
-    unit[1] = step * dir.y;
-    unit[2] = step * dir.z;
-    ahead.x = pos.x + unit[0];
-    ahead.y = pos.y + unit[1];
-    ahead.z = pos.z + unit[2];
-    dv = &dir;
-    {
-        float r = path_spline_nearest(&pos, &ahead, F(SPLINE), dv, 0.0f, F(RAMP));
-        float dx;
-        float dy;
-        float dz;
-        dx = dir.x;
-        dy = dir.y;
-        unit[0] = dx;
-        up[1] = dy;
-        F(RAMP) = r;
-        dz = dir.z;
-        up[2] = dz;
-    }
-    vu0_normalize(unit);
-    dir.x = unit[0];
-    dir.y = up[1];
-    dir.z = up[2];
-    matrix_from_direction(&m, dv);
-    copy_vec(&actor->right, &m.right);
-    actor->flags |= ACTOR_MOVED;
-    copy_vec(&actor->up, &m.up);
-    copy_vec(&actor->forward, &m.at);
-    copy_vec(&actor->pos, &pos);
+static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
+{
+    dst->x = k * v->x;
+    dst->y = k * v->y;
+    dst->z = k * v->z;
+}
+
+static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    dst->x = a->x + b->x;
+    dst->y = a->y + b->y;
+    dst->z = a->z + b->z;
+}
+
+/* o = p + v x k. */
+static __inline__ void point_along(RwV3d *o, RwV3d *p, RwV3d *v, float k)
+{
+    RwV3d d;
+
+    scale_vec3(&d, v, k);
+    add_vec3(o, p, &d);
+}
+
+/* o = v x k + w. */
+static __inline__ void scale_add(RwV3d *o, RwV3d *v, float k, RwV3d *w)
+{
+    RwV3d p;
+
+    scale_vec3(&p, v, k);
+    add_vec3(o, &p, w);
+}
+
+/* The distance between two points, each copied first. */
+static __inline__ float point_distance(RwV3d *p, RwV3d *q)
+{
+    RwV3d a;
+    RwV3d b;
+
+    copy_vec3(&a, p);
+    copy_vec3(&b, q);
+    return vec3_distance_inline(&a, &b);
 }
 
 void fire_update(Actor *actor)
@@ -167,108 +143,99 @@ void fire_update(Actor *actor)
 
     if (F(FLAGS) & 1) {
         /* travel along the spline */
-        if (F(SPLINE))
-            fire_travel(actor, d);
+        if (F(SPLINE)) {
+            PaddedVec pos;
+            PaddedVec dir;
+            PaddedVec ahead;
 
-        {
-        RwV3d centre;
-        ActorQuery query;
-        float t8[8] __attribute__((aligned(16)));
-        float *pa;
-        float radius, alarm;
-        int message[3];
+            copy_vec3(&pos.v, position_of(actor));
+            if (actor->attach)
+                copy_vec3(&dir.v, &((RwMatrix *)path_point_position(actor->attach))->at);
+            else
+                copy_vec3(&dir.v, &actor->forward);
+            point_along(&ahead.v, &pos.v, &dir.v, F(SPEED) * TICK);
+            F(RAMP) = path_spline_nearest(&pos.v, &ahead.v, F(SPLINE), &dir.v, 0.0f, F(RAMP));
+            vec3_normalize_inline(&dir.v);
+            {
+                RwMatrix m;
+
+                matrix_from_direction(&m, &dir.v);
+                copy_vec3(&actor->right, &m.right);
+                actor->flags |= ACTOR_MOVED;
+                copy_vec3(&actor->up, &m.up);
+                copy_vec3(&actor->forward, &m.at);
+                copy_vec3(&actor->pos, &pos.v);
+            }
+        }
 
         /* alarm the creatures near it */
         if (F(ALARM_RADIUS) > 0.0f) {
-            RwV3d *p = position_of(actor);
+            PaddedVec centre;
+            ActorQuery query;
+            float alarm;
+            Actor *near;
 
-            copy_vec(&centre, p);
-            actor_query_init_ret(&query, (int)actor, &centre, F(ALARM_RADIUS), 0.0f);
+            copy_vec3(&centre.v, position_of(actor));
+            actor_query_init_ret(&query, (int)actor, &centre.v, F(ALARM_RADIUS), 0.0f);
             actor_query_set_filter(&query, 4);
             alarm = F(ALARM_RADIUS);
-            {
-                Actor *near;
-
-                while ((near = actor_query_iterate(&query)) != 0)
-                    actor_send_message(near, actor, 0x4d, (int)&alarm, 0);
-            }
-        }
-
-        if (!(F(HEAT_RADIUS) > 0.0f)) {
-            if (F(REGION) == 0)
-                return;
-            if (F(CLASS_MASK) <= 0)
-                return;
+            while ((near = actor_query_iterate(&query)) != 0)
+                actor_send_message(near, actor, 0x4d, (int)&alarm, 0);
         }
 
         /* burn the actors in its radius or region */
-        if (F(REGION)) {
-            copy_vec(&centre, &F(REGION_CENTRE));
-            radius = F(REGION_RADIUS);
-        } else {
-            RwV3d *p = position_of(actor);
+        if (F(HEAT_RADIUS) > 0.0f || (F(REGION) && F(CLASS_MASK) > 0)) {
+            PaddedVec centre;
+            ActorQuery query;
+            CreatureHit message;
+            float radius;
+            float strength;
+            Actor *other;
 
-            copy_vec(&centre, p);
-            radius = F(HEAT_RADIUS);
-        }
-        actor_query_init_ret(&query, (int)actor, &centre, radius, 0.0f);
-        actor_query_set_options(&query, 1);
-        {
-            float strength = (float)F(BURN_COUNT);
-
-            if (F(FLAGS) & 4)
-                strength = strength * (F(BURN_TIME) / F(RAMP_UP));
-            else if (F(FLAGS) & 8)
-                strength = strength * (F(BURN_TIME) / F(DURATION));
-            message[1] = F(BURN_VALUE);
-            message[2] = 0;
-            message[0] = (int)(strength + 0.5f);
-        }
-        {
-            int mask = F(CLASS_MASK);
-
-            actor_query_set_filter(&query, (mask & 8) ? ((mask & 7) | 0x80) : (mask & 7));
-        }
-            pa = t8;
-            while (*(int *)&message[0] > 0 && (other = actor_query_iterate(&query)) != 0) {
-            RwV3d target;
-            int hit;
-            RwV3d *p = position_of(other);
-
-            target.x = p->x;
-            target.y = p->y;
-            target.z = p->z;
             if (F(REGION)) {
-                hit = region_contains_point(&target, other->height + other->height, F(REGION));
+                copy_vec3(&centre.v, &F(REGION_CENTRE));
+                radius = F(REGION_RADIUS);
             } else {
-                float h = other->height;
+                copy_vec3(&centre.v, position_of(actor));
+                radius = F(HEAT_RADIUS);
+            }
+            actor_query_init_ret(&query, (int)actor, &centre.v, radius, 0.0f);
+            actor_query_set_options(&query, 1);
+            strength = (float)F(BURN_COUNT);
+            if (F(FLAGS) & 4)
+                strength *= F(BURN_TIME) / F(RAMP_UP);
+            else if (F(FLAGS) & 8)
+                strength *= F(BURN_TIME) / F(DURATION);
+            message.damage = (int)(strength + 0.5f);
+            message.type = F(BURN_VALUE);
+            message.joint = 0;
+            actor_query_set_filter(&query, F(CLASS_MASK) & 8 ? (F(CLASS_MASK) & 7) | 0x80 : F(CLASS_MASK) & 7);
+            while (message.damage > 0 && (other = actor_query_iterate(&query)) != 0) {
+                PaddedVec target;
+                int hit;
 
-                if (target.y < centre.y) {
-                    float y = target.y + h;
+                copy_vec3(&target.v, position_of(other));
+                if (F(REGION)) {
+                    hit = region_contains_point(&target.v, other->height + other->height, F(REGION));
+                } else {
+                    float h = other->height;
 
-                    if (y < centre.y)
-                        target.y = y;
-                    else
-                        target.y = centre.y;
+                    if (target.v.y < centre.v.y) {
+                        if (target.v.y + h < centre.v.y)
+                            target.v.y += h;
+                        else
+                            target.v.y = centre.v.y;
+                    }
+                    hit = point_distance(&centre.v, &target.v) < radius;
                 }
-                {
-                    float dd;
-
-                    t8[0] = centre.x; pa[1] = centre.y; pa[2] = centre.z;
-                    pa[4] = target.x; pa[5] = target.y; pa[6] = target.z;
-                    VU0_DISTANCE_T8_ASM(dd, pa, t8 + 4);
-                    hit = dd < radius;
+                if (hit) {
+                    actor_send_message(other, actor, 10, (int)&message, 0);
+                    if (F(ALARM_RADIUS) <= 0.0f)
+                        actor_send_message(other, actor, 0x4d, (int)&radius, 0);
                 }
             }
-            if (hit) {
-                actor_send_message(other, actor, 10, (int)message, 0);
-                if (F(ALARM_RADIUS) <= 0.0f)
-                    actor_send_message(other, actor, 0x4d, (int)&radius, 0);
-            }
         }
-        }
-    } else {
-        if (was_burning && F(LIFETIME) != 0.0f)
-            actor_delete(actor);
+    } else if (was_burning && F(LIFETIME) != 0.0f) {
+        actor_delete(actor);
     }
 }
