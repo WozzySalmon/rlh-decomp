@@ -626,6 +626,35 @@ Check these first; each was rediscovered in many batches:
 - **After a header change** run `research/lead/variants/hchk.py -g NAMES HEADER` (the files that use the changed names) and `samecode.py COMMIT` (the code of
   the unmatched files must stay as it was: a replay check is of that code).
 
+- **Registers right everywhere but for two or three that swapped: look for a macro first** (2026-12-24, `dw.py`: it tries one `do { } while (0)` round every
+  run of statements). A one-pass loop leaves no code, but every use inside counts one loop deeper, and GCC hands out registers by floor(log2 uses) * uses / life
+  (`prio.py` prints that list from a dump). rwsky_light_pipeline_build_packet's whole setup, actor_select_lights's one call, the steps of
+  inv_quick_slots_draw and special_fx_table_find's loop sit in one. The start of such a loop also aligns the next label: a label that isn't on 8 bytes
+  has no loop start between it and the label before it, which says where a macro can't be.
+- **The start and end of a `do { } while (0)` are walls for the scheduler**: the first instruction after one waits for everything before it, and
+  everything after waits for that one instruction. At the start of a block the wall doesn't work.
+- **A field read again in each test, `p->mesh->flags`, not kept in a local** (rwsky_light_pipeline_build_packet): the global common-subexpression pass goes
+  one level deep, so it keeps `p->mesh` and reads `flags` again every time. A value kept in one stack slot and tested again with a new `andi` each time
+  is the same thing. That such a value outlives `int` stores says its type is an enum.
+- **Before believing a compiler flag** (`CFLAGS_EXTRA=-fno-gcse scripts/build.sh`; `flg.py` tries sixteen on every file): it is only a hint about the source.
+  No function matches with other flags; what looked so was a helper's own MATCH line in a file that has several functions.
+- **An inner array says more than a pointer** (actor_select_lights, `slots[i].lights[j]`): the address sums it makes, gone in the end, keep the outer loop long
+  enough that a constant isn't moved out. When `loopn.py` says "a few instructions short", look for an index the text has as a walking pointer.
+- **A vector's difference as an inline helper** (`vec_sub(&v, a, b)`, three locals, then three stores) and the sum of squares read back from the vector.
+- **A whole block of numbers for VU0 is `volatile` too** (anim_compressed_key_interpolate, anim_compressed_key_blend): with it plain statements in order gave
+  every word, in place of 22 `DEBUG_STUB()`s. A text full of `DEBUG_STUB()` is a sign of a form not found yet.
+- **A packet written through an array of 16-byte unions** (movie_subtitle_draw_text_line): stores through a union alias everything, so unrelated globals are
+  loaded again after each. GCC pairs four terms `a | b | c | d` of shifted constants as (1st | 4th) | (3rd | 2nd); the order of an inline helper's
+  parameters, last field first, sets the schedule.
+- **`spare * i` in a loop** comes out as a running total; written as a running total the registers are others (movie_subtitle_draw_text_line).
+- **`word = ...; *pixel = word;`** against `*pixel = ...` swaps the operands of the last `or` (text_draw_glyph).
+- **An operand's register reused for the result** means the variable is updated in place (ambience_for_actor: `red = red * tint_red / 255`), and a fallback
+  returned from each way out is an inline helper (boss57_muzzle_position).
+- **An empty slot beside a dead store** is a `volatile` local of the original's own (actor_draw_pass).
+- **The spare registers reload hands out go round in turn** (fx_pipeline_node_render: the zero words' v0 and v1), and the turn starts anew in each function: what
+  stands before a function in its file doesn't matter (tried).
+- **`mv.py`** climbs the order of a run of statements (`mvclimb`: one move at a time, `mvrand`: up to four); many orders give the same code, so it is quick.
+
 ## The differences from pass 2's brief
 
 1. **The run limit depends on how far off the function starts** (match_check runs; scratch builds and

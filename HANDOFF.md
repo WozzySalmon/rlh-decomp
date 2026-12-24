@@ -498,8 +498,8 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
 
 ### 11. Where it stands, and the lost build/ folder (2026-12-23)
 
-- **2611 functions match (56 of them built as C++), 27 more only with a compiler trick (most by a `volatile` vector that is probably the original's
-  own: each has a note in its header); 57 don't match** (`research/status.md`, regenerated 2026-12-24).
+- **2618 functions match (57 of them built as C++), 30 more only with a compiler trick (most by a `volatile` vector or block that is probably the
+  original's own: each has a note in its header); 46 don't match** (`research/status.md`, regenerated 2026-12-24).
 - **49 matched on 2026-12-23**, 33 by whole-vector inline helpers and 16 by reading the original's frame as C++ scopes and
   inline helpers. `research/replay-match/brief.md` has the rules found, from "Vector maths goes through" on: read them
   before starting on a function; `research/lead/variants/` tries versions quickly. Every function left was also tried as
@@ -551,6 +551,17 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
   card_list_save_dirs (122), water_ripple_step. Tried again and stuck: actor_send_message (4), effect_instance_alloc and emitter_run_init (3).
   Next: broken_door_dent and broken_door_make_panel, bsp_build_from_geometry, player_build_input, actor_draw_pass, movie_subtitle_draw_text_line,
   rwsky_light_pipeline_build_packet, capture_copy_framebuffer (34 in nearstart/), inv_items_draw, then the giants.
+- **10 more, the last of 2026-12-24** (24 to 424 instructions): inv_items_draw, ambience_for_actor, boss57_muzzle_position, automap_floor_sync,
+  player_build_input, actor_draw_pass, rwsky_light_pipeline_build_packet (387 words to 0), actor_select_lights, anim_compressed_key_interpolate and
+  anim_compressed_key_add. Closer: movie_subtitle_draw_text_line 406 to 1, inv_quick_slots_draw 12 to 2, text_draw_glyph 21 to 10, special_fx_table_find 22 to 16.
+  The find of the day is that a macro of the original's, `do { } while (0)`, weighs the registers' ranking: `dw.py` tries one round every run of
+  statements (all functions up to 60 words off were tried once; brief.md, "look for a macro first").
+  - movie_subtitle_draw_text_line (1): the left edge's variable is used for something else too, further down (any second use gives the word; none tried
+    leaves the rest alone).
+  - inv_quick_slots_draw (2): the first half of the slot texts' address is worked out before the first call.
+  - rwsky_light_pipeline_node_setup (6): the first six stores; the orders tried are many, the cache's address comes first in the original.
+  - fx_pipeline_node_render (38): written with overlay_node_render's matched text it is right but for the zero words' spare register (v0, where the
+    original turns to v1), which GCC hands out in turn; nothing before it in the file matters (tried).
 - **The owner's decisions, 2026-12-23:** a function that matches only as C++ may be built so (`BUILT_AS_CXX`,
   `include/rlh.h`). The `volatile` buffer in `maths.h`'s inline VU0 helpers counts as plain C, since the evidence beside
   it says it was written: put to the owner, who didn't object.
