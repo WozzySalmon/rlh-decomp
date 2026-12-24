@@ -6,7 +6,7 @@
  * runs the small motor while time is left or the steady flag is on (verified). */
 #include "input.h"
 
-void rumble_small_pulse(int port, float seconds)
+void rumble_small_pulse(int port, float seconds, int idle)
 {
     PadPort *p = &pad_ports[port];
     float t, u;

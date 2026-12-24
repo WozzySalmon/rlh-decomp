@@ -147,7 +147,7 @@ int pad_status(int port);                    /* 0x1abfa0: 1 = connected and read
 int pad_query_mode_changed(int port, int *a, int *b);   /* 0x1ac750 */
 void pad_set_vibration_small(int port, int on);    /* 0x1ac860 */
 void pad_set_vibration_large(int port, int level); /* 0x1ac8a8 */
-void rumble_small_pulse(int port, float seconds);  /* 0x1ac8f0 */
+void rumble_small_pulse(int port, float seconds, int idle);  /* 0x1ac8f0: idle is never read (verified: pad_update_ports passes small_time == 0) */
 void cinematic_reset_pads(void);             /* 0x1acb20 */
 void rumble_set_level(int port, float level);      /* 0x1acb68 */
 void rumble_envelope(RumbleEnvelope *env, int state);   /* 0x1acb90 */
