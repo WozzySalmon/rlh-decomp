@@ -1,32 +1,45 @@
-/* impact_sparks 0x1c43f0: starts one spark burst of `count` particles (1 to 256) at `position`, as
- * impact_spark_streak_add does for one: life updates, gravity -g / 900, five colour keys (alpha falling) or the
- * defaults; each particle flies at speed / 30 in a random direction, or, when both vectors are given, in a cone of
- * random spread about the reflection of `incoming` in `surface`. Streaks get four trail segments at the start
- * point.
- * Written from the disassembly (match_check.py: 275 words differ, ours 397 words, original 400; most of the 275 are
- * the 3-word shift): the burst counters are this file's own gp-relative globals (OWN), the particle is found afresh
- * from the burst each time (i * 48 + particle, the original's operand order), the reflected vector is normalized
- * in place on VU0 and read back through the same pointer. Open: the position and colour arguments are in s3 / s2
- * where the original has s2 / s3 (impact_spark_streak_add pins the same register); before the VU0 normalize the
- * original stores the vector's x back to itself (48(sp)), which our compiler's post-reload clean-up deletes, so
- * every later loop top is one alignment nop off; the segment loop's counter and i + 1 swap registers. */
+/* impact_sparks 0x1c43f0: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the flag is set
+ * after the call that spreads the vectors, and a point is stored by a do-while macro, and it is built as C++).
+ * Starts one spark burst of `count` particles (1 to 256) at `position`, as impact_spark_streak_add does for one:
+ * life updates, gravity -g / 900, five colour keys (alpha falling) or the defaults; each particle flies at speed /
+ * 30 in a random direction, or, when both vectors are given, in a cone of random spread about the reflection of
+ * `incoming` in `surface`. Streaks get four trail segments at the start point. */
+#define BUILT_AS_CXX
 #include "rlh.h"
 OWN(0x41057c, int spark_burst_next);
 OWN(0x410580, int spark_particle_next);
 #include "fx.h"
+#include "bitmap.h"
 #include "rand.h"
 #include "renderware.h"
+#include "maths.h"
+#include "system.h"
+
+/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
+typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
+
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+/* Stores a point through a copy of it (a macro, as RenderWare's vertex setters are: its do-while shows in the code). */
+#define SET_POINT(o, p) \
+    do { \
+        RwV3d at; \
+        copy_vec3(&at, p); \
+        (o) = at; \
+    } while (0)
 
 void impact_sparks(RwV3d *position, int count, float speed, int life, float gravity, unsigned char *colour, RwV3d *incoming, RwV3d *surface, int mote)
 {
-    RwV3d spread_a;
-    RwV3d spread_b;
-    RwV3d axis;
-    RwV3d tmp;
-    RwV3d v;
-    RwV3d n;
+    PaddedVec spread_a;
+    PaddedVec spread_b;
+    PaddedVec axis;
     SparkBurst *burst;
-    int first, seg, have_axis, i, k;
+    int first, seg, have_axis, i, k, m, n;
 
     if (count <= 0)
         count = 1;
@@ -36,15 +49,15 @@ void impact_sparks(RwV3d *position, int count, float speed, int life, float grav
     memset(&spark_bursts[spark_burst_next], 0, sizeof(SparkBurst));
     seg = first * 8;
     burst = &spark_bursts[spark_burst_next];
-    burst->life_total = life;
     burst->gravity = -gravity * (1.0f / 30.0f) * (1.0f / 30.0f);
-    burst->particle = &spark_particles[first];
     burst->active = count;
     burst->life = life;
+    burst->life_total = life;
+    burst->particle = &spark_particles[first];
     burst->mote = mote;
-    if (mote && particle_texture) {
-        burst->raster = *particle_texture;
-        burst->texture = particle_texture;
+    if (mote && bitmap_slots[1]) {
+        burst->raster = *(void **)bitmap_slots[1];
+        burst->texture = bitmap_slots[1];
     }
     {
         RwRGBAReal *c = (RwRGBAReal *)spark_bursts[spark_burst_next].colour;
@@ -59,34 +72,26 @@ void impact_sparks(RwV3d *position, int count, float speed, int life, float grav
         } else {
             RwRGBAReal *d = (RwRGBAReal *)spark_default_colours;
 
-            for (k = 0; k < 5; k++)
-                c[k] = d[k];
+            for (m = 0; m < 5; m++)
+                c[m] = d[m];
         }
     }
     speed = speed * (1.0f / 30.0f);
     have_axis = 0;
     if (surface && incoming) {
-        float *p = (float *)&tmp;
+        {
+            PaddedVec out;
+            PaddedVec v;
+            PaddedVec n;
 
-        v.x = incoming->x; v.y = incoming->y; v.z = incoming->z;
-        n.x = surface->x; n.y = surface->y; n.z = surface->z;
-        vec3_reflect(&tmp, &v, &n);
-        axis.x = tmp.x; axis.y = tmp.y; axis.z = tmp.z;
-        p[0] = axis.x; p[1] = axis.y; p[2] = axis.z;
-        __asm__ __volatile__(
-            "lqc2 $vf5, 0(%0)\n\t"
-            "vmul.xyz $vf4, $vf5, $vf5\n\t"
-            "vaddy.x $vf4, $vf4, $vf4\n\t"
-            "vaddz.x $vf4, $vf4, $vf4\n\t"
-            "vrsqrt Q, $vf0w, $vf4x\n\t"
-            "vwaitq\n\t"
-            "vmulq.xyz $vf5, $vf5, Q\n\t"
-            "vnop\n\t"
-            "sqc2 $vf5, 0(%0)\n\t"
-            : : "r"(p) : "memory");
+            copy_vec3(&v.v, incoming);
+            copy_vec3(&n.v, surface);
+            vec3_reflect(&out.v, &v.v, &n.v);
+            copy_vec3(&axis.v, &out.v);
+        }
+        vec3_normalize_inline(&axis.v);
+        impact_spread_vectors(&axis.v, &spread_a.v, &spread_b.v, 90.0f);
         have_axis = 1;
-        axis.x = p[0]; axis.y = p[1]; axis.z = p[2];
-        impact_spread_vectors(&axis, &spread_a, &spread_b, 90.0f);
     }
     for (i = 0; i < count; i++) {
         SparkSegment *segment = (SparkSegment *)((char *)spark_segments + seg * 36);
@@ -108,16 +113,14 @@ void impact_sparks(RwV3d *position, int count, float speed, int life, float grav
             SparkParticle *pt;
 
             pt = (SparkParticle *)(i * 48 + (int)(&spark_bursts[spark_burst_next])->particle);
-            pt->velocity.x = (axis.x + (spread_a.x * cos_table[a & TURN_MASK] + spread_b.x * sin_table[a & TURN_MASK]) * r) * scale;
-            pt->velocity.y = (axis.y + (spread_a.y * cos_table[a & TURN_MASK] + spread_b.y * sin_table[a & TURN_MASK]) * r) * scale;
-            pt->velocity.z = (axis.z + (spread_a.z * cos_table[a & TURN_MASK] + spread_b.z * sin_table[a & TURN_MASK]) * r) * scale;
+            pt->velocity.x = (axis.v.x + (spread_a.v.x * cos_table[a & TURN_MASK] + spread_b.v.x * sin_table[a & TURN_MASK]) * r) * scale;
+            pt->velocity.y = (axis.v.y + (spread_a.v.y * cos_table[a & TURN_MASK] + spread_b.v.y * sin_table[a & TURN_MASK]) * r) * scale;
+            pt->velocity.z = (axis.v.z + (spread_a.v.z * cos_table[a & TURN_MASK] + spread_b.v.z * sin_table[a & TURN_MASK]) * r) * scale;
         }
         if (!mote) {
-            for (k = 0; k < 4; k++) {
-                tmp.x = position->x; tmp.y = position->y; tmp.z = position->z;
-                segment->from = tmp;
-                tmp.x = position->x; tmp.y = position->y; tmp.z = position->z;
-                segment->to = tmp;
+            for (n = 0; n < 4; n++) {
+                SET_POINT(segment->from, position);
+                SET_POINT(segment->to, position);
                 segment++;
             }
             seg += 8;
