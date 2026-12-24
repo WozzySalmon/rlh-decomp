@@ -1,8 +1,5 @@
-/* anim_compressed_key_add 0x1d2048: UNCHECKED (match_check.py: NO MATCH, 43 words differ, ours 332 words, original
- * 332; only the blend's buffer-fill schedule (+0x348..+0x3fc) differs; add, the VU0 body and the tail match).
- * Both decodes now use mul_recip's plain-C shape: scale x, y, z, w in that
- * order, sum the four squares in one expression and reuse the sum as the reciprocal. That puts the three shared
- * constants in $f20/$f21/$f22 and the sum and reciprocal in $f4, and makes the add's 208 words exact.
+/* anim_compressed_key_add 0x1d2048: byte for byte the original's (match_check.py: MATCH, 2026-12-24, forced: since
+ * the blend's block on the stack is volatile, probably the original's own, as in anim_compressed_key_interpolate).
  * Decodes two compressed keys to float keys (quaternions normalised), adds them with RenderWare's key add and
  * packs the result back. */
 #include "animkey.h"
@@ -108,41 +105,36 @@ void anim_compressed_key_add(CompressedKey *out, CompressedKey *a, CompressedKey
  * (anim_register_compressed_key_scheme): anim_compressed_key_interpolate's VU0 blend with the weight t given
  * directly (no divide by the keys' time span): the shorter-arc blend of the two rotations, normalised, and the
  * blend of the translations, packed back into out's rotation and translation; out's time is left as it is
- * (verified from the words). Its first 50 words match anim_compressed_key_interpolate's shape, with a C branch
- * for the dot-sign negate and three reused temporaries to avoid a loop note before that branch. */
+ * (verified from the words). The block is `volatile` as there (the match is forced by the count's rule). */
 void anim_compressed_key_blend(CompressedKey *out, CompressedKey *a, CompressedKey *b, float t)
 {
-    int v[24] __attribute__((aligned(16)));
+    volatile KeyBlend v;
     int flag;
-    int q0, q1, q2, q3, q4, q5, q6;
-    /* nudge: three reused temporaries keep the 96-byte frame without a DEBUG_STUB() loop note
-     * (which would 8-align the C branch label below and add a nop). */
-    int r0, r1, r2;
 
-    r0 = a->quat[0]; v[0] = r0;
-    r1 = a->quat[1]; v[1] = r1;
-    r2 = a->quat[2]; v[2] = r2;
-    r0 = a->quat[3]; v[3] = r0;
-    r1 = a->trans[0]; v[4] = r1;
-    r2 = a->trans[1]; v[5] = r2;
-    r0 = a->trans[2]; v[6] = r0;
-    *(float *)&v[7] = a->time;
-    r2 = b->quat[0]; v[8] = r2;
-    r0 = b->quat[1]; v[9] = r0;
-    r1 = b->quat[2]; v[10] = r1;
-    r2 = b->quat[3]; v[11] = r2;
-    r0 = b->trans[0]; v[12] = r0;
-    r1 = b->trans[1]; v[13] = r1;
-    r2 = b->trans[2]; v[14] = r2;
-    *(float *)&v[15] = b->time;
-    *(float *)&v[16] = 1.0f / 16384.0f;
-    *(float *)&v[17] = 1.0f / 1024.0f;
-    v[18] = 0;
-    *(float *)&v[19] = t;
-    *(float *)&v[20] = 16384.0f;
-    *(float *)&v[21] = 1024.0f;
-    v[22] = 0;
-    v[23] = 0;
+    v.a.quat[0] = a->quat[0];
+    v.a.quat[1] = a->quat[1];
+    v.a.quat[2] = a->quat[2];
+    v.a.quat[3] = a->quat[3];
+    v.a.trans[0] = a->trans[0];
+    v.a.trans[1] = a->trans[1];
+    v.a.trans[2] = a->trans[2];
+    v.a.time = a->time;
+    v.b.quat[0] = b->quat[0];
+    v.b.quat[1] = b->quat[1];
+    v.b.quat[2] = b->quat[2];
+    v.b.quat[3] = b->quat[3];
+    v.b.trans[0] = b->trans[0];
+    v.b.trans[1] = b->trans[1];
+    v.b.trans[2] = b->trans[2];
+    v.b.time = b->time;
+    v.quat_step = 1.0f / 16384.0f;
+    v.trans_step = 1.0f / 1024.0f;
+    v.zero = 0.0f;
+    v.time = t;
+    v.quat_steps = 16384.0f;
+    v.trans_steps = 1024.0f;
+    v.zeros[0] = 0.0f;
+    v.zeros[1] = 0.0f;
     __asm__ __volatile__(
         ".set push\n\t.set noreorder\n\t"
         "lqc2 $vf1, 0(%1)\n\t"
@@ -171,7 +163,7 @@ void anim_compressed_key_blend(CompressedKey *out, CompressedKey *a, CompressedK
         "vnop\n\t"
         "cfc2 %0, $vi17\n\t"
         ".set pop"
-        : "=r"(flag) : "r"(v) : "memory");
+        : "=r"(flag) : "r"(&v) : "memory");
     if (flag & 0x80)
         __asm__ __volatile__("vsub.xyzw $vf3, $vf30, $vf3");
     __asm__ __volatile__(
@@ -206,20 +198,13 @@ void anim_compressed_key_blend(CompressedKey *out, CompressedKey *a, CompressedK
         "vnop\n\t"
         "sqc2 $vf5, 0(%0)\n\t"
         ".set pop"
-        : : "r"(v) : "memory");
+        : : "r"(&v) : "memory");
 
-    q0 = v[0];
-    q1 = v[1];
-    q2 = v[2];
-    q3 = v[3];
-    q4 = v[4];
-    q5 = v[5];
-    q6 = v[6];
-    out->quat[0] = q0;
-    out->quat[1] = q1;
-    out->quat[2] = q2;
-    out->quat[3] = q3;
-    out->trans[0] = q4;
-    out->trans[1] = q5;
-    out->trans[2] = q6;
+    out->quat[0] = v.a.quat[0];
+    out->quat[1] = v.a.quat[1];
+    out->quat[2] = v.a.quat[2];
+    out->quat[3] = v.a.quat[3];
+    out->trans[0] = v.a.trans[0];
+    out->trans[1] = v.a.trans[1];
+    out->trans[2] = v.a.trans[2];
 }
