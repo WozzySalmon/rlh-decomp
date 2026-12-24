@@ -9,6 +9,7 @@ def rsweep(V,lo,hi,top=6,width=20):
         er=[h for h in f if h.startswith('ERR')]
         def go(k):
             v,a,b=seqs(k,V[k]); m=re.search(r'\((\d+) word',v); w=int(m[1]) if m else (0 if v.startswith('MATCH') else 999)
+            if v.startswith(('MATCH','WRONG')): return (0,0),k[1],v[:80]   # seqs gives no lines for a match
             if not a: return (999,999),k[1],v[:80]
             return (sum(R_(x)!=R_(y) for x,y in zip(a[lo//4:hi//4],b[lo//4:hi//4])),w),k[1],v[:60]
         R=sorted(ex.map(go,[k for h,k in f.items() if not h.startswith('ERR')]))
