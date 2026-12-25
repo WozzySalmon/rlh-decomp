@@ -1,6 +1,5 @@
-/* fx_pipeline_node_render 0x180930: UNCHECKED (match_check.py: NO MATCH, 38 words differ, ours 631 words, original
- * 631; the packet pointer's register across the blend registers' part, and the order of the pointer's steps in the
- * five zero words after them).
+/* fx_pipeline_node_render 0x180930: byte for byte the original's (match_check.py: MATCH, 2026-12-24, once compiled
+ * by the game's own compiler, SN Systems' build: the zero words written with the packet macro).
  * Draws one mesh of an effects atomic, with or without bones (the callback for a
  * whole mesh, slot 5 of the effects pipeline's node): it writes the DMA packet, then counts a use of the mesh's
  * buffer and returns 1. It is overlay_node_render with the effects material's words in place of the overlay's
@@ -13,7 +12,9 @@
  *  - the alpha blend and draw state words, the instance's colour, scale vector and scale (as bolt_node_render's);
  *  - the clipper's mode and its two draw tables;
  *  - the blend registers: set when the instance asks for it (+0x40), put back when they were set, else padding;
- *  - the texture, when it isn't the one already set, and a reference to the mesh's own packet. */
+ *  - the texture, when it isn't the one already set, and a reference to the mesh's own packet.
+ * Counted as forced for its volatile scratch quad, but that is probably the original's own, as overlay_node_render's
+ * (inferred: the original leaves an empty slot after a jump, which GCC does only before a volatile store). */
 #include "renderware.h"
 #include "model_instance.h"
 #include "overlay.h"
@@ -28,10 +29,10 @@ typedef int s128 __attribute__((mode(TI)));
 int fx_pipeline_node_render(void *instance_arg)
 {
     ModelInstance *instance = instance_arg;
-    unsigned int bone_quads = 0;
-    unsigned int bones = 0;
     RpAtomic *atomic = instance->atomic;
     void *skin = *(void **)((char *)atomic->geometry + rp_skin_geometry_offset);
+    unsigned int bone_quads = 0;
+    unsigned int bones = 0;
     volatile PacketQuad quad;
     RwMatrix m;
     RwMatrix ortho;
@@ -284,14 +285,8 @@ int fx_pipeline_node_render(void *instance_arg)
             }
             DEBUG_STUB();
         } else if ((int)(draw_regs_a & 1)) {
-            do {
-                u128 z = 0;
-                PACKET_ADD(z);
-            } while (0);
-            do {
-                u128 z = 0;
-                PACKET_ADD(z);
-            } while (0);
+            PACKET_ZERO();
+            PACKET_ZERO();
             draw_regs_a &= ~1ULL;
             {
                 u64 low;
@@ -317,26 +312,11 @@ int fx_pipeline_node_render(void *instance_arg)
                 PACKET_ADD(packed);
             }
         } else {
-            do {
-                u128 z = 0;
-                PACKET_ADD(z);
-            } while (0);
-            {
-                u128 z = 0;
-                PACKET_ADD(z);
-            }
-            {
-                u128 z = 0;
-                PACKET_ADD(z);
-            }
-            {
-                u128 z = 0;
-                PACKET_ADD(z);
-            }
-            do {
-                u128 z = 0;
-                PACKET_ADD(z);
-            } while (0);
+            PACKET_ZERO();
+            PACKET_ZERO();
+            PACKET_ZERO();
+            PACKET_ZERO();
+            PACKET_ZERO();
         }
     } while (0);
     do {
