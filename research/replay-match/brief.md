@@ -815,6 +815,11 @@ Six near misses that thousands of automatic tries had not moved fell to these. L
   (bfg_make_dart_gun).
 - **A priority below one half swaps two registers**: `floor(log2(refs)) * refs / length`; a register set only to a constant
   whose note survives has its length doubled. The note dies when the loop's first test is merged with the `i = 0`.
+- **A variable with two jobs in one block is not tied to a result** (local-alloc takes only registers that die once): an `or`
+  whose result sits in its second operand's register is the sign (movie_subtitle_draw_text_line: the left edge, then the
+  texture's width). The other way, `x = a - b; x /= c;` gives both steps one register (broken_door_make_panel).
+- **A call's argument held in a variable that is 0 at the time** can be the zero a later test compares with, so another
+  variable's own `= 0` keeps its note (shadow_receivers_instance).
 - **Zero as a value**: `u128 z = 0;` and `asm("por")` get their registers from different places (fx_mat_bridge).
 - Odd shifted numbers in a loop (0xac0000 and -0x180000) are `172 - i * 24` passed as a `short`: write it plainly.
 
