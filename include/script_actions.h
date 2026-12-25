@@ -14,7 +14,7 @@ extern int script_choice_result AT(0x4105a0);    /* the pad button the last "wai
 extern int save_game_flag AT(0x41059c);          /* nonzero: action 0x4c leaves the checkpoint timer alone (verified use, role open) */
 extern int checkpoint_timer AT(0x4105c0);        /* action 0x4c sets it to 60 unless save_game_flag (verified store, role open) */
 extern int cutscene_voice_blocked AT(0x4102f8);  /* nonzero: actions 0x48 and 0x49 do nothing (verified use, role open) */
-extern int script_toggle_34212c AT(0x34212c);    /* action 0x20 sets it to (argument == 0) (verified store, role open) */
+extern int script_toggle_34212c[] AT(0x34212c);    /* action 0x20 sets the first to (argument == 0) (verified store, role open); an array or a struct, by how its address is built (inferred) */
 extern char *script_action_names[] AT(0x3938a0); /* the name of each action id, printed by the dispatcher's debug line (verified) */
 extern char *script_texts[] AT(0x410768);         /* the table action 0x33 reads message-box text from with string_lookup (inferred) */
 
@@ -35,7 +35,7 @@ void actor_set_position(Actor *actor, RwV3d *position, RwMatrix *matrix);   /* 0
 void formation_set_data(int a0, int a1, float f);       /* 0x126810 */
 void motion_blur_set(float a, float b);                 /* 0x1ba0f8 */
 void set_follow_distance(float a, float b, float c, float d);   /* 0x19a790 */
-void shield_effect_attach(Actor *actor, void *atomic, unsigned int colour, int c, float a, float b);   /* 0x1b9e28: the floats last, the original's order (verified 2026-11-09: EABI gives them f12/f13 anywhere, but the order of the argument moves shows it; pass 2, batch 023) */
+void shield_effect_attach(Actor *actor, void *atomic, float a, unsigned int colour, float b, int c);   /* 0x1b9e28: this order fits every caller's argument moves (verified 2026-12-24: script_run_actions needs it, the other two and the function itself match with it) */
 void static_set(int id, float *a, float *b, int c, float f);   /* 0x1ba050 */
 void body_set_collision_param(Actor *actor, int flag);  /* 0x1a93f8 */
 void player_set_weapon_enabled(int weapon, int a1, int a2);   /* 0x140818 */

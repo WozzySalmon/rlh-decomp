@@ -25,7 +25,7 @@ void shield_update(Actor *actor)
                 atomic = model_first_atomic(OWNER->anim->clump);
 
 
-                shield_effect_attach(OWNER, atomic, 0x80ff8080, 8, 0.03f, 0.2f);
+                shield_effect_attach(OWNER, atomic, 0.03f, 0x80ff8080, 0.2f, 8);
             }
         } else {
             OWNER = 0;

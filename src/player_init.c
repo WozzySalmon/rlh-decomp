@@ -55,5 +55,5 @@ void player_init(Player *p)
     PD(float, 0x60) = 1.0f;
     PD(int, 0xc4) = 0;
     breath_on = 0;
-    shield_effect_attach(&p->actor, model_first_atomic(p->actor.anim->clump), 0x80ffa0a0, 8, 0.03f, 0.2f);
+    shield_effect_attach(&p->actor, model_first_atomic(p->actor.anim->clump), 0.03f, 0x80ffa0a0, 0.2f, 8);
 }

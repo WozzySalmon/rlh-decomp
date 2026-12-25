@@ -19,7 +19,7 @@ static __inline__ char *shield_effect_at(int offset)
     return (char *)shield_effects + offset;
 }
 
-void shield_effect_attach(Actor *actor, void *atomic, unsigned int colour, int count, float a, float b)
+void shield_effect_attach(Actor *actor, void *atomic, float a, unsigned int colour, float b, int count)
 {
     int e;
     char *b_field;                       /* &shield_effects[e] + b_offset, the second float */

@@ -76,6 +76,14 @@
  * global in a header with AT(address), so match_check.py checks where the code puts it, and define it in the file. The
  * normal build leaves the definitions out, so the function fills the game's own globals (strings_table_init.c). */
 
+/* C++'s bool, 4 bytes in this compiler. In a file built as C++ it is a type of its own, which lets GCC move its loads and
+ * stores past those of ints; in C it is an int (found 2026-12-24: script_run_actions). */
+#if defined(BUILT_AS_CXX) && !defined(RLH_AS_C)
+typedef bool Bool;
+#else
+typedef int Bool;
+#endif
+
 typedef struct { float x, y, z; } RwV3d;   /* RenderWare's vector (verified) */
 
 #endif

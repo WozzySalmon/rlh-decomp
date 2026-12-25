@@ -14,8 +14,9 @@
 extern CheatInput *menu_cheat AT(0x4102f4);
 /* Nonzero until a cinematic ends: screen09_input waits on it (inferred). */
 extern int menu_wait_cinematic AT(0x40fce4);
-/* Cleared by the journal tab's page (open). */
-extern int journal_state_flag AT(0x40fecc);
+/* A goal was given and not looked at yet (inferred: script_run_actions sets it with the goal's bit, the journal tab's
+ * page clears it, hud_panel_draw reads it). A bool (inferred: a type of its own is what orders the store). */
+extern Bool journal_state_flag AT(0x40fecc);
 /* Set to 1 while screen 9 is up, 0 after (verified: screen09_enter / exit; reader open). */
 extern int menu_screen_up AT_ABS(0x2e7560);
 /* The level the New Game choice asks for (verified: screen65_input; level.h's level_requested). */
