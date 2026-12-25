@@ -731,6 +731,16 @@ Check these first; each was rediscovered in many batches:
   parameter, each takes the slot, copies and breaks).
 - **C++'s `bool` is a type of its own, 4 bytes wide** (`Bool`, rlh.h): a load or store of one can pass an `int`'s
   (script_run_actions: journal_state_flag). A flag set beside an `int` store, or an "enum needed here", may be a bool.
+- **What a called function returns matters, even unread.** Declared `void` or returning a value, a call is another
+  instruction to GCC, and it moved registers in a loop far away (model_create_mesh_clump: RpGeometryTriangleSetMaterial).
+  `variants/rets.py` flips each callee's.
+- **`MIN` as a macro writes its expression twice**: `out = (e) < 31.0f ? (int)(e) : 31` is not the same as through a
+  variable (text_draw_glyph lost 18 hand-tuned lines to it).
+- **A pointer filled in by an inline helper** (`pad_port_get(&p, port)`) schedules its later stores differently from an
+  assigned one (pad_handle_state_change). **A result kept in a second variable** and returned (spawn_copy) moves the very
+  first instructions. `variants/twov.py` tries the second for every variable.
+- **A function only the start-up table points at was never written**: countdown loops that do nothing are arrays of C++
+  objects with constructors (menu_view_init, `nearstart/`).
 - **RenderWare's macros are pointers to fields**: `RpMaterialGetColor(m)` is `&m->color`, and one local `const RwRGBA *` more
   was the difference in shadow_project_onto_world.
 - **A global's declared size decides how its address is built**: 8 bytes or less in one piece (`lui`, `addiu` together), an

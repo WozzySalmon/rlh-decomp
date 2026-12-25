@@ -593,6 +593,12 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
   movie_threads_start and fx_im3d_queue_triangle_list. The lessons: `brief.md`, "The game's real compiler".
   - creature_on_hit needs `taken = 1;` after the sparks of a hit that took nothing: the original sets something there that
     nothing reads. Marked as a nudge in its comment.
+  - Then water_ripple_step (649), pad_handle_state_change, model_create_mesh_clump, text_draw_glyph, weapon_message (1182)
+    and spawn_copy: 2679 proven, 16 files left. weapon_message has one call in both arms of a test (`holder == sender` is
+    inferred; the original's test can't be read back), marked as a nudge.
+  - bolt_spawn matches with `bolt_pool.free = bolt_pool.free;` after the insertion, a line that changes nothing: not in src/.
+  - menu_view_init is the compiler's own start-up function. Written as the menu's global objects it is 6 words off; it needs
+    C++ constructors, which src/ doesn't have yet: the owner's to say.
   - What is left is in `research/status.md`; the closest attempts are in `research/lead/nearstart/`.
 - **The owner's decisions, 2026-12-23:** a function that matches only as C++ may be built so (`BUILT_AS_CXX`,
   `include/rlh.h`). The `volatile` buffer in `maths.h`'s inline VU0 helpers counts as plain C, since the evidence beside
