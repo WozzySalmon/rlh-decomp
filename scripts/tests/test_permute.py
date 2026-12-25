@@ -109,8 +109,9 @@ class FastAssembler(unittest.TestCase):
             f.write(SN_CASES)
         sn = permute.one(os.path.join(permute.TOOLS, "ee-gcc2.95.2-273a", "lib", "gcc-lib", "ee", "2.95.2", "ps2eeas.exe"))
         gas = os.path.join(permute.TOOLS, "ee-gcc2.9-991111", "ee", "bin", "as")
+        # no pipe: Wine's own background processes would keep it open and the wait would never end (2026-12-25)
         subprocess.run(["wine", sn, "-G8", "-o", os.path.join(tmp, "sn.o"), src], env=dict(os.environ, **permute.WINE),
-                       capture_output=True, check=True)
+                       stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
         with open(os.path.join(tmp, "g.s"), "w") as f:
             subprocess.run(["perl", os.path.join(REPO, "research", "permuter", "sn_like.pl"), src], stdout=f, check=True)
         subprocess.run([gas, "-G8", "-o", os.path.join(tmp, "gnu.o"), os.path.join(tmp, "g.s")], capture_output=True,
