@@ -206,7 +206,7 @@ typedef struct MeshHeader {
     unsigned int flags;          /* +0x00 picks the instance's draw type (model_instance_setup) */
     unsigned short count;        /* +0x04 sizes the instance cache */
     unsigned short word6;        /* +0x06 low half of the instance's packed word */
-    char unknown_08[0x04];
+    int total_indices;           /* +0x08 (verified: the light pipeline's setup copies the im3d source's count here; name from RenderWare's RpMeshHeader, inferred) */
     int record_offset;           /* +0x0c offset from the header of a record whose +0x18 pointer, plus 12, is the sphere atomic_apply_world_lights uses (verified use, role inferred) */
 } MeshHeader;
 

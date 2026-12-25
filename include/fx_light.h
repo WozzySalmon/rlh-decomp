@@ -23,9 +23,15 @@ void fx_light_slots_apply(RwMatrix *inverse, void *sphere, float scale, float in
 void fx_assign_nearest_lights_to_bounds(RpWorld *world);   /* 0x188cb0: fills the four light slots with the nearest switched-on lights around the world's box (inferred) */
 
 /* The lit-geometry node's own static state (addresses from the words; roles inferred). */
-extern MeshInstanceCache light_mesh_cache AT_ABS(0x410d60);   /* the instance's cache: word 0 set to 1, its data kept 0 */
+extern MeshInstanceCache light_mesh_cache AT(0x410d60);   /* the instance's cache: word 0 set to 1, its data kept 0 */
 extern RwRGBA light_material_colour AT_ABS(0x4100e0);         /* white: the default material's colour */
-extern int rw_mesh_plugin_offset AT(0x410be0);            /* the offset in RenderWare's engine instance (0x3dd000) of the block the node reads its format byte from (set by the library; role open) */
+/* Where a RenderWare module's data is in its engine instance: the library's RwModuleInfo (its two-word shape is inferred: the
+ * original's instruction order fits only a member of a record, not a plain int). */
+typedef struct RwModuleInfo {
+    int globals_offset;              /* +0x00 (verified use) */
+    int instance_count;              /* +0x04 (inferred) */
+} RwModuleInfo;
+extern RwModuleInfo im3d_module AT(0x410be0);             /* the immediate-mode 3D module's: its block in the engine instance (0x3dd000) holds the format bytes the node reads (set by the library; role inferred) */
 
 /* The default material the node builds once (0x41eb40), as RenderWare's RpMaterial at the offsets the words show. */
 typedef struct LightDefaultMaterial {

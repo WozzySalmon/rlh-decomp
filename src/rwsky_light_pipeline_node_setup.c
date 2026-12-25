@@ -1,7 +1,5 @@
-/* rwsky_light_pipeline_node_setup 0x1890f0: UNCHECKED (match_check.py: NO MATCH, 6 words differ, ours 160 words,
- * original 160; the first six stores: the cache's address is built before the mesh header's in the original, and the
- * count is stored after the cache; written with RenderWare's do-while macros the rest is the original's).
- * * Instance callback (slot 1) of the lit-geometry pipeline. It fills the stand-in mesh header at 0x3dcc50 from the
+/* rwsky_light_pipeline_node_setup 0x1890f0: MATCH (match_check.py).
+ * Instance callback (slot 1) of the lit-geometry pipeline. It fills the stand-in mesh header at 0x3dcc50 from the
  * atomic (format bit from the plugin block, count 1), gives the instance that header and a static cache, builds
  * the default material once (white colour, unit surface properties, its pipeline from the instance's own word),
  * sets the instance's flags, multiplies the view matrix (or hands over the camera's matrix when the atomic has
@@ -18,7 +16,6 @@ OWN(0x4100dc, int light_pipeline_ready);
 int rwsky_light_pipeline_node_setup(ModelInstance *instance, RwMatrix **matrix_out)
 {
     RpAtomic *atomic;
-    MeshHeader *mesh;
     LightDefaultMaterial *material;
     unsigned int flags;
     int visible;
@@ -29,17 +26,16 @@ int rwsky_light_pipeline_node_setup(ModelInstance *instance, RwMatrix **matrix_o
     RwMatrix *frame;
     RwMatrix *view;
 
-    DEBUG_STUB();
     atomic = instance->atomic;
-    mesh = &light_mesh_header.mesh;
-    *(int *)mesh->unknown_08 = *(int *)((char *)atomic + 0x2c);
-    mesh->record_offset = 0;
+    DEBUG_STUB();
     instance->cache = &light_mesh_cache;
-    instance->mesh = mesh;
-    mesh->word6 = 0;
-    mesh->count = 1;
+    light_mesh_header.mesh.count = 1;
+    light_mesh_header.mesh.total_indices = *(int *)((char *)atomic + 0x2c);
+    instance->mesh = &light_mesh_header.mesh;
+    light_mesh_header.mesh.word6 = 0;
+    light_mesh_header.mesh.record_offset = 0;
     /* the format byte of the atomic's mesh, out of the library's plugin block in the engine instance (0x3dd000) */
-    entry = (unsigned char *)((char *)&render_camera + rw_mesh_plugin_offset);
+    entry = (unsigned char *)((char *)&render_camera + im3d_module.globals_offset);
     entry += *(unsigned char *)((char *)atomic + 0x24);
     indices = *(void **)((char *)atomic + 0x28);
     light_mesh_header.mesh.flags = entry[39];
