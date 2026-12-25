@@ -761,6 +761,16 @@ Check these first; each was rediscovered in many batches:
 - **A field may be an enumeration** (as with `bool`): the compiler then moves its loads and stores past those of ints. The
   actor's `flags |= ACTOR_MOVED` after a position is right only this way in camera_track (`mark_moved`). As the header's type it
   isn't settled: tried on every file, 11 C files stop matching, so it is a cast in the one file that shows it.
+- **One variable for two jobs** (broken_door_dent: the picked column is also the last two loops' counter). It showed far from the
+  loops, as one load in another register right after the pick: a variable that lives on in other blocks isn't ranked with the
+  block's own. `variants/mergev.py NAME` makes every two locals of a type one variable; `twov.py` does the reverse.
+- **The same value worked out twice, under two names**, when one use is a running pointer in a loop and the others aren't
+  (broken_door_dent: `far = &vertices[k]` and `m = (i + 13) * 9 + column`, the same cell).
+- **An asm that names what it writes** (`"=m"(v->x)` and so on) instead of a `"memory"` clobber: with the clobber, every value a
+  loop keeps in a register is loaded again after it. If the original loads only the vector again, name only the vector.
+- **AnimState's `group` and Actor's `model` are an enumeration now** (`ModelGroupId`, anim.h): weapon_lob_for_creature needed it
+  and all 142 files that use them still match. A record's ints that may be enumerations are worth a sweep each
+  (`variants/bg.py`'s way: every subset, with the statement orders annealed by `clm.py`).
 - **The order a function's arguments were declared in shows, though floats and ints travel in registers of their own**: the
   loads of the arguments start out in that order. path_spline_nearest takes `(out, pos, spline, radius, start, tangent)`;
   with the tangent fourth, two instructions of camera_track stayed swapped, and its own file matched either way. Try the

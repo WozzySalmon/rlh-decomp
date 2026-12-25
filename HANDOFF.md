@@ -599,6 +599,16 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
   - bolt_spawn matches with `bolt_pool.free = bolt_pool.free;` after the insertion, a line that changes nothing: not in src/.
   - menu_view_init is the compiler's own start-up function. Written as the menu's global objects it is 6 words off; it needs
     C++ constructors, which src/ doesn't have yet: the owner's to say.
+  - **camera_track (3485 instructions, the biggest one left), weapon_lob_for_creature and broken_door_dent: 2682 proven, 13
+    files left.** camera_track was written again class by class as C++ (`brief.md`: vectors in slots). Header changes: the
+    model group is an enumeration (`ModelGroupId`: anim.h's `group`, actor.h's `model`), path_spline_nearest takes the tangent
+    last, and camera_track.h's second names for 0x40f610 to 0x40f61c are gone.
+  - The 13, and what each lacks (words, or instructions lined up): movie_subtitle_draw_text_line (1: one `or`'s operands),
+    automap_material_whiten (2), creature_chase_check (2: a `nop` and a branch-likely), broken_door_make_panel (2),
+    bfg_make_dart_gun (2 in nearstart/), inv_quick_slots_draw (2), actor_send_message (4), bolt_spawn (4; or with a helper
+    for the insert, only a0 where the original has a1), fx_mat_bridge (6), menu_view_init (6), rwsky_light_pipeline_node_setup
+    (6), shadow_receivers_instance (7), capture_copy_framebuffer (24 in nearstart/: the packet cursor's load is hoisted
+    before the other two values instead of after them, and two registers are swapped in the texture words' quad).
   - What is left is in `research/status.md`; the closest attempts are in `research/lead/nearstart/`.
 - **The owner's decisions, 2026-12-23:** a function that matches only as C++ may be built so (`BUILT_AS_CXX`,
   `include/rlh.h`). The `volatile` buffer in `maths.h`'s inline VU0 helpers counts as plain C, since the evidence beside
