@@ -786,6 +786,38 @@ Check these first; each was rediscovered in many batches:
 - The compiler and assembler run under `compilers/wibo` in about 25 ms and 3 ms: a sweep of 5,000 versions takes 10 s, and
   the permuter (`research/permuter/permute.py`) makes 500 tries a second with the real assembler.
 
+### The compiler's own listing, and instructions that print nothing (2026-12-25): read this too
+
+Six near misses that thousands of automatic tries had not moved fell to these. Look first, search after.
+
+- **`-fsched-verbose-9` makes both scheduling passes explain themselves** in the `.sched` and `.sched2` dumps: each
+  instruction's priority, what depends on it, and every ready list. `variants/svb.sh FILE 1|2 BLOCK` prints one block. The
+  order of choice: priority, then (first pass only) registers freed, then dependence on the last one, then how many depend
+  on it, then the order written. So a wrong order has a cause you can name: compare that table with the original's order.
+- **Some instructions print nothing but take a slot** (`variants/ghost2.py` lists every one over all of `src/`; these are all
+  the kinds there are):
+  - `(use (const_int 0))` after a call that a label follows at once, so before a loop whose counter was set earlier:
+    `i = 0; f(); for (; i < n; i++)` is not `f(); for (i = 0; ...)` (inv_quick_slots_draw).
+  - an `int` widened to `long` (64 bits here) in the same register.
+  - `(use (reg))` before some conditional moves, and the trap of a division.
+- **A global of 8 bytes or less is `la`, one unit** (`lui` and `addiu` always side by side): declare it `AT`, not `AT_ABS`.
+  A bigger one is two instructions the scheduler can pull apart (rwsky_light_pipeline_node_setup).
+- **A global `int` may be a member of a small record.** A plain int and a struct's int are never taken for each other when
+  the address varies; two structs' ints are. RenderWare's module offsets are a record (`RwModuleInfo`).
+- **An empty macro (`DEBUG_STUB()`) is a gate for one instruction**: the first one after it waits alone for all before it,
+  and everything after waits for that one. An instruction alone in its cycle is the sign.
+- **A library function declared `void` may return something.** The ignored value still takes `v0` right after the call,
+  which moves the next registers. Look at the end of its code for `move v0,a0` (capture_copy_framebuffer:
+  rw_sky2_raster_get_tex_words returns its raster).
+- **What is hoisted before a loop comes in the order first met in the whole function** (gcse numbers expressions as it
+  meets them), dead reads included (capture_copy_framebuffer's height).
+- **An enumeration with no negative member is unsigned**: its -1 is another constant (`lui`, `ori`). Give it a -1
+  (bfg_make_dart_gun).
+- **A priority below one half swaps two registers**: `floor(log2(refs)) * refs / length`; a register set only to a constant
+  whose note survives has its length doubled. The note dies when the loop's first test is merged with the `i = 0`.
+- **Zero as a value**: `u128 z = 0;` and `asm("por")` get their registers from different places (fx_mat_bridge).
+- Odd shifted numbers in a loop (0xac0000 and -0x180000) are `172 - i * 24` passed as a `short`: write it plainly.
+
 ## The differences from pass 2's brief
 
 1. **The run limit depends on how far off the function starts** (match_check runs; scratch builds and

@@ -609,6 +609,24 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
     for the insert, only a0 where the original has a1), fx_mat_bridge (6), menu_view_init (6), rwsky_light_pipeline_node_setup
     (6), shadow_receivers_instance (7), capture_copy_framebuffer (24 in nearstart/: the packet cursor's load is hoisted
     before the other two values instead of after them, and two registers are swapped in the texture words' quad).
+  - **2026-12-25: rwsky_light_pipeline_node_setup, inv_quick_slots_draw, bfg_make_dart_gun, fx_mat_bridge and
+    capture_copy_framebuffer: 2688 proven, 7 files left.** All from reading the compiler's own scheduling listing (`brief.md`,
+    "The compiler's own listing"). Header changes: `RwModuleInfo` and `im3d_module` (fx_light.h), `total_indices` in MeshHeader,
+    `HitType` and `ProjectileWord01` (bfg.h), rw_sky2_raster_get_tex_words returns its raster (renderware.h).
+  - The 7, and what is known now:
+    - automap_material_whiten: matches with `volatile` on the surface and on the alpha read (nearstart/, with the proof that
+      nothing else holds those stores in order). A trick by the rule, so not in src/: the owner's to say.
+    - bolt_spawn: written plainly it is right but for the pool's address, a1 in the original and a0 in ours: one more value
+      lives in a0 there and leaves no code. Of 2,160 assignments tried in every place, only a pool pointer written back to itself does it.
+    - menu_view_init: C++ start-up code; the owner's to say.
+    - movie_subtitle_draw_text_line (1): `or a1,v1,a1` has the left edge first, but its result in the other one's register. The
+      left edge's register must not be a plain one-use local (it would take the result). About 15,000 more forms: nothing.
+    - shadow_receivers_instance (7, one swap): the original's `i = 0` keeps its constant note, so the loop's first test was not
+      merged with it. With `i != count / 3` the registers are right, but the test is then a `bne`.
+    - creature_chase_check (2): the slot after the `bgez` is empty as if a label stood right after it, and v0 counts as used
+      where the route's test falls through. 9,500 equivalent endings (try_cc43.py): nothing.
+    - broken_door_make_panel (2): far_z's load waits one more cycle in the second scheduling pass only, so the order of the
+      statements can't be the cause: something made after the registers were given out.
   - What is left is in `research/status.md`; the closest attempts are in `research/lead/nearstart/`.
 - **The owner's decisions, 2026-12-23:** a function that matches only as C++ may be built so (`BUILT_AS_CXX`,
   `include/rlh.h`). The `volatile` buffer in `maths.h`'s inline VU0 helpers counts as plain C, since the evidence beside
