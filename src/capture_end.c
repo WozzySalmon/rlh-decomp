@@ -5,6 +5,6 @@
 
 void capture_end(void)
 {
-    if (capture_raster != 0)
-        rw_sky2_texcache_lock_raster(capture_raster, 0);
+    if (screen_capture.raster != 0)
+        rw_sky2_texcache_lock_raster(screen_capture.raster, 0);
 }

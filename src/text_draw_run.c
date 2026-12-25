@@ -14,22 +14,22 @@ void text_draw_run(char *text, char *end, void *raster, int width, int mode, Tex
 
     switch (mode) {
     case 0:
-        text_pen_x = pen.x;
+        text_pen.x = pen.x;
         break;
     case 1:
-        text_pen_x = pen.x - width;
+        text_pen.x = pen.x - width;
         break;
     case 2:
-        text_pen_x = pen.x - width / 2;
+        text_pen.x = pen.x - width / 2;
         break;
     case 3:
-        text_pen_x = text_clip.left;
+        text_pen.x = text_clip.left;
         break;
     case 4:
-        text_pen_x = text_clip.left + (text_clip.right - text_clip.left - width) / 2;
+        text_pen.x = text_clip.left + (text_clip.right - text_clip.left - width) / 2;
         break;
     case 5:
-        text_pen_x = text_clip.right - width;
+        text_pen.x = text_clip.right - width;
         break;
     }
     for (p = text; p < end; p++) {

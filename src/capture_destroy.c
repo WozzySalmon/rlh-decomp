@@ -4,12 +4,12 @@
 
 void capture_destroy(void)
 {
-    if (capture_camera != 0) {
-        RwCameraDestroy(capture_camera);
-        capture_camera = 0;
+    if (screen_capture.camera != 0) {
+        RwCameraDestroy(screen_capture.camera);
+        screen_capture.camera = 0;
     }
-    if (capture_raster != 0) {
-        RwRasterDestroy(capture_raster);
-        capture_raster = 0;
+    if (screen_capture.raster != 0) {
+        RwRasterDestroy(screen_capture.raster);
+        screen_capture.raster = 0;
     }
 }

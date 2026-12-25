@@ -1,7 +1,6 @@
-/* text_layout 0x1b2078: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the pen's by-value
- * copies are block-local records assigned inside the call's argument (slot at 32(sp) after width), text_pen_x/y
- * are not the file's own gp data, and the loop's y store is a volatile store that stays out of the branch's delay
- * slot).
+/* text_layout 0x1b2078: byte for byte the original's (match_check.py: MATCH, 2026-12-25, since the pen is one record,
+ * text_pen, and its by-value copies are block-local records assigned inside the call's argument (slot at 32(sp) after
+ * width)).
  * Lays out a string and draws it through text_draw_run.
  *
  * With a3 == 0 the whole string is one run: the limit is the font's line height times its length, so nothing wraps,
@@ -27,10 +26,10 @@ char *text_layout(char *text, int a1, int mode, int a3, void *raster, float scal
 
     width = 0;
     if (a1 != 0) {
-        text_pen_x = text_clip_left;
-        text_pen_y = text_clip_top;
+        text_pen.x = text_clip_left;
+        text_pen.y = text_clip_top;
     }
-    pen = *(TextPos *)&text_pen_x;
+    pen = text_pen;
     if (a3 == 0) {
         next = text + strlen(text);
         text_layout_measure(text, (unsigned short)(font_table[font_current].line_height * strlen(text)),
@@ -53,13 +52,11 @@ char *text_layout(char *text, int a1, int mode, int a3, void *raster, float scal
             TextPen arg;
             text_draw_run(text, next, raster, width, mode, arg = *(TextPen *)&pen, scale);
         }
-        text_pen_x = text_clip_left;
+        text_pen.x = text_clip_left;
         {
-            /* nudge: the volatile store keeps the pen's y store out of the branch's delay slot (the original has
-             * the store before the compare and the return value's copy in the slot); the unsigned cast gives its
-             * lhu load. The value stored and tested is the same as `text_pen_y = text_pen_y + ...`. */
-            int y = (unsigned short)text_pen_y + (int)((float)(font_table[font_current].line_height + 1) * scale);
-            *(volatile short *)&text_pen_y = y;
+            int y = (unsigned short)text_pen.y + (int)((float)(font_table[font_current].line_height + 1) * scale);
+
+            text_pen.y = y;
             text = next;
             if (text_clip_bottom < (short)y)
                 return text;

@@ -36,7 +36,7 @@ char *text_measure_words(char *text, unsigned short *width, int measure_trailing
 char *text_layout_measure(char *text, unsigned short limit, unsigned short *width, float scale);        /* 0x1b1f30 */
 int text_measure_height(char *text, int width);   /* 0x1b22b0 */
 /* A 2-short screen position: the text pen's x (in text units) and y (in framebuffer units), the 4 bytes at
- * text_pen_x (verified: text_layout copies the pair as one 4-byte object and text_align_width is handed it by
+ * text_pen (verified: text_layout copies the pair as one 4-byte object and text_align_width is handed it by
  * value, spilling it at entry, so the first parameter is this record, not a short). */
 typedef struct { short x, y; } TextPos;
 int text_align_width(TextPos pos, int mode);   /* 0x1b1fd8: the width a line starting at pos.x has under the
@@ -80,8 +80,9 @@ extern TextClipState text_clip_saved AT(0x410400);  /* the four text_clip_saved_
  * three through the record (verified: its MATCH, r1644) */
 extern TextClipState text_clip AT(0x4103f8);  /* the live clip rectangle's four edges above as one record (a second name, as
  * text_clip_saved): text_draw_run and text_align_width read left and right through it (verified: their MATCH) */
-extern short text_pen_x AT(0x410438);          /* where the next glyph is drawn: x, set by text_from_fb_x (verified) */
-extern short text_pen_y AT(0x41043a);          /* y (verified: text_from_fb_x) */
+extern TextPos text_pen AT(0x410438);         /* where the next glyph is drawn, set by text_from_fb_x (verified). One record, not two
+                                               * shorts (inferred: its y, a small record's second field, is never moved into a
+                                               * branch's delay slot, which the compiler does with a small variable of its own) */
 extern int text_held_pending AT(0x410424);     /* 1 between a '\\' and the character after it: the next character is a pad code (verified: text_layout_lines' state machine) */
 extern int text_held_scheme AT(0x410428);      /* 1 after "\\_": the next character is a digit whose pad code comes from the control scheme's table (verified: text_layout_lines) */
 extern int text_held_active AT(0x41042c);      /* 1 while a glyph drawn next gets the held colour, cleared by that draw (verified: text_layout_lines) */
@@ -107,7 +108,7 @@ extern TextColour text_current_colour AT(0x410418);      /* the colour text_set_
 extern TextColour text_layout_held_colour AT_ABS(0x410430);  /* the colour of the glyph after a `\_N` pad code (copied to a local; verified use) */
 
 /* The pen position as text_draw_run takes it, by value in one register: the pen's two words, x then y
- * (verified: text_layout passes the 4 bytes at text_pen_x, text_draw_run reads +0). */
+ * (verified: text_layout passes the 4 bytes of text_pen, text_draw_run reads +0). */
 typedef struct TextPen { unsigned short x, y; } TextPen;
 void text_draw_run(char *text, char *end, void *raster, int width, int mode, TextPen pen, float scale);   /* 0x1b1c28 (text_layout passes its TextPos pen as this record: the same 4 bytes) */
 #endif

@@ -28,10 +28,10 @@ int capture_create(int a0, int a1, int a2)
                 window.y = 0.4f;
                 window.x = 0.4f;
                 RwCameraSetViewWindow(camera, &window);
-                capture_camera = camera;
+                screen_capture.camera = camera;
                 DEBUG_STUB();   /* nothing, and yet it keeps the raster's store out of the branch's delay slot,
                                        as the original has it (decomp-permuter, 2026-11-10) */
-                capture_raster = raster;
+                screen_capture.raster = raster;
                 return 0;
             }
             RwFrameDestroy(frame);

@@ -38,7 +38,7 @@ void text_layout_lines(char c, int advance, float scale)
     ch = c;
     if (ch == ' ') {
         if (adv)
-            text_pen_x = (unsigned short)text_pen_x + 8;
+            text_pen.x = (unsigned short)text_pen.x + 8;
         return;
     }
     if (ch == '\\') {
@@ -70,15 +70,15 @@ void text_layout_lines(char c, int advance, float scale)
     v0 = font->glyphs[code].v0;
     u1 = font->glyphs[code].u1;
     v1 = font->glyphs[code].v1;
-    y = text_pen_y;
-    x = text_pen_x;
+    y = text_pen.y;
+    x = text_pen.x;
     y2 = y + (short)(font->glyphs[code].height * scale);
     x2 = x + (short)(font->glyphs[code].width * scale);
     if (adv) {
         if ((unsigned)(code - 136) < 8)
-            text_pen_x = (unsigned short)text_pen_x + (int)(scale * 5.0f + 8.0f);
+            text_pen.x = (unsigned short)text_pen.x + (int)(scale * 5.0f + 8.0f);
         else
-            text_pen_x = (unsigned short)text_pen_x + (int)(text_code_advance(code) * scale);
+            text_pen.x = (unsigned short)text_pen.x + (int)(text_code_advance(code) * scale);
     }
     if (y < text_clip_saved_top) {
         over = text_clip_saved_top - y;

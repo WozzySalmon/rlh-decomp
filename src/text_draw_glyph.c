@@ -33,7 +33,7 @@ void text_draw_glyph(char c, void *raster)
 
     bytes = 0;
     if (index == ' ') {
-        text_pen_x = text_pen_x + 8;
+        text_pen.x = text_pen.x + 8;
         return;
     }
     index = index - 33;
@@ -66,7 +66,7 @@ void text_draw_glyph(char c, void *raster)
             float alpha, inverse;
 
             s = source_pixels + ((origin_y + y) * source_stride + (origin_x + x) * 4);
-            d = dest_pixels + ((text_pen_y + y) * dest_stride + (text_pen_x + x) * bytes);
+            d = dest_pixels + ((text_pen.y + y) * dest_stride + (text_pen.x + x) * bytes);
             alpha = s[3] / 255.0f;
             inverse = 1.0f - alpha;
 
@@ -92,7 +92,7 @@ void text_draw_glyph(char c, void *raster)
         }
     }
     }
-    text_pen_x = text_pen_x + text_code_advance(index);
+    text_pen.x = text_pen.x + text_code_advance(index);
     RwRasterUnlock(source);
     RwRasterUnlock(dest);
 }

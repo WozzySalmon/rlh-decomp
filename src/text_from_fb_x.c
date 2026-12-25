@@ -6,6 +6,6 @@
 
 void text_from_fb_x(short x, short y)
 {
-    text_pen_y = y;
-    text_pen_x = (short)((float)x * 0.8f);
+    text_pen.y = y;
+    text_pen.x = (short)((float)x * 0.8f);
 }

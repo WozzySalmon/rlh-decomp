@@ -386,8 +386,13 @@ typedef struct PipelineStash {
  * (names from the export; argument lists inferred from the calls). */
 int RwRenderStateGet(int state, void *value);                  /* 0x23b820: stores the state's value at *value */
 int RwRenderStateSet(int state, int value);                    /* 0x23b848 */
-extern void *capture_camera AT(0x410100);   /* the screen capture's camera (verified: capture_create stores it, capture_destroy clears it) */
-extern void *capture_raster AT(0x410104);   /* its raster, capture_get_raster's word (verified) */
+/* The screen capture (one record, inferred: capture_get_raster's load stays out of its return's delay slot, as a small
+ * record's second field does). */
+typedef struct ScreenCapture {
+    void *camera;                /* +0x00 (verified: capture_create stores it, capture_destroy clears it) */
+    void *raster;                /* +0x04 what capture_get_raster returns (verified) */
+} ScreenCapture;
+extern ScreenCapture screen_capture AT(0x410100);
 int capture_create(int a0, int a1, int a2);                                                         /* 0x18a8f8: makes the capture raster (a0..a2 are RwRasterCreate's first three arguments, passed on untouched; inferred), frame and camera; 0 on success, 1 on failure (verified) */
 void capture_destroy(void);                                    /* 0x18a9e0 */
 void capture_begin(void *camera);                              /* 0x18a868: with a capture raster, binds it as the render state, locks it and has the view's frame copied into it (verified from the words) */
