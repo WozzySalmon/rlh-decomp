@@ -1,13 +1,21 @@
-/* pad_handle_state_change 0x1ac1f0: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 344 words, original
- * 344; case 7 else schedules sw s1,368(s0) at +0x2e4 before lui a0/sw v0/addiu a0 instead of +0x2f0).
- * Called when a pad port's state changes (the port's note): clears the port's connection words, records the new term id (`id`) and the second argument, logs
- * which controller it is (a switch on the id: 1 mouse, 2 NEGI-CON, 3 KONAMI GUN, 4 standard, 5 analog (special), 6 NAMCO GUN, 7 analog (DualShock), 0x100 TSURI-CON,
- * 0x300 JOG-CON, else unknown) and fills the connection words (+0x164 .. +0x170); a standard pad (phase 2) is asked to change to analog mode (scePadSetMainMode,
- * retried until it succeeds or 100 failures), a DualShock is locked into its mode and put into analog-button mode (scePadInfoPressMode / scePadEnterPressMode),
- * and a phase 2 pad then has its actuators counted (scePadInfoAct) and aligned (scePadSetActAlign, the same retry); last the port's mode-changed byte is cleared.
- * Verified from the words and strings; the roles of the words are inferred (input.h). */
+/* pad_handle_state_change 0x1ac1f0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the
+ * record is fetched the second time by an inline helper that fills in the pointer).
+ * Called when a pad port's state changes (the port's note): clears the port's connection words, records the new term
+ * id (`id`) and the second argument, logs which controller it is (a switch on the id: 1 mouse, 2 NEGI-CON, 3 KONAMI
+ * GUN, 4 standard, 5 analog (special), 6 NAMCO GUN, 7 analog (DualShock), 0x100 TSURI-CON, 0x300 JOG-CON, else
+ * unknown) and fills the connection words (+0x164 .. +0x170); a standard pad (phase 2) is asked to change to analog
+ * mode (scePadSetMainMode, retried until it succeeds or 100 failures), a DualShock is locked into its mode and put
+ * into analog-button mode (scePadInfoPressMode / scePadEnterPressMode), and a phase 2 pad then has its actuators
+ * counted (scePadInfoAct) and aligned (scePadSetActAlign, the same retry); last the port's mode-changed byte is
+ * cleared. Verified from the words and strings; the roles of the words are inferred (input.h). */
 #include "input.h"
 #include "system.h"
+
+/* Port `port`'s record into *out (an inline function of the original's, inferred: p's address is taken somewhere). */
+static __inline__ void pad_port_get(PadPort **out, int port)
+{
+    *out = &pad_ports[port];
+}
 
 void pad_handle_state_change(int port, int id, int flag)
 {
@@ -86,8 +94,8 @@ void pad_handle_state_change(int port, int id, int flag)
                 debug_printf("CTRL%d: NO ANALOG BUTTONS\n", port);
             }
         } else {
-            p->connection[2] = 14;
             p->connection[3] = id;
+            p->connection[2] = 14;
             debug_printf("CTRL%d: CAN'T SWITCH MODES\n", port);
             debug_printf("CTRL%d: ANALOG TYPE 2 CONTROLLER\n", port);
         }
@@ -136,7 +144,7 @@ void pad_handle_state_change(int port, int id, int flag)
         u->connection[2] = 0;
         break;
     }
-    p = &pad_ports[port];
+    pad_port_get(&p, port);
     if (p->phase == 2) {
         if (scePadInfoAct(port, 0, -1, 0)) {
             int i;
