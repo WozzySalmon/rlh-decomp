@@ -683,6 +683,33 @@ Check these first; each was rediscovered in many batches:
   for such arrays. `STATIC_INIT` (include/rlh.h) names the function the compiler writes.
 - **Two registers that tie in the ranking** can be read from the log: refs, life and the register each value got, in order: `blk.py FILE REGEX before after`.
 
+### After the checkpoint of 2026-12-24: model_group_load, script_run_actions
+
+- **A struct field and a plain global never clash; two struct fields can.** The scheduler lets a load of `act->id` move
+  above a store to a plain `int` global, but not above a store to a field of a struct or an array's element, nor above
+  one through a cast pointer (verified: script_run_actions, cases 32, 76, 89, 96). So a load that stands before or after
+  a store tells which of the two each one is. `*act` and `((ScriptAction *)act)->id` are not the same.
+- **A store's type decides which loads GCC keeps past it.** Loads of another type (an enum, a pointer) survive an `int`
+  store; one wrong type can change a register everywhere: one global's type there was worth 220 of 299 differences.
+- **Read a word through the pointer the original uses.** The mask read as `args[0]` (offset 0) lets GCC delete later
+  `args != 0` tests; read as `act[1]` they stay, as in the original.
+- **Big switches keep the programmers' order of cases.** Read it from the jump table's addresses and put ours in the same
+  order first (`variants/sr1.py`): 1769 differences to 1313 at once.
+- **`x = global; if (p != 0 && (x & p[2]))`**: a load in a branch's delay slot, before a test it doesn't need, was read
+  before the test.
+- **The order of a call's argument set-up is the order of its parameters**: constants for floats and ints mixed as float,
+  colour, float, int gave shield_effect_attach's (its header has the floats last; both can't be right: open).
+- **An inline helper hides its address**: a function with vectors of its own gets a frame-base register unless the vectors
+  are set by a small `set_vec(&v, x, y, z)` helper (model_group_load); the values' load order x, y, z shows the helper too.
+- **An empty loop is a wall for the scheduler**, a deleted one as well: `do { } while (0)`, or a loop whose test is known
+  to be false. Nothing moves across it, and no register changes when the code isn't inside it.
+- **`% 32` in a shift count is dropped by combine, but leaves `(use (reg))` markers**: they fill the scheduler's free slots
+  and each takes 4 bytes of stack. A frame that is right rules it out.
+- Compare with the real addresses filled in (`variants/rel.py`, `sbf.py NAME FILE`): unresolved ones look like differences.
+- `variants/fs.py` scores by the compiler's text alone (0.1 s for the biggest function): random searches become possible.
+- Open: `journal_goals[n / 16] |= 1 << ...` in goal_fire, script_run_actions (cases 54, 55) and the read in
+  goal_list_draw: `research/lead/nearstart/script_run_actions.c` says what was tried.
+
 ## The differences from pass 2's brief
 
 1. **The run limit depends on how far off the function starts** (match_check runs; scratch builds and
