@@ -239,7 +239,7 @@ void RpMaterialDestroy(void *material);                                    /* 0x
 void *RpMaterialCreate(void);                                              /* 0x21f970 */
 void *RpGeometryCreate(int vertex_count, int triangle_count, unsigned int flags);   /* 0x21dfd8: 0 on failure */
 void *RpGeometryTriangleSetVertexIndices(void *geometry, void *triangle, unsigned int a, unsigned int b, unsigned int c);   /* 0x21ee18 */
-void *RpGeometryTriangleSetMaterial(void *geometry, void *triangle, void *material);   /* 0x21ee30 */
+void RpGeometryTriangleSetMaterial(void *geometry, void *triangle, void *material);   /* 0x21ee30: declared as returning nothing (verified by the words of its one caller, model_create_mesh_clump) */
 void *rw_vertices_bounding_sphere(void *morph_target, void *sphere);       /* 0x21db30: the export's name; fills *sphere (centre, radius) from the morph target's vertices (inferred) */
 void *RpClumpCreate(void);                                                 /* 0x21d468 */
 void *RpAtomicCreate(void);                                                /* 0x21c380 */
