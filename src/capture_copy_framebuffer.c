@@ -1,124 +1,102 @@
-/* capture_copy_framebuffer 0x18aa30: makes room for an 18-quad GS display list, returns when the DMA buffer has
- * none, then writes it: the tag, DTHE, ALPHA_2, FRAME_2 (the raster's texture words as its frame base, width,
- * format fields), ZBUF_2, XYOFFSET_2, SCISSOR_2 and CLAMP_2 from the raster's size, TEST_2, TEX1_2, TEX0_2 (the
- * selected state word's TBP0/TBW/PSM fields with the frame's width and height as TW and TH), PRIM, UV, RGBAQ,
- * the first sprite corner (the selected offsets), the frame's rectangle in 12.4 fixed point, the raster's
- * rectangle as the second corner, and DTHE again. The two mode sets of the draw state's offsets and 64-bit word are
- * picked by bit 0 of draw_colour_flag, the flag that picks the draw pass's other colour words too (verified from
- * the words; the GS register names and that the corners land in the raster are inferred from the packet).
+/* capture_copy_framebuffer 0x18aa30: MATCH (match_check.py).
+ * Makes room for an 18-quad GS display list, returns when the DMA buffer has none, then writes it, one GS register a
+ * quad after the tag. Bit 0 of draw_colour_flag picks which of the display's two buffers is read (verified from the
+ * words; the GS register names and that the corners land in the raster are inferred from the packet).
  * The corners: the frame's size is the U/V end and the raster's the second X/Y, so the sprite is the frame drawn
- * to the raster's own size. Both rasters are 12 words wide (their +0xc and +0x10 are read with fields). */
+ * to the raster's own size. Both rasters are 12 words wide (their +0xc and +0x10 are read with fields).
+ * nudge: `i = frame->height;` before the packet is a value nothing uses. The original reads the frame's height
+ * somewhere before its first packet: that is what puts the height ahead of the packet cursor where both are loaded
+ * between the two size loops (verified: the only thing found that does; what the read was for is open). */
 #include "movie.h"
 #include "renderware.h"
 #include "shadow.h"
+#include "packet.h"
 
-typedef unsigned long long u64;
+/* GS registers field by field, as Sony's eestruct.h names them (inferred: only 64-bit bit-fields give the original's
+ * odd conversions). */
+typedef struct GsFrame { u64 FBP : 9, pad09 : 7, FBW : 6, pad22 : 2, PSM : 6, pad30 : 2, FBMSK : 32; } GsFrame;
+typedef struct GsXyoffset { u64 OFX : 16, pad16 : 16, OFY : 16, pad48 : 16; } GsXyoffset;
 
-/* One quad store to the DMA cursor: the 128-bit half of the game's own macro (see gs_push_alpha_1). */
-typedef unsigned int u128 __attribute__((mode(TI)));   /* the 128-bit mode GCC 2.9 has for the R5900 */
-#define PUSH_QUAD(SRC) do { *((u128 *)dma_cursor)++ = *(u128 *)(SRC); } while (0)
+/* The draw state block (DrawGsState) as Sony's double-buffer record: XYOFFSET of its two buffers (offsets verified). */
+typedef struct GsDrawEnv {
+    char unknown_00[0x80];
+    GsXyoffset xyoffset_a;       /* +0x80 */
+    char unknown_88[0x168];
+    GsXyoffset xyoffset_b;       /* +0x1f0 */
+} GsDrawEnv;
 
-/* One quad of the packet, as four words, four floats or two 64-bit halves. */
-typedef union CopyQuad {
-    unsigned int w[4];
-    float f[4];
-    unsigned long long d[2];     /* d[0] the low half, d[1] the high */
-} CopyQuad;
+/* One GS register's quad: the value, then the register's number. A plain block, not a do-while: the values would be
+ * worked out in another order (verified). */
+#define GS_REGISTER(value, number) { \
+    quad.d[0] = (value); \
+    quad.d[1] = (number); \
+    PACKET_COPY(&quad); \
+}
+
+/* The sprite's depth, 0x9c40, in the third field of XYZ2. */
+#define SPRITE_DEPTH (0x9c40ULL << 30)
 
 void capture_copy_framebuffer(void *raster_in, void *frame_in)
 {
     RwRaster *raster = (RwRaster *)raster_in;
     RwRaster *frame = (RwRaster *)frame_in;
-    DrawGsState *state = &draw_gs_state;
-    CopyQuad quad;
-    unsigned int tex_word_0, tex_word_1;
-    unsigned long long tex_state;
-    int offset_x, offset_y;
-    int bits_x, bits_y;
+    GsDrawEnv *env = (GsDrawEnv *)&draw_gs_state;
+    PacketQuad quad;
+    unsigned int tex_a, tex_b;
+    int offset_y, offset_x;
+    int bits_y, bits_x;
+    GsFrame target;
+    GsFrame *from;
+    u64 tex;
     int i;
 
     if (draw_colour_flag & 1) {
-        offset_y = state->offset_y_b;
-        offset_x = state->offset_x_b;
+        offset_x = env->xyoffset_b.OFX;
+        offset_y = env->xyoffset_b.OFY;
     } else {
-        offset_y = state->offset_y_a;
-        offset_x = state->offset_x_a;
+        offset_x = env->xyoffset_a.OFX;
+        offset_y = env->xyoffset_a.OFY;
     }
-    if (rwsky_dma_ensure_packet_space(1, -18) == 0)
-        return;
-
-    quad.d[0] = 0x1000000000008011ULL;              /* the GIF tag: one A+D write, end of packet */
-    quad.d[1] = 14;
-    PUSH_QUAD(&quad);
-    quad.d[0] = 0;
-    quad.d[1] = 69;                                 /* DTHE */
-    PUSH_QUAD(&quad);
-    quad.d[0] = 0x8000000064ULL;
-    quad.d[1] = 67;                                 /* ALPHA_2 */
-    PUSH_QUAD(&quad);
-    rw_sky2_raster_get_tex_words(raster, &tex_word_0, &tex_word_1);
-    tex_state = ((u64)tex_word_0 << 32) | tex_word_1;
-    quad.d[0] = ((tex_state & 0x3fff) >> 5) | (((tex_state >> 14) & 0x3f) << 16)
-              | (((tex_state >> 20) & 0x3f) << 24);
-    quad.d[1] = 77;                                 /* FRAME_2 */
-    PUSH_QUAD(&quad);
-    quad.d[0] = 0;
-    quad.d[1] = 79;                                 /* ZBUF_2 */
-    PUSH_QUAD(&quad);
-    quad.d[0] = (u64)offset_x | ((u64)offset_y << 32);
-    quad.d[1] = 25;                                 /* XYOFFSET_2 */
-    PUSH_QUAD(&quad);
-    quad.d[0] = (u64)(raster->width - 1) << 16 | (u64)(raster->height - 1) << 48;
-    quad.d[1] = 65;                                 /* SCISSOR_2 */
-    PUSH_QUAD(&quad);
-    quad.d[0] = 5;
-    quad.d[1] = 9;                                  /* CLAMP_2 */
-    PUSH_QUAD(&quad);
-    quad.d[0] = 0x20000;
-    quad.d[1] = 72;                                 /* TEST_2: the depth test */
-    PUSH_QUAD(&quad);
-    quad.d[0] = 0x100000061ULL;
-    quad.d[1] = 21;                                 /* TEX1_2 */
-    PUSH_QUAD(&quad);
-
-    /* b first, then a, not if/else: GCC 2.9's reorg fills the delay slot of a branch-likely with the else arm's
-     * load and annuls it, so the if/else leaves tex_state stale when the flag's bit 0 is clear (its words:
-     * beqzl v0,then; ld b; ld a). Found by swap_check on playthrough-20261106-093447/u0000302-74 (one scratchpad
-     * word, TEX0's TBW); both loads run here and the flag picks a. */
-    tex_state = state->tex_state_b;
-    if (draw_colour_flag & 1)
-        tex_state = state->tex_state_a;
-    bits_x = 0;
-    bits_y = 0;
-    for (i = 1; i < frame->width; i <<= 1)
-        bits_x++;
-    for (i = 1; i < frame->height; i <<= 1)
-        bits_y++;
-    quad.d[0] = ((tex_state & 0x1ff) << 5) | ((u64)bits_y << 30) | (((tex_state >> 24) & 0x3f) << 20)
-              | (((tex_state >> 16) & 0x3f) << 14) | ((u64)bits_x << 26);
-    quad.d[1] = 7;                                  /* TEX0_2 */
-    PUSH_QUAD(&quad);
-    quad.d[0] = 854;
-    quad.d[1] = 0;                                  /* PRIM */
-    PUSH_QUAD(&quad);
-    quad.d[0] = 0;
-    quad.d[1] = 3;                                  /* UV: the rectangle's top left */
-    PUSH_QUAD(&quad);
-    quad.d[0] = 0x3f80000080808080ULL;              /* RGBAQ: mid grey, Q 1.0 */
-    quad.d[1] = 1;
-    PUSH_QUAD(&quad);
-    quad.d[0] = (u64)offset_x | ((u64)(offset_y - 16) << 16) | (0x9c40ULL << 30);   /* XYZ2: z 10000 */
-    quad.d[1] = 5;
-    PUSH_QUAD(&quad);
-    quad.d[0] = (u64)(frame->width << 4) | ((u64)(frame->height << 4) << 16);
-    quad.d[1] = 3;                                  /* UV: the frame's size, 12.4 */
-    PUSH_QUAD(&quad);
-    quad.d[0] = (u64)((raster->width << 4) + offset_x)
-              | ((u64)((raster->height << 4) + offset_y - 16) << 16)
-              | (0x9c40ULL << 30);                  /* XYZ2: the raster's second corner */
-    quad.d[1] = 5;
-    PUSH_QUAD(&quad);
-    quad.d[0] = 0;
-    quad.d[1] = 69;                                 /* DTHE again */
-    PUSH_QUAD(&quad);
+    i = frame->height;
+    if (rwsky_dma_ensure_packet_space(1, -18)) {
+        GS_REGISTER(0x1000000000008011ULL, 14);                              /* the tag */
+        GS_REGISTER(0, 69);                                                  /* DTHE */
+        GS_REGISTER(0x8000000064ULL, 67);                                    /* ALPHA_2 */
+        rw_sky2_raster_get_tex_words(raster, &tex_a, &tex_b);
+        tex = ((u64)tex_a << 32) | tex_b;
+        GS_REGISTER(((tex & 0x3fff) >> 5) | (((tex >> 14) & 0x3f) << 16) | (((tex >> 20) & 0x3f) << 24), 77);   /* FRAME_2 */
+        GS_REGISTER(0, 79);                                                  /* ZBUF_2 */
+        GS_REGISTER((u64)offset_x | ((u64)offset_y << 32), 25);              /* XYOFFSET_2 */
+        GS_REGISTER(((u64)(raster->width - 1) << 16) | ((u64)(raster->height - 1) << 48), 65);   /* SCISSOR_2 */
+        GS_REGISTER(5, 9);                                                   /* CLAMP_2 */
+        GS_REGISTER(0x20000, 72);                                            /* TEST_2 */
+        GS_REGISTER(0x100000061ULL, 21);                                     /* TEX1_2 */
+        bits_x = 0;
+        bits_y = 0;
+        if (draw_colour_flag & 1)
+            target = *(GsFrame *)&draw_gs_state.tex_state_a;
+        else
+            target = *(GsFrame *)&draw_gs_state.tex_state_b;
+        i = 1;
+        while (i < frame->width) {
+            i <<= 1;
+            bits_x++;
+        }
+        i = 1;
+        while (i < frame->height) {
+            i <<= 1;
+            bits_y++;
+        }
+        from = &target;
+        GS_REGISTER((u64)(from->FBP * 32) | ((u64)from->FBW << 14) | ((u64)from->PSM << 20) | ((u64)bits_x << 26)
+                    | ((u64)bits_y << 30), 7);                               /* TEX0_2 */
+        GS_REGISTER(854, 0);                                                 /* PRIM */
+        GS_REGISTER(0, 3);                                                   /* UV */
+        GS_REGISTER(0x3f80000080808080ULL, 1);                               /* RGBAQ */
+        GS_REGISTER((u64)offset_x | ((u64)(offset_y - 16) << 16) | SPRITE_DEPTH, 5);   /* XYZ2: the first corner */
+        GS_REGISTER((u64)(frame->width << 4) | ((u64)(frame->height << 4) << 16), 3);
+        GS_REGISTER((u64)(offset_x + (raster->width << 4)) | ((u64)(offset_y + (raster->height << 4) - 16) << 16)
+                    | SPRITE_DEPTH, 5);                                      /* and the second */
+        GS_REGISTER(0, 69);
+    }
 }
