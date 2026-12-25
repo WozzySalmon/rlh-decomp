@@ -12,7 +12,9 @@ comp=$1; flags=$2; src=$3; out=$4
 C="$T/compilers/$comp"
 L=$(ls -d "$C"/lib/gcc-lib/ee/*/)
 export WINEPREFIX="$T/wineprefix32" WINEDEBUG=-all WINEARCH=win32
-run(){ if [[ $1 == *.exe ]]; then wine "$@"; else "$@"; fi; }
+# A Windows program runs under wibo when compilers/wibo is there (github.com/decompals/wibo: the same output, about 8
+# times faster), else under Wine.
+run(){ if [[ $1 != *.exe ]]; then "$@"; elif [ -x "$T/compilers/wibo" ]; then "$T/compilers/wibo" "$@"; else wine "$@"; fi; }
 case $src in *.cpp|*.cc) cc1=cc1plus;; *) cc1=cc1;; esac
 if [ -e "$L/$cc1" ]; then cc1="$L/$cc1"; else cc1="$L/$cc1.exe"; fi
 G=$(echo "$flags" | grep -oE -- '-G[0-9]+' || echo -G8)

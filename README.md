@@ -46,9 +46,10 @@ The findings themselves are written up in the port, in
   build's assembler; its compiler differs in a few details
   (`research/lead/sn-compiler.md`). `ee-gcc2.96` supplies the assembler
   `cc.sh` uses for the others. SN's builds (`991111b`, the 2.95.x) are Windows
-  programs and run under Wine
-  (`wineprefix32/`, 32-bit; Debian needs the `i386` architecture and
-  `wine32:i386`). Neither folder is committed.
+  programs: they run under `compilers/wibo` when it is there
+  (`github.com/decompals/wibo`; the same output, about 8 times faster), else
+  under Wine (`wineprefix32/`, 32-bit; Debian needs the `i386` architecture
+  and `wine32:i386`). Neither folder is committed.
 - `RLH_DATA`: the extracted disc's root (for `SLUS_200.37`), or `RLH_ELF`
   for the executable itself.
 - `RLH_PORT`: the port's checkout, if it isn't `../run_like_hell_bevy`. Its

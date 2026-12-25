@@ -43,7 +43,8 @@ if [ -n "$MATCH_BUILD" ]; then
     # global gp-relative in a delay slot and absolute elsewhere, and its nops and 64-bit constants are the game's.
     SN="$T/compilers/ee-gcc2.95.2-273a/lib/gcc-lib/ee/2.95.2/ps2eeas.exe"
     rm -f "$2"
-    WINEPREFIX="$T/wineprefix32" WINEDEBUG=-all WINEARCH=win32 wine "$SN" -G8 -o "$2" "${2%.o}.s" >"$tmp/as.err" 2>&1
+    if [ -x "$T/compilers/wibo" ]; then run="$T/compilers/wibo"; else run=wine; fi   # as cc.sh
+    WINEPREFIX="$T/wineprefix32" WINEDEBUG=-all WINEARCH=win32 $run "$SN" -G8 -o "$2" "${2%.o}.s" >"$tmp/as.err" 2>&1
     if [ ! -s "$2" ] || grep -q 'Error' "$tmp/as.err"; then cat "$tmp/as.err" >&2; rm -f "$2"; exit 1; fi
     exit 0
 fi
