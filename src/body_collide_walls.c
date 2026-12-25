@@ -170,9 +170,8 @@ void body_collide_walls(Body *b)
         PaddedVec from;
         PaddedVec unused;      /* the original's frame leaves these 16 bytes */
         PaddedVec up;
-        /* both start at 0: the order of two stack slots needs two more statements here than the words show (inferred) */
-        int walls = 0;
-        int hit = 0;
+        int walls;
+        int hit;
         float y;
         float top;
         float moved;

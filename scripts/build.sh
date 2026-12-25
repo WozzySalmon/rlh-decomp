@@ -1,6 +1,7 @@
 #!/bin/bash
-# build.sh SRC OBJ : the configuration that matches SLUS-20037 game code (EE GCC 2.9-991111, cc1 -O2 -G8, as -G0;
-# the match build, MATCH_BUILD=1: SN Systems' ps2eeas -G8, the game's own assembler).
+# build.sh SRC OBJ : the configuration that matches SLUS-20037 game code (SN Systems' build of EE GCC 2.9-991111,
+# cc1 -O2 -G8, as -G0; the match build, MATCH_BUILD=1: SN Systems' ps2eeas -G8, the game's own assembler).
+# RLH_CC=NAME (environment): another compiler of compilers/ (Sony's own build, used until 2026-12-24: ee-gcc2.9-991111).
 # The source is preprocessed first by the same release's cpp, with include/ on the path.
 # RLH_INCLUDE=DIR (environment): DIR is searched before include/, so a header copied there and changed can be
 # tried without touching the shared one (the matching run's helpers work in one checkout at once).
@@ -27,7 +28,7 @@ if grep -q '^#define BUILT_AS_CXX\b' "$1" && [ -z "$RLH_AS_C" ]; then
     unit="$tmp/$base.cc"; flags="-O2 -G8 -fno-exceptions -fno-rtti"
     { echo 'extern "C" {'; cat "$tmp/$base.i"; echo '}'; } > "$unit"
 fi
-CC_S_ONLY=1 "$D/scripts/cc.sh" ee-gcc2.9-991111 "$flags ${CFLAGS_EXTRA}" "$unit" "$2" 2>"$tmp/cc.err" || { cat "$tmp/cc.err" >&2; exit 1; }
+CC_S_ONLY=1 "$D/scripts/cc.sh" "${RLH_CC:-ee-gcc2.9-991111b}" "$flags ${CFLAGS_EXTRA}" "$unit" "$2" 2>"$tmp/cc.err" || { cat "$tmp/cc.err" >&2; exit 1; }
 # `#define STATIC_INIT name` (include/rlh.h): the file is globals with starting values, and its only function is the
 # start-up function the C++ compiler writes for them: name it as the export does. The normal build leaves out the
 # globals' own definitions (all before the first .text), so it fills the game's.

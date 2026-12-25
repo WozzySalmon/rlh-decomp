@@ -38,9 +38,15 @@ The findings themselves are written up in the port, in
 
 - The compilers come from decomp.me's public archive
   (`github.com/decompme/compilers`, release `compilers`): unpack each into
-  `compilers/<name>/`. The one that matches the game is
-  `ee-gcc2.9-991111`; `ee-gcc2.96` supplies the assembler `cc.sh` uses for
-  the others. The 2.95.x builds are Windows programs and run under Wine
+  `compilers/<name>/`. The one the game was built with is SN Systems' build
+  of EE GCC 2.9-ee-991111 (its version string: `2.9-ee-991111b/r4`), found
+  2026-12-24: unpack `ee-gcc2.9-991111.tar.gz` into
+  `compilers/ee-gcc2.9-991111b/`. Sony's build, `ee-gcc2.9-991111.tar.xz`
+  (into `compilers/ee-gcc2.9-991111/`), gives the preprocessor and the normal
+  build's assembler; its compiler differs in a few details
+  (`research/lead/sn-compiler.md`). `ee-gcc2.96` supplies the assembler
+  `cc.sh` uses for the others. SN's builds (`991111b`, the 2.95.x) are Windows
+  programs and run under Wine
   (`wineprefix32/`, 32-bit; Debian needs the `i386` architecture and
   `wine32:i386`). Neither folder is committed.
 - `RLH_DATA`: the extracted disc's root (for `SLUS_200.37`), or `RLH_ELF`
@@ -58,7 +64,7 @@ Debian's `binutils-mips-linux-gnu` and `python3-numpy` are needed.
 
 | Script | What |
 |---|---|
-| `build.sh SRC OBJ` | Compiles one file the way the game was built: EE GCC 2.9-ee-991111's `cpp` (with `include/`), `cc1 -O2 -G8`, `as -G0`; an assembler warning fails the build. `MATCH_BUILD=1` (environment): the match build, globals in the game's own form (`include/rlh.h`) and assembled by the game's own assembler, SN Systems' `ps2eeas` 1.8.19.316 (from `compilers/ee-gcc2.95.2-273a`; Windows, so Wine is needed). A file with the line `#define BUILT_AS_CXX` is compiled by the same release's C++ compiler (`include/rlh.h`); `RLH_AS_C=1`: as C all the same |
+| `build.sh SRC OBJ` | Compiles one file the way the game was built: Sony's 2.9-ee-991111 `cpp` (with `include/`), SN Systems' `cc1 -O2 -G8` of the same version (`RLH_CC=NAME`, environment: another of `compilers/`), `as -G0`; an assembler warning fails the build. `MATCH_BUILD=1` (environment): the match build, globals in the game's own form (`include/rlh.h`) and assembled by the game's own assembler, SN Systems' `ps2eeas` 1.8.19.316 (from `compilers/ee-gcc2.95.2-273a`; Windows, so Wine is needed). A file with the line `#define BUILT_AS_CXX` is compiled by the same release's C++ compiler (`include/rlh.h`); `RLH_AS_C=1`: as C all the same |
 | `swap_check.py SRC [SRC ...] [--state NAME ...] [--updates N] [--reaching]` | **The check of decompiled functions**: links them past 32 MB, jumps the original to it, replays savestates (default: every one not held out and every playthrough snapshot, `RUN/NAME`, with the player's recorded input; 300 updates) beside an untouched replay and compares the RAM after each update; reports the first difference by name, and the original's instructions and branches the replays never reached. Verdict SAME, DIFFERS or UNREACHED. Several files are a batch, checked for the price of one (20 pilot files: about 4 min); a DIFFERS batch is split until the files to blame are found, and each file gets its own verdict. `--reaching`: only the cases the coverage map saw reach the functions (the same verdict, faster), for the map's 600 updates unless `--updates` says otherwise |
 | `SWAP_DRAW=0` (environment) | Turns off what is otherwise the default: `swap_check.py` and `coverage_map.py` also replay the draw pass (`frame_draw_world`) after each update, with the PS2's registers mapped as memory, DMA done at once and RenderWare's interrupt handlers run where it waits; where a draw pass can't be followed, the case goes on without drawing |
 | `coverage_map.py [--updates N]` | Replays every usable savestate and playthrough snapshot once with coverage over the game code; writes `research/coverage-map.md` (summary) and `.tsv` (per function: instructions and branches reached, which savestates reach it, whether the port cites it) |
