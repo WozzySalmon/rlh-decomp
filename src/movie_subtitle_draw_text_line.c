@@ -1,6 +1,7 @@
-/* movie_subtitle_draw_text_line 0x161dd0: UNCHECKED (match_check.py: NO MATCH, 1 words differ, ours 428 words,
- * original 428; the two operands of one `or` in the scissor word are the other way round; written `x0 | (y1 << 48)`
- * the operands are right but the result moves to x0's register, 16 words).
+/* movie_subtitle_draw_text_line 0x161dd0: MATCH (match_check.py).
+ * nudge: x_field holds SCISSOR's left edge and then TEX0's width, so its register is not a one-use one and the first `or`
+ * takes the other operand's (verified in the compiler's dumps; that the original shared one variable there is inferred.
+ * Found by GPT-6.3 Astra, 2026-12-25).
  * Builds the GS packet for one line of subtitle text (verified: disassembly; roles inferred, see the prototype's
  * comment in movie_subtitle.h). Units are sixteenths of a pixel. With `flag` set it first writes a ten-quadword
  * header: the scissor (the box x .. x + box_width, y .. y + box_height, clipped to 0 and the screen's size),
@@ -46,7 +47,7 @@ typedef union Quad {
 /* the GS registers SCISSOR_1 and TEX0_1 */
 static __inline__ unsigned long scissor(long y1, long x1, long y0, long x0)
 {
-    long a = (y1 << 48) | x0;
+    long a = x0 | (y1 << 48);
     long b = (y0 << 32) | (x1 << 16);
 
     return a | b;
@@ -75,6 +76,7 @@ unsigned int movie_subtitle_draw_text_line(unsigned int packet, int x, int y, in
     int height = (int)((float)((movie_subtitle_fonts[font].point_size + 6) << 4) * scale_y) >> movie_subtitle_vshift;
 
     if (flag) {
+        long x_field, tbp, tbw;
         int left = x >= 0 ? x : 0;
         int right = MIN(movie_subtitle_screen_width - 1, x + box_width);
         int top = y >= 0 ? y : 0;
@@ -82,7 +84,8 @@ unsigned int movie_subtitle_draw_text_line(unsigned int packet, int x, int y, in
 
         QUADS[0].d[0] = 0x1000000000000005UL;
         QUADS[0].d[1] = 14;
-        QUADS[1].d[0] = scissor(bottom, right, top, left);
+        x_field = left;
+        QUADS[1].d[0] = scissor(bottom, right, top, x_field);
         QUADS[1].d[1] = 64;
         QUADS[2].d[0] = 0x20000;
         QUADS[2].d[1] = 71;
@@ -94,7 +97,10 @@ unsigned int movie_subtitle_draw_text_line(unsigned int packet, int x, int y, in
         QUADS[5].d[1] = 0;
         QUADS[6].d[0] = 0x1000000000000001UL;
         QUADS[6].d[1] = 14;
-        QUADS[7].d[0] = tex0(movie_subtitle_fonts[font].tbp, movie_subtitle_fonts[font].width_blocks, 20, movie_subtitle_fonts[font].log2_width, movie_subtitle_fonts[font].log2_height, 1, movie_subtitle_display_base, 1);
+        tbp = movie_subtitle_fonts[font].tbp;
+        tbw = movie_subtitle_fonts[font].width_blocks;
+        x_field = movie_subtitle_fonts[font].log2_width;
+        QUADS[7].d[0] = tex0(tbp, tbw, 20, x_field, movie_subtitle_fonts[font].log2_height, 1, movie_subtitle_display_base, 1);
         QUADS[7].d[1] = 6;
         QUADS[8].d[0] = 0x1000000000000001UL;
         QUADS[8].d[1] = 14;
