@@ -1,15 +1,8 @@
-"""tryv.py: try many versions of a function at once (2026-12-23). In a script beside this one:
-
-    from vh import *                       # src(), rep(), cut(), put(), arms() and the usual inline helpers
-    V = {("NAME", "a"): text, ...}         # whole files, from src("NAME")
-    sweep(V)                               # compiles all, match_checks one of each distinct result, prints the best
-    run(V, True)                           # every one, with the words that differ
-
-The versions are written to build/variants/NAME/TAG/NAME.c. src/ is never touched."""
+"""tryv.py: check variants of src/NAME.c side by side. VARIANTS: {(name, tag): text}. Uses match_check.py unchanged."""
 import os,sys,subprocess,re,shutil
 from concurrent.futures import ThreadPoolExecutor
-ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..','..')); S=ROOT+'/build/variants'
-ENV=dict(os.environ); ENV.setdefault('RLH_DATA','/root/projects/rlh/RLH PS2/RLH - Run Like Hell (USA)')
+ROOT='/root/projects/rlh/rlh-decomp'; S='/root/.config/orca/chat-scratch/3301b0226f1b61bb7e54dfd9cbdf9b94/v'
+ENV=dict(os.environ,RLH_DATA='/root/projects/rlh/RLH PS2/RLH - Run Like Hell (USA)')
 CXX=re.compile(r'^#define BUILT_AS_CXX\b',re.M)
 def as_cxx(t):
     """The same text built as C++ (rlh.h's BUILT_AS_CXX)."""
@@ -32,7 +25,8 @@ def cc(k,t):
     u,fl=f'{d}/{n}.i','-Werror-implicit-function-declaration'
     if CXX.search(t):   # built as C++, as scripts/build.sh does
         i=open(u).read(); u,fl=f'{d}/{n}.cc','-fno-exceptions -fno-rtti'; open(u,'w').write('extern "C" {\n'+i+'\n}\n')
-    r=subprocess.run([f'{ROOT}/scripts/cc.sh','ee-gcc2.9-991111','-O2 -G8 '+fl,u,f'{d}/{n}.o'],env=dict(ENV,CC_S_ONLY='1'),capture_output=True,text=True)
+    SN=f'{ROOT}/compilers/ee-gcc2.9-991111b/lib/gcc-lib/ee/2.9-ee-991111'; r=subprocess.run([f'{ROOT}/compilers/wibo',SN+('/cc1plus.exe' if u.endswith('.cc') else '/cc1.exe'),'-quiet','-O2','-G8',*fl.split(),os.path.basename(u),'-o',f'{n}.s'],cwd=d,capture_output=True,text=True)
+    if r.returncode and os.path.exists(f'{d}/{n}.s'): os.remove(f'{d}/{n}.s')
     try: s=open(f'{d}/{n}.s').read()
     except OSError: s='ERR'+r.stderr[-200:]
     s='\n'.join(l for l in s.split('\n') if not l.lstrip().startswith(('.file','#')))

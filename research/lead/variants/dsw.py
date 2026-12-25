@@ -11,7 +11,7 @@ def ds(k,t):
         for o,i1,i2,j1,j2 in s.get_opcodes():
             if o!='equal': n+=max(i2-i1,j2-j1)-sum('STR' in z for z in a[i1:i2])
         return k,n,len(a)
-    except SystemExit as e: return k,9999,0
+    except (SystemExit,IndexError,OSError) as e: return k,9999,0
 def dsweep(V,top=12,width=22):
     with ThreadPoolExecutor(width) as ex: hs=list(ex.map(lambda kv:cc(*kv),V.items()))
     f={}

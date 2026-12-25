@@ -41,6 +41,6 @@ def climb(a):
 def search(secs,seed=1,top=6,**cfg):
     CFG.update(cfg)
     with Pool(24) as p: R=p.map(climb,[(seed*100+i,secs) for i in range(24)],1)
-    print('evaluations',sum(n for n,_ in R)); out=[]
+    print('evaluations',sum(n for n,_ in R)); out=[]; open('rgen_last.txt','w').write('\n'.join(f'{b[0]} {txt(b[1])}' for _,b in sorted(R,key=lambda z:z[1][0])))
     for s,t in sorted({(b[0],txt(b[1])) for _,b in R},key=lambda z:(z[0],len(z[1])))[:top]: print(s,t); out.append((s,t))
     return out

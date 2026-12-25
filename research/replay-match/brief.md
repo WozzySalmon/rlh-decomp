@@ -703,8 +703,8 @@ Check these first; each was rediscovered in many batches:
   are set by a small `set_vec(&v, x, y, z)` helper (model_group_load); the values' load order x, y, z shows the helper too.
 - **An empty loop is a wall for the scheduler**, a deleted one as well: `do { } while (0)`, or a loop whose test is known
   to be false. Nothing moves across it, and no register changes when the code isn't inside it.
-- **`% 32` in a shift count is dropped by combine, but leaves `(use (reg))` markers**: they fill the scheduler's free slots
-  and each takes 4 bytes of stack. A frame that is right rules it out.
+- **`% 32` in a shift count is dropped by combine, but leaves `(use (reg))` markers**: they fill the scheduler's free slots.
+  With Sony's compiler each also took 4 bytes of stack; the game's (SN's) gives them none, and `% 32` was right all along.
 - Compare with the real addresses filled in (`variants/rel.py`, `sbf.py NAME FILE`): unresolved ones look like differences.
 - `variants/fs.py` scores by the compiler's text alone (0.1 s for the biggest function): random searches become possible.
 - **A local set twice (`int none = 0; ... none = -1;`) is never moved out of a loop**, and the first cse pass doesn't fold
@@ -717,8 +717,34 @@ Check these first; each was rediscovered in many batches:
   `fs.py`, and `shrink.py` then strips the answer to what it needs: 0.1 s a try, minutes for a match. Give it only blocks
   that keep the meaning (it finds writes through a null pointer otherwise), and read what it needed as a hint about the
   original, not as its text.
-- Open: `journal_goals[n / 16] |= 1 << ...` in goal_fire and script_run_actions, and the read in goal_list_draw:
-  `research/lead/nearstart/script_run_actions.c` says what is known.
+- Solved 2026-12-24: `journal_goals[n / 16] |= 1 << ...` is `1 << (n * 2 % 32)`; only the wrong compiler hid it (next section).
+
+### The game's real compiler (2026-12-24): read this first
+
+- **The compiler is SN Systems' build, `2.9-ee-991111b/r4`** (`research/lead/sn-compiler.md`); every lesson above came from
+  Sony's. Nearly all hold. What doesn't: stack frames with `% 32` in a shift, 128-bit zeros, and the order of the stack
+  slots of saved addresses. **A nudge that was there for one of those goes: try the plainest text first.** 57 dummy locals,
+  an invented helper and two dummy `= 0` came out of three matched functions.
+- **The same lines written in both arms of an `if`.** GCC merges equal tails (cross-jumping) only after it has chosen the
+  registers, so the words show them once while the variables in them counted twice. When a register swap needs "one more use"
+  of a variable in a block that ends in a jump, write that block once per case (special_fx_table_find: with and without a
+  parameter, each takes the slot, copies and breaks).
+- **C++'s `bool` is a type of its own, 4 bytes wide** (`Bool`, rlh.h): a load or store of one can pass an `int`'s
+  (script_run_actions: journal_state_flag). A flag set beside an `int` store, or an "enum needed here", may be a bool.
+- **RenderWare's macros are pointers to fields**: `RpMaterialGetColor(m)` is `&m->color`, and one local `const RwRGBA *` more
+  was the difference in shadow_project_onto_world.
+- **A global's declared size decides how its address is built**: 8 bytes or less in one piece (`lui`, `addiu` together), an
+  array of unknown size in two that the scheduler parts (movie_threads_start: `int game_gp`).
+- **Code that walks a list through a cursor reads the item again at each use** (`#define NOW ((Actor *)*it.cursor)`), with no
+  local for it (actors_free_deleted). **An inline accessor in two steps** (`p = pad_ports; p += port; return p;`) keeps a
+  second pointer in a register (rumble_large). **One result variable all the way** (spawn_copy_dead).
+- **As C++, a struct handed over by value and block locals share stack slots** (fx_im3d_queue_triangle_list).
+- **The registers' ranking can be worked out**: `floor(log2(uses)) * uses / lifetime`, uses in a loop counting its depth + 1
+  (`-da`'s `.greg` lists both numbers). It says how far off a swap is: one use, or a lifetime of so many instructions.
+- **The original has dead tests and dead assignments**: a check whose failure stores 4 in a local nothing reads stays as a
+  store in bsp_insert_polygon and actor_draw_pass; where GCC could drop the store, only the registers show it.
+- The compiler and assembler run under `compilers/wibo` in about 25 ms and 3 ms: a sweep of 5,000 versions takes 10 s, and
+  the permuter (`research/permuter/permute.py`) makes 500 tries a second with the real assembler.
 
 ## The differences from pass 2's brief
 

@@ -43,6 +43,22 @@ def score_s(s):
     g=[[x for x in y if not x.endswith(':')] for y in g]
     if len(g)!=2: return 900+abs(len(g)-2)
     return min(dist(g[0],E55)+dist(g[1],E54),dist(g[0],E54)+dist(g[1],E55))
+def cc1(itext,cxx=False):
+    """the compiler's text for a preprocessed file, as C (strip(pre(text))) or as C++ (pre(text))"""
+    d='/dev/shm/su%d'%os.getpid(); os.makedirs(d,exist_ok=True); f='a.cc' if cxx else 'a.i'; open(d+'/'+f,'w').write(itext)
+    try: r=subprocess.run([D+('/cc1plus' if cxx else '/cc1'),f,'-O2','-G8','-quiet',*(['-fno-exceptions','-fno-rtti'] if cxx else []),'-o','a.s'],cwd=d,capture_output=True,timeout=4)
+    except subprocess.TimeoutExpired: return None
+    return open(d+'/a.s').read() if r.returncode==0 else None
+SN=R+'/compilers/ee-gcc2.9-991111b/lib/gcc-lib/ee/2.9-ee-991111'; WB=R+'/compilers/wibo'
+def cc1(itext,cxx=False,extra=()):
+    """the game's compiler (SN) under wibo: its text for a preprocessed file, as C (strip(pre(text))) or as C++ (pre(text))"""
+    d='/dev/shm/su%d'%os.getpid(); os.makedirs(d,exist_ok=True); f='a.cc' if cxx else 'a.i'; open(d+'/'+f,'w').write(itext)
+    try: r=subprocess.run([WB,SN+('/cc1plus.exe' if cxx else '/cc1.exe'),f,'-O2','-G8','-quiet',*(['-fno-exceptions','-fno-rtti'] if cxx else []),*extra,'-o','a.s'],cwd=d,capture_output=True,timeout=6)
+    except subprocess.TimeoutExpired: return None
+    return open(d+'/a.s').read() if r.returncode==0 else None
+def cc(itext,extra=()): return cc1(itext,True,extra)
+strip=lambda i:i[len('extern "C" {\n'):-3]
+norm=lambda s:[re.sub(r'\$L\w+','L',l) for l in lines(s)]
 if __name__=='__main__':
     import time
     p=pre(open('SR.c').read()); t=time.time(); s=cc(p); print('cc1plus',time.time()-t); L=lines(s); print([len(x) for x in segs(L)]); print(score_s(s))

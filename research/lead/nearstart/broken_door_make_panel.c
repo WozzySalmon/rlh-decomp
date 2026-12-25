@@ -1,17 +1,5 @@
-/* broken_door_make_panel 0x1e6f88: Breaks a door: builds the loose panel from the door actor's model and gives it to the broken-door actor, then deletes
- * the door actor (verified: disassembly; roles inferred). The model's vertices are taken to world space; of those on
- * the top or bottom plane of its bounding box (within 0.01) whose world normal points along z (|nz| >= 0.707), the
- * one nearest each of the box's 8 corners is kept (corner k: x max when bit 2 is set, y max for bit 1, z max for
- * bit 0). A new 9 x 13 vertex grid, two faces of 117 vertices (234), 192 quads (384 triangles, 1152 indices) is
- * interpolated between four of those corners (0, 1, 6 and 7; positions, and texture coordinates from the door model's),
- * its mesh is made with model_create_mesh_clump, and the corner normals copied into it. The new clump goes to the
- * broken-door actor (actor_build_model_instance), whose body gets the callback collision_box_walls and its matrix and
- * section are taken from the door's. The three temporary arrays are freed.
- *
- * 14 words off as C++ (2026-12-24; src/ holds the same code as plain C, 264 off: only C++ lets sibling blocks share a stack
- * slot). What is left: the stack slots of four addresses kept over the loops (up, forward, normal0, normal1 at 400 to
- * 412). GCC numbers them by their hash, the register's number plus the offset: the original's order needs `actor` to have a
- * number of 114 to 128, where a first parameter is always 84. A copy into a local is copied back (tried at eight places). */
+/* broken_door_make_panel 0x1e6f88: a near match, not in src/ (2026-12-24): 2 words, with the game's compiler: the load of far_z
+ * stands before the multiplication of step_u1, and after it in the original. No order of the statements gives that. */
 #define BUILT_AS_CXX
 #include "broken_door.h"
 #include "model.h"
@@ -25,11 +13,9 @@
 #include "actor_create.h"
 #include "collision.h"
 
-/* a vertex of the new mesh: 16 bytes, the last word unused (verified) */
 typedef struct PanelPosition { float x, y, z, pad; } PanelPosition;
 typedef struct PanelUv { float u, v; } PanelUv;
 
-/* o = v, one component after another (a macro or inline of the original's) */
 static __inline__ void copy_vec3(RwV3d *o, RwV3d *v)
 {
     o->x = v->x;
@@ -73,6 +59,7 @@ void broken_door_make_panel(Actor *actor, Actor *door)
         if (p.z > maxz)
             maxz = p.z;
     }
+    Actor *panel = (Actor *)actor;
     for (i = 0; i < vertex_count; i++) {
         RwV3d p;
         RwV3d n;
@@ -134,7 +121,7 @@ void broken_door_make_panel(Actor *actor, Actor *door)
     new_uvs = (PanelUv *)mem_alloc_tracked(vertex_total * sizeof(PanelUv));
     MeshColour colour = { { 255, 255, 255, 255 } };
     RwV3d corner[8];
-    float x, y, u0, v0, u1, v1;   /* the running position and texture coordinates of the two faces */
+    float x, y, u0, v0, u1, v1;
     float first_x, first_y, first_v0, first_v1, first_u0, first_u1, near_z, far_z;
     float step_x, step_y, step_u0, step_u1, step_v0, step_v1;
     float umin, umax;
@@ -228,9 +215,9 @@ void broken_door_make_panel(Actor *actor, Actor *door)
     RwV3d normal1;
     RwV3dTransformVectors(&normal0, &normals[nearest[0]], 1, matrix);
     RwV3dTransformVectors(&normal1, &normals[nearest[1]], 1, matrix);
-    actor_build_model_instance(actor, clump);
+    actor_build_model_instance(panel, clump);
     RpGeometryLock(new_geometry, 6);
-    { Body *body = (Body *)actor->body; body->centre.x = 0; }
+    { Body *body = (Body *)panel->body; body->centre.x = 0; }
     for (i = 0; i < 117; i++) {
         int j = i + 117;
 
@@ -242,14 +229,14 @@ void broken_door_make_panel(Actor *actor, Actor *door)
     RwV3d position;
     RwV3d *from = door->attach ? (RwV3d *)actor_target_position(door->attach) : &door->pos;
     copy_vec3(&position, from);
-    BrokenDoorData *data = BROKEN_DOOR_DATA(actor);
+    BrokenDoorData *data = BROKEN_DOOR_DATA(panel);
     data->section = world_section_at_fn(&position, -1);
     RwMatrix m;
     matrix_copy(&m, door->attach ? (RwMatrix *)path_point_position(door->attach) : (RwMatrix *)&door->right);
-    copy_vec3(&actor->right, &m.right);
-    { Body *body = (Body *)actor->body; body->pre_cb = collision_box_walls; }
-    copy_vec3(&actor->up, &m.up);
-    copy_vec3(&actor->forward, &m.at);
+    copy_vec3(&panel->right, &m.right);
+    { Body *body = (Body *)panel->body; body->pre_cb = collision_box_walls; }
+    copy_vec3(&panel->up, &m.up);
+    copy_vec3(&panel->forward, &m.at);
     if (indices)
         mem_free_tracked(indices);
     if (positions)

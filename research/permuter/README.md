@@ -28,6 +28,8 @@ what it found.
   range is `match_check.py`'s: a function's jump-table cases included, up to the first `AT_FN` function inside it;
   an `AT_FN` function (a callback in another's export range) can be set up by its own name, and `list`/`batch`
   name it when the words that differ are its.
+- **Since 2026-12-24** every build here is SN Systems' compiler (`research/lead/sn-compiler.md`), and with `compilers/wibo`
+  the search assembles with `ps2eeas` itself (3 ms): the two fast ways below are only for a machine without it.
 - `compile-sn.sh`: the match build of an already preprocessed file: `cc1 -O2 -G8`, then the game's assembler,
   `ps2eeas`, under Wine. `permute.py` keeps a Wine server running (`wineserver -p`), which makes an assemble
   0.08 s instead of 0.8 s. Every verdict (`judge`) is this script's.

@@ -585,6 +585,15 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
     search), no natural text does; not kept.
   - automap_material_whiten: 10 to 2 (two float stores stand the other way round).
   - spawn_copy, actor_send_message, movie_threads_start, creature_chase_check (3 aligned: a `nop`'s place and a branch-likely): next for the search.
+- **The game's real compiler, 2026-12-24:** SN Systems' build of EE GCC 2.9-ee-991111 (`991111b/r4`), not Sony's
+  (`research/lead/sn-compiler.md`). It is the build's default now (`scripts/build.sh`; `RLH_CC` picks another), run by
+  `compilers/wibo` when it is there. It gave, or helped to: automap_paint, goal_fire, goal_list_draw, effect_instance_alloc,
+  emitter_run_init, fx_bsp_draw_back_to_front, fx_pipeline_node_render, shadow_project_onto_world, special_fx_table_find,
+  **script_run_actions (2319 words)** and **creature_on_hit (1788)**; before it, actors_free_deleted, rumble_large,
+  movie_threads_start and fx_im3d_queue_triangle_list. The lessons: `brief.md`, "The game's real compiler".
+  - creature_on_hit needs `taken = 1;` after the sparks of a hit that took nothing: the original sets something there that
+    nothing reads. Marked as a nudge in its comment.
+  - What is left is in `research/status.md`; the closest attempts are in `research/lead/nearstart/`.
 - **The owner's decisions, 2026-12-23:** a function that matches only as C++ may be built so (`BUILT_AS_CXX`,
   `include/rlh.h`). The `volatile` buffer in `maths.h`'s inline VU0 helpers counts as plain C, since the evidence beside
   it says it was written: put to the owner, who didn't object.

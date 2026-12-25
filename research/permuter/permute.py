@@ -76,12 +76,13 @@ def stop(signum, frame):
 
 COMPILE = """#!/bin/bash
 # compile.sh INPUT.c -o OUTPUT.o (decomp-permuter's call): the match build of a file that is already preprocessed.
-# EE GCC 2.9-991111's cc1 at -O2 -G8, then the game's assembler, SN Systems' ps2eeas, under Wine (scripts/build.sh).
+# SN Systems' build of EE GCC 2.9-991111 at -O2 -G8, then the game's assembler, SN's ps2eeas, both under wibo when
+# compilers/wibo is there, else Wine (scripts/build.sh).
 mkdir -p {scratch} && tmp=$(mktemp -d -p {scratch})
 trap 'rm -rf "$tmp"' EXIT
 {front}
-{cc1} -quiet -O2 -G8 {flags} "$tmp/{unit}" -o "$tmp/out.s" </dev/null || exit 1
-WINEPREFIX={prefix} WINEDEBUG=-all WINEARCH=win32 wine {sn} -G8 -o "$tmp/out.o" "$tmp/out.s" >"$tmp/as.err" 2>&1
+(cd "$tmp" && {cc1} -quiet -O2 -G8 {flags} {unit} -o out.s) </dev/null || exit 1
+WINEPREFIX={prefix} WINEDEBUG=-all WINEARCH=win32 {run} {sn} -G8 -o "$tmp/out.o" "$tmp/out.s" >"$tmp/as.err" 2>&1
 if [ ! -s "$tmp/out.o" ] || grep -q 'Error' "$tmp/as.err"; then cat "$tmp/as.err" >&2; exit 1; fi
 cp "$tmp/out.o" "$3"
 """
@@ -99,7 +100,7 @@ COMPILE_FAST = """#!/bin/bash
 mkdir -p {scratch} && tmp=$(mktemp -d -p {scratch})
 trap 'rm -rf "$tmp"' EXIT
 {front}
-{cc1} -quiet -O2 -G8 {flags} "$tmp/{unit}" -o "$tmp/out.s" </dev/null || exit 1
+(cd "$tmp" && {cc1} -quiet -O2 -G8 {flags} {unit} -o out.s) </dev/null || exit 1
 perl {sn_like} "$tmp/out.s" > "$tmp/g.s" || exit 1
 {gas} -G8 -o "$3" "$tmp/g.s" 2>"$tmp/as.err" || {{ cat "$tmp/as.err" >&2; exit 1; }}
 """
@@ -270,12 +271,15 @@ def setup(name, start=None, src=None):
     # a file built as C++ (rlh.h's BUILT_AS_CXX), as scripts/build.sh builds it
     with open(src, errors="replace") as f:
         cxx = re.search(r"^#define BUILT_AS_CXX\b", f.read(), re.M) is not None
-    cc1 = one(os.path.join(TOOLS, "ee-gcc2.9-991111", "lib", "gcc-lib", "ee", "*", "cc1plus" if cxx else "cc1"))
+    # SN Systems' build, the game's compiler (2026-12-24, research/lead/sn-compiler.md)
+    wibo = os.path.join(TOOLS, "wibo")
+    runner = wibo if os.access(wibo, os.X_OK) else "env " + " ".join(f"{k}={v}" for k, v in WINE.items()) + " wine"
+    cc1 = runner + " " + one(os.path.join(TOOLS, "ee-gcc2.9-991111b", "lib", "gcc-lib", "ee", "*", "cc1plus.exe" if cxx else "cc1.exe"))
     lang = (dict(front="{ echo 'extern \"C\" {'; cat \"$1\"; echo '}'; } > \"$tmp/in.cc\"", unit="in.cc",
                  flags="-fno-exceptions -fno-rtti") if cxx else
             dict(front='cp "$1" "$tmp/in.i"', unit="in.i", flags="-Werror-implicit-function-declaration"))
     write_script(os.path.join(d, "compile-sn.sh"), COMPILE.format(
-        cc1=cc1, **lang, prefix=WINE["WINEPREFIX"], scratch=scratch_dir(name),
+        cc1=cc1, **lang, prefix=WINE["WINEPREFIX"], run=runner, scratch=scratch_dir(name),
         sn=os.path.join(TOOLS, "ee-gcc2.95.2-273a", "lib", "gcc-lib", "ee", "2.95.2", "ps2eeas.exe")))
     write_script(os.path.join(d, "compile-fast.sh"), COMPILE_FAST.format(
         cc1=cc1, **lang, scratch=scratch_dir(name), sn_like=os.path.join(HERE, "sn_like.pl"), gas=os.path.join(TOOLS, "ee-gcc2.9-991111", "ee", "bin", "as")))
@@ -291,7 +295,7 @@ def setup(name, start=None, src=None):
     write_target(d, name, addr, target, target_relocations(sn_obj, name, target) if sn_obj else {})
     sn = function_words(sn_obj, name)
     kind = "sn"
-    for fast in ("fast", "fast01"):
+    for fast in () if runner == wibo else ("fast", "fast01"):   # under wibo ps2eeas itself is as fast
         if sn is not None and function_words(build(d, base, f"compile-{fast}.sh"), name) == sn:
             kind = fast
             break
