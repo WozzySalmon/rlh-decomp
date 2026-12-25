@@ -1,15 +1,12 @@
-/* actor_send_message 0x18fc40: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 158 words, original 158;
- * in the aim/look case, two pairs of the final six vector stores are swapped (pos.x/o->x and pos.z/pos.y)).
- * Delivers a message to an actor: its kind's
- * handler (Actor.message) first, unless the actor is deleted, and if the
- * handler leaves it unanswered a set of generic messages every actor
- * answers (voice-over, sound, state query, centre point, health percentage,
- * flags, view cone). Roles of the message numbers are inferred, the logic
- * verified. The game's own file defines it with no return value: the early
- * exits set no v0 and the switch's cases leave v0 to whatever they computed
- * (the original's epilogue never writes it); no caller uses a result
- * (2026-11-20: include/actor.h declares it void too, which gives its callers
- * the original's registers after the call). */
+/* actor_send_message 0x18fc40: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the centre is
+ * worked out by small vector helpers over three 16-byte vectors, and the sum's helper returns the address it wrote
+ * to).
+ * Delivers a message to an actor: its kind's handler (Actor.message) first, unless the actor is deleted, and if the
+ * handler leaves it unanswered a set of generic messages every actor answers (voice-over, sound, state query, centre
+ * point, health percentage, flags, view cone). Roles of the message numbers are inferred, the logic verified. The
+ * game's own file defines it with no return value: the early exits set no v0 and the switch's cases leave v0 to
+ * whatever they computed (the original's epilogue never writes it); no caller uses a result (2026-11-20:
+ * include/actor.h declares it void too, which gives its callers the original's registers after the call). */
 #include "actor_update.h"
 #include "system.h"
 #include "timer.h"
@@ -17,6 +14,49 @@
 
 /* The messages are named in include/actor.h. */
 #define CENTRE_JOINT       0x447
+
+/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots). */
+typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
+
+static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+/* dst = a + b; returns dst. */
+static __inline__ RwV3d *add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = a->x + b->x;
+    float y = a->y + b->y;
+    float z = a->z + b->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+    return dst;
+}
+
+static __inline__ void scale_vec3(RwV3d *dst, RwV3d *a, float k)
+{
+    float x = k * a->x;
+    float y = k * a->y;
+    float z = k * a->z;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+/* o = the up axis of the actor's matrix, or of its path point's. */
+static __inline__ void actor_up(RwV3d *o, Actor *a)
+{
+    if (a->attach)
+        copy_vec3(o, &((RwMatrix *)path_point_position(a->attach))->up);
+    else
+        copy_vec3(o, &a->up);
+}
 
 void actor_send_message(Actor *actor, Actor *sender, int message, int data, void *reply)
 {
@@ -49,68 +89,20 @@ void actor_send_message(Actor *actor, Actor *sender, int message, int data, void
         return;
     case MSG_AIM_POINT:
     case MSG_LOOK_POINT: {
-        /* The original works the centre through three vectors on the stack:
-         * the axis copied out of a joint's matrix or the actor's up row, the
-         * axis scaled by half the height, and the sum with the base position,
-         * which it also copies to a dead fourth use (the stores after the
-         * write to *data). */
-        RwV3d pos;
-        RwV3d offset;
-        RwV3d axis;
+        /* the actor's centre: its position and half its height along its up axis */
+        PaddedVec centre;
+        PaddedVec offset;
+        PaddedVec up;
         RwV3d *base;
-        RwV3d *up;
-        RwV3d *o;
-        float ux;
         float half;
 
-        r = actor_joint_world_position(actor, CENTRE_JOINT, (RwV3d *)out);
-        if (r)
+        if (actor_joint_world_position(actor, CENTRE_JOINT, (RwV3d *)data))
             return;
-        if (actor->attach)
-            base = actor_target_position(actor->attach);
-        else
-            base = &actor->pos;
-        /* nudge: reusing ux for height allocates ux to $f1 for the up.x load below */
-        ux = actor->height;
-        half = ux * 0.5f;
-        /* nudge: writing axis in both arms lets GCC cross-jump the y/z copies while reloading axis below */
-        if (actor->attach) {
-            RwMatrix *m = path_point_position(actor->attach);
-            ux = m->up.x;
-            axis.x = ux;
-            up = &m->up;
-            axis.y = up->y;
-            axis.z = up->z;
-        } else {
-            ux = actor->up.x;
-            axis.x = ux;
-            up = &actor->up;
-            axis.y = up->y;
-            axis.z = up->z;
-        }
-        {
-            float sx = half * axis.x;
-            float sy = half * axis.y;
-            float sz = half * axis.z;
-
-            offset.x = sx;
-            offset.y = sy;
-            offset.z = sz;
-            o = (RwV3d *)out;
-            {
-                float x = base->x + sx;
-                float y = base->y + sy;
-                float z = base->z + sz;
-
-                /* nudge: this store order matches the original's $f0-$f5 allocation and load/add schedule */
-                o->z = z;
-                pos.x = x;
-                o->x = x;
-                o->y = y;
-                pos.z = z;
-                pos.y = y;
-            }
-        }
+        base = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
+        half = actor->height * 0.5f;
+        actor_up(&up.v, actor);
+        scale_vec3(&offset.v, &up.v, half);
+        copy_vec3((RwV3d *)data, add_vec3(&centre.v, base, &offset.v));
         return;
     }
     case MSG_NOT_FLAG:
