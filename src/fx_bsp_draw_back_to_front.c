@@ -1,15 +1,12 @@
-/* fx_bsp_draw_back_to_front 0x18a1a8: UNCHECKED (match_check.py: NO MATCH, 10 words differ, ours 147 words,
- * original 147; two loaded plane components swap f5 and f6; 2026-11-20: was a forced match, its two empty asms
- * dropped by the owner's rule of 2026-11-19). The forced match's notes: the draw's next-level record sits in a
- * later block (so its slot is at sp+16, after the 8-byte list/swap slot), the plane test is computed into a float
- * before the two stores to next, and an empty asm in each arm that reads the normal's y makes GCC give y $f6 and
- * the plane offset $f5.
- * Draws a translucent BSP tree's triangles and its depth-sorted particles
- * back to front from the eye at draw->eye: splits the pair range [first, end) on each node's plane into the pairs
- * behind it (kept at the front) and in front (swapped to the back), draws the far side first, then queues the
- * node's own polygons (fx_im3d_queue_triangle_list) and draws the near side; at an empty node it flushes the
- * immediate queue, sorts the range by depth and draws its particles. Returns nothing (inferred from the words;
- * roles from the port's note and translucent_draw_section's call). */
+/* fx_bsp_draw_back_to_front 0x18a1a8: byte for byte the original's (match_check.py: MATCH, 2026-12-24, once compiled
+ * by the game's own compiler, SN Systems' build; no change to the code).
+ * Draws a translucent BSP tree's triangles and its depth-sorted particles back to front from the eye at draw->eye:
+ * splits the pair range [first, end) on each node's plane into the pairs behind it (kept at the front) and in front
+ * (swapped to the back), draws the far side first, then queues the node's own polygons (fx_im3d_queue_triangle_list)
+ * and draws the near side; at an empty node it flushes the immediate queue, sorts the range by depth and draws its
+ * particles. Returns nothing (inferred from the words; roles from the port's note and translucent_draw_section's
+ * call). The draw's next-level record sits in a later block, so its slot is at sp+16, after the 8-byte list/swap
+ * slot. */
 #include "bsp.h"
 #include "effect.h"
 
