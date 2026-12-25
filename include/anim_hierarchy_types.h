@@ -62,7 +62,7 @@ typedef struct HierarchyRecord {
     Hierarchy *live;             /* +0x00 the copy that is attached and shows the pose */
     Hierarchy *base;             /* +0x04 the skin's own hierarchy; the lower layer's clip plays here */
     Hierarchy *fade;             /* +0x08 the copy the second crossfade clip plays on */
-    Hierarchy *upper;            /* +0x0c the upper-body copy, 0 when none */
+    struct Hierarchy *upper;     /* +0x0c the upper-body copy, 0 when none */
     int upper_pending;           /* +0x10 the upper layer's matrices wait (anim_advance) */
 } HierarchyRecord;
 

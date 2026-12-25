@@ -55,7 +55,7 @@ int fx_pipeline_node_instance(ModelInstance *instance, RwMatrix **matrix_out)
     /* The DEBUG_STUB()s here are RenderWare's debug macros, empty in a release build, as in model_instance_setup
      * (inferred: each one is a boundary the original's order of loads and stores shows). */
     DEBUG_STUB();
-    instance->mesh = *(MeshHeader **)((char *)atomic->geometry + (int)&((RpGeometry *)0)->mesh);
+    instance->mesh = atomic->geometry->mesh;
     if (atomic->geometry->morph_count == 1) {
         off = (char *)geometry_instance_offset;
         base = (char *)((int)atomic->geometry + (int)off);

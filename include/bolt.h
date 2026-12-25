@@ -55,11 +55,11 @@ extern unsigned int draw_word_b AT(0x410fe0);    /* high half (verified use, rol
 void bolt_node_write_draw_params(void *object);   /* 0x185050: writes a GIF tag and the draw parameters into the current packet; the object's byte +0x28 holds the mode bits */
 /* The arrays the bolt pipeline's instance step fills, one entry per bolt (verified: bolt_instance_setup). */
 typedef struct BoltInstanceBuffers {
-    unsigned char (*core_colour)[4];   /* +0x00 rgba bytes */
-    unsigned char (*edge_colour)[4];   /* +0x04 */
-    float (*start)[4];                 /* +0x08 start x y z, w = 1 on the last bolt of the list */
-    float (*end)[4];                   /* +0x0c end x y z, w the bolt's random value */
-    float (*params)[4];                /* +0x10 jitter, shape, step base, the half width scaled by what is left of the life */
+    RwRGBA *core_colour;         /* +0x00 */
+    RwRGBA *edge_colour;         /* +0x04 */
+    float *start;                /* +0x08 four words a bolt: start x, y, z, and 1 (an int) on the last bolt of the list */
+    float *end;                  /* +0x0c four a bolt: end x, y, z, the bolt's random value */
+    float *params;               /* +0x10 four a bolt: jitter, shape, step base, the half width scaled by what is left of the life */
 } BoltInstanceBuffers;
 /* The pipeline node whose object (node +0x2c) counts the bolts to fill. */
 typedef struct BoltDrawObject { char unknown_00[0x04];          /* +0x00 nothing reads it; only the count at +0x04 is used (verified:

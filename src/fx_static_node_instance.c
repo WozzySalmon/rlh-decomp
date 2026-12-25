@@ -101,7 +101,7 @@ int fx_static_node_instance(ModelInstance *instance, RwMatrix **matrix_out)
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, *growth->highlight_texture);
     do {
         RpGeometry *lg = atom->geometry;
-        inst->mesh = *(MeshHeader **)((char *)lg + (int)&((RpGeometry *)0)->mesh);
+        inst->mesh = lg->mesh;
         if (lg->morph_count != 1) {
             off = (char *)atomic_instance_offset;
             base = (char *)((int)atom + (int)off);

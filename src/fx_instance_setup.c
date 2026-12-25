@@ -37,7 +37,7 @@ int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
     /* nudge: RWFUNCTION/RWASSERT loop boundary keeps addiu v0,zero,1 beside the geometry load */
     DEBUG_STUB();
     geometry = atomic->geometry;
-    instance->mesh = *(MeshHeader **)((char *)geometry + (int)&((RpGeometry *)0)->mesh);
+    instance->mesh = geometry->mesh;
     if (geometry->morph_count != 1) {
         off = (char *)atomic_instance_offset;
         base = (char *)((int)atomic + (int)off);

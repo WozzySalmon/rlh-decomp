@@ -31,9 +31,9 @@ int path_step_run(Actor *actor, PathNode *node, float radius)
     if (dist <= radius) {
         if ((double)((Npc *)actor)->stats->turn_rate < 1e-6) {
             v = &actor->velocity;
-            *(float *)&v->x = 0.0f;
-            *(float *)&v->y = 0.0f;
-            *(float *)&v->z = 0.0f;
+            v->x = 0.0f;
+            v->y = 0.0f;
+            v->z = 0.0f;
         }
         return 1;
     }

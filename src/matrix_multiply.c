@@ -78,8 +78,8 @@ void matrix_multiply(RwMatrix *out, RwMatrix *a, RwMatrix *b)
         v3_copy(&out->at, &tmp.at);
         v3_copy(&out->pos, &tmp.pos);
     }
-    *(int *)&out->flags = 0;
-    *(int *)&out->pad1 = 0;
-    *(int *)&out->pad2 = 0;
+    out->flags = 0;
+    out->pad1 = 0;
+    out->pad2 = 0;
     *(float *)&out->pad3 = 1.0f;
 }

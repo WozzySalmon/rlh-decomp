@@ -148,6 +148,7 @@ typedef struct RpMorphTarget {
     RwV3d *normals;              /* +0x18 12 bytes a vertex, cleared by RpGeometryCreate (verified) */
 } RpMorphTarget;
 
+typedef struct MeshHeader MeshHeader;
 /* The fields of a RenderWare atomic and its geometry the game reads
  * (offsets verified from the loads in anim_find_atomic_by_tag_cb; model.h's
  * ATOMIC_* macros and water_mesh.h's WaterMeshAtomic read more of the same
@@ -169,7 +170,7 @@ typedef struct RpGeometry {
     RwRGBA *preLitLum;           /* +0x30 the per-vertex prelit colours, 4 bytes a vertex, or 0 (verified: RpGeometryCreate) */
     RwTexCoords *texCoords[8];   /* +0x34 the texture coordinate sets (verified: RpGeometryCreate clears 8 pointers and fills the sets the format names) */
     RwSurfaceProperties surface_props;   /* +0x54 1, 1, 1 from RpGeometryCreate (verified; RenderWare's name, inferred) */
-    struct MeshHeader *mesh;     /* +0x60 the PS2 mesh header (verified: model_instance_setup; role inferred) */
+    MeshHeader *mesh;            /* +0x60 the PS2 mesh header (verified: model_instance_setup; role inferred) */
     void *rep_entry;             /* +0x64 the instanced data's resource entry, cleared by RpGeometryCreate (verified
                                   * clear; name inferred: RenderWare's) */
     RpMorphTarget *morphTarget;  /* +0x68 the morph target array, morph_count entries of 0x1c bytes (verified: RpGeometryAddMorphTargets) */
@@ -220,14 +221,14 @@ typedef struct RpAtomic {
 } RpAtomic;
 
 /* The PS2 mesh header of a geometry (RpGeometry.mesh; verified offsets, roles inferred). */
-typedef struct MeshHeader {
+struct MeshHeader {
     unsigned int flags;          /* +0x00 picks the instance's draw type (model_instance_setup) */
     unsigned short count;        /* +0x04 sizes the instance cache */
     unsigned short serial_num;   /* +0x06 RpMeshHeader.serialNum, the low half of the instance's packed word (inferred:
                                   * RenderWare's public layout) */
     int total_indices;           /* +0x08 (verified: the light pipeline's setup copies the im3d source's count here; name from RenderWare's RpMeshHeader, inferred) */
     int record_offset;           /* +0x0c offset from the header of a record whose +0x18 pointer, plus 12, is the sphere atomic_apply_world_lights uses (verified use, role inferred) */
-} MeshHeader;
+};
 
 /* A frame animation as anim_update reads it (inferred). */
 typedef struct FrameAnim {

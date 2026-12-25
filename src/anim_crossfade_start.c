@@ -31,12 +31,10 @@ void anim_crossfade_start(AnimState *anim)
                 RtAnimInterpolatorSetCurrentTime(rec->fade, (float)anim->record->loop_frame * FRAME_TIME);
             anim_attach_upper_hierarchy(anim, rec->live);
             rw_interp_set_anim(rec->live, clip);
-            /* anim_upper_link written out, as the original has it: the store
-             * through the cast is what makes the compiler reload rec->upper
-             * for the two stores after it (verified: the words). */
+            /* the upper hierarchy hangs on this one: its arrays start at its first node in the parent's */
             if (rec->upper) {
                 live = rec->live;
-                *(Hierarchy **)((char *)rec->upper + (int)&((Hierarchy *)0)->parent) = live;
+                rec->upper->parent = live;
                 matrices = live->matrices;
                 node_info = live->node_info;
                 upper = rec->upper;

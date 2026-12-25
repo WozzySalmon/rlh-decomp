@@ -94,7 +94,7 @@ void creature_self_destruct(Creature *creature)
     F.data.colour = 0x131234;
     cnt255 = 255;
     F.data.alpha = cnt255;
-    *(float *)&F.data.decay = 0.00166666671f;
+    F.data.decay = 0.00166666671f;
     cnt99 = 99;
     F.data.print_fade = zero;
     F.data.step_wetness = tenth;

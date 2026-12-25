@@ -116,7 +116,7 @@ void weapon_muzzle_fx(Weapon *weapon, int alt)
         }
     } else {
         Actor *light = *(Actor **)(d + WEP_OFF(effect_actor));
-        *(int *)&light->flags = 0;
+        light->flags = 0;
         v3_copy(&light->pos, &muzzle);
         actor_send_message(light, light, MSG_START, 0, 0);
     }

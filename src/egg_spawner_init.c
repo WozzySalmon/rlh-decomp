@@ -22,5 +22,5 @@ void egg_spawner_init(Actor *spawner)
         egg_spawner_table[n].used = 0;
         egg_spawner_count = n + 1;
     }
-    *(int *)&spawner->anim->root_scale = 0;   /* the word at +0x4c, a float the original clears as a word */
+    spawner->anim->root_scale = 0.0f;
 }

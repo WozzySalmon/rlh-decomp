@@ -1,8 +1,6 @@
 /* cct_setup 0x169098: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since row_4 is read as a
  * pointer).
- * The forced match's notes: the CCT screen's two pointer fields are stored as words in the original's int alias set,
- * which puts the byte store and the robot store where the original has them, and row_4 stays in t2 (one register
- * pin). Copies the CCT's menu words into the menu screen's state, starts on Exit, and sets the menu and cursor
+ * Copies the CCT's menu words into the menu screen's state, starts on Exit, and sets the menu and cursor
  * matrices and the rows' heights. */
 #include "cct.h"
 
@@ -25,15 +23,12 @@ void cct_setup(Actor *cct)
     r4 = (int)*(void **)&d->row_4;   /* read as a pointer: gives the original's registers (the word's role is open) */
     ad = d->actor_decl;
     cct_screen.slot = 3;
-    /* The two fields no other file reads as a pointer are stored as words here: the original's stores to
-     * them share the int fields' alias set, which is what orders them after the byte store and the folds
-     * the robot's store into the call's delay slot. Same four bytes either way. */
-    *(int *)&cct_screen.cct = (int)cct;
+    cct_screen.cct = cct;
     fu = d->flag_use;
     cct_screen.actor_decl = ad;
     cct_screen.ventilation_flag = fa;
     cct_screen.row_4 = r4;
-    *(int *)&cct_screen.robot = (int)&d->robot;
+    cct_screen.robot = &d->robot;
     cct_screen.flag_use = fu;
 
     matrix_identity(&cct_menu_matrix);

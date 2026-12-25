@@ -51,7 +51,7 @@ int model_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
     DEBUG_STUB();
     {
         RpGeometry *lg = atom->geometry;
-        inst->mesh = *(MeshHeader **)((char *)lg + (int)&((RpGeometry *)0)->mesh);
+        inst->mesh = lg->mesh;
         if (lg->morph_count != 1) {
             off = (char *)atomic_instance_offset;
             base = (char *)((int)atom + (int)off);

@@ -1,5 +1,5 @@
-/* inv_weapons_draw 0x176aa8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the remaining pins
- * hold the slide, factor, height and offset registers, and the quick-slot base is built from item_table + 320).
+/* inv_weapons_draw 0x176aa8: byte for byte the original's (match_check.py: MATCH, 2026-12-25, with the numbers written
+ * where they are used, as the compiler lifts the repeated ones out of the loop itself, and each block's own variables).
  * The weapons page's carousel, then the quick slots
  * with L2 held. Seven list entries (inventory_list_rows) give five rows on
  * screen, the cursor's own in the middle (verified); each carried weapon is
@@ -28,27 +28,6 @@ void inv_weapons_draw(void)
 {
     int count, i, small;
     int kind;
-    float ratio, centre, side, diff;
-    /* nudge: the original's slide test uses $f2 */
-    register float slide asm("$f2");
-    /* nudge: the original's negated slide lands in $f0 */
-    register float t asm("$f0");
-    float back;
-    /* nudge: the original keeps 1.0f in $f23 */
-    register float one asm("$f23");
-    float third;
-    float minus_one;
-    float slide_neg;
-    float slide_pos;
-    float dx, dz;
-    register float dy asm("$f21");
-    float z;
-    /* nudge: the original's height load stays in $f1 */
-    register float h asm("$f1");
-    float hi;
-    float lo;
-    /* nudge: the original clears the offsets through $f21 */
-    register float zero asm("$f21");
 
     count = inventory_weapon_count();
     {
@@ -58,75 +37,60 @@ void inv_weapons_draw(void)
     char text[32];                    /* the centre entry's "%d/%d" */
     int rounds;                       /* message 0x13's answer, the rounds loaded */
     Weapon *w;
+    float ratio, size;
+    float dx, dy, dz;
+
     if (inventory_menu.weapon_index >= count)
         inventory_set_weapon_cursor(count - 1);
     inventory_list_rows(list);
-    back = -0.15f;
-    one = 1.0f;
-    third = 0.3f;
-    minus_one = -1.0f;
-    slide_neg = -0.042999998f;
-    slide_pos = 0.042999998f;
     small = count < 4;
     for (i = 0; i < 5; i++) {
-        w = inventory_weapon_by_order(list[i + 1]);
+        float centre, side;
 
+        w = inventory_weapon_by_order(list[i + 1]);
         if (w == 0)
             continue;
-        zero = 0.0f;
-        dx = zero;
-        dy = zero;
-        dz = zero;
-        z = w->actor.box_size_z;
-        h = w->actor.height;
-        ratio = z / h;
+        dx = 0.0f;
+        dy = 0.0f;
+        dz = 0.0f;
+        ratio = w->actor.box_size_z / w->actor.height;
         centre = 0.071f;
-        if (1.7605634f < ratio)
+        if (ratio > 1.7605634f)
             centre = 0.125f;
         side = 0.034f;
-        if (1.7647058f < ratio)
+        if (ratio > 1.7647058f)
             side = 0.06f;
-        slide = inventory_menu.weapon_slide;
-        if (slide < dz) {
+        if (inventory_menu.weapon_slide < 0.0f) {
             if (i + 1 < 5) {
-                hi = rows[i + 1];
-                lo = rows[i];
-                diff = hi - lo;
-                dy = inventory_menu.weapon_slide * diff;
+                dy = inventory_menu.weapon_slide * (rows[i + 1] - rows[i]);
             } else {
-                t = -slide;
-                dx = t * back;
-                h = -0.07f; /* nudge: the factor stays in $f1 */
-                dy = t * h;
-                dz = t * third;
+                dx = -inventory_menu.weapon_slide * -0.15f;
+                dy = -inventory_menu.weapon_slide * -0.07f;
+                dz = -inventory_menu.weapon_slide * 0.3f;
             }
             if (i == 2) {
-                dx = inventory_menu.weapon_slide * slide_neg;
-                centre = side + (side - centre) * (minus_one - inventory_menu.weapon_slide);
+                centre = side + (side - centre) * (-1.0f - inventory_menu.weapon_slide);
+                dx = inventory_menu.weapon_slide * -0.042999998f;
             }
             if (i == 1) {
-                dx = inventory_menu.weapon_slide * slide_neg;
-                side = centre - (side - centre) * (minus_one - inventory_menu.weapon_slide);
+                dx = inventory_menu.weapon_slide * -0.042999998f;
+                side = centre - (side - centre) * (-1.0f - inventory_menu.weapon_slide);
             }
-        } else if (0.0f < inventory_menu.weapon_slide) {
+        } else if (inventory_menu.weapon_slide > 0.0f) {
             if (i - 1 >= 0) {
-                hi = rows[i];
-                lo = rows[i - 1];
-                diff = hi - lo;
-                dy = inventory_menu.weapon_slide * diff;
+                dy = inventory_menu.weapon_slide * (rows[i] - rows[i - 1]);
             } else {
-                t = 0.1f; /* nudge: the factor stays in $f0 */
-                dy = inventory_menu.weapon_slide * t;
-                dx = inventory_menu.weapon_slide * back;
-                dz = inventory_menu.weapon_slide * third;
+                dx = inventory_menu.weapon_slide * -0.15f;
+                dy = inventory_menu.weapon_slide * 0.1f;
+                dz = inventory_menu.weapon_slide * 0.3f;
             }
             if (i == 2) {
-                dx = inventory_menu.weapon_slide * slide_pos;
-                centre = side + (centre - side) * (one - inventory_menu.weapon_slide);
+                dx = inventory_menu.weapon_slide * 0.042999998f;
+                centre = side + (centre - side) * (1.0f - inventory_menu.weapon_slide);
             }
             if (i == 3) {
-                dx = inventory_menu.weapon_slide * slide_pos;
-                side = centre - (centre - side) * (one - inventory_menu.weapon_slide);
+                dx = inventory_menu.weapon_slide * 0.042999998f;
+                side = centre - (centre - side) * (1.0f - inventory_menu.weapon_slide);
             }
         }
         data[0] = dx + -0.133f;
@@ -151,96 +115,68 @@ void inv_weapons_draw(void)
         font_current = 0;
         text_set_clip(10, 10, 438, 630);
         text_from_fb_x(166, 312);
-        text_layout(text, 0, 0, 0, 0, one);
+        text_layout(text, 0, 0, 0, 0, 1.0f);
         text_from_fb_x(318, 157);
-        text_layout(string_lookup(item_names, w->actor.type), 0, 0, 0, 0, one);
+        text_layout(string_lookup(item_names, w->actor.type), 0, 0, 0, 0, 1.0f);
         inv_info_draw();
     }
-    if (!small) {
-        /* nudge: the tail's zero stays in $f2 for the slide test */
-        slide = 0.0f;
-        if (inventory_menu.weapon_slide != slide) {
-        /* nudge: the original keeps both arms' scale in $f0 */
-        register float t asm("$f0");
-        float edge_scale = slide;
+    if (!small && inventory_menu.weapon_slide != 0.0f) {
+        float y = 0.0f;
 
-        if (inventory_menu.weapon_slide < edge_scale) {
+        if (inventory_menu.weapon_slide < y) {
+            float t;
+
             w = inventory_weapon_by_order(list[0]);
-            t = inventory_menu.weapon_slide;
-            t = t + 1.0f;
+            t = inventory_menu.weapon_slide + 1.0f;
             dx = t * -0.15f;
-            slide = 0.1f;
-            dy = t * slide;
+            dy = t * 0.1f;
             dz = t * 0.3f;
-            edge_scale = -0.109f;
-        } else if (edge_scale < inventory_menu.weapon_slide) {
+            y = -0.109f;
+        } else if (inventory_menu.weapon_slide > y) {
+            float t;
+
             w = inventory_weapon_by_order(list[6]);
             t = 1.0f - inventory_menu.weapon_slide;
             dx = t * -0.15f;
-            slide = -0.07f;
-            dy = t * slide;
+            dy = t * -0.07f;
             dz = t * 0.3f;
-            edge_scale = 0.059f;
+            y = 0.059f;
         }
-        slide = edge_scale - dy;
-        data[1] = slide;
-        t = dx + -0.133f;
-        data[0] = t;
-        h = -0.3f - dz;
-        data[2] = h;
+        data[0] = dx + -0.133f;
+        data[1] = y - dy;
+        data[2] = -0.3f - dz;
         {
-            float depth = w->actor.box_size_z;
-            float ratio2 = depth / w->actor.height;
-            float big;
+            float ratio = w->actor.box_size_z / w->actor.height;
 
-            big = 1.7647058f;
-            slide = 0.034f;
-            if (big < ratio2) {
-                slide = 0.06f;
-                data[4] = slide;
-            } else {
-                data[4] = slide;
-            }
+            size = 0.034f;
+            if (ratio > 1.7647058f)
+                size = 0.06f;
+            data[4] = size;
         }
         data[5] = 0.0f;
         actor_send_message((Actor *)w, 0, MSG_SHOW, (int)data, 0);
-        }
     }
     if (((int (*)(void *))inv_quick_slots_active)(MENU_VIEW()) == 0)
         return;
     inv_quick_slots_draw(MENU_VIEW());
     {
-        float q_left = -0.059f;
-        float q_step = 0.017f;
-        float q_base = 0.026f;
-        float q_z = -0.3f;
-        float q_limit = 1.95f;
-        /* The quick slots start 320 bytes into the item table. */
         char *base = (char *)item_table;
-        Weapon **slots = (Weapon **)(base + 320);
+        Weapon **slots = (Weapon **)(base + 320);   /* the quick slots start 320 bytes into the item table */
+
         for (i = 0; i < 3; i++) {
             w = inventory_weapon_by_order(slots[i]);
-
             if (w == 0)
                 continue;
-            data[0] = q_left;
-            data[1] = (float)i * q_step + q_base;
-            data[2] = q_z;
+            data[0] = -0.059f;
+            data[1] = (float)i * 0.017f + 0.026f;
+            data[2] = -0.3f;
             {
-                /* nudge: the original's height load stays in $f0 */
-                float depth = w->actor.box_size_z;
-                float height = w->actor.height;
-                float ratio3;
-                float q_small;
+                float ratio = w->actor.box_size_z / w->actor.height;
 
-                ratio3 = depth / height;
-                q_small = 0.02f;
-                if (q_limit < ratio3) {
-                    q_small = 0.039f;
-                    data[4] = q_small;
-                } else {
-                    data[4] = q_small;
-                }
+                size = 0.02f;
+                if (ratio > 1.95f)
+                    size = 0.039f;
+                data[4] = size;
             }
             data[5] = 0.0f;
             actor_send_message((Actor *)w, 0, MSG_SHOW, (int)data, 0);

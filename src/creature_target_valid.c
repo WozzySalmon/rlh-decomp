@@ -32,7 +32,7 @@ int creature_target_valid(Creature *creature, Actor *target)
     p = target->attach ? actor_target_position(target->attach) : &target->pos;
     to.x = p->x; to.y = p->y; to.z = p->z;
     VU0_DISTANCE_T8_V0(dist, t, from, to);
-    *(int *)&reply = 0;
+    reply = 0;
     armor = creature->armor;
     sight = (float)(unsigned int)armor->far_range;
     actor_send_message(target, (Actor *)creature, MSG_MOVE_SPEED, (int)&reply, 0);

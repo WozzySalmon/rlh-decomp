@@ -32,8 +32,8 @@ void shadow_im2d_vertices_init(void)
             v[i].b = 255.0f;
             v[i].w = 0;
         } while (0);
-        *(int *)&v[i].x = 0;
-        *(int *)&v[i].y = 0;
+        v[i].x = 0.0f;
+        v[i].y = 0.0f;
     }
     v = (BorderTemplateVertex *)shadow_border_vertices + 1;
     v[0].x = 63.0f;
