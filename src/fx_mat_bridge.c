@@ -1,5 +1,4 @@
-/* fx_mat_bridge 0x17f8f8: UNCHECKED (match_check.py: NO MATCH, 8 words differ, ours 553 words, original 553; the
- * registers of two zero words at +0x674 and +0x6f8, which the original's compiler hands out in turn).
+/* fx_mat_bridge 0x17f8f8: MATCH (match_check.py).
  * Draws one material's mesh of an effects atomic (the callback for a whole mesh, slot 5 of the
  * effects material's node): it writes the DMA packet, then counts a use of the mesh's buffer and returns 1. The
  * packet, in order (verified from the words; what the words mean is inferred from the GS packet format):
@@ -243,18 +242,8 @@ int fx_mat_bridge(void *instance_arg)
         }
         DEBUG_STUB();
     } else if ((int)(draw_regs_a & 1)) {
-        {
-            u128 z;
-
-            z = 0;
-            do { PACKET_ADD(z); } while (0);
-        }
-        {
-            u128 z;
-
-            z = 0;
-            do { PACKET_ADD(z); } while (0);
-        }
+        PACKET_ZERO();
+        PACKET_ZERO();
         draw_regs_a &= ~1ULL;
         {
             count = 0x5000000200000000ULL;
@@ -275,16 +264,13 @@ int fx_mat_bridge(void *instance_arg)
             PACKET_ADD(packed);
         } while (0);
     } else {
-        {
-            u128 z;
+        u128 zero = 0;
 
-            __asm__("por %0,$0,$0" : "=r"(z));
-            PACKET_ADD(z);
-            do { PACKET_ADD(z); } while (0);
-            do { PACKET_ADD(z); } while (0);
-            do { PACKET_ADD(z); } while (0);
-            do { PACKET_ADD(z); } while (0);
-        }
+        do { PACKET_ADD(zero); } while (0);
+        do { PACKET_ADD(zero); } while (0);
+        do { PACKET_ADD(zero); } while (0);
+        do { PACKET_ADD(zero); } while (0);
+        do { PACKET_ADD(zero); } while (0);
     }
     do {
         flags = instance->draw_flags;
