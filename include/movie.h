@@ -188,7 +188,7 @@ void movie_decode_thread_entry(MovieMpeg *mpeg);   /* 0x163a30 */
 int sceMpegInit(void);   /* 0x279810: Sony's MPEG library */
 int sceMpegDemuxPss(MovieMpeg *mpeg, char *data, int size, char *ring, int ring_size);   /* 0x278ce0: Sony's; feeds `size` bytes of PSS data (returns the bytes used; the last two arguments are the ring buffer and its size, inferred from the PS2 SDK) */
 
-extern char game_gp[] AT(0x416f70);   /* the global pointer's value (what gp holds in game code); the movie threads are started with it (verified: movie_threads_start builds it as an address) */
+extern int game_gp AT(0x416f70);   /* its address is the global pointer's value (what gp holds in game code); the movie threads are started with it. An int, as Sony's samples declare _gp: GCC then builds the address in one piece, as the original has it (verified: movie_threads_start) */
 
 void movie_state_set_stop_requested(MovieMpeg *mpeg);  /* 0x163888: sets the state word to 1 (inferred); returns nothing (verified) */
 int movie_state_get(MovieMpeg *mpeg);   /* 0x163898 */
