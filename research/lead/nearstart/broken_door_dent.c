@@ -10,7 +10,11 @@
  * columns either side), down above the cell's row and up below it, and the x of the columns by the same amounts
  * along the row (the "after the cell" test compares the column index with row + 1: as the original does). Then the
  * normals are rebuilt as iris_door_deform does, but with the z edge components times 3 and the first face's
- * normals subtracted, the second's added; each is normalised on VU0. */
+ * normals subtracted, the second's added; each is normalised on VU0.
+ * With the game's compiler (2026-12-24): leaving registers out, 32 to 35 instructions differ, all in that first arm. The
+ * compiler's log (`-da`, .loop) shows why: an address worked out through j becomes a running pointer, one through k only when
+ * both arms use it. The original has &vertices[k] running in both arms and its two side columns worked out from k each time,
+ * in both. Tried without it: k and j declared in the arms, the loop or outside, every way of naming the six cells. */
 #include "broken_door.h"
 #include "model.h"
 #include "camera_actor.h"
