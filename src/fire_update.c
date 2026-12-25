@@ -133,7 +133,7 @@ void fire_update(Actor *actor)
             else
                 copy_vec3(&dir.v, &actor->forward);
             point_along(&ahead.v, &pos.v, &dir.v, F(SPEED) * TICK);
-            F(RAMP) = path_spline_nearest(&pos.v, &ahead.v, F(SPLINE), &dir.v, 0.0f, F(RAMP));
+            F(RAMP) = path_spline_nearest(&pos.v, &ahead.v, F(SPLINE), 0.0f, F(RAMP), &dir.v);
             vec3_normalize_inline(&dir.v);
             {
                 RwMatrix m;

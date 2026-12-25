@@ -117,7 +117,7 @@ void prop_update(Actor *actor)
         newpos.x = pos.x + step.x;
         newpos.y = pos.y + step.y;
         newpos.z = pos.z + step.z;
-        p->spline_pos = path_spline_nearest(&pos, &newpos, p->spline, &dir, 0.0f, p->spline_pos);
+        p->spline_pos = path_spline_nearest(&pos, &newpos, p->spline, 0.0f, p->spline_pos, &dir);
         t = &step;
         t->x = dir.x;
         t->y = dir.y;

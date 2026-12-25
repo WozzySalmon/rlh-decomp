@@ -120,7 +120,7 @@ static __inline__ void tangent_point(SplineWalker *w, RwV3d *out)
     out->x = x;
 }
 
-float path_spline_nearest(RwV3d *out, RwV3d *pos, int spline, RwV3d *tangent, float radius, float start)
+float path_spline_nearest(RwV3d *out, RwV3d *pos, int spline, float radius, float start, RwV3d *tangent)
 {
     SplineWalker w;
     RwV3d d, cur;
