@@ -85,17 +85,6 @@ static __inline__ float point_distance(RwV3d *p, RwV3d *q)
     return vec3_distance_inline(&a, &b);
 }
 
-static __inline__ void times_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    float x = k * v->x;
-    float y = k * v->y;
-    float z = k * v->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
 /* The distance from a to a point, which is copied first; both go to VU0 through one 28-byte block. */
 static __inline__ float distance_to(RwV3d *a, RwV3d *point)
 {
