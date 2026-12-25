@@ -1,16 +1,11 @@
-/* spawn_copy 0x103268: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 142 words, original 142; a
- * global's address is built into v1 two words earlier where the original builds it in v0 next to its load;
- * 2026-11-20: was a forced match, its two empty asms dropped by the owner's rule of 2026-11-19). The forced
- * match's notes: one asm carrying both the spawn_list_length memory operand and the copy read, plus a second +m
- * after the zero store: the copy move, store, list-head address base and prologue save order all land as the
- * original's.
- * Creates a copy of the actor named by the spawner's
- * template slot i (actor_create with the template's kind and data block) at
- * the spawner's (or the template's) position and matrix. Creatures (kind 7)
- * are refused when the creature cap would be exceeded and no room can be
- * made. The copy remembers the spawner (+0x178) and gets message 0x2b with
- * the slot's value; the spawner's counters rise and its pending clip plays.
- * Returns the copy, or 0 when refused. */
+/* spawn_copy 0x103268: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the new actor is also
+ * kept in a variable of its own, which is what is returned).
+ * Creates a copy of the actor named by the spawner's template slot i (actor_create with the template's kind and data
+ * block) at the spawner's (or the template's) position and matrix. Creatures (kind 7) are refused when the creature
+ * cap would be exceeded and no room can be made; the vermin count towards it. The copy remembers the spawner
+ * (+0x178) and gets message 0x2b with the slot's value; the spawner's counters rise and its pending clip plays.
+ * Returns the copy, or 0 when refused. The actor's kind is read as an enum (inferred: it is kept past the int stores
+ * of the loop). */
 #include "scriptent.h"
 #include "actor_kind.h"
 #include "screen.h"
@@ -19,21 +14,26 @@
 OWN(0x40f53c, int creature_spawned_count);   /* creature.h names it */
 OWN(0x40f540, int spawn_list_length);        /* scriptent.h names it */
 
+/* the actor's kind as an enum: read before the loop and kept past its int stores, as in the original */
+typedef enum KindE { KIND_FIRST_, KIND_LAST_ = 1000 } KindE;
+
 Actor *spawn_copy(Actor *spawner, int slot)
 {
     SpawnerData *d = SPAWNER(spawner);
-    Actor *copy = actor_by_decl_index(d->template_decl[slot]);
+    Actor *copy = actor_by_decl_index(d->template_decl[slot]);   /* the actor to copy, then the copy */
+    Actor *result;
     RwV3d *pos;
     RwMatrix *matrix;
-    int message, kind, n;
-    ActorListNode *node;
+    int message;
 
-    /* nudge: one asm with both operands gives copy its early read without changing the
-       prologue's register-save order; the later +m keeps the zero store in its original slot. */
-    *(volatile int *)&spawn_list_length = 0;
-    if ((node = actor_spawn_list) != 0) { n = 0; for (; node; node = node->next) { kind = copy->kind; spawn_list_length = ++n; } }
-    else kind = copy->kind;
-    if (kind == KIND_CREATURE
+    {
+        Actor *vermin;
+
+        spawn_list_length = 0;
+        for (vermin = kind_lists[KIND_VERMIN].first; vermin; vermin = vermin->next_of_kind)
+            spawn_list_length++;
+    }
+    if (*(KindE *)&copy->kind == KIND_CREATURE
         && !(creature_spawned_count + spawn_list_length < creature_cap)
         && game_state != 0x44
         && !scriptent_make_room_under_cap())
@@ -42,7 +42,7 @@ Actor *spawn_copy(Actor *spawner, int slot)
     if (d->messages[1] == -1 && d->messages[2] == -1 && d->messages[3] == -1)
         message = d->messages[0];   /* only slot 0 carries a value: it goes to every copy */
     else
-        message = slot[d->messages];
+        message = *(d->messages + slot);
 
     pos = d->at_template
         ? (copy->attach ? actor_target_position(copy->attach) : &copy->pos)
@@ -51,6 +51,7 @@ Actor *spawn_copy(Actor *spawner, int slot)
         ? (copy->attach ? (RwMatrix *)path_point_position(copy->attach) : (RwMatrix *)&copy->right)
         : (spawner->attach ? (RwMatrix *)path_point_position(spawner->attach) : (RwMatrix *)&spawner->right);
     copy = actor_create(copy->kind, 0, pos, matrix, ACTOR_DATA(copy), 0, 0);
+    result = copy;
     shadow_add_spawned(copy);
     OFS(copy, Actor *, 0x178) = spawner;
     if (message != 0xffffffff)
@@ -61,7 +62,7 @@ Actor *spawn_copy(Actor *spawner, int slot)
         actor_start_clip(spawner, 0x68, 0x12);
         d->clip_pending = 0;
     }
-    if (copy->kind == KIND_CREATURE)
+    if (*(KindE *)&copy->kind == KIND_CREATURE)
         creature_spawned_count++;
-    return copy;
+    return result;
 }
