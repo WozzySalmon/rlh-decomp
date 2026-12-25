@@ -623,11 +623,14 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
     - bolt_spawn (4; or, written plainly, only the pool's address in a0 for a1): one more value lives in a0 and leaves no code.
       Only a pool pointer written back to itself does it. 420 more insert forms by Astra: nothing; it would keep the plain C.
     - creature_chase_check (2): v0 must count as read at the start of both "give up" blocks. A forced file proves that this
-      alone is enough (`astra/creature_chase_check_forced.c`: two empty asm reads, not for src/). What read it is open.
+      alone is enough (`astra/creature_chase_check_forced.c`: two empty asm reads, not for src/). What read it is open. A second
+      test there with the same statements in both arms isn't it (`variants/try_cc50.py`, 1,984 forms).
   - What is left is in `research/status.md`; the closest attempts are in `research/lead/nearstart/`.
 - **The owner's decisions, 2026-12-23:** a function that matches only as C++ may be built so (`BUILT_AS_CXX`,
   `include/rlh.h`). The `volatile` buffer in `maths.h`'s inline VU0 helpers counts as plain C, since the evidence beside
   it says it was written: put to the owner, who didn't object.
+- **The owner's decision, 2026-12-25:** automap_material_whiten and bolt_spawn stay plain C that is slightly off (2 and 4
+  words). The versions that match need a trick (`volatile`, a line that does nothing) and stay in the notes.
 - **Hidden functions with no C yet: 4** (`research/hidden-functions.md`): pad_state_snapshot_copy,
   spline_load_looped, spline_load_open, and the memory card one at 0x1a1648.
 - **`build/` was deleted, with the lead's notes in it.** They are recovered from think's older copy and live in

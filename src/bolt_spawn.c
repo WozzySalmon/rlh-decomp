@@ -1,7 +1,8 @@
 /* bolt_spawn 0x185c58: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 60 words, original 60; four
  * stores around the head test come out in a different order).
- * Writing the active-list store before the head test gives the pool address a1; the remaining gap is
- * which of the head's link and the active-list store GCC puts in the branch delay slot.
+ * Written in the natural order (next, its back link, prev_link, active) every instruction is right, but the pool's address
+ * is in a0 where the original has a1: one more value lived in a0 there and left no code. Only a pool pointer written back
+ * to itself was found to do that, a line that does nothing, so the plain C is kept (the owner, 2026-12-25).
  * Takes a bolt from the free list, links it at the head of the active list, stamps it with a new generation and a
  * random 0..1, and returns its handle (0 when none are free). */
 #include "bolt.h"
