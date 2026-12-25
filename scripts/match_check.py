@@ -482,7 +482,7 @@ def check_one(job):
         obj = Obj(obj_path)
         addrs = Addresses(obj, SYMBOLS, own, ORIG)
         addrs.rodata_refs = rodata_refs(obj)
-        mine, fns = [], obj.functions
+        mine, fns, compared = [], obj.functions, set()
         for k, (v, z, n) in enumerate(fns):
             if n not in SYMBOLS.function:
                 continue
@@ -490,6 +490,7 @@ def check_one(job):
             # routine there (one the export folds into this function's range, reached by a jump from it), so it is
             # compared word for word as part of this function, and a jump into it resolves to that address
             # (2026-11-13: screen_sprite_draw's sibling at 0x1d1160). Outside the range it stays unchecked, as before.
+            compared.add(n)
             holder = SYMBOLS.function[n]
             last = range_end(holder, n)
             cur = [v, v + z, n, holder]          # the block being built: our start, end, its first function, its address
@@ -515,13 +516,23 @@ def check_one(job):
                         break
                     close(at)
                     cur = [lv, lv + lz, ln, at]
+                    compared.add(ln)
                     continue
                 if cur[3] + lv + lz - cur[0] > last:
                     break
                 cur[1] = lv + lz
+                compared.add(ln)
             close()
         if not mine:
             return False, [f"{src}: BROKEN (defines none of the export's functions)"]
+        for v, z, n in fns:
+            # a routine of the file's own that no comparison above takes in, because it is too long for the range or
+            # sits elsewhere, is not checked by anything (2026-12-25: anim_compressed_key_blend, two words too long,
+            # was left out without a word and its file still said MATCH)
+            if n not in compared:
+                ok = False
+                lines.append(f"{src}: {n}: NO MATCH ({z // 4} word(s) not compared: the routine doesn't fit where the "
+                             "original has it)")
         for v, z, n, faddr, stop in mine:
             if n not in SYMBOLS.function:      # one compared at its header's address (above): just its own words
                 count = z // 4

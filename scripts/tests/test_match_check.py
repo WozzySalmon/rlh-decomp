@@ -101,6 +101,20 @@ class Verdicts(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("WRONG ADDRESS", lines[0])
 
+    def test_a_routine_left_out(self):
+        """A second routine of the file's own that has grown past its place is a failure, not left out of the compare."""
+        path = os.path.join(os.path.dirname(SCRIPTS), "src", "anim_compressed_key_add.c")
+        with open(path) as f:
+            text = f.read()
+        self.assertIn("    volatile KeyBlend v;", text)
+        with tempfile.TemporaryDirectory() as work:
+            out = os.path.join(work, "anim_compressed_key_add.c")
+            with open(out, "w") as f:
+                f.write(text.replace("    volatile KeyBlend v;", "    KeyBlend v;"))
+            ok, lines = mc.check((out, False))
+        self.assertFalse(ok, lines)
+        self.assertTrue(any("anim_compressed_key_blend: NO MATCH" in l for l in lines), lines)
+
     def test_a_name_twice(self):
         with tempfile.TemporaryDirectory() as work:
             ok, lines = mc.check((variant("OWN(0x40fd04,", "OWN(0x2ef960,", work), False))
