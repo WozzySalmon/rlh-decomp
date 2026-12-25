@@ -1,8 +1,7 @@
-/* player_chase_run 0x194d10: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the matrix
- * rows use player_weapon_attach's inline copy helper, the nine vector stores and the step words are in the
+/* player_chase_run 0x194d10: byte for byte the original's (match_check.py: MATCH, 2026-12-25, since the matrix
+ * rows and the new position use vec3_from_floats, the nine vector stores and the step words are in the
  * statement order whose float registers come out as the original's, &up goes through a pointer (so up.y stores as
- * 4(v1)), the steering body sits in one if so both exits share the epilogue's return 1, y and z are stored through
- * &actor->pos and x off the actor, and a volatile read keeps the original's dir.z reload).
+ * 4(v1)), the steering body sits in one if so both exits share the epilogue's return 1).
  * Runs the player along a spline camera's stick
  * frame: faces him along it (flat), then, when steering is on, steps him
  * sideways by the stick (or the pad's left / right) and turns him. */
@@ -15,16 +14,6 @@
 
 OWN(0x410134, int chase_stick_steering);   /* path.h names it; the original reaches it gp-relative */
 OWN(0x410138, int stick_frame_side);       /* screenfx.h names it; gp-relative in the original */
-
-/* the matrix rows are copied by an inlined helper, the same source idiom as
- * player_weapon_attach (verified: it gives the original's row block, one 12-byte
- * copy at a time, reads interleaved with the stores) */
-static __inline__ void weapon_axis_copy(RwV3d *to, float *from)
-{
-    to->x = from[0];
-    to->y = from[1];
-    to->z = from[2];
-}
 
 int player_chase_run(Actor *actor, int buttons)
 {
@@ -56,11 +45,11 @@ int player_chase_run(Actor *actor, int buttons)
 
     actor_face_direction(&m, &dir, &up);
 
-    weapon_axis_copy(&actor->right, &m.right.x);
+    vec3_from_floats(&actor->right, &m.right.x);
     up_row = &m.up.x;
     fwd_row = &m.at.x;
-    weapon_axis_copy(&actor->up, up_row);
-    weapon_axis_copy(&actor->forward, fwd_row);
+    vec3_from_floats(&actor->up, up_row);
+    vec3_from_floats(&actor->forward, fwd_row);
 
     /* one shared `return 1` block: the original's steering-off branch jumps to
      * the epilogue's `addiu v0,zero,1`, and only one of the two words exists */
@@ -92,12 +81,7 @@ int player_chase_run(Actor *actor, int buttons)
         pos = &actor->pos;
         dir.y = (actor->attach ? actor_target_position(actor->attach) : pos)->y;
         dir.z = dir.z + (actor->attach ? actor_target_position(actor->attach) : pos)->z;
-        actor->pos.x = dir.x;
-        pos->y = dir.y;
-        /* nudge: the original writes dir.z back to its slot and reloads it here
-         * (`swc1 $f0,88(sp)` then `lwc1 $f0,88(sp)`); the volatile read keeps
-         * that reload, and reads the same value the plain store wrote */
-        pos->z = *(volatile float *)&dir.z;
+        vec3_from_floats(&actor->pos, &dir.x);
         actor->flags |= ACTOR_MOVED;
         if (turn != 0.0f)
             actor_rotate_y(actor, (int)turn);

@@ -9,7 +9,7 @@
 #include "sound.h"
 
 OWN(0x40fb08, void *sound_stream_source);
-OWN(0x40fb3c, int sound_sync_pending);
+OWN(0x40fb3c, volatile int sound_sync_pending);
 
 /* nudge: clearing stream flags through an aliasing union keeps GCC from hoisting sound_streams across the stream
  * loop back-edge and from hoisting v->next above the flag store before soft_voice_release. */

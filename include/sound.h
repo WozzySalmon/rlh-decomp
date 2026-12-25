@@ -532,7 +532,8 @@ extern int sound_listener_cb_arg AT(0x40fb24);       /* the point sounds are hea
 extern unsigned short sound_pan_speed AT(0x40fb44);       /* the most a voice's pan moves in one update (verified: sound_pan_step) */
 extern unsigned int sound_frame_serial AT(0x40faa4);      /* sound_iop_sync_step acks when it differs from the last sent (inferred) */
 extern unsigned int sound_frame_serial_sent AT(0x40faf8);
-extern int sound_sync_pending AT(0x40fb3c);               /* cleared by sound_iop_sync_step (open) */
+extern volatile int sound_sync_pending AT(0x40fb3c);      /* set by sound_reap_finished_voices, cleared by sound_iop_sync_step; sound_wait_for_sync_flag
+                                                          * waits on it in an empty loop, so it is volatile (verified: that loop loads it each time) */
 extern int sound_stop_wait_frames AT(0x40fb4c);           /* how many updates sound_stop_all may pump while voices remain (inferred) */
 extern float sound_gain_table[][10] AT(0x522ee0);         /* 47 rows, decibel -40..6, by column (verified: sound_gain) */
 void soft_voice_init(SoundVoice *v);                       /* 0x15c4a0 */

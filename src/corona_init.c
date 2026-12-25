@@ -1,5 +1,5 @@
-/* corona_init 0x1ae740: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the counter is set before
- * the points pointer and the texture word is stored after the texture (found by the permuter)).
+/* corona_init 0x1ae740: byte for byte the original's (match_check.py: MATCH, 2026-12-25, the colour is read into a variable
+ * before the index is stored, the counter is set before the points pointer and the texture word is stored after the texture (found by the permuter)).
  * Makes a corona (light flare) for an actor (verified from the words; roles inferred from the port's notes): sets up the pool on first use, takes a run of points from the
  * level's point set named by the actor's data (alloc_points), fills the next pool entry with the size, colour (alpha clamped to 0..255), point count and run, loads corona.bmp
  * into bitmap slot 52 when it is missing, copies the point set's positions into the run and marks the corona active. */
@@ -18,6 +18,7 @@ void corona_init(Actor *actor)
     Corona *corona;
     int offset;
     unsigned int type;
+    unsigned int rgb;
     CoronaColour colour;
     int count;
     int first;
@@ -48,11 +49,11 @@ void corona_init(Actor *actor)
     first = corona_alloc_points(&count);
     if (first < 0)
         return;
+    rgb = data->colour;
     offset = corona_count * sizeof(Corona);
     corona = (Corona *)((char *)coronas + offset);
     data->index = corona_count;
-    /* nudge: the original loads the whole colour word for the red channel, and the bytes for green and blue */
-    colour.r = *(volatile unsigned int *)&data->colour >> 16;
+    colour.r = rgb >> 16;
     corona->size = data->size;
     colour.b = ((unsigned char *)&data->colour)[0];
     colour.g = ((unsigned char *)&data->colour)[1];

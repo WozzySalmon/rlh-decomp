@@ -1,4 +1,4 @@
-/* translucent_draw_section 0x18a590: byte for byte the original's (match_check.py: MATCH, 2026-11-12, written).
+/* translucent_draw_section 0x18a590: byte for byte the original's (match_check.py: MATCH, 2026-12-25).
  * Draws a world section's translucent geometry for the current camera: assigns
  * the nearest lights to the section's bounds, depth-sorts its effect particles against the camera frame's matrix,
  * then draws the plane-split tree back to front with those particles and flushes the immediate queue (verified from
@@ -22,21 +22,21 @@ void translucent_draw_section(void *world)
     RwFrame *frame = ((RwCamera *)render_camera)->frame;
     AlignedMatrix *modelling = (AlignedMatrix *)&frame->modelling;
     BspDraw draw;
-    AlignedMatrix view;
+    volatile float view[4][4] __attribute__((aligned(16)));
 
     draw.pairs = effect_system.sorted;
     draw.first = 0;
     draw.eye = &frame->modelling.pos;
-    view = *modelling;
-    /* The matrix's fourth column is (0, 0, 0, 1) as floats: the frame's word at +0x0c is its RenderWare flags.
-     * Written through volatile views because the original's four stores stay together and before the depth sort's
-     * call; without them the scheduler sinks the middle two past it. */
-    *(volatile float *)&view.matrix.flags = 0.0f;
-    *(volatile float *)&view.matrix.pad1 = 0.0f;
-    *(volatile float *)&view.matrix.pad2 = 0.0f;
-    *(volatile float *)&view.matrix.pad3 = 1.0f;
+    /* The matrix goes to the effects as four rows of four floats, its fourth column (0, 0, 0, 1): the frame's word at
+     * +0x0c is its RenderWare flags. `volatile` as the effects' own matrices and vectors are (effect_set_matrix,
+     * emitter_spawn; inferred: the four stores keep their order here too, where the scheduler would move two of them). */
+    *(AlignedMatrix *)view = *modelling;
+    view[0][3] = 0.0f;
+    view[1][3] = 0.0f;
+    view[2][3] = 0.0f;
+    view[3][3] = 1.0f;
     draw.end = draw.first + effect_depth_sort(((RwCamera *)render_camera)->near_plane,
-                                              *(EffectInstance **)(data + 4), &view.matrix, 1);
+                                              *(EffectInstance **)(data + 4), (RwMatrix *)view, 1);
     fx_assign_nearest_lights_to_bounds(world);
     fx_light_pipeline_activate();
     fx_im3d_vertex_count = 0;

@@ -85,23 +85,13 @@ static __inline__ float point_distance(RwV3d *p, RwV3d *q)
     return vec3_distance_inline(&a, &b);
 }
 
-/* The distance from a to a point, which is copied first; both go to VU0 through one 28-byte block. */
+/* The distance from a to a point, which is copied first. */
 static __inline__ float distance_to(RwV3d *a, RwV3d *point)
 {
-    RwV3d b __attribute__((aligned(16)));
-    float buffer[7] __attribute__((aligned(16)));
-    volatile float *p = buffer;
-    float r;
+    RwV3d b;
 
     copy_vec3(&b, point);
-    p[0] = a->x;
-    p[1] = a->y;
-    p[2] = a->z;
-    p[4] = b.x;
-    p[5] = b.y;
-    p[6] = b.z;
-    VU0_DISTANCE_T8_ASM(r, p, (p + 4));
-    return r;
+    return vec3_distance_inline(a, &b);
 }
 
 /* The kind of hit, as the type of its own the original gives it (inferred: the order of its loads). */

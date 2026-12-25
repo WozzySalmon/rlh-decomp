@@ -8,13 +8,6 @@
  * the player's joint 0x433. */
 #include "player.h"
 
-static __inline__ void weapon_axis_copy(RwV3d *to, float *from)
-{
-    to->x = from[0];
-    to->y = from[1];
-    to->z = from[2];
-}
-
 void player_weapon_attach(Player *p, Weapon *weapon)
 {
     RwMatrix m __attribute__((aligned(16)));
@@ -27,15 +20,15 @@ void player_weapon_attach(Player *p, Weapon *weapon)
 
     if (frame) {
         matrix_copy_rows(frame, (float *)&m);
-        weapon_axis_copy(&weapon->actor.right, &m.right.x);
+        vec3_from_floats(&weapon->actor.right, &m.right.x);
         up_row = &m.up.x;
         forward_row = &m.at.x;
-        weapon_axis_copy(&weapon->actor.up, up_row);
+        vec3_from_floats(&weapon->actor.up, up_row);
         weapon->actor.flags |= ACTOR_MOVED;
-        weapon_axis_copy(&weapon->actor.forward, forward_row);
+        vec3_from_floats(&weapon->actor.forward, forward_row);
         moved.x = m.pos.z; moved.y = m.pos.x; moved.z = m.pos.y;
         negated.x = -moved.x; negated.y = -moved.y; negated.z = -moved.z;
-        weapon_axis_copy(&weapon->actor.pos, &negated.x);
+        vec3_from_floats(&weapon->actor.pos, &negated.x);
     } else if (actor_is_weapon(weapon)) {
         int i = weapon->actor.type - WEAPON_FIRST_TYPE;
         player_weapon_grip_fallback(weapon, player_grip_table + 0x10 + i * 0x20,

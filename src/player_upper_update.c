@@ -1,7 +1,7 @@
-/* player_upper_update 0x139848: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
+/* player_upper_update 0x139848: byte for byte the original's (match_check.py: MATCH, 2026-12-25, since the
  * player's data block at +0x168 is built once (ACTOR_DATA) for the weapon, the upper request and the weapon type,
  * the switch's case 0 is written out (the original's table covers 0..25) with its arms in the original's order,
- * the not-firing test's state read is a volatile view (which keeps the original's annulled request clear) and the
+ * the switch reads the state through the player again, and the
  * pending reload clears the request before the weapon).
  * The upper-body machine, run each update by
  * the player state machine (anim +0x64): UPPER_HOLD, UPPER_RESTART, UPPER_AIM, UPPER_FIRE,
@@ -13,11 +13,7 @@
  * switch covers 0..25 (the original's table at 0x3f6620 has an entry for 0,
  * whose body is the same return as default), so case 0 is spelled out, and
  * its arms are in the original's order: hold, restart, fire, aim, pending
- * reload, reload, draw (GCC 2.9 lays switch bodies out in source order). The
- * upper-body state of the "not firing" test is read through a volatile view:
- * without it GCC 2.9 threads that branch past the state reload below and
- * fills its delay slot with the switch's sltiu, where the original annuls
- * the request clear. The pending reload's request clear is stored before the
+ * reload, reload, draw (GCC 2.9 lays switch bodies out in source order). The pending reload's request clear is stored before the
  * weapon clear (the original's order; the other way round GCC makes it share
  * the end of the else-if chain). */
 #include "player.h"
@@ -34,10 +30,10 @@ void player_upper_update(Player *p)
             (*(Weapon **)(data + 0x74))->burst_shots = 0;
     }
     anim = p->actor.anim;
-    if (*(volatile int *)&anim->state != UPPER_DRAW)
+    if (anim->state != UPPER_DRAW)
         *(int *)(data + 0xa4) = 0;
 
-    switch (anim->state) {
+    switch (p->actor.anim->state) {
     case 0:
         return;
     case UPPER_HOLD:

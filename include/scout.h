@@ -23,7 +23,7 @@ typedef struct ScoutSpawnerData {
     Creature *pod[4];            /* +0x4c the pod of each slot; 0 none (verified) */
     float pod_age[4];            /* +0x5c seconds each pod has grown (verified) */
     int pods_live;               /* +0x6c pods released and alive; scout_pod_destroy takes one off (verified) */
-    Actor *host;                 /* +0x70 the creature the pods grow on (verified) */
+    struct Actor *host;          /* +0x70 the creature the pods grow on (verified) */
     float release_timer;         /* +0x74 counts down to the next release (verified) */
     int running;                 /* +0x78 set by message 1, cleared by 2 or when all are released (verified) */
     int released;                /* +0x7c pods released so far (verified) */

@@ -149,10 +149,10 @@ void creature_self_destruct(Creature *creature)
         F.faded_colour.b[3] = 0x80;
         src2 = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
         px = src2->x;
-        *(volatile float *)&F.src_pos.x = px;   /* nudge: the original stores these before the other copies */
+        F.src_pos.x = px;
         ax = F.v1.x;
         py = src2->y;
-        *(volatile float *)&F.src_pos.y = py;
+        F.src_pos.y = py;
         ay = F.v1.y; az = F.v1.z; pz = src2->z;
         bx = F.v2.x; by = F.v2.y; bz = F.v2.z;
         cx = F.floor_at.x; cy = F.floor_at.y; cz = F.floor_at.z;

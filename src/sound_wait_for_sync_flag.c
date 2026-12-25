@@ -2,10 +2,10 @@
  * Spins until sound_sync_pending (cleared elsewhere, by sound_iop_sync_step) becomes nonzero (verified: disassembly). */
 #include "sound.h"
 
-OWN(0x40fb3c, int sound_sync_pending);   /* the sync flag (verified: gp-relative here; the header's declaration) */
+OWN(0x40fb3c, volatile int sound_sync_pending);   /* the sync flag (verified: gp-relative here; the header's declaration) */
 
 void sound_wait_for_sync_flag(void)
 {
-    while (*(volatile int *)&sound_sync_pending == 0)
+    while (sound_sync_pending == 0)
         ;
 }

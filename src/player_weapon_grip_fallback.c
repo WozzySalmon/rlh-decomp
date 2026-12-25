@@ -67,13 +67,6 @@ static __inline__ void hand_frame_inverse(RwMatrix *frame, HeldFrame *hand)
     *(float *)&frame->pad3 = 1.0f;
 }
 
-static __inline__ void weapon_axis_copy(RwV3d *to, float *from)
-{
-    to->x = from[0];
-    to->y = from[1];
-    to->z = from[2];
-}
-
 void player_weapon_grip_fallback(Weapon *weapon, void *position, void *rotation)
 {
     Actor *item = &weapon->actor;
@@ -89,11 +82,11 @@ void player_weapon_grip_fallback(Weapon *weapon, void *position, void *rotation)
     matrix_turn_z(&turned, &turned, (int)(rot[2] * 2048.0f / 360.0f));
     hand_frame_inverse(&frame, &held_frames[item->anim->group]);
     matrix_multiply(&turned, &turned, &frame);
-    weapon_axis_copy(&item->right, (float *)&turned.right);
+    vec3_from_floats(&item->right, (float *)&turned.right);
     up_row = (float *)&turned.up;
     forward_row = (float *)&turned.at;
-    weapon_axis_copy(&item->up, up_row);
+    vec3_from_floats(&item->up, up_row);
     item->flags |= 0x2000000;
-    weapon_axis_copy(&item->forward, forward_row);
-    weapon_axis_copy(&item->pos, at);
+    vec3_from_floats(&item->forward, forward_row);
+    vec3_from_floats(&item->pos, at);
 }

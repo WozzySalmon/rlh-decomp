@@ -116,6 +116,15 @@ static __inline__ float vu0_sqrt(float x)
         "sqc2 $vf5, 0(%0)" \
         : : "r"(PA))
 
+/* A vector from three floats in a row, such as a matrix's row (inferred: a helper of the original's, since the words copy
+ * it a float at a time and reach x by the target's own offset, y and z through its address). */
+static __inline__ void vec3_from_floats(RwV3d *to, float *from)
+{
+    to->x = from[0];
+    to->y = from[1];
+    to->z = from[2];
+}
+
 /* The game's own inline vector helpers on VU0: the vector goes through a 16-byte scratch buffer in the helper, which
  * is VOLATILE. That the original's is (inferred, 2026-12-23) rests on this: called in place of a hand-placed buffer,
  * they kept the match in 17 of the 18 functions tried (the 18th, creature_target_valid, needs v0 named as clobbered
