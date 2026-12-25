@@ -264,7 +264,7 @@ def setup(name, start=None, src=None):
     if r.returncode:
         sys.exit(f"permute.py: {src} doesn't preprocess: {r.stderr.strip()[-300:]}")
     with open(base) as f:
-        text = one_function(f.read(), name)
+        text = one_function(f.read().replace("typedef bool Bool;", "typedef int Bool;"), name)
     with open(base, "w") as f:
         f.write(start if start is not None else text)
     addr, target = original(name)
@@ -275,7 +275,8 @@ def setup(name, start=None, src=None):
     wibo = os.path.join(TOOLS, "wibo")
     runner = wibo if os.access(wibo, os.X_OK) else "env " + " ".join(f"{k}={v}" for k, v in WINE.items()) + " wine"
     cc1 = runner + " " + one(os.path.join(TOOLS, "ee-gcc2.9-991111b", "lib", "gcc-lib", "ee", "*", "cc1plus.exe" if cxx else "cc1.exe"))
-    lang = (dict(front="{ echo 'extern \"C\" {'; cat \"$1\"; echo '}'; } > \"$tmp/in.cc\"", unit="in.cc",
+    # the permuter reads C: rlh.h's Bool is an int to it, and the compile makes it the bool it is
+    lang = (dict(front="{ echo 'extern \"C\" {'; sed 's/^typedef int Bool;/typedef bool Bool;/' \"$1\"; echo '}'; } > \"$tmp/in.cc\"", unit="in.cc",
                  flags="-fno-exceptions -fno-rtti") if cxx else
             dict(front='cp "$1" "$tmp/in.i"', unit="in.i", flags="-Werror-implicit-function-declaration"))
     write_script(os.path.join(d, "compile-sn.sh"), COMPILE.format(
