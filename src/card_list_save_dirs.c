@@ -16,16 +16,6 @@
 OWN(0x410334, char *card_region_prefix);
 OWN(0x410338, char *card_game_code);
 
-static __inline__ unsigned char to_bcd(int v)
-{
-    return ((v / 10) << 4) + (v % 10);
-}
-
-static __inline__ int from_bcd(int b)
-{
-    return b / 16 * 10 + b % 16;
-}
-
 static __inline__ int is_set_dir(char *name)
 {
     return strcmp(name, card_set_name) == 0;
@@ -107,4 +97,11 @@ int card_list_save_dirs(CardObject *card, int port)
         }
     }
     return result;
+}
+
+/* card_save_clusters 0x1af7f8 (no export entry: the export folds it into the range above). How many clusters (1024 bytes) a
+ * save takes on the card (verified: the words, and the class's table at 0x3fa350). */
+int card_save_clusters(CardObject *card)
+{
+    return 200;
 }

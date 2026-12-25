@@ -13,7 +13,7 @@ typedef struct CardCountEntry { short adjust; short pad; int (*fn)(void *self, i
 typedef struct CardInitEntry { short adjust; short pad; int (*fn)(void *self); } CardInitEntry;
 typedef struct CardSaveEntry { short adjust; short pad; int (*fn)(void *self, char *name, int size, char *data, int a4); } CardSaveEntry;
 
-typedef struct CardFreeEntry { short adjust; short pad; int (*fn)(void *self); } CardFreeEntry;
+typedef struct CardClustersEntry { short adjust; short pad; int (*fn)(void *self); } CardClustersEntry;
 
 typedef struct CardVtable {
     char unknown_00[0x08];
@@ -22,7 +22,8 @@ typedef struct CardVtable {
     CardCountEntry count;        /* +0x10 number of saves on the card (inferred; arg 0) */
     CardInitEntry init;          /* +0x18 first-use setup (inferred) */
     char unknown_20[0x08];
-    CardFreeEntry free_clusters; /* +0x28 free-cluster count entry (verified use: card_pad) */
+    CardClustersEntry save_clusters;   /* +0x28 how many clusters a save takes: card_save_clusters, 200 (verified: card_pad fills a
+                                  * save up to it, card_build_save_slot_list divides the free space by it) */
     char unknown_30[0x08];       /* +0x30..+0x37 open */
     CardSaveEntry load;          /* +0x38 reads a save file: name, size, data (inferred: screen58_input) */
     CardSaveEntry save;          /* +0x40 writes a save file: name, size, data (inferred) */
@@ -176,11 +177,12 @@ int card_delete_marked_entries(CardObject *card, int port);    /* 0x1aea70: dele
 int card_icon_load(CardObject *card, char *title);   /* 0x1aeb70: reads drivers/icon.sys (964 bytes, into card->icon_sys) and, when that opened, converts the title to Shift-JIS at icon_sys + 0xc0; then reads drivers/view.icn (at most 0x14000 bytes) into card_icon_data, and names three icon-file fields "view.icn"; 0, or -1 for a short read, an unopened view.icn or a too large one (verified: disassembly) */
 extern char card_icon_data[0x14000] AT_ABS(0x43d950);   /* the view.icn icon file's bytes (verified: the address and size limit) */
 int card_scan(CardObject *card);   /* 0x1aef78: reads every save's header file on port 0 into the card object; returns how many were good (inferred) */
-int card_pad(CardObject *card, char *name, int port);   /* 0x1af8e0: pads the save `name` with a filler file of 0xff bytes until the card's free clusters are used up; 0 or the last result (inferred) */
+int card_pad(CardObject *card, char *name, int port);   /* 0x1af8e0: pads the save `name` with a filler file of 0xff bytes until it takes card_save_clusters; 0 or the last result (inferred) */
 int card_write(CardObject *card, char *name, int size, char *data, int port);   /* 0x1afbf8: writes the save `name`: its directory, the 40-byte header file, the data file, then pads; the data bytes written, or a negative error (inferred) */
 int card_status_has_bit_0x100(CardObject *card, int port);   /* 0x1a1d88: card_get_status_flags(card, port) & 0x100 (verified: disassembly) */
 void card_startup_check(CardObject *card);   /* 0x1afd88: at start-up, builds the save list when a card with saves is present (inferred); the argument's only use is resetting its saved progress to 2 (verified) */
-/* The vtable entry at +0x28: how many clusters the card has free (inferred from card_pad's use; the entry's call takes only `this`). */
+int card_save_clusters(CardObject *card) AT_FN(0x1af7f8);   /* the table's entry at +0x28: 200, the clusters every save takes (no export entry; written in card_list_save_dirs.c) */
+int card_base_save_entry_label(CardObject *card, char *text, int unused, int index, int port) AT_FN(0x1a15c8);   /* the base class's version of card_save_entry_label: always -1 (its table's entry at +0x08; no export entry; written in card_get_status_result.c) */
 CardSaveInfo *card_slot_clear(CardSaveInfo *slot);   /* 0x1a0ad8: zeroes a save slot record's attribute, size, status and 0x14-byte name; returns the slot (verified: disassembly) */
 CardObject *card_object_state_init(CardObject *card);   /* 0x1a0b18: the card object's state: base vtable, no open file, the slot records cleared, 3 retries, status and counts zeroed; returns the card (verified: disassembly) */
 extern CardVtable card_derived_vtable AT(0x3fa350);   /* the vtable card_object_init installs at +0xbf4: the derived class's, the one card_save_entry_label is slot 0xc of (verified: the address stored)  */
@@ -204,6 +206,7 @@ extern char *card_region_prefix AT(0x410334);   /* points at "BA" */
 extern char card_set_name[20] AT_ABS(0x350740);  /* "RLHSet": the save directory the listing skips (more than 8 bytes: verified, the code builds its address; the next data is at +0x18) */
 extern char *card_game_code AT(0x410338);       /* points at "SLUS-20037" */
 int card_list_save_dirs(CardObject *card, int port);   /* 0x1af178 */
+int card_base_list_save_dirs(CardObject *card, int port) AT_FN(0x1a1648);   /* the base class's version, which only its table points at (+0x10; the export has no entry; written in card_get_status_flags_cached.c) */
 int sceMcChdir(int port, int slot, const char *path, void *table);   /* Sony's */
 int sceMcGetDir(int port, int slot, const char *path, int mode, int max, void *table);   /* Sony's */
 void scf_clock_jst_to_local(unsigned char *clock);   /* 0x1f12d8: converts an 8-byte BCD clock (second, minute, hour, 0, day, month, year-2000 at +1..+7) from JST in place (inferred) */
@@ -260,6 +263,17 @@ static __inline__ int card_delete_file(CardObject *card, int port, int slot, cha
         tries--;
     } while (result < 0 && tries != 0);
     return result;
+}
+
+/* A clock's bytes are binary-coded decimal: a digit in each half. */
+static __inline__ unsigned char to_bcd(int v)
+{
+    return ((v / 10) << 4) + (v % 10);
+}
+
+static __inline__ int from_bcd(int b)
+{
+    return b / 16 * 10 + b % 16;
 }
 
 #endif
