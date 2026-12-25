@@ -1,12 +1,11 @@
-/* shadow_project_onto_world 0x154c20: UNCHECKED (match_check.py: NO MATCH, 4 words differ, ours 268 words,
- * original 268; same 268 words: the two PRE-spilled node-stack temps (nodes_pushed*4 and nodes_pushed-1) swap
- * stack slots 708(sp) and 712(sp)).
+/* shadow_project_onto_world 0x154c20: byte for byte the original's (match_check.py: MATCH, 2026-12-24, once compiled
+ * by the game's own compiler, SN Systems' build, with the sector's receiver list fetched by an inline function and
+ * the material's colour read through a pointer to it).
  * The material table base is built in the table expression, with no separate local for it: the world then reaches
- * the original's callee-saved register. The old plane's components are read only where they are used.
- * Walks the world's sector tree with the shadow's clip box and gathers the triangles of the
- * sectors the box reaches into shadow_triangles, up to 1024, three vertex positions each; the
- * count ends in shadow_projected_count. A triangle is taken when its material is fully opaque
- * and its texture has no mask name. */
+ * the original's callee-saved register. The old plane's components are read only where they are used. Walks the
+ * world's sector tree with the shadow's clip box and gathers the triangles of the sectors the box reaches into
+ * shadow_triangles, up to 1024, three vertex positions each; the count ends in shadow_projected_count. A triangle is
+ * taken when its material is fully opaque and its texture has no mask name. */
 #include "shadow.h"
 #include "movie_timer.h"
 
@@ -90,6 +89,12 @@ typedef struct ReceiverState { int state; int index; } ReceiverState;
 /* The states of a sector's group walk: 34 (the original's frame, verified). */
 #define RECEIVER_STATE_STACK 34
 
+/* The receiver list a sector carries, or 0 (an inline function of the original's, inferred from the stack slots). */
+static __inline__ ReceiverList *sector_receivers(void *sector)
+{
+    return *(ReceiverList **)((char *)sector + sector_receiver_plugin_offset);
+}
+
 void shadow_project_onto_world(void *world_opaque, float *planes)
 {
     ReceiverWorld *world = world_opaque;
@@ -108,7 +113,7 @@ void shadow_project_onto_world(void *world_opaque, float *planes)
     for (;;) {
         if (node->plane < 0) {
             ReceiverSector *sector = (ReceiverSector *)node;
-            ReceiverList *list = *(ReceiverList **)((char *)node + sector_receiver_plugin_offset);
+            ReceiverList *list = sector_receivers(node);
             int states_pushed;
             int i;
 
@@ -137,9 +142,9 @@ void shadow_project_onto_world(void *world_opaque, float *planes)
                             void *material = (*table)[triangle->material];
                             void *texture = ((RpMaterial *)material)->texture;
 
-                            int alpha = 255;
+                            const RwRGBA *colour = &((RpMaterial *)material)->color;
                             /* the material's alpha and cut-out mask (verified) */
-                            if (((RpMaterial *)material)->color.alpha != alpha)
+                            if (colour->alpha != 255)
                                 continue;
                             if (texture != 0 && ((RwTexture *)texture)->mask[0] != 0)
                                 continue;
