@@ -78,14 +78,14 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
             muzzle_light_template(0xff0000, 100.0f, 1.0f);
             light = actor_spawn_attached(actor, &muzzle_light_record);
             ACTOR_FIELD(light, int, 0x1c0) = message;
-            r->w98 = message;
+            r->alt_shot = message;
             r->light = (int)light;
             break;
         }
         case 113: {
             char *effect_data;
 
-            r->w98 = 1;
+            r->alt_shot = 1;
             r->light = 0;
             if (effect_container != 0) {
                 effect_data = ACTOR_DATA((Actor *)effect_container);
@@ -105,7 +105,7 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
             cont = (EffectContainer *)*(int *)&effect_container;   /* read as a word: the original keeps this before the stores (verified order) */
             r->light = (int)light;
             ACTOR_FIELD(light, int, 0x1c0) = 1;
-            if (cont != 0 && r->w98 == 0) {
+            if (cont != 0 && r->alt_shot == 0) {
                 char *effect_data = ACTOR_DATA((Actor *)cont);
 
                 /* stored as a pointer: the original reads the next effect id before this store (verified order) */
@@ -157,7 +157,7 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
                 char *effect_data = ACTOR_DATA((Actor *)effect_container);
                 float scale = 1.0f;
 
-                if (0.0f < r->f2c)
+                if (0.0f < r->blast_radius)
                     scale = 2.0f;
                 r->trail = effect_start(actor, *(int *)(effect_data + 56), sender_position(sender), 0, scale, 0);
             } else {
@@ -175,7 +175,7 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
                 char *effect_data = ACTOR_DATA((Actor *)effect_container);
                 float scale = 1.0f;
 
-                if (0.0f < r->f2c)
+                if (0.0f < r->blast_radius)
                     scale = 2.0f;
                 r->trail = effect_start(actor, *(int *)(effect_data + 64), sender_position(sender), 1, scale, 0);
             } else {

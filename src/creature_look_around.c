@@ -1,5 +1,5 @@
-/* creature_look_around 0x11a110: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the flag word at
- * actor+0x14 read through a pointer type, so its load does not share the armour stores' alias set).
+/* creature_look_around 0x11a110: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the AI info's
+ * target_flags read through a pointer type, so its load does not share the armour stores' alias set).
  * State 0x29's update (looking around, as the Brute does): with the type record's sight ranges set to 8 and 4 for
  * the call, searches for a target; with none it idles (clip 1) and fidgets, with one within 2.0 and of type 1 it
  * attacks it, else turns towards it. Restores the ranges; always returns 0. */
@@ -27,9 +27,9 @@ int creature_look_around(Creature *creature)
     creature->route_goal = 0;
     creature->armor->far_range = 4;
     creature->armor->near_range = 8;
-    /* nudge: the word at actor+0x14 is read through a pointer type so its load gets a pointer's alias set; written
+    /* nudge: target_flags is read through a pointer type so its load gets a pointer's alias set; written
      * as an int load it shares the armour stores' set and sched1 hoists those in front of it (3 words out). */
-    flag = (int)ACTOR_FIELD(D(CreatureLink *, 0xe4)->actor, void *, 0x14);
+    flag = (int)*(void **)&D(AiRecord *, 0xe4)->info->target_flags;
     found = actor_find_target((Actor *)creature, 3, 0, flag, creature->armor->view_angle, 999.9f);
     if (found) {
         p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;

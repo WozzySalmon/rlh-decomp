@@ -65,9 +65,9 @@ void scene_mgr_update(SceneMgr *mgr)
         scene_bars_current = mgr;
         zone_start = mgr->bar_zone_start;
         zone_length = mgr->bar_zone_length;
-        random = mgr->bar_random;
-        on = mgr->bar_on;
-        values = mgr->bar_values;
+        random = mgr->bar_position;
+        on = mgr->bar_direction;
+        values = mgr->bar_speed;
         from = &mgr->bar_value;
         to = mgr->bar_value_to;
         if (!trigger_get(DATA->run_trigger)) {

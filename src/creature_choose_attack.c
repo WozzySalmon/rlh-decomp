@@ -44,7 +44,7 @@ void creature_choose_attack(Creature *creature, Actor *target)
     rec = (AttackRecord *)D(int, 0x5c);
     if (rec != 0)
         return;
-    ai = D(AiRecord *, 0xe4);                  /* link */
+    ai = D(AiRecord *, 0xe4);                  /* ai */
     if (ai == 0) {
         if (creature->anim == 0)
             return;

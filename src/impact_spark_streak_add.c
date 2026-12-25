@@ -35,7 +35,7 @@ void impact_spark_streak_add(RwV3d *position, RwV3d *velocity, unsigned char *co
     life = (int)(seconds * 30.0f);
     burst_index = spark_burst_next;
     burst = &spark_bursts[burst_index];
-    burst->active = 1;
+    burst->particle_count = 1;
     burst->life = life;
     burst->life_total = life;
     burst->gravity = -gravity * (1.0f / 30.0f) * (1.0f / 30.0f);

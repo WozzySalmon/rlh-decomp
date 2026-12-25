@@ -15,9 +15,9 @@
 
 /* The creature's and the weapon's data blocks (actor + 0x168) are read from
  * their bases, as the original does: its fields are at +0x14 (creature.h's
- * spawn_health), +0x74 (the held weapon), +0xd0 (ai_flags) and +0xe4 (link);
+ * spawn_health), +0x74 (the held weapon), +0xd0 (ai_flags) and +0xe4 (ai);
  * the weapon's mode_flags at +0x1c, cost at +0x28, alt_cost at +0x58 and
- * alt_field_1d0 at +0x68 (verified: the disassembly's addiu sN,actor,360). */
+ * alt_inner_radius at +0x68 (verified: the disassembly's addiu sN,actor,360). */
 #define CREATURE_AT(off, type) (*(type *)(d + (off)))
 #define WEAPON (*(Weapon **)(d + 0x74))
 #define GUN_AT(off, type) (*(type *)(w + (off)))
@@ -66,7 +66,7 @@ void creature_fire(Creature *creature, int primary, int secondary)
     RwV3d dir __attribute__((aligned(16)));
     RwV3d muzzle __attribute__((aligned(16)));
     RwV3d target_centre __attribute__((aligned(16)));
-    CreatureLink *link;
+    AiRecord *ai;
     char *d = ACTOR_DATA(creature);
     char *w;
     float dist, range;
@@ -78,8 +78,8 @@ void creature_fire(Creature *creature, int primary, int secondary)
         w = ACTOR_DATA((Actor *)WEAPON);
         if ((unsigned int)CREATURE_AT(0x14, int) < GUN_AT(0x28, int) + 2)
             return;
-        link = CREATURE_AT(0xe4, CreatureLink *);
-        if (link->mode >= 0 && (GUN_AT(0x1c, unsigned int) & 0x10) != 0) {
+        ai = CREATURE_AT(0xe4, AiRecord *);
+        if (ai->mode >= 0 && (GUN_AT(0x1c, unsigned int) & 0x10) != 0) {
             dist = distance_to_point(creature, &target_centre);
             range = creature_weapon_lob_range((Actor *)WEAPON, 1);
             set = GUN_AT(0x68, float) * 6.0f < dist && dist < range;

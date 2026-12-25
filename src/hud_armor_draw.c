@@ -30,8 +30,8 @@ void hud_armor_draw(float y)
     float fraction;
     int count, i;
 
-    fraction = (float)(int)player->saved_224 / 10.0f;
-    count = (int)player->saved_224 / 2;
+    fraction = (float)(int)player->armor_charges / 10.0f;
+    count = (int)player->armor_charges / 2;
     matrix_identity(&m);
     y = y + 0.192f;
     m.pos.x = 0.084f;

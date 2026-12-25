@@ -27,15 +27,15 @@ Actor *weapon_lob_for_creature(float life, float f13, float f14, Creature *creat
 
     memset(&record, 0, sizeof(record));
     record.type = 124;
-    record.shape = ((Actor *)creature)->anim->group;
-    record.w20 = 4;
-    record.f2c = f14;
-    record.f30 = f13;
-    record.w1c = a2;
-    record.w34 = a3;
+    record.model = ((Actor *)creature)->anim->group;
+    record.hit_type = 4;
+    record.blast_radius = f14;
+    record.blast_inner = f13;
+    record.damage = a2;
+    record.falloff = a3;
     record.range = 0;
     record.speed = vec3_length_inline(direction);
-    *(float *)&record.w7c = rand_float_range(2.5f, 7.5f);
+    *(float *)&record.spin = rand_float_range(2.5f, 7.5f);
     *(float *)&record.life_seconds = life;
     record.flags = 0x80081;
     record.life_frames = (int)(life * 30.0f + 0.5f);

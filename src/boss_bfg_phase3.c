@@ -39,7 +39,7 @@ OWN(0x411138, float boss_bfg_timer);
 OWN(0x41113c, float boss_bfg_run_timer);
 /* The raw offsets name these fields: block +0x74 Creature.weapon, +0xf0 Creature.boss_phase,
  * boss_nearest_target +0x17c Creature.spawn_health, weapon_block +100 Weapon.alt_lock_range,
- * weapon_block +128 Weapon.shell_kind_alt. The named forms change the built words. */
+ * weapon_block +128 Weapon.alt_projectile_type. The named forms change the built words. */
 OWN(0x411140, int boss_bfg_move_mode);
 OWN(0x411144, int boss_bfg_clip_repeats);
 OWN(0x40f5b0, Actor *boss_bfg_target);

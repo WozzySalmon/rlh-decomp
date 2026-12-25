@@ -3,7 +3,7 @@
  * returns 0 at once when a movie is already set up (movie_active, a gp-relative word of this file). Stops the vblank
  * handler, saves the scratchpad, allocates the movie buffers, then per mode resets the GS and fills the screen,
  * builds the double-buffer environment (movie_gs_dbuff) with its two clear records and a clear colour, works out the
- * display base from the GS display register, and when subtitles are on (screen05_toggle) loads the two subtitle
+ * display base from the GS display register, and when subtitles are on (subtitles_on) loads the two subtitle
  * fonts, consfont.fnt and test.fnt. */
 #include "movie.h"
 #include "card.h"
@@ -22,7 +22,8 @@ typedef struct DbRegs {
     char disp[0x50];         /* +0x00 the two display environments (inferred: sceGsDBuff) */
     char giftag0[0x10];      /* +0x50 = MovieDbuffView.giftag0 (verified: offset) */
     char draw0_frame[0x10];  /* +0x60 the first draw environment's FRAME_1 and address (inferred) */
-    long display;            /* +0x70 a GS display register image (inferred) */
+    long zbuf1;              /* +0x70 the first draw environment's ZBUF_1; its ZBP places the movie's display base past
+                              * the depth buffer (inferred: sceGsDBuff) */
 } DbRegs;
 
 #define DB_CLEAR0 (movie_gs_dbuff + 0xe0)    /* the first clear record (inferred) */
@@ -92,10 +93,10 @@ int movie_setup_graphics(int mode)
         FlushCache(0);
         dma_wait_vif1_gif_idle(0, 0);
         sceGsSyncV(0);
-        movie_display_base = (int)(((DbRegs *)movie_gs_dbuff)->display & 0x1ff) + ((height * 1280) >> 13);
+        movie_display_base = (int)(((DbRegs *)movie_gs_dbuff)->zbuf1 & 0x1ff) + ((height * 1280) >> 13);
         movie_display_base = movie_display_base * 32 + 8960;
         movie_timer_update();
-        if (screen05_toggle) {
+        if (subtitles_on) {
             font = movie_subtitle_init(movie_display_base, 640, height, 1);
             cdrom_path_build("consfont.fnt", path);
             {

@@ -256,12 +256,12 @@ typedef struct EffectRecord {
     int pack_offset;             /* +0x0c the level file position of the particle pack, read from the first record; 0
                                   * none (verified: level_world_load) */
     int pack_size;               /* +0x10 the pack's bytes (verified) */
-    char unknown_14[0x08];
+    char unknown_14[0x08];       /* +0x14 nothing uses it by name; its meaning is open */
     int emitter_pool_count;      /* +0x1c effects_init_pools' emitters (verified) */
     int instance_pool_count;     /* +0x20 its instances (verified) */
-    char unknown_24[0x10];
+    char unknown_24[0x10];       /* +0x24 nothing uses it by name; its meaning is open */
     int particle_pool_count;     /* +0x34 its particles (verified) */
-    char unknown_38[0x04];
+    char unknown_38[0x04];       /* +0x38 nothing uses it by name; its meaning is open */
 } EffectRecord;
 extern int effect_record_count AT(0x4109e8);
 extern EffectRecord *effect_records AT(0x4109b4);

@@ -22,8 +22,8 @@ typedef struct SoundStatus {
     unsigned int master_fade_total;   /* +0x0c */
     int master_fade_left;    /* +0x10 */
     float master_fade_from;  /* +0x14 */
-    float master_a;          /* +0x18 (inferred) */
-    float master_b;          /* +0x1c (inferred) */
+    float master_volume;     /* +0x18 SoundSystem.master_volume (verified: the block is a copy of sound_system) */
+    float master_fade_to;    /* +0x1c SoundSystem.master_fade_to (verified: the same) */
     float volume_limit;      /* +0x20 SoundSystem.volume_limit (verified: the block is sound_system) */
     char unknown_24[0x4c];   /* +0x24 the rest of SoundSystem, not read here */
 } SoundStatus;
@@ -43,14 +43,14 @@ int movie_play(const char *name, int mode)
     result = 0;
     sound_get_status_block(&status);
     if (status.flags & 0x20) {
-        float other = status.master_b;
+        float other = status.master_fade_to;
 
-        if (other < status.master_a)
-            master = status.master_a;
+        if (other < status.master_volume)
+            master = status.master_volume;
         else
             master = other;
     } else
-        master = status.master_a;
+        master = status.master_volume;
     sound_master_fade(480, 0.0f);
     screen_fade(0.5f);
     while (fade_done() == 0) {

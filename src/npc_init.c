@@ -15,7 +15,7 @@
 void npc_init(Actor *actor)
 {
     Npc *npc = (Npc *)actor;
-    char *d = ACTOR_DATA(actor);   /* +0x00 npc->model, +0x0c npc->kind, +0x60 npc->field_1c8, +0xc0 npc->voice */
+    char *d = ACTOR_DATA(actor);   /* +0x00 npc->model, +0x0c npc->kind, +0x60 npc->fade_in, +0xc0 npc->voice */
     int kind;
     /* a 64-bit copy of the kind (an int copy is folded into kind's register); the original keeps it in a1 */
     long high;

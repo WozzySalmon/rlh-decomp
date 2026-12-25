@@ -98,10 +98,10 @@ Actor *actor_init(Actor *actor, RwV3d *pos, RwMatrix *matrix, void *data, int ki
         actor_change_model(actor, actor->model);
     {
         ActorKindRecord *r3 = actor->kind_record;
-    ((ActorList *)&actor->children_head)->link_offset = 0x41;
-    actor->children_head = 0;
+    ((ActorList *)&actor->child_count)->link_offset = 0x41;
+    actor->child_count = 0;
     actor->first_child = 0;
-    ((ActorList *)&actor->children_head)->last = 0;
+    ((ActorList *)&actor->child_count)->last = 0;
     if (r3->init != 0)
         r3->init(actor);
     }

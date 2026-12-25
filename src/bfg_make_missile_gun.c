@@ -32,7 +32,7 @@ void bfg_make_missile_gun(Actor *actor)
     data.fire_rate = 0.5f;
     data.capacity = 1;
     data.burst_limit = 1;
-    data.fire_setting = 129;
+    data.projectile_type = 129;
     data.fire_sound = 310;
     data.alt_fire_sound = 0;
     data.reload_sound = 0;
@@ -63,7 +63,7 @@ void bfg_make_missile_gun(Actor *actor)
     bfg_missile_record.speed = d->missile_speed;
     bfg_missile_record.flags = 0x5100;
     bfg_missile_record.spin = 0.0f;
-    bfg_missile_record.heading_weight = d->missile_word_31;
+    bfg_missile_record.heading_weight = d->missile_heading_weight;
     bfg_missile_record.lifetime = (int)((float)bfg_missile_record.range / bfg_missile_record.speed * 30.0f + 0.5f);
     bfg_missile_record.flight_sound = 463;
 }

@@ -15,11 +15,11 @@ typedef struct MeshInstanceData {
     char *packet;                /* +0x20 = LightPacketHeader.data (inferred) */
     int vertex_count;            /* +0x24 = LightPacketHeader.count (inferred) */
     unsigned int packed;         /* +0x28 the packed change word last drawn with (verified use) */
-    char unknown_2c[0x04];
+    char unknown_2c[0x04];       /* +0x2c nothing uses it by name; its meaning is open */
     int batch_size;              /* +0x30 = LightPacketHeader.batch_size (inferred) */
-    char unknown_34[0x08];
-    int instance_a;              /* +0x3c last atomic.instance_a (verified use) */
-    int instance_b;              /* +0x40 last atomic.instance_b (verified use) */
+    char unknown_34[0x08];       /* +0x34 nothing uses it by name; its meaning is open */
+    int start_morph_target;      /* +0x3c the atomic's start_morph_target when last drawn (verified use) */
+    int end_morph_target;        /* +0x40 the atomic's end_morph_target when last drawn (verified use) */
 } MeshInstanceData;
 
 typedef struct MeshInstanceCache {
@@ -37,7 +37,7 @@ typedef struct ModelInstance {
     MeshInstanceCache *cache;    /* +0x10 (verified) */
     unsigned int flags;          /* +0x14 1 cleared; 2, 4, 8 note what changed since the last draw (verified use, roles inferred) */
     unsigned int packed;         /* +0x18 mesh serial_num | (geometry flags & 0x9f) << 16 | morph count << 24 (verified) */
-    float scale;                 /* +0x1c atomic scale_a * scale_b when the geometry has several morph targets (verified) */
+    float scale;                 /* +0x1c atomic morph_recip_time * morph_position when the geometry has several morph targets (verified) */
     int morph_count;             /* +0x20 (verified) */
     char unknown_24[0x04];       /* +0x24 nothing reads it (verified: by name) */
     unsigned char draw_flags;    /* +0x28 (verified use, roles open) */

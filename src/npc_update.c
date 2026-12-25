@@ -54,14 +54,15 @@ typedef struct NpcData {
     float cooldown;              /* +0x64 falls to 0 (verified: actor_tick_timers) */
     float step_radius;           /* +0x68 (+0x1d0) */
     int held_type;               /* +0x6c Npc.held_type (verified) */
-    Actor *watched;              /* +0x70 the actor it watches, Npc.variant_hold (verified: npc_message MSG_LOOK_AT) */
+    Actor *watched;              /* +0x70 the actor it watches, Npc.watched (verified: npc_message MSG_LOOK_AT) */
     Actor *weapon;               /* +0x74 (+0x1dc) */
     Actor *forward_to;           /* +0x78 Npc.forward_to (verified) */
     Actor *notify;               /* +0x7c (+0x1e4) */
     float timer;                 /* +0x80 (+0x1e8) */
     int wait_trigger;            /* +0x84 (+0x1ec) */
     int wait_flags;              /* +0x88 Npc.wait_arg (verified) */
-    int goal_node;               /* +0x8c (+0x1f4) */
+    int path_walk;               /* +0x8c (+0x1f4) nonzero: it walks its route, 0: it runs; set by message 0x3a
+                                  * (verified: path_follow_step) */
     int last_hit_type;           /* +0x90 Npc.last_damage_type (verified) */
     Actor *best_light;           /* +0x94 the nearest light (verified: actor_select_lights) */
     Actor *second_light;         /* +0x98 the next one (verified) */
@@ -71,7 +72,8 @@ typedef struct NpcData {
     int recovers;                /* +0xb0 (+0x218) nonzero: knocked down it lies, then gets up again (verified:
                                   * npc_update) */
     int arm_state;               /* +0xb4 (+0x21c) */
-    int hold_idle;               /* +0xb8 (+0x220) */
+    int leader;                  /* +0xb8 (+0x220) the actor it follows when idle, 0 none (an Actor pointer) (verified:
+                                  * npc_update) */
     char unknown_bc[0x04];       /* +0xbc nothing reads it for a character (verified: no use) */
     int voice;                   /* +0xc0 (+0x228) */
 } NpcData;
@@ -98,13 +100,13 @@ void npc_update(Actor *actor)
         actor_give_control(actor, 0);
     if (!trigger_get(data->update_trigger))
         return;
-    if (data->hold_idle && npc->state == NPC_STATE_IDLE)
+    if (data->leader && npc->state == NPC_STATE_IDLE)
         npc->state = NPC_STATE_FOLLOW;
     switch (npc->state) {
     case NPC_STATE_NONE:
         break;
     case NPC_STATE_FOLLOW:
-        if (actor_follow_step(actor, data->hold_idle)) {
+        if (actor_follow_step(actor, data->leader)) {
             float reply;
 
             actor_send_message(actor, 0, MSG_MOVE_SPEED, (int)&reply, 0);
@@ -116,7 +118,7 @@ void npc_update(Actor *actor)
     case NPC_STATE_IDLE:
         if (data->script) {
             npc->state = NPC_STATE_SCRIPT;
-        } else if (talk_line.handle && talk_line.active && actor == talk_line.speaker) {
+        } else if (talk_line.levels && talk_line.active && actor == talk_line.speaker) {
             int clip = npc_talk_clip(actor);
 
             if (clip) {
@@ -191,7 +193,7 @@ void npc_update(Actor *actor)
             npc_set_state(actor, npc->state_return);
         break;
     case NPC_STATE_ROUTE:
-        if (path_follow_step(actor, data->goal_node))
+        if (path_follow_step(actor, data->path_walk))
             npc_set_state(actor, NPC_STATE_IDLE);
         break;
     case NPC_STATE_QUICK_TURN:

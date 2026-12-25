@@ -11,8 +11,8 @@
  * (atomic + 0x4c) once and reads all three fields off it (verified). */
 typedef struct AtomicInstanceWords {
     unsigned int flags;          /* atomic->instance_flags */
-    short a;                     /* atomic->instance_a */
-    short b;                     /* atomic->instance_b */
+    short a;                     /* atomic->start_morph_target */
+    short b;                     /* atomic->end_morph_target */
 } AtomicInstanceWords;
 
 /* The mesh cache's change record as this function walks it: the original
@@ -23,8 +23,8 @@ typedef struct MeshChangeRecord {
                                   * read here (inferred) */
     unsigned int packed;         /* record +0x28 */
     char unknown_2c[0x10];       /* record +0x2c..+0x3b: batch size and RenderWare's words; not read here (inferred) */
-    int instance_a;              /* record +0x3c */
-    int instance_b;              /* record +0x40 */
+    int start_morph_target;      /* record +0x3c the atomic's start_morph_target when last drawn (verified use) */
+    int end_morph_target;        /* record +0x40 the atomic's end_morph_target when last drawn (verified use) */
 } MeshChangeRecord;
 
 int model_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
@@ -110,9 +110,9 @@ int model_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
                     inst->flags |= 2 | (geom2->lock_flags << 3);
             }
             if (crec->flags & 1) {
-                if (drec->instance_b != crec->b)
+                if (drec->end_morph_target != crec->b)
                     inst->flags |= 4;
-                else if (drec->instance_a != crec->a)
+                else if (drec->start_morph_target != crec->a)
                     inst->flags |= 4;
             }
         }

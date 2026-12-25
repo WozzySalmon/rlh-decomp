@@ -444,8 +444,8 @@ void camera_track(CameraActor *camera)
                             camera_turn_held = 0;
                         }
                     }
-                    if (same_vec3(SUBJECT_POS(subject), &subject->last_pos) && PAD_PORT0_WIDE->right_stick[0] == 0.0f
-                        && PAD_PORT0_WIDE->right_stick[1] == 0.0f && !cinematic_mode_get() && !w->no_recentre
+                    if (same_vec3(SUBJECT_POS(subject), &subject->last_pos) && PAD_PORT0_WIDE->left_stick[0] == 0.0f
+                        && PAD_PORT0_WIDE->left_stick[1] == 0.0f && !cinematic_mode_get() && !w->no_recentre
                         && ACTOR_HEALTH(self) > 0) {
                         if (camera_idle_time < 3.0f)
                             camera_idle_time += 0.0333333351f;
@@ -472,7 +472,7 @@ void camera_track(CameraActor *camera)
                                 camera_swing = 1;
                             }
                         }
-                        if (pad_analog_mode ? PAD_PORT0_WIDE->left_stick[0] != 0.0f
+                        if (pad_analog_mode ? PAD_PORT0_WIDE->right_stick[0] != 0.0f
                             : (PAD_PORT0_WIDE->buttons.wide & 3) != 0) {
                             /* being turned by hand: leave it */
                         } else {

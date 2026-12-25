@@ -125,8 +125,8 @@ typedef struct Npc {
                                   * changes it (verified: npc_init_stats, npc_message) */
     int armor_value;             /* +0x184 damage taken off each hit: its low half goes to the stat block's +0x02;
                                   * message 0x86 changes it (verified: npc_init_stats, npc_message) */
-    float sight;                 /* +0x188 copied into the stat block's sight value
-                                  * (verified use: npc_init_stats; role inferred) */
+    float view_angle;            /* +0x188 the view cone in degrees, copied to the stat block's view_angle (verified:
+                                  * creature_look_around) */
     int route_goal;              /* +0x18c path node index it routes to; -1 none (verified: npc_idle) */
     int pending_item;            /* +0x190 declared item index to take; -1 none (verified: npc_update) */
     int near_range;              /* +0x194 the near range, copied to the stat block; message 0x46 changes it (verified:
@@ -136,7 +136,8 @@ typedef struct Npc {
     unsigned int hit_colour;     /* +0x19c packed 0x00RRGGBB: npc_message's hit sparks (verified use; role inferred) */
     int shadow;                  /* +0x1a0 shadow mode: 1 or 3 casts one; PAT_SetShadow writes it (verified:
                                   * shadow_register, script_run_actions) */
-    float answer_74;             /* +0x1a4 answered to message 0x74 (verified) */
+    float body_mass;             /* +0x1a4 the body's mass, answered to message 0x74 (verified: actor_create_body,
+                                  * body_resolve_contact) */
     char unknown_1a8[0x0c];      /* +0x1a8..+0x1b3 nothing reads them for a character (verified: no use in npc_*.c;
                                   * creature.h has effect words here) */
     void *script;                /* +0x1b4 script action list; 0 none (verified) */
@@ -150,14 +151,16 @@ typedef struct Npc {
                                   * ActorFadeData.cooldown) */
     float step_radius;           /* +0x1d0 the radius or distance the move states pass (verified use) */
     int held_type;               /* +0x1d4 the held item's type (+0x24), set by npc_hold_item (verified) */
-    int variant_hold;            /* +0x1d8 nonzero: no idle variant is rolled (verified use). NPC_CMD_KEEP_DISTANCE stores an actor here, 0 if it has no health, so it is an Actor pointer (verified store; npc_change_state) */
+    int watched;                 /* +0x1d8 the actor it watches (an Actor pointer), 0 none; no idle variant is rolled
+                                  * while set (verified: npc_message, npc_change_state, npc_idle) */
     Actor *weapon;               /* +0x1dc held gun actor; 0 none (verified use) */
     Actor *forward_to;           /* +0x1e0 message 0x33 is passed on to it; set by message 0x32 (verified use) */
     Actor *notify;               /* +0x1e4 actor told (message 1) when a scripted clip ends (inferred) */
     float timer;                 /* +0x1e8 seconds (counts down by FRAME_TIME; negative counts up by 1) (verified) */
     int wait_trigger;            /* +0x1ec trigger that ends the wait step; 0 none (verified) */
     int wait_arg;                /* +0x1f0 set by messages 0x38 and 0x3c; its bit 2 stops message 0x89 (verified use; meaning open) */
-    int goal_node;               /* +0x1f4 path node index for path_follow_step (verified use) */
+    int path_walk;               /* +0x1f4 nonzero: it walks its route, 0: it runs; set by message 0x3a (verified:
+                                  * path_follow_step) */
     int last_damage_type;        /* +0x1f8 the type (second word) of the last hit, message 10; message 0x83 compares it (verified) */
     Actor *best_light;           /* +0x1fc the nearest light, which its shadow follows (verified: actor_select_lights) */
     Actor *second_light;         /* +0x200 the next one (verified: actor_select_lights) */
@@ -170,7 +173,8 @@ typedef struct Npc {
     int recovers;                /* +0x218 nonzero: knocked down it lies, then gets up again; killed by the player it
                                   * ends the game (verified: npc_update, npc_message) */
     int arm_state;               /* +0x21c nonzero stops it looking for targets; 2 -> 3 around the gun's raise (inferred) */
-    int hold_idle;               /* +0x220 nonzero turns idle (4) into 0x21 (open) */
+    int leader;                  /* +0x220 the actor it follows when idle, 0 none (an Actor pointer) (verified:
+                                  * npc_update) */
     char unknown_224[0x04];      /* +0x224 nothing reads it for a character (verified: no use) */
     int voice;                   /* +0x228 sound / voice handle; -1 none (verified use) */
     int choice_args;             /* +0x22c message 0x44's data: the script action waiting for a button choice
@@ -195,13 +199,15 @@ typedef struct Npc {
 
 /* The line being spoken (0x2b7978): its handle, and who speaks it. */
 typedef struct TalkLine {
-    int handle;                  /* +0x00 the voice line's handle; 0 none (verified) */
+    int levels;                  /* +0x00 the lip levels pointer (LipSync.levels), 0 when no line is being lip-synced
+                                  * (verified: voice_lip_data) */
     unsigned int step;           /* +0x04 the next lip step (verified: LipSync.step) */
     unsigned int length;         /* +0x08 the step count (verified: LipSync.length) */
     int sound_handle;            /* +0x0c the voice line's sound handle (verified: LipSync.handle) */
     Actor *speaker;              /* +0x10 (verified) */
     int active;                  /* +0x14 nonzero while the speaker plays it (verified use) */
-    float volume;                /* +0x18 set from a talk message's data (verified use; meaning inferred) */
+    float jaw_scale;             /* +0x18 scales the jaw's angle; npc_message stores a talk message's value or 1.0
+                                  * (verified) */
     char unknown_1c[0x04];       /* +0x1c nothing reads it; LipSync ends at +0x1c (verified: no use) */
 } TalkLine;
 extern TalkLine talk_line AT(0x2b7978);

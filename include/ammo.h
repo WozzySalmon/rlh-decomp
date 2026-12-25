@@ -13,39 +13,44 @@
 #define AMMO_RECORD_SIZE 0xcc   /* verified: ammo_create clears 204 bytes */
 
 typedef struct AmmoRecord {
-    int shape;                   /* +0x00 set by ammo_create from the type (110->115, 113->114, 114->122, 115->112, 116->123, 118->125, 119->116, 129->127, 293->113, else 0); role open (a model / behaviour code, inferred) */
+    int model;                   /* +0x00 model group, chosen by ammo_create from the type (110->115, 113->114,
+                                  * 114->122, 115->112, 116->123, 118->125, 119->116, 129->127, 293->113, else 0)
+                                  * (verified: item_init) */
     int section;                 /* +0x04 the actor's world section (actor +0x16c); ammo_init sets -1, none yet
                                   * (verified: ACTOR_WORLD_SECTION) */
     int word2;                   /* +0x08 (actor +0x170) cleared by ammo_init; no projectile code reads it (verified) */
     int type;                    /* +0x0c the projectile type, 110..293 (ammo_create stores it; ammo_defaults switches on it) */
-    char unknown_10[0x04];
+    char unknown_10[0x04];       /* +0x10 nothing uses it by name; its meaning is open */
     int stack_count;             /* +0x14 an item's stack count: item_message, which ammo_message falls back to, reads
                                   * it (inferred) */
     float pickup_size;           /* +0x18 set by item_init, which ammo_init calls (verified) */
-    int w1c;                     /* +0x1c set by ammo_defaults (0 to 250); role open */
-    int w20;                     /* +0x20 set by ammo_defaults (1 to 11); role open */
-    int w24;                     /* +0x24 1 for type 133 only; role open */
-    int w28;                     /* +0x28 12 for type 133 only; role open */
-    float f2c;                   /* +0x2c ammo_defaults (0 to 4); role open */
-    float f30;                   /* +0x30 ammo_defaults (0 to 1); role open */
-    int w34;                     /* +0x34 ammo_defaults (0, 15 or 20); role open */
+    int damage;                  /* +0x1c damage of a hit (verified: ammo_detonate) */
+    int hit_type;                /* +0x20 type of the hit message (verified: ammo_detonate) */
+    int damage2;                 /* +0x24 second hit's damage, sent with flag 0x20000000 (verified: ammo_detonate) */
+    int hit_type2;               /* +0x28 second hit's type (verified: ammo_detonate) */
+    float blast_radius;          /* +0x2c blast radius; 0 or less: a direct hit only (verified: ammo_detonate) */
+    float blast_inner;           /* +0x30 radius of full damage (verified: ammo_detonate) */
+    int falloff;                 /* +0x34 damage lost per unit beyond blast_inner (verified: ammo_detonate) */
     int range;                   /* +0x38 how far it flies (units); ammo_init: life in updates = range / speed * 30 (inferred) */
     float speed;                 /* +0x3c speed (verified use: velocity = speed * direction) */
     char life_seconds[0x04];     /* +0x40 the shot's life in seconds, a float word: weapon_lob_for_creature stores its life argument here and, as updates, in life_frames; nothing reads it (inferred) */
     unsigned int flags;          /* +0x44 behaviour bits: 1 aimed along the holder's forward (with 8: a bell-curve arc 45 degrees up, else 15), 2 no velocity, 0x80 no life limit, 0x800 sets class bit 0x40 on the actor (verified tests; meanings inferred) */
     unsigned int tint;           /* +0x48 packed colour the shot carries: the weapon's tint, or 0xffffff for a plain one (weapon_spawn_projectile; verified, role inferred) */
-    float f4c;                   /* +0x4c ammo_defaults (15 to 45); role open */
-    float f50;                   /* +0x50 0.03 for type 128 only; role open */
-    float f54;                   /* +0x54 5.0 for types 110 and 129; role open */
-    float f58;                   /* +0x58 ammo_defaults types 120 and 133; role open */
-    float f5c;                   /* +0x5c ammo_defaults types 120 and 133; role open */
+    float lob_angle;             /* +0x4c degrees up a lobbed shot flies at (verified: ammo_lob_at_target) */
+    float fx_amount;             /* +0x50 amount of the model's material effect with flag 0x800 (verified:
+                                  * weapon_projectile_first_update) */
+    float heading_weight;        /* +0x54 weight of the current heading against the way to the target when steering
+                                  * (verified: ammo_steer_to_target) */
+    float beam_length;           /* +0x58 longest the shot's beam is drawn (verified: ammo_update,
+                                  * weapon_projectile_first_update) */
+    float beam_width;            /* +0x5c the shot's beam width (verified: weapon_projectile_first_update) */
     int spawn_sound;             /* +0x60 the sound ammo_message plays when types 121 and 122 are placed (verified use; role inferred) */
-    int w64;                     /* +0x64 291 for type 112 only; role open */
+    int hit_sound;               /* +0x64 impact sound (verified: ammo_update) */
     int life_frames;             /* +0x68 updates it lives (ammo_init), -1 for ever (verified) */
     int light;                   /* +0x6c the light actor that travels with the shot (types 110 and 118), 0 none; moved
                                   * with it and deleted when it ends (verified: ammo_message, ammo_move_*, ammo_update) */
     RwV3d velocity;              /* +0x70 per-update move: speed times the direction (verified: ammo_init) */
-    int w7c;                     /* +0x7c ammo_defaults clears it for most types */
+    int spin;                    /* +0x7c degrees of spin per update, read as a float (verified: ammo_move_ballistic) */
     int trail;                   /* +0x80 handle of its particle / smoke trail, -1 none (verified: ammo_init stores particle_trail_alloc / smoke_trail_alloc results) */
     int trail2;                  /* +0x84 second effect handle ammo_release stops (effect_stop); set elsewhere (verified use, role inferred) */
     int distance_flown;          /* +0x88 a float: units flown, plus speed/30 each straight update; also the longest
@@ -53,16 +58,18 @@ typedef struct AmmoRecord {
     int beam;                    /* +0x8c beam handle + 1, 0 none; ammo_release calls beam_release(beam - 1) (verified) */
     char unknown_90[0x04];       /* +0x90 nothing in the game's code found touching it (inferred) */
     Actor *homing_target;        /* +0x94 the actor a homing projectile (flag 0x1000) circles to; weapon_nearest_target sets it, 0 clears the flag (verified use) */
-    int w98;                     /* +0x98 nonzero: ammo_update picks the impact sound from wa8 / wa0 first (inferred from the branches; role open) */
+    int alt_shot;                /* +0x98 nonzero for an alternate shot, so the alt_ impact sounds are tried first;
+                                  * ammo_message also sets 1 for types 113 and 118 (verified) */
     char unknown_9c[0x04];       /* +0x9c nothing in the game's code found touching it (inferred) */
-    int wa0;                     /* +0xa0 impact sound used when w98 is set and wa8 is not (inferred; ammo_update) */
-    int wa4;                     /* +0xa4 291 for type 112 only; role open */
-    int wa8;                     /* +0xa8 impact sound on a character (kind 6 or 7) when w98 is set (inferred; ammo_update) */
-    int wac;                     /* +0xac ammo_defaults (157 to 466) for types with a value; role open */
+    int alt_hit_sound;           /* +0xa0 impact sound when alt_shot (verified: ammo_update) */
+    int creature_hit_sound;      /* +0xa4 impact sound on an NPC or creature (verified: ammo_update) */
+    int alt_creature_hit_sound;  /* +0xa8 the same when alt_shot (verified: ammo_update) */
+    int flight_sound;            /* +0xac sound started on the shot into sound_loop and stopped when it ends (verified:
+                                  * weapon_spawn_projectile, ammo_update) */
     int sound_loop;              /* +0xb0 handle of the flight sound, stopped by ammo_update when the projectile ends (verified use) */
-    int wb4;                     /* +0xb4 707 for type 128 only; role open */
-    int wb8;                     /* +0xb8 1 for type 128 only; role open */
-    float fbc;                   /* +0xbc 1.5 for type 128 only; role open */
+    int word_b4;                     /* +0xb4 707 for type 128 only; role open */
+    int word_b8;                     /* +0xb8 1 for type 128 only; role open */
+    float field_bc;                   /* +0xbc 1.5 for type 128 only; role open */
     int fx_a;                    /* +0xc0 special_fx_spawn's second argument at release when flags & 0x20000 (verified; role open) */
     int fx_b;                    /* +0xc4 its first argument (verified; role open) */
     float fx_scale;              /* +0xc8 its float argument (verified; role open) */
@@ -86,8 +93,8 @@ void ammo_defaults(AmmoRecord *record);    /* 0x14a558 */
  * between weapon_message's end and ammo_defaults, reached only by the switch's j; verified: the jump table at
  * 0x3f6bc0 and each routine's stores; their C is in src/weapon_message.c, which holds the whole range).
  * The address is the table's entry for the type. */
-void ammo_defaults_110(AmmoRecord *record) AT_FN(0x14a388);   /* range 600, wac 464, flags 0x8500 (verified: its words) */
-void ammo_defaults_112(AmmoRecord *record) AT_FN(0x14a540);   /* wa4 = w64 = 291, flags 2 (verified: its words) */
+void ammo_defaults_110(AmmoRecord *record) AT_FN(0x14a388);   /* range 600, flight_sound 464, flags 0x8500 (verified: its words) */
+void ammo_defaults_112(AmmoRecord *record) AT_FN(0x14a540);   /* creature_hit_sound = hit_sound = 291, flags 2 (verified: its words) */
 void ammo_defaults_113(AmmoRecord *record) AT_FN(0x14a320);   /* verified: its words */
 void ammo_defaults_114(AmmoRecord *record) AT_FN(0x14a4f8);   /* verified: its words */
 void ammo_defaults_115(AmmoRecord *record) AT_FN(0x14a0c8);   /* verified: its words */
@@ -154,7 +161,7 @@ Actor *special_fx_spawn(int fx_b, int fx_a, RwV3d *position, RwV3d *matrix, Acto
 typedef struct CartridgeRecord {
     int model;                   /* +0x00 0 from the shell throwers, which set the model after (inferred) */
     int section;                 /* +0x04 world section, -1 from the throwers (verified) */
-    char unknown_08[0x0c];
+    char unknown_08[0x0c];       /* +0x08 nothing uses it by name; its meaning is open */
     RwV3d velocity;              /* +0x14 per-update move; y falls by 0.01088889 each update (verified) */
     char unknown_20[0x04];       /* +0x20 both shell throwers store 0; ammo_cartridge_update does not read it
                                   * (verified) */
@@ -189,9 +196,9 @@ typedef struct DetonationMarkData {
     int trigger_b;               /* +0x18 the fire's trigger B; 0 = always set (verified: trigger_get) */
     int trigger_c;               /* +0x1c the fire's trigger C, which must be clear: 0xff = never set (verified: fire_update) */
     char alarm_radius[0x04];     /* +0x20 the fire's alarm radius, a float word: 0, so no creature is alarmed (verified: fire_update) */
-    float heat_radius;           /* +0x24 the fire's heat radius: the shot's blast radius f2c, the reach that burns (verified) */
+    float heat_radius;           /* +0x24 the fire's heat radius: the shot's blast radius blast_radius, the reach that burns (verified) */
     char region[0x04];           /* +0x28 the fire's region id: 0, so it burns by radius (verified: fire_update) */
-    int burn_count;              /* +0x2c the fire's damage an update: w1c / 5 x 2 rounded (verified: FIRE_BURN_COUNT) */
+    int burn_count;              /* +0x2c the fire's damage an update: damage / 5 x 2 rounded (verified: FIRE_BURN_COUNT) */
     int burn_value;              /* +0x30 the second word of its message 10: 11, the hit type (verified: FIRE_BURN_VALUE) */
     float lifetime;              /* +0x34 seconds it burns before it fades: 1.0 (verified: FIRE_LIFETIME) */
     int spline;                  /* +0x38 fire.h FIRE_SPLINE, 0: it does not travel (verified) */

@@ -79,7 +79,7 @@ void light_animate(Actor *actor)
     light_current_colour(&full, d->colour, 1.0f);
     light_current_colour(&dim, d->colour2, 1.0f);
     t = intensity < 1.0f ? intensity : 1.0f;
-    light_mix_colour(&full, &dim, &cur, d->exclude_word37 == 0x30, t, d->intensity, d->min_brightness);
+    light_mix_colour(&full, &dim, &cur, d->exclude_kind_4 == 0x30, t, d->intensity, d->min_brightness);
     if (d->world_light)
         RpLightSetColor(d->world_light, &cur);
     type = actor->type;

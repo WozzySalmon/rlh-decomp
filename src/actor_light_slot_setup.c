@@ -67,7 +67,7 @@ float actor_light_slot_setup(int slot, Actor *actor, unsigned int tint)
         light_current_colour(&bright, data->colour, 1.0f);
         light_current_colour(&dim, data->colour2, 1.0f);
         t = intensity < 1.0f ? intensity : 1.0f;
-        light_mix_colour(&bright, &dim, &mixed, data->exclude_word37 == 0x30, t, data->intensity, data->min_brightness);
+        light_mix_colour(&bright, &dim, &mixed, data->exclude_kind_4 == 0x30, t, data->intensity, data->min_brightness);
         r = (float)(tint & 0xff) / 255.0f;
         g = (float)((tint & 0xff00) >> 8) / 255.0f;
         b = (float)((tint & 0xff0000) >> 16) / 255.0f;

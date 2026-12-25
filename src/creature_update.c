@@ -50,7 +50,7 @@ typedef struct CreatureData {
     int spawn_health;            /* +0x14 (+0x17c) Creature.spawn_health; not read here (verified layout) */
     unsigned int full_health;    /* +0x18 */
     int armor_value;             /* +0x1c (+0x184) Creature.armor_value */
-    float sight;                 /* +0x20 (+0x188) Creature.sight */
+    float sight;                 /* +0x20 (+0x188) Creature.view_angle */
     int route_index;             /* +0x24 -1 none */
     int weapon_decl;             /* +0x28 (+0x190) Creature.weapon_decl */
     unsigned int near_range;     /* +0x2c (+0x194) Creature.near_range */
@@ -94,7 +94,7 @@ typedef struct CreatureData {
     int formation_index;         /* +0xc8 */
     int gibbed;                  /* +0xcc (+0x234) Creature.gibbed; not read here (verified layout) */
     int ai_flags;                /* +0xd0 */
-    int partner;                 /* +0xd4 */
+    int state_data;              /* +0xd4 (+0x23c) Creature.state_data (verified: creature_update) */
     int health;                  /* +0xd8 */
     float down_timer;            /* +0xdc (+0x244) Creature.down_timer; not read here (verified layout) */
     float pause;                 /* +0xe0 */
@@ -127,7 +127,7 @@ typedef struct WeaponWords {
     int capacity;                /* +0x44 (+0x1ac) Weapon.capacity */
     int burst_limit;             /* +0x48 (+0x1b0) Weapon.burst_limit */
     float fire_range;            /* +0x4c (+0x1b4) Weapon.fire_range */
-    int shell_kind;              /* +0x50 (+0x1b8) Weapon.shell_kind */
+    int shell_kind;              /* +0x50 (+0x1b8) Weapon.projectile_type */
     char unknown_54[0x04];       /* +0x54 not read here */
     int alt_cost;                /* +0x58 (+0x1c0) Weapon.alt_cost */
     int alt_damage;              /* +0x5c */
@@ -296,7 +296,7 @@ void creature_update(Actor *actor)
         }
         break;
     case CREATURE_STATE_DEATH_CLIP:
-        data->partner = 0;
+        data->state_data = 0;
         c->anim->upper_playing = 0;
         if (actor_clip_done(actor)) {
             Actor *owner = actor->owner;
@@ -440,8 +440,8 @@ void creature_update(Actor *actor)
                 if (clip)
                     actor_start_clip(actor, clip, 0x12);
                 c->state = CREATURE_STATE_DEATH_CLIP;
-                if (c->held)
-                    c->held[5] = 0;
+                if (c->body)
+                    c->body[5] = 0;
             }
         }
         break;

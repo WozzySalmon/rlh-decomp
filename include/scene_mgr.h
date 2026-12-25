@@ -41,9 +41,12 @@ typedef struct SceneMgr {
     int struggle_count;          /* +0x208 (verified use: grows per press) */
     int struggle_progress;       /* +0x20c compared with struggle_goal (verified use) */
     int bar_index;               /* +0x210 the bar being tested (verified use) */             /* +0x210 cleared by bars_reset (open) */
-    int bar_on[4];               /* +0x214 set to 1 per bar (open count: 4 assumed, only bar_count is read) */
-    int bar_values[4];           /* +0x224 (open) */
-    int bar_random[4];           /* +0x234 (open) */
+    int bar_direction[4];        /* +0x214 each bar's marker direction, 1 or -1 (verified: scene_mgr_bars_reset,
+                                  * scene_mgr_update) */
+    int bar_speed[4];            /* +0x224 each bar's marker speed per update (verified: scene_mgr_bars_reset,
+                                  * scene_mgr_update) */
+    int bar_position[4];         /* +0x234 each bar's marker position on the track, random at reset (verified:
+                                  * scene_mgr_update, hud_minigame_draw) */
     float bars_time;             /* +0x244 seconds elapsed in the bars scene; cleared by bars_reset (verified) */
     int started;                 /* +0x248 set to 1 by scene_mgr_start (verified) */
 } SceneMgr;

@@ -2,8 +2,8 @@
  * is two variables, the word at the start of a tap is a local copy, and one variable holds the pressed buttons and
  * then whether a tap is hard).
  * Builds the player's input word from pad 0 and sends it to the actor as message 0x73
- * (verified): the control scheme's table maps the buttons pressed and held; while the controlled actor lives, the left
- * stick (or two buttons, in scheme 1) gives 0x80 and 0x100, and the right one the four directions with 0x1000. L1, L2
+ * (verified): the control scheme's table maps the buttons pressed and held; while the controlled actor lives, the right
+ * stick (or two buttons, in scheme 1) gives 0x80 and 0x100, and the left one the four directions with 0x1000. L1, L2
  * and a fresh L3 flip a switch. Then the four bits of double_taps: with bit 0 down, a bit pressed hard twice in a row
  * adds 0x2000, and until that is settled the bit itself is held back. Nothing in a cinematic that takes no input, or
  * on the continue screen. */
@@ -56,8 +56,8 @@ void player_build_input(Actor *actor)
             pad_toggle_flag ^= 1;
     }
     if (ACTOR_HEALTH(controlled_actor) > 0) {
-        pad_stick_seen_x = PAD->left_stick[0];
-        pad_stick_seen_y = PAD->left_stick[1];
+        pad_stick_seen_x = PAD->right_stick[0];
+        pad_stick_seen_y = PAD->right_stick[1];
         if (pad_ports[0].control_scheme == 1)
             pad_analog_mode = 1;
         else
@@ -73,8 +73,8 @@ void player_build_input(Actor *actor)
             if (pad_stick_seen_y < 0.0f || pad_stick_seen_x < 0.0f)
                 out |= 0x100;
         }
-        pad_stick_seen_x = PAD->right_stick[0];
-        pad_stick_seen_y = PAD->right_stick[1];
+        pad_stick_seen_x = PAD->left_stick[0];
+        pad_stick_seen_y = PAD->left_stick[1];
         if (pad_stick_seen_y < 0.0f)
             out |= 0x1004;
         if (pad_stick_seen_y > 0.0f)

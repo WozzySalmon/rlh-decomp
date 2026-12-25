@@ -19,7 +19,7 @@ int npc_serialize(Actor *actor, int mode, char *buffer)
     int state;
 
     p += serialize_actor_base(actor, p, mode);
-    p += serialize_block((Actor **)&npc->hold_idle, p, mode);
+    p += serialize_block((Actor **)&npc->leader, p, mode);
     p += serialize_u32(&npc->arm_state, p, mode);
     p += serialize_u32(&npc->near_range, p, mode);
     p += serialize_u32(&npc->far_range, p, mode);
@@ -27,7 +27,7 @@ int npc_serialize(Actor *actor, int mode, char *buffer)
     p += serialize_u32(&npc->armor_value, p, mode);
     p += serialize_u32(&npc->max_health, p, mode);
     p += serialize_u32(&npc->route_goal, p, mode);
-    p += serialize_u32(&npc->goal_node, p, mode);
+    p += serialize_u32(&npc->path_walk, p, mode);
     p += serialize_u32(&npc->voice_line_0, p, mode);
     p += serialize_u32(&npc->voice_line_1, p, mode);
     p += serialize_u32(&npc->voice_line_2, p, mode);

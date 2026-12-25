@@ -60,7 +60,7 @@ void light_update(Actor *actor)
         && (light_refresh_flag || !d->refresh_only_global)) {
         if (!d->anim) {
             light_current_colour(&moved, d->colour, d->intensity);
-            if (d->exclude_word37 != 0x30) {
+            if (d->exclude_kind_4 != 0x30) {
                 moved.x *= room_ambient_colour[0];
                 moved.y *= room_ambient_colour[1];
                 moved.z *= room_ambient_colour[2];

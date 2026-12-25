@@ -21,7 +21,7 @@ typedef struct ThrownData {
     int section;                 /* +0x04 -1: the world section, none yet (verified) */
     char unknown_08[0x04];       /* +0x08 0; AmmoRecord +0x08, which ammo_init clears (verified) */
     int type;                    /* +0x0c the weapon's type */
-    char unknown_10[0x04];
+    char unknown_10[0x04];       /* +0x10 nothing uses it by name; its meaning is open */
     int stack_count;             /* +0x14 as AmmoRecord, 0 (verified: offsets) */
     float pickup_size;           /* +0x18 as AmmoRecord, 0 (verified: offsets) */
     int damage;                  /* +0x1c as AmmoRecord, 0 (verified: offsets) */
@@ -51,16 +51,16 @@ typedef struct ThrownData {
     int trail2;                  /* +0x84 as AmmoRecord, 0 (verified: offsets) */
     float distance_flown;        /* +0x88 as AmmoRecord, 0 (verified: offsets) */
     int beam;                    /* +0x8c as AmmoRecord, 0 (verified: offsets) */
-    char unknown_90[0x04];
+    char unknown_90[0x04];       /* +0x90 nothing uses it by name; its meaning is open */
     struct Actor *homing_target; /* +0x94 as AmmoRecord, 0 (verified: offsets) */
     int alt_shot;                /* +0x98 as AmmoRecord, 0 (verified: offsets) */
-    char unknown_9c[0x04];
+    char unknown_9c[0x04];       /* +0x9c nothing uses it by name; its meaning is open */
     int alt_hit_sound;           /* +0xa0 as AmmoRecord, 0 (verified: offsets) */
     int creature_hit_sound;      /* +0xa4 as AmmoRecord, 0 (verified: offsets) */
     int alt_creature_hit_sound;  /* +0xa8 as AmmoRecord, 0 (verified: offsets) */
     int flight_sound;            /* +0xac as AmmoRecord, 0 (verified: offsets) */
     int sound_loop;              /* +0xb0 as AmmoRecord, 0 (verified: offsets) */
-    char unknown_b4[0x0c];
+    char unknown_b4[0x0c];       /* +0xb4 nothing uses it by name; its meaning is open */
     int fx_a;                    /* +0xc0 as AmmoRecord, 0 (verified: offsets) */
     int fx_b;                    /* +0xc4 as AmmoRecord, 0 (verified: offsets) */
     float fx_scale;              /* +0xc8 as AmmoRecord, 0 (verified: offsets) */

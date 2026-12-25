@@ -31,7 +31,7 @@ void bfg_make_dart_gun(Actor *actor)
     data.fire_rate = 0.5f;
     data.capacity = 1;
     data.burst_limit = 1;
-    data.fire_setting = 133;
+    data.projectile_type = 133;
     data.fire_sound = 308;
     data.alt_fire_sound = 0;
     data.reload_sound = 0;
@@ -62,7 +62,7 @@ void bfg_make_dart_gun(Actor *actor)
     bfg_dart_record.speed = d->dart_speed;
     bfg_dart_record.spin = 0.0f;
     bfg_dart_record.tint = d->dart_tint;
-    bfg_dart_record.beam_length = d->dart_word_19;
-    bfg_dart_record.beam_width = d->dart_word_18;
+    bfg_dart_record.beam_length = d->dart_beam_length;
+    bfg_dart_record.beam_width = d->dart_beam_width;
     bfg_dart_record.lifetime = (int)(d->dart_range / d->dart_speed * 30.0f + 0.5f);
 }

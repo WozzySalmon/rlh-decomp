@@ -13,7 +13,7 @@ OWN(0x40fa00, int movie_active);
 int movie_restore_graphics(int mode)
 {
     if (movie_active) {
-        if (screen05_toggle) {
+        if (subtitles_on) {
             movie_subtitle_font_free(0);
             movie_subtitle_font_free(1);
         }

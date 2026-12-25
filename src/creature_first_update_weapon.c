@@ -31,9 +31,9 @@ void creature_first_update_weapon(Actor *actor)
         gun_data.fire_rate = 0.5f;
         gun_data.capacity = 1;
         gun_data.burst_limit = 1;
-        gun_data.fire_setting = 0x77;
+        gun_data.projectile_type = 0x77;
         pos = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
-        at = (RwMatrix *)(creature->attach ? path_point_position(creature->attach) : &creature->back_axis);
+        at = (RwMatrix *)(creature->attach ? path_point_position(creature->attach) : &creature->right);
         gun = actor_create(KIND_WEAPON, 306, pos, at, &gun_data, (int)creature, 0);
         actor->update = creature_update;
         DATA_OWNER(Creature, data)->weapon_type = gun->type;

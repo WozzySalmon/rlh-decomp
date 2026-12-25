@@ -34,12 +34,12 @@ void creature_first_update_gun(Actor *actor)
                                 * creature_damage_factor(D(int, 0)));
         gun_data.lock_range = 100.0f;
         gun_data.fire_rate = 0.5f;
-        gun_data.fire_setting = 0x77;
+        gun_data.projectile_type = 0x77;
         gun_data.hit_kind = 0;
         gun_data.capacity = 1;
         gun_data.burst_limit = 1;
         pos = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
-        at = (RwMatrix *)(creature->attach ? path_point_position(creature->attach) : (RwV3d *)((char *)creature + 0x60));  /* Creature.back_axis */
+        at = (RwMatrix *)(creature->attach ? path_point_position(creature->attach) : (RwV3d *)((char *)creature + 0x60));  /* Creature.right */
         gun = actor_create(KIND_WEAPON, 306, pos, at, &gun_data, (int)creature, 0);
         D(int, 0x74) = (int)gun;
         ACTOR_FIELD(gun, int, 0xa0) = (int)actor;   /* Actor.owner */

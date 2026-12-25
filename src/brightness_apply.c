@@ -1,7 +1,7 @@
 /* brightness_apply 0x1d09d0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written).
  * One frame's overlays and its presentation. When `draw_overlays` is nonzero it draws
  * the screen fade (while it runs or fades out), then, in a cinematic with no menu waiting on it, the letterbox and
- * (while screen05_toggle is set) the subtitle, then the HUD's minigame overlays and the heap report. It then ends
+ * (while subtitles_on is set) the subtitle, then the HUD's minigame overlays and the heap report. It then ends
  * the view, draws the brightness overlay while `apply_brightness` is nonzero and the brightness is not 128: a
  * whole-frame rectangle whose three colour bytes are the brightness above 128 (a GS register set to 72) or minus it
  * below (129). Last, once two vblanks have passed, it clears the count, shows the raster on the display and keeps
@@ -37,7 +37,7 @@ void brightness_apply(int draw_overlays, int apply_brightness)
             fade_draw();
         if (cinematic_mode != 0 && menu_wait_cinematic == 0) {
             letterbox_draw(letterbox_amount, 0.5f);
-            if (screen05_toggle != 0)
+            if (subtitles_on != 0)
                 cutscene_draw_subtitle();
         }
         hud_minigame_draw();

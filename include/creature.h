@@ -27,7 +27,7 @@ typedef struct Creature {
     int kind;                    /* +0x20 the Actor's kind, 7 for a creature (verified: same offset) */
     int type;                    /* +0x24 creature type; keys every table below (verified) */
     int serial;                  /* +0x28 Actor.serial */
-    int field_2c;                /* +0x2c Actor.decl_index */
+    int decl_index;              /* +0x2c Actor.decl_index */
     char prev_of_kind[0x04];     /* +0x30 Actor.prev_of_kind */
     struct Actor *next_of_kind;  /* +0x34 the next creature of the kind list */
     char unknown_38[0x08];       /* +0x38 open */
@@ -38,7 +38,8 @@ typedef struct Creature {
     float speed;                 /* +0x50 Actor.speed */
     int fx_mode;                 /* +0x54 Actor.fx_mode */
     char unknown_58[0x08];       /* +0x58 open */
-    RwV3d back_axis;             /* +0x60 an axis creature_dodge_space steps along, negated (verified use; meaning open) */
+    RwV3d right;                 /* +0x60 the Actor's right row, the start of its matrix; negated it points left
+                                  * (verified: creature_patrol_attack, creature_gun_shoot) */
     char unknown_6c[0x04];       /* +0x6c the right row's unused fourth word */
     RwV3d up;                    /* +0x70 Actor.up */
     char unknown_7c[0x04];       /* +0x7c unused fourth word */
@@ -48,7 +49,7 @@ typedef struct Creature {
     char unknown_9c[0x04];       /* +0x9c the position's unused fourth word */
     Actor *owner;                /* +0xa0 Actor.owner */
     void *attach;                /* +0xa4 (verified: creature_side_hit_clip) */
-    int children_head;           /* +0xa8 Actor.children_head */
+    int children_head;           /* +0xa8 Actor.child_count */
     struct Actor *first_child;   /* +0xac Actor.first_child */
     char unknown_b0[0x08];       /* +0xb0 open */
     void (*pre_update)(struct Actor *);   /* +0xb8 Actor.pre_update */
@@ -64,13 +65,13 @@ typedef struct Creature {
     char unknown_ec[0x04];       /* +0xec open */
     RwV3d velocity;              /* +0xf0 Actor.velocity */
     char unknown_fc[0x04];       /* +0xfc open */
-    unsigned int field_100;      /* +0x100 Actor.collide_mask */
+    unsigned int collide_mask;   /* +0x100 Actor.collide_mask */
     unsigned int class_flags;    /* +0x104 Actor.class_flags */
     char unknown_108[0x08];      /* +0x108 open */
-    int field_110;               /* +0x110 Actor.body_shape */
+    int body_shape;              /* +0x110 Actor.body_shape */
     char unknown_114[0x0c];      /* +0x114 open */
     float box_centre_x;          /* +0x120 Actor.box_centre_x */
-    float field_124;             /* +0x124 Actor.box_centre_y */
+    float box_centre_y;          /* +0x124 Actor.box_centre_y */
     float box_centre_z;          /* +0x128 Actor.box_centre_z */
     char unknown_12c[0x04];      /* +0x12c open */
     float bounding_radius;       /* +0x130 Actor.bounding_radius */
@@ -81,7 +82,9 @@ typedef struct Creature {
     char unknown_14c[0x04];      /* +0x14c open */
     RwV3d wall_point;            /* +0x150 Actor.wall_point */
     char unknown_15c[0x04];      /* +0x15c open */
-    int *held;                   /* +0x160 a record whose word +0x14 death clears (verified); meaning open */
+    int *body;                   /* +0x160 the Actor's collision body, 0 none: self-destruct clears its post_cb (word
+                                  * 4), death its in_contact_list (word 5) (verified: creature_self_destruct,
+                                  * creature_enter_dead_state) */
     struct ActorKindRecord *kind_record;   /* +0x164 the Actor's kind record (verified: same offset) */
     int template_model;          /* +0x168 the model group, given to actor_change_model by creature_init (verified); the data block the type record is applied to starts here */
     int section;                 /* +0x16c the world section it is in, -1 none: with -1 and an armour amount over 1000
@@ -95,7 +98,8 @@ typedef struct Creature {
                                   * first short; knockdown_health is a share of it (verified) */
     int armor_value;             /* +0x184 declaration word 7: the damage its armour takes off each hit, copied to the
                                   * armour record's armor; saved (verified) */
-    float sight;                 /* +0x188 copied into the stat block's +0x20 (verified: creature_apply_type_record; the name is npc.h's, inferred) */
+    float view_angle;            /* +0x188 declaration word 8: its view cone in degrees, copied to the armour record's
+                                  * +0x20 (verified: actor_find_target) */
     int route_index;             /* +0x18c declaration word 9: the path node it routes to, -1 none; message 0x2b sets
                                   * it (verified) */
     int weapon_decl;             /* +0x190 declaration index of the actor it holds as its weapon; -1 none (creature_first_update_vermin, _armed_decl; verified use) */
@@ -113,13 +117,15 @@ typedef struct Creature {
     int burst_effect;            /* +0x1ac an effect id: started by a type-4 death that swaps the model, and by
                                   * creature_death_blast in place of its explosion; 0 none (verified) */
     int swap_model;              /* +0x1b0 the model group a type-4 death swaps to; 0 gibs it instead (verified use; role inferred) */
-    int override_state;          /* +0x1b4 nonzero: creature_set_state always sets CREATURE_STATE_ACTIONS (verified; role open) */
+    int actions;                 /* +0x1b4 the script action list it runs, 0 none: nonzero sends it to
+                                  * CREATURE_STATE_ACTIONS (verified: creature_update, creature_set_state) */
     int actions_count;           /* +0x1b8 actions in the script list at +0x1b4 (script_run_actions' count; creature_update, verified) */
     int actions_cursor;          /* +0x1bc the cursor script_run_actions advances (verified) */
     unsigned int actions_mask;   /* +0x1c0 script_run_actions' mask; bit 0 also runs the route goal's actions when the list ends (verified use) */
     int attack_cache;            /* +0x1c4 cleared by creature_start_death_clip (verified); meaning open */
-    float field_1c8;             /* +0x1c8 1.0 at init and on death; hit type 9 takes damage / 3000 off it while
-                                  * armor_value is under 60; no reader found (verified writes; role open) */
+    float fade_in;               /* +0x1c8 0..1 how faded in it is: 1.0 at init and on death; hit type 9 takes damage / 3000
+                                  * off it while armor_value is under 60, and actor_tick_timers raises it again and turns
+                                  * it into the tint and the animation rate (verified) */
     float stun_buildup;          /* +0x1cc hit type 10's damage / 100, summed: at 1.0 the creature is sent message 0x66
                                   * and it starts again at 0 (verified: creature_on_hit) */
     float move_range;            /* +0x1d0 the radius or distance the current walk, keep-away or watch state uses
@@ -151,7 +157,8 @@ typedef struct Creature {
                                   * creature_message) */
     int regen_percent;           /* +0x21c percent of max_health: its regeneration limit and what knockdown_health
                                   * starts at; 0 never knocks it down (verified) */
-    int regen_amount;            /* +0x220 added to knockdown_health every 30 updates (creature_update; verified use, role inferred) */
+    int regen_amount;            /* +0x220 added to knockdown_health every 30 updates, up to max_health x regen_percent
+                                  * / 100 (verified: creature_update) */
     int down_duration;           /* +0x224 seconds a knock-down lasts at most (into down_timer); 0 no limit (verified:
                                   * creature_on_hit, creature_reaction_update) */
     int down_hit_duration;       /* +0x228 the same, started again by a further hit while down (into state_timer)
@@ -162,7 +169,9 @@ typedef struct Creature {
     unsigned int gibbed;         /* +0x234 set when a type-4 death gibs it: creature_death_spawn then makes no copies
                                   * and its vermin die at once (verified) */
     unsigned int ai_flags;       /* +0x238 bits 0x11: creature_target_valid accepts any target (verified use; role open) */
-    int *partner;                /* +0x23c a record whose word +0xc creature_delete clears in CREATURE_STATE_DEAD_FADE; creature_init clears it (verified; role open) */
+    int *state_data;             /* +0x23c one word the current state owns: the JumpRecord of a jump, the DeadFade of a
+                                  * fading corpse, or the knock-back push of a hit (verified: creature_jump_start,
+                                  * creature_self_destruct, creature_on_hit) */
     int knockdown_health;        /* +0x240 a second hit-point pool: hits drain it and at 0 the creature is knocked
                                   * down; starts at max_health x regen_percent / 100 (verified) */
     float down_timer;            /* +0x244 seconds left of the knock-down, from down_duration (verified:
@@ -170,7 +179,8 @@ typedef struct Creature {
     float state_timer;           /* +0x248 a countdown in seconds shared by the states: knock-down (from
                                   * down_hit_duration), flee, wait before attack (verified: creature_update,
                                   * creature_reaction_update) */
-    struct CreatureLink *link;   /* +0x24c creature_delete spawns a death effect when link->actor has CREATURE2_SHAKE_QUEUED; creature_init clears it (verified; role open) */
+    struct AiRecord *ai;         /* +0x24c its type's AI record (verified: creature_choose_attack); creature_init clears it,
+                                  * creature_delete runs creature_death_spawn when its flags have AI_DEATH_SPAWN */
     float cooldown;              /* +0x250 seconds counted down by 1/30 each update: the pause after a flee or dodge,
                                   * the self-destruct fuse, an ambush's wait (verified: creature_update) */
     Actor *ambush_target;        /* +0x254 creature_ambush_run stores its target here before walking (verified store; role open) */
@@ -207,7 +217,7 @@ typedef struct Creature {
 #define CREATURE_STATE_IDLE 0xd                  /* idle: takes a target, follows its route or plays a fidget (creature_idle_update; verified) */
 #define CREATURE_STATE_GUARD_INACTIVE 0xe        /* at its post: cts command 0x12 ends clip 176, the transition to inactive, here (verified use; role inferred) */
 #define CREATURE_STATE_GUARD_READY 0xf           /* at its attack position, after clip 0xa9 (creature_update's case 0x1c; verified use) */
-#define CREATURE_STATE_ACTIONS 0x11              /* runs the script action list in override_state (creature_update; verified) */
+#define CREATURE_STATE_ACTIONS 0x11              /* runs the script action list in actions (creature_update; verified) */
 #define CREATURE_STATE_ATTACK 0x13               /* the attack state: picks attacks, sights and chases its target (creature_update; verified) */
 #define CREATURE_STATE_TURN 0x14                 /* turns in place by the armour's turn, positive, with clip 0x12 (message 0x73 bit 0x10; verified) */
 #define CREATURE_STATE_TURN_BACK 0x15            /* the same turn negated, with clip 0x11 (message 0x73 bit 0x20; verified) */
@@ -282,15 +292,6 @@ typedef struct Creature {
 #define CREATURE_STATE_OWN_UPDATE 0x20000000     /* the state's update owns the creature: a lethal hit leaves the death to it, and creature_update and the bosses return early (verified uses) */
 #define CREATURE_STATE_DEAD_MASK 0x24000000      /* DYING | OWN_UPDATE: a state the death and the boss checks leave alone (verified) */
 
-/* The record at Creature.link: only the actor at +8 is known. */
-typedef struct CreatureLink {
-    int type;                    /* +0x00 AiRecord.type */
-    int group;                   /* +0x04 AiRecord.group */
-    Actor *actor;                /* +0x08 (verified) */
-    int mode;                    /* +0x0c AiRecord's mode word: creature_fire uses the alternate fire only when it is
-                                  * not negative (verified) */
-} CreatureLink;
-
 #define CREATURE2_NOT_COUNTED 0x10000000   /* flags2: not in the live-creature count (inferred) */
 #define CREATURE2_SHAKE_QUEUED 0x1000000   /* a queued camera shake waits (verified) */
 
@@ -312,9 +313,8 @@ typedef struct AttackRecord {
     float stat_08;               /* +0x08 a creature stat the tweaker sets as a float (inferred: tweaker_set_creature_stat) */
     char unknown_0c[0x08];       /* +0x0c two words no function reads (checked by name, index and cast) (verified: no
                                   * use found) */
-    int kind;                    /* +0x14 the attack's kind; 6 is a lunge that does not miss-check and picks clip
-                                  * 0x401 (verified use: creature_melee_hit, creature_update); the tweaker sets it as
-                                  * its stat 2 (tweaker_set_creature_stat) */
+    int hit_type;                /* +0x14 the hit type sent with the damage in message 10; 6 is a lunge that does not
+                                  * miss-check and picks clip 0x401 (verified: creature_melee_hit, creature_update) */
     int damage;                  /* +0x18 the attack's damage, scaled when it makes a gun-fire actor
                                   * (verified use: the creature_first_update_gun files) */
 } AttackRecord;
@@ -327,7 +327,7 @@ typedef struct AiRecord {
     int mode;                    /* +0x0c the AI mode: 3 is a boss with its own behaviour; -1, negative and above 0 are
                                   * also tested (verified: creature_update, creature_sight) */
 } AiRecord;
-/* The record at AiRecord.info: only the flags are known. */
+/* The record at AiRecord.info (its end is open). */
 typedef struct AiInfo {
     int help_health;             /* +0x00 below this many hit points a reaction calls for help (verified:
                                   * creature_reaction_update) */
@@ -335,8 +335,12 @@ typedef struct AiInfo {
                                   * the port's ChangeCallForHelpState) */
     char unknown_08[0x04];       /* +0x08 open */
     unsigned int flags;          /* +0x0c bit 0 melee-ish fallback attack table, bit 1 ranged, bit 2 approach attack, bit 3 uses the 0x2b4578 table; bit 31 widens the range (verified use in creature_choose_attack; roles inferred) */
+    char unknown_10[0x04];       /* +0x10 nothing uses it by name; open */
+    int target_flags;            /* +0x14 the flag argument the type's searches pass to actor_find_target: 1 prefer another
+                                  * target, 2 also behind, 8 short range (verified: creature_sight, creature_look_around,
+                                  * creature_find_attack_target) */
 } AiInfo;
-#define AIINFO_FIELD_14(info) (*(int *)((char *)(info) + 0x14))   /* creature_sight passes it to actor_find_target (verified use; role open) */
+#define AI_DEATH_SPAWN 0x1000000   /* AiInfo.flags: creature_delete runs creature_death_spawn (verified) */
 
 /* Type-keyed 8-byte tables (type, value); a type of 0 ends it and its
  * value is the default. */
@@ -404,7 +408,9 @@ extern FormationNode formation_nodes[64] AT(0x2b5a30);
  * formation_slot_position read it; the global is those files' own) points at (formation_slot_position; verified). */
 typedef struct SquadSlot { float x, y; } SquadSlot;   /* a member's place in the formation (verified) */
 typedef struct SquadRecord {
-    SquadSlot slot[17];          /* +0x00 the places by rank: rank 0 is the leader's (verified use up to rank 32 is read through the mask) */
+    SquadSlot slot[16];          /* +0x00 the places by rank: rank 0 is the leader's (verified: squad_load reads 16) */
+    char name[0x08];             /* +0x80 the first 8 characters of the squad's entry in squad.txt (inferred:
+                                  * squad_load) */
     int unknown_88;              /* +0x88 never written or read; squad_load copies 8 name characters to +0x80
                                   * (slot[16]), so it is likely the rest of that name (inferred) */
     unsigned int slots_used;     /* +0x8c bit n set: rank n has a place (verified) */
@@ -436,7 +442,8 @@ typedef struct ActorTypeName { const char *name; int id; } ActorTypeName;
 extern ActorTypeName actor_type_names[] AT(0x3c3f48);
 
 typedef struct CreatureTrack {
-    int active;                  /* +0x00 (open) */
+    int levels;                  /* +0x00 LipSync.levels: the line's jaw levels, 0 when there is no line to sync
+                                  * (verified: voice_lip_data) */
     unsigned int step;           /* +0x04 LipSync.step */
     unsigned int length;         /* +0x08 LipSync.length */
     int handle;                  /* +0x0c LipSync.handle, the voice line's sound */
@@ -461,7 +468,7 @@ void creature_enter_dead_state(Creature *creature);     /* 0x116820 */
 void creature_delete(Creature *creature);               /* 0x11ec38: deletes the creature (its weapon too) */
 void creature_set_clip(Creature *creature, int clip, int mode);   /* 0x1167d0 */
 /* A creature's jump in flight: 32 records of 0x30 bytes at 0x4118d0, taken
- * in turn (creature_jump_next); Creature.partner points at its record while
+ * in turn (creature_jump_next); Creature.state_data points at its record while
  * it jumps. Used by creature_jump_start, creature_leap_attack,
  * creature_jump_update and creature_jump_land. */
 typedef struct JumpRecord {
@@ -550,14 +557,15 @@ int formation_is_leader(Creature *creature);                     /* 0x126450 */
 int actor_follow_route_to_point(Actor *actor, RwV3d *point);     /* 0x193e48 (args inferred) */
 int creature_pick_idle_fidget(Creature *creature, AttackRow *table);   /* 0x116128 */
 void cts_change_actor_state(Creature *creature, StateCommand *command);   /* 0x121298 */
-/* The record creature_dead_fade_step advances: Creature.partner (verified use). */
+/* The record creature_dead_fade_step advances: Creature.state_data (verified use). */
 typedef struct DeadFade {
     float progress;              /* +0x00 0 to 1 (verified) */
     float base_y;                /* +0x04 the Y it sinks from (verified use; set elsewhere) */
     float rate;                  /* +0x08 added to progress each step (verified) */
     int active;                  /* +0x0c cleared at the end (verified) */
     float depth;                 /* +0x10 how far down progress 1.0 sinks it (verified) */
-    struct Actor *actor;         /* +0x14 the actor creature_self_destruct made for the blast (verified) */
+    struct Actor *actor;         /* +0x14 the blood puddle (KIND_FOOTPRINT_PUDDLE) creature_self_destruct makes under
+                                  * the corpse (verified: creature_self_destruct) */
     int sound;                   /* +0x18 sound handle stopped at the end; 0 none (verified) */
 } DeadFade;
 void creature_dead_fade_step(Creature *creature);   /* 0x11d040 */
@@ -580,14 +588,14 @@ typedef struct GunFireData {
                                   * weapon_spawn_projectile) */
     float lock_range;            /* +0x34 Weapon.lock_range, 100.0 (verified) */
     float inner_radius;          /* +0x38 Weapon.inner_radius: the shot's inner blast radius (verified:
-                                  * weapon_spawn_projectile to AmmoRecord.f30, ammo_detonate) */
+                                  * weapon_spawn_projectile to AmmoRecord.blast_inner, ammo_detonate) */
     float falloff;               /* +0x3c Weapon.falloff: damage lost per unit past the inner radius (verified: to
-                                  * AmmoRecord.w34, ammo_detonate) */
+                                  * AmmoRecord.falloff, ammo_detonate) */
     float fire_rate;             /* +0x40 Weapon.fire_rate, shots a second (verified) */
     int capacity;                /* +0x44 Weapon.capacity (verified) */
     int burst_limit;             /* +0x48 Weapon.burst_limit (verified) */
     float fire_range;            /* +0x4c Weapon.fire_range; left 0, which means 30 (verified: memset) */
-    int fire_setting;            /* +0x50 0x77 (creature_first_update_gun) or 0x7b (the alt) (verified; role open) */
+    int projectile_type;         /* +0x50 the gun's projectile type, Weapon +0x1b8 (verified: weapon_spawn_projectile) */
     char unknown_54[0x4c];       /* +0x54 the alternate fire's words (Weapon +0x1bc to +0x207), all left 0 by every
                                   * maker (verified: no use found) */
     int fire_sound;              /* +0xa0 Weapon.fire_sound (verified) */
@@ -596,7 +604,7 @@ typedef struct GunFireData {
     int hit_sound;               /* +0xac Weapon.hit_sound, the world-hit sound (verified) */
     int alt_hit_sound;           /* +0xb0 Weapon.alt_hit_sound; left 0 */
     int creature_hit_sound;      /* +0xb4 Weapon.creature_hit_sound: the sound of a hit on a character (verified:
-                                  * weapon_spawn_projectile to AmmoRecord.wa4, ammo_update) */
+                                  * weapon_spawn_projectile to AmmoRecord.creature_hit_sound, ammo_update) */
     char unknown_b8[0x48];       /* +0xb8 Weapon +0x220 to +0x267, all left 0 (verified: no use found) */
 } GunFireData;
 RwV3d *creature_clip_travel_offset(RwV3d *out, AnimState *anim, int clip);   /* 0x1c1660: the displacement of the clip's tracked bone across it, into out (args verified from boss57_update; return open) */
@@ -648,9 +656,9 @@ extern int boss_bar_max AT(0x40fd98);   /* the bar's full value (stored by boss_
 void boss_health_bar_set(Actor *boss);               /* 0x16fc78: stores a0 in the boss-bar actor global; 0 clears it (verified: disassembly) */
 void boss_health_bar_set_max(int max);               /* 0x16fc80 */
 void anim_pose_bounds(AnimState *anim, RwV3d *min, RwV3d *max);   /* 0x19dc90 */
-/* The creation data for the blast actor (kind 0x19, 52 bytes zeroed first;
+/* The creation data for the blood puddle (kind 0x19, KIND_FOOTPRINT_PUDDLE, 52 bytes zeroed first;
  * creature_self_destruct). Unlisted words stay 0. */
-typedef struct BlastData {
+typedef struct PuddleData {
     int model;                   /* +0x00 data word 0, the model slot: 0 (inferred) */
     int section;                 /* +0x04 the creature's world section (verified) */
     char unknown_08[0x04];       /* +0x08 data word 2, left 0 (verified: no use found) */
@@ -668,7 +676,7 @@ typedef struct BlastData {
                                   * the actor's copy to the creature's radius (verified: PUDDLE_RANGE) */
     float decay;                 /* +0x2c wetness lost each update, 1/600 (verified: PUDDLE_DECAY) */
     float wetness;               /* +0x30 wetness left, 1.0 at start (verified: PUDDLE_WETNESS) */
-} BlastData;
+} PuddleData;
 
 RwV3d *actor_body_point_at_height(RwV3d *out, Actor *actor, RwV3d *point);   /* 0x194350 */
 int actor_move_to_side_of_target(Actor *actor, Actor *target, RwV3d *side, int mode, float radius);   /* 0x199eb8 */
@@ -679,7 +687,7 @@ int actor_follow_route_to_actor(Actor *actor, Actor *target);   /* 0x193da0 */
 /* creature_death_spawn 0x11e560. */
 void creature_leap_attack(Actor *creature, RwV3d *to);   /* 0x116e90 (args from the one call; role inferred) */
 void actor_scale_to_size(Actor *actor, int a2, float scale);   /* 0x1912d0 (the scale last: verified, creature_death_spawn matches only so; args from the one call here; roles inferred) */
-extern CreatureLink creature_split_link AT(0x2b3d60);   /* the link record a creature split off a dying one gets (verified use; contents open) */
+extern AiRecord creature_split_ai_record AT(0x2b3d60);   /* the AI record a creature split off a dying one gets (verified: creature_death_spawn) */
 
 /* The record creature_on_hit is called with (a message 10 payload). */
 typedef struct CreatureHit {
@@ -696,7 +704,7 @@ void creature_reaction_update(Creature *creature, int knocked, int get_up);   /*
 
 extern int boss_stage AT(0x411188);   /* the boss fight's stage, set by creature message 0x8c and passed as the phase to the boss behaviours (verified: the port's gaps.md) */
 
-/* Stand-in AI rows message 0x54 / 0x56 point Creature.link at (creature_message; contents open). */
+/* Stand-in AI rows message 0x54 / 0x56 point Creature.ai at (creature_message; contents open). */
 extern AiRecord creature_ai_alt_a AT(0x2b3d40);
 extern AiRecord creature_ai_alt_b AT(0x2b3d50);
 extern AiRecord creature_ai_alt_c AT(0x2b3d70);
@@ -781,7 +789,10 @@ typedef struct TweakerEntry {   /* 32 bytes, from command +0x10 */
     int key;                     /* +0x04 the clip of the attack record to change, or for a damage factor the new factor's bits (verified) */
     int table;                   /* +0x08 index into creature_attack_tables, 0..7 (verified) */
     int value;                   /* +0x0c the new value, an int or a float's bits (verified) */
-    char unknown_10[0x10];       /* +0x10 the entry's last 16 bytes; nothing reads them (verified: no use found) */
+    int value2;                  /* +0x10 only in a special-effect command, whose entry holds the effect's parameters from
+                                  * +0x04 on (SpecialFxPayload): a displacement map's colour or a transform's fourth
+                                  * float (verified: tweaker_process_script) */
+    char unknown_14[0x0c];       /* +0x14 the parameters' last three words; the script never sets them (verified) */
 } TweakerEntry;
 /* The tweaker's template types, as its name table 2 lists them ("Template Type"; the names and values are open).
  * An enum, not an int (inferred): tweaker_set_creature_stat's int stores do not stop GCC hoisting the load of

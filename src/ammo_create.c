@@ -3,7 +3,7 @@
  * live across the memset, gives the default arm's store the original's register-held base (s1 = sp) and the
  * 352-byte frame).
  * Makes a projectile actor (kind 0x13) of `type` at
- * `position`. Builds a cleared 0xcc-byte record with the type and a shape
+ * `position`. Builds a cleared 0xcc-byte record with the type and a model
  * code (110->115, 113->114, 114->122, 115->112, 116->123, 118->125,
  * 119->116, 129->127, 293->113, else 0) and hands it to actor_create. Type
  * 118 also sets the actor's +0x14 to 0.75. Returns the actor, 0 on failure. */
@@ -27,16 +27,16 @@ Actor *ammo_create(int type, RwV3d *position, void *matrix)
     memset(&frame.rec, 0, AMMO_RECORD_SIZE);
     frame.rec.type = type;
     switch (type) {
-    case 118: frame.rec.shape = 125; scale = 0.75f; break;
-    case 129: frame.rec.shape = 127; break;
-    case 115: frame.rec.shape = 112; break;
-    case 116: frame.rec.shape = 123; break;
-    case 293: frame.rec.shape = 113; break;
-    case 113: frame.rec.shape = 114; break;
-    case 110: frame.rec.shape = 115; break;
-    case 114: frame.rec.shape = 122; break;
-    case 119: frame.rec.shape = 116; break;
-    default: shape_p->shape = 0; break;
+    case 118: frame.rec.model = 125; scale = 0.75f; break;
+    case 129: frame.rec.model = 127; break;
+    case 115: frame.rec.model = 112; break;
+    case 116: frame.rec.model = 123; break;
+    case 293: frame.rec.model = 113; break;
+    case 113: frame.rec.model = 114; break;
+    case 110: frame.rec.model = 115; break;
+    case 114: frame.rec.model = 122; break;
+    case 119: frame.rec.model = 116; break;
+    default: shape_p->model = 0; break;
     }
     actor = actor_create(KIND_AMMO, type, position, matrix, &frame.rec, 0, 0);
     if (actor && 0.0f < scale)

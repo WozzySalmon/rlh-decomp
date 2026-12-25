@@ -36,10 +36,11 @@ typedef struct PlayerHitData {
     void *script;                /* +0x4c script (+0x1b4) */
     char unknown_50[0x60 - 0x50];   /* +0x50..+0x5f Player's script_count to script_flags and +0x1c4; not read here
                                      * (verified) */
-    float drain_gauge;           /* +0x60 drain_gauge (+0x1c8) */
-    char unknown_64[0x74 - 0x64];   /* +0x64..+0x73 Player's cooldown to follow_actor; not read here (verified) */
+    float fade_in;               /* +0x60 (+0x1c8) 0..1 how faded in he is; hit type 9 lowers it, and at 0 or less
+                                  * flags2 bit 2 hides him (verified: actor_tick_timers, player_on_hit) */
+    char unknown_64[0x74 - 0x64];   /* +0x64..+0x73 Player's cooldown to watched; not read here (verified) */
     Weapon *weapon;              /* +0x74 weapon (+0x1dc) */
-    char unknown_78[0x90 - 0x78];   /* +0x78..+0x8f Player's listener to saved_1f4; not read here (verified) */
+    char unknown_78[0x90 - 0x78];   /* +0x78..+0x8f Player's listener to path_walk; not read here (verified) */
     int last_hit_type;           /* +0x90 last_hit_type (+0x1f8) */
     char unknown_94[0xa0 - 0x94];   /* +0x94..+0x9f the two shadow lights and voice_over; not read here (verified) */
     int armed;                   /* +0xa0 armed (+0x208) */
@@ -47,8 +48,10 @@ typedef struct PlayerHitData {
     int choice_args;             /* +0xa8 choice_args (+0x210): message 0x44's data, cleared when he dies (verified:
                                   * player_on_hit, player_message) */
     char unknown_ac[0xbc - 0xac];   /* +0xac..+0xbb Player.unknown_214; not read here (verified) */
-    int saved_224;               /* +0xbc saved_224 (+0x224) */
-    unsigned int saved_228;      /* +0xc0 saved_228 (+0x228) */
+    int armor_charges;           /* +0xbc (+0x224) armour charges: each hit uses one while nonzero (verified:
+                                  * player_on_hit) */
+    unsigned int armor_reduction;   /* +0xc0 (+0x228) damage the worn armour takes off each hit: the stat block's armor
+                                     * while charges last (verified: player_on_hit) */
     char unknown_c4[0xc8 - 0xc4];   /* +0xc4 Player.unknown_22c; not read here (verified) */
     int armour_sound;            /* +0xc8 armour_sound (+0x230) */
 } PlayerHitData;
@@ -138,8 +141,8 @@ void player_on_hit(Player *p, Actor *attacker, int *hit, int *given_side)
 
     d->last_hit_type = hit[1];
     if (hit[1] == 9) {
-        d->drain_gauge = d->drain_gauge - (float)hit[0] * 0.033333335f * 0.01f;
-        if (d->drain_gauge <= 0.0f)
+        d->fade_in = d->fade_in - (float)hit[0] * 0.033333335f * 0.01f;
+        if (d->fade_in <= 0.0f)
             actor->flags2 |= 2;
         return;
     }
@@ -166,10 +169,10 @@ void player_on_hit(Player *p, Actor *attacker, int *hit, int *given_side)
     if (p->health <= 0)
         return;
     p->stats[1] = 0;
-    if (d->saved_224 != 0) {
+    if (d->armor_charges != 0) {
         RwV3d *pos, *mine;
 
-        p->stats[1] = (unsigned short)d->saved_228;
+        p->stats[1] = (unsigned short)d->armor_reduction;
         pos = attacker->attach ? actor_target_position(attacker->attach) : &attacker->pos;
         mine = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
         {
@@ -193,7 +196,7 @@ void player_on_hit(Player *p, Actor *attacker, int *hit, int *given_side)
         RwV3dTransformVectors((RwV3d *)vb, (RwV3d *)vb, 1, &inverse);
         shield_flash(actor, (RwV3d *)vb, armour_flash_a, armour_flash_b, armour_flash_c);
         actor_play_sound(d->armour_sound, 0, 0, 0.0f, 0.0f, 0);
-        d->saved_224 = d->saved_224 - 1;
+        d->armor_charges = d->armor_charges - 1;
     }
     damage = actor_take_damage(actor, attacker, hit[0], hit[1], 0);
     hit[0] = damage;

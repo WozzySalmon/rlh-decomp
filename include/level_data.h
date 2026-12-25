@@ -35,7 +35,8 @@ typedef struct LevelHeader {
     int archive_size;            /* +0x04 the whole level file's bytes (verified: equals the file's length in all 48;
                                   * nothing reads it) */
     int version;                 /* +0x08 2 in every level file (inferred: the format's version; nothing reads it) */
-    int size;                    /* +0x0c the whole file's size, bytes (verified) */
+    int header_size;             /* +0x0c bytes of the header block, which level_data_load reads whole; not the file's
+                                  * size (verified) */
     char unknown_10[0x04];       /* +0x10 0 in every level file; nothing reads it (verified) */
     int largest_chunk;           /* +0x14 the largest chunk, checked against the stream buffer by level_data_check_buffer_size (verified use; role inferred) */
     ActorDeclaration *decl_table;   /* +0x18 -> decl_table (relocated; verified) */
@@ -67,7 +68,8 @@ typedef struct LevelHeader {
                                   * level files; nothing reads it) */
     int bitmap_offset;           /* +0x70 (verified) */
     int bitmap_count;            /* +0x74 (verified) */
-    int anim_clip_dummy;         /* +0x78 open */
+    int bitmap_largest_chunk;    /* +0x78 the third word of the bitmap records' offset and count: their largest chunk;
+                                  * 0 in every level file (inferred) */
     int section_offset;          /* +0x7c (verified) */
     int section_count;           /* +0x80 (verified) */
     int section_largest_chunk;   /* +0x84 the largest section chunk's bytes (verified on the disc for 47 of 48; nothing

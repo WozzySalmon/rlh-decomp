@@ -55,26 +55,28 @@ typedef struct ExplosionFlashRecord {
     int flags;                   /* +0x1c 3: LightData.flags, lights models and the world (verified: LIGHT_FLAG_WORLD) */
     unsigned int colour;         /* +0x20 the colour argument (verified) */
     int colour2;                 /* +0x24 LightData.colour2, not set (verified: offsets) */
-    float size;                  /* +0x28 the first float argument (verified; role inferred) */
+    float intensity;             /* +0x28 LightData.intensity (verified: light_update) */
     float min_brightness;        /* +0x2c LightData.min_brightness, not set (verified: offsets) */
-    float scale;                 /* +0x30 the second float argument (verified; role inferred) */
+    float radius;                /* +0x30 LightData.radius (verified: light_make_world_light) */
     int cone;                    /* +0x34 LightData.cone, 0 (verified: offsets) */
     int anim;                    /* +0x38 LightData.anim, 0: steady (verified: offsets) */
     int flicker;                 /* +0x3c LightData.flicker, not set (verified: offsets) */
-    int words_40[5];             /* +0x40 .. +0x50 all 0 (verified) */
-    char unknown_54[0x04];
+    int phase_length[4];         /* +0x40 LightData.phase_length, 0; int as the zero stores are (verified: offsets) */
+    int phase_time;              /* +0x50 LightData.phase_time, 0 (verified: offsets) */
+    char unknown_54[0x04];       /* +0x54 nothing uses it by name; its meaning is open */
     int refresh_only_global;     /* +0x58 as LightData (verified: offsets) */
     int one_shot;                /* +0x5c as LightData (verified: offsets) */
     int link;                    /* +0x60 as LightData (verified: offsets) */
     int start_effect;            /* +0x64 as LightData (verified: offsets) */
-    char unknown_68[0x10];
+    char unknown_68[0x10];       /* +0x68 nothing uses it by name; its meaning is open */
     int link_id;                 /* +0x78 as LightData (verified: offsets) */
     int mono;                    /* +0x7c as LightData (verified: offsets) */
     int on_sound;                /* +0x80 as LightData (verified: offsets) */
     int off_sound;               /* +0x84 as LightData (verified: offsets) */
     int exclude_kinds[3];        /* +0x88 as LightData (verified: offsets) */
-    int exclude_word37;          /* +0x94 as LightData (verified: offsets) */
-    char unknown_98[0x20];
+    int exclude_kind_4;          /* +0x94 word 37: the fourth actor kind the light does not light; 0x30 also skips the
+                                  * room-ambient multiply (verified: actor_select_lights, light_update) */
+    char unknown_98[0x20];       /* +0x98 nothing uses it by name; its meaning is open */
     int packed_colour;           /* +0xb8 as LightData (verified: offsets) */
     int world_light;             /* +0xbc LightData.world_light, 0: none yet (verified: offsets) */
     int on;                      /* +0xc0 LightData.on, 0: off (verified: offsets) */

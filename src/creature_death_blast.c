@@ -28,7 +28,7 @@ typedef struct DeathData {
     int start_health;            /* +0x14 (+0x17c) Creature.spawn_health */
     unsigned int max_health;     /* +0x18 (+0x180) Creature.max_health */
     int armor_value;             /* +0x1c (+0x184) Creature.armor_value */
-    float sight;                 /* +0x20 (+0x188) Creature.sight */
+    float sight;                 /* +0x20 (+0x188) Creature.view_angle */
     int route_index;             /* +0x24 (+0x18c) Creature.route_index */
     int weapon_decl;             /* +0x28 (+0x190) Creature.weapon_decl */
     unsigned int near_range;     /* +0x2c (+0x194) Creature.near_range */

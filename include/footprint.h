@@ -31,7 +31,7 @@ typedef struct FootprintTrail {
     unsigned char colour_a;      /* +0x13 from puddle data +0x18 */
     int *print_effect;           /* +0x14 per creature kind / type: the word a footprint-effect global holds; 0 none (verified) */
     int print_effect_value;      /* +0x18 what that points at (verified) */
-    float age[32];               /* +0x1c each print's remaining strength, 1.0 new; footprint_puddle_update takes field_0c off it each update and clears the print below 0.004 (verified) */
+    float age[32];               /* +0x1c each print's remaining strength, 1.0 new; footprint_puddle_update takes fade_rate off it each update and clears the print below 0.004 (verified) */
     FootprintPrint prints[32];   /* +0x9c the prints' meshes (verified) */
     int next_print;              /* +0x1b9c the slot the next print takes, 0 to 31 (verified: footprint_add) */
     int print_count;             /* +0x1ba0 prints laid, counted up to 31; cleared when claimed (verified:

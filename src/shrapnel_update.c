@@ -1,5 +1,5 @@
 /* shrapnel_update 0x1d4c50: byte for byte the original's (match_check.py: MATCH).
- * One update of a shrapnel piece. Counts its life down by 1/30 (at 0 it deletes itself
+ * One update of a shrapnel piece. Counts time_left down by 1/30 (at 0 it deletes itself
  * and its linked actor); emits trail particles; pulls its velocity down by gravity, moves it one step along a ray
  * against the world (bouncing with 1 - bounce of the speed, or dying when bounce >= 1), spins it when it has a
  * model, and moves the linked actor along. */
@@ -36,11 +36,11 @@ void shrapnel_update(Actor *actor)
     int blue;
     int four = 4;
 
-    time_left = d->trail_cap - 0.033333335f;
+    time_left = d->time_left - 0.033333335f;
     gravity = d->gravity * 0.033333335f;
-    param_a = d->fade;
-    param_b = d->trail_param;
-    d->trail_cap = time_left;
+    param_a = d->trail_size;
+    param_b = d->trail_growth;
+    d->time_left = time_left;
     if (time_left <= 0.0f) {
         actor_delete(actor);
         if (d->linked)
@@ -70,7 +70,7 @@ void shrapnel_update(Actor *actor)
         BY(17)[0] = green;
         BY(18)[0] = blue;
         particle_set_colour_range(first, second);
-        life = d->life;
+        life = d->trail_life;
         VEC(32)->x = d->velocity.x;
         VEC(32)->y = d->velocity.y;
         VEC(32)->z = d->velocity.z;
@@ -147,7 +147,7 @@ void shrapnel_update(Actor *actor)
             FL(68) = ey;
             FL(72) = ez;
         } else {
-            d->trail_cap = 0.0f;
+            d->time_left = 0.0f;
         }
     }
     v3_copy(&actor->pos, VEC(64));

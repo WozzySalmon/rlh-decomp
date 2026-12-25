@@ -273,7 +273,7 @@ int tweaker_process_script(const char *name)
                         g = tweaker_read_float(&cursor);
                         b = tweaker_read_float(&cursor);
                         a = tweaker_read_float(&cursor);
-                        *(int *)packet.entries[packet.count].unknown_10 = ((int)(r * 255.0f) & 0xff) + (((int)(g * 255.0f) & 0xff) << 8) + (((int)(b * 255.0f) & 0xff) << 16) + ((int)(a * 255.0f) << 24);
+                        packet.entries[packet.count].value2 = ((int)(r * 255.0f) & 0xff) + (((int)(g * 255.0f) & 0xff) << 8) + (((int)(b * 255.0f) & 0xff) << 16) + ((int)(a * 255.0f) << 24);
                         break;
                     }
                     default:
@@ -305,7 +305,7 @@ int tweaker_process_script(const char *name)
                         tweaker_read_string(&cursor, word);
                         flt = tweaker_read_float(&cursor);
                         bits.f = flt;
-                        *(int *)packet.entries[packet.count].unknown_10 = bits.i;
+                        packet.entries[packet.count].value2 = bits.i;
                         break;
                     default:
                         debug_printf("[TweakerProcessScript]\tERROR : Invalid parameter for command TRANSFORM in packet %d!\n", packets);

@@ -115,12 +115,12 @@ void hud_missile_draw(void)
 
     if (scope_view.target != 0 && (scope_view.target->flags2 & 0x40) && guided_projectile != 0) {
         record = (AmmoRecord *)ACTOR_DATA((Actor *)guided_projectile);
-        if (scope_view.range < record->f30)
+        if (scope_view.range < record->blast_inner)
             value = 1.0f;
-        else if (record->f2c < scope_view.range)
+        else if (record->blast_radius < scope_view.range)
             value = 0.0f;
         else
-            value = 1.0f - (scope_view.range - record->f30) / (record->f2c - record->f30);
+            value = 1.0f - (scope_view.range - record->blast_inner) / (record->blast_radius - record->blast_inner);
         missile_lock_lamps(1, value);
     } else
         missile_lock_lamps(0, 0.0f);
@@ -138,12 +138,12 @@ void hud_missile_draw(void)
         SLOT1->x = TO->x; SLOT1->y = TO->y; SLOT1->z = TO->z;
         VU0_DISTANCE_T8(distance, T, *SLOT0, *SLOT1);
         record = (AmmoRecord *)ACTOR_DATA((Actor *)guided_projectile);
-        if (distance < record->f30)
+        if (distance < record->blast_inner)
             value = 1.0f;
-        else if (record->f2c < distance)
+        else if (record->blast_radius < distance)
             value = 0.0f;
         else
-            value = 1.0f - (distance - record->f30) / (record->f2c - record->f30);
+            value = 1.0f - (distance - record->blast_inner) / (record->blast_radius - record->blast_inner);
         missile_range_lamp(value);
     } else
         missile_range_lamp(0.0f);

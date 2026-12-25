@@ -3,7 +3,7 @@
  * request (state 1, which makes the result -1): waits for a free slot in the frame queue (yielding), has Sony's
  * library decode the next picture into it, and on the picture with frame count 0 uploads the picture to every frame
  * buffer (two movie_frame_upload_and_draw calls each, the packets kept in a stack array) and, with subtitles on
- * (screen05_toggle), allocates the 16 KB subtitle packet buffer. With subtitles on it then clears that buffer and
+ * (subtitles_on), allocates the 16 KB subtitle packet buffer. With subtitles on it then clears that buffer and
  * builds, for the current movie time (movie_timer_delta since the clock last noted), the subtitle packet
  * (movie_draw_subtitle) followed by four DMA packs that call it, one for each upload packet. Queues the frame and
  * yields. At the end resets the decoder and returns 1, or -1 if stopped.
@@ -55,7 +55,7 @@ int movie_decode_loop(MovieMpeg *mpeg)
                     (unsigned int)movie_frame_queue.records[i].bottom_field_packet,
                     (unsigned char *)movie_frame_queue.images + i * 0x195000, 1, width, height);
             }
-            if (screen05_toggle) {
+            if (subtitles_on) {
                 mem_layer_push(1, 0);
                 movie_subtitle_packet = mem_alloc_aligned_tracked(16, 16384);
                 mem_layer_pop(1);
@@ -63,9 +63,9 @@ int movie_decode_loop(MovieMpeg *mpeg)
                 movie_subtitle_packet = 0;
             }
         }
-        if (screen05_toggle) {
+        if (subtitles_on) {
             memset(movie_subtitle_packet, 0, 16384);
-            if (screen05_toggle) {
+            if (subtitles_on) {
                 sce_dma_pack_init(&pack, (void *)(((unsigned int)movie_subtitle_packet & 0xfffffff) | 0x20000000));
                 sce_dma_pack_reset(&pack);
                 sce_dma_pack_open_ret(&pack, 0, 0, 0);

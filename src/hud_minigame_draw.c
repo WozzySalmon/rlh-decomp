@@ -118,7 +118,7 @@ void hud_minigame_draw(void)
             shadow_colour = shadow.c;
             zone_start = mgr->bar_zone_start;
             zone_length = mgr->bar_zone_length;
-            random = mgr->bar_random;
+            random = mgr->bar_position;
             memset(shadow_colour, 0, 4);
             shadow.c[3] = 255;
             for (k = 0; k < w[35]; k++) {

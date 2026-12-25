@@ -133,7 +133,7 @@ int game_init(void)
     card_settings_load(card_get_or_create(), -1);
     inventory_clear();
     persist_reset();
-    screen05_toggle = 0;
+    subtitles_on = 0;
     checkpoint_present = 0;
     level_load();
     if (menu_cheat == 0)

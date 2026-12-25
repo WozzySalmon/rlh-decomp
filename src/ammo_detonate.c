@@ -2,11 +2,11 @@
  * 16-byte vectors, the point behind the projectile is one inline helper, its colours and vectors go to
  * explosion_spawn as copies made at the call, and it is built as C++).
  * A projectile goes off (verified from the disassembly; roles inferred from the port's notes). With a blast radius
- * (f2c above 0) and no flag 0x200 it sets actor flag 0x80, spawns the explosion (flag 4: style 3 tinted by the
+ * (blast_radius above 0) and no flag 0x200 it sets actor flag 0x80, spawns the explosion (flag 4: style 3 tinted by the
  * doubled colour word; type 124: style 4; else, unless flag 0x8000, style 0) and sends message 10 (hit: a damage and
- * a hit type) to every actor of filter 0xa7 within the radius that has a clear line: full damage within f30, less (d
- * - f30) x w34 beyond it, none past the radius. Otherwise a direct hit on its target (AMMO_TARGET): [w1c, w20 - or 4
- * with flag 0x200], and a second hit [w24, w28] with flag 0x20000000; no target with flag 0x200 runs
+ * a hit type) to every actor of filter 0xa7 within the radius that has a clear line: full damage within blast_inner, less (d
+ * - blast_inner) x falloff beyond it, none past the radius. Otherwise a direct hit on its target (AMMO_TARGET): [damage, hit_type - or 4
+ * with flag 0x200], and a second hit [damage2, hit_type2] with flag 0x20000000; no target with flag 0x200 runs
  * weapon_detonation_effects. Flag 4 then adds a style 3 explosion 0.1 back along its heading. */
 #define BUILT_AS_CXX
 #include "ammo.h"
@@ -78,12 +78,12 @@ void ammo_detonate(Actor *actor, AmmoRecord *r)
     set_vec3(&v3.v, r->velocity.x, r->velocity.y, r->velocity.z);
     set_vec3(&v1.v, 0.0f, 0.1f, 0.0f);
     set_vec3(&v2.v, 0.0f, 0.5f, 0.0f);
-    radius = r->f2c;
-    hit.type = r->w20;
+    radius = r->blast_radius;
+    hit.type = r->hit_type;
     hit.joint = 0;
     if (r->flags & 0x20000000) {
-        second.type = r->w28;
-        second.damage = r->w24;
+        second.type = r->hit_type2;
+        second.damage = r->damage2;
     }
     colour_a = ammo_blast_colour_a;
     colour_b = ammo_blast_colour_b;
@@ -92,13 +92,13 @@ void ammo_detonate(Actor *actor, AmmoRecord *r)
         Actor *target = AMMO_TARGET(actor);
 
         if (target) {
-            hit.damage = r->w1c;
+            hit.damage = r->damage;
             if (r->flags & 0x200)
                 hit.type = 4;
             actor_send_message(target, actor, MSG_HIT, (int)&hit, 0);
             if (r->flags & 0x20000000) {
-                hit.type = r->w28;
-                hit.damage = r->w24;
+                hit.type = r->hit_type2;
+                hit.damage = r->damage2;
                 actor_send_message(target, actor, MSG_HIT, (int)&hit, 0);
             }
         } else if (r->flags & 0x200) {
@@ -153,7 +153,7 @@ void ammo_detonate(Actor *actor, AmmoRecord *r)
             copy_vec3(&a1.v, &v1.v);
             copy_vec3(&a2.v, &v2.v);
             copy_vec3(&a3.v, &v3.v);
-            explosion_spawn(&a0.v, 3, r->f2c, 1.5f, 2.0f, &a1.v, &a2.v, colour_a, colour_b, &a3.v, 0, 0);
+            explosion_spawn(&a0.v, 3, r->blast_radius, 1.5f, 2.0f, &a1.v, &a2.v, colour_a, colour_b, &a3.v, 0, 0);
         }
     } else if (r->type == 124) {
         PaddedVec place;
@@ -162,7 +162,7 @@ void ammo_detonate(Actor *actor, AmmoRecord *r)
         float inner;
 
         copy_vec3(&place.v, actor->attach ? actor_target_position(actor->attach) : &actor->pos);
-        inner = r->f30;
+        inner = r->blast_inner;
         set_vec3(&w3.v, 0.0f, 1.0f, 0.0f);
         set_vec3(&w1.v, 0.0f, 0.33333334f, 0.0f);
         set_vec3(&w2.v, 0.0f, 0.1f, 0.0f);
@@ -190,7 +190,7 @@ void ammo_detonate(Actor *actor, AmmoRecord *r)
         copy_vec3(&a1.v, &v1.v);
         copy_vec3(&a2.v, &v2.v);
         copy_vec3(&a3.v, &v3.v);
-        explosion_spawn(&a0.v, 0, r->f30, 0.333f, 1.0f, &a1.v, &a2.v, colour_a, colour_b, &a3.v, 0, 0);
+        explosion_spawn(&a0.v, 0, r->blast_inner, 0.333f, 1.0f, &a1.v, &a2.v, colour_a, colour_b, &a3.v, 0, 0);
     }
     {
         ActorQuery query;
@@ -216,12 +216,12 @@ void ammo_detonate(Actor *actor, AmmoRecord *r)
                 copy_vec3(&a.v, &pos.v);
                 copy_vec3(&b.v, &at.v);
                 d = vec3_distance_inline(&a.v, &b.v);
-                if (d <= r->f30) {
-                    hit.damage = r->w1c;
+                if (d <= r->blast_inner) {
+                    hit.damage = r->damage;
                     if (r->flags & 0x20000000)
                         actor_send_message(other, actor, MSG_HIT, (int)&second, 0);
                 } else if (d <= radius) {
-                    hit.damage = (unsigned int)((float)r->w1c - (d - r->f30) * (float)r->w34);
+                    hit.damage = (unsigned int)((float)r->damage - (d - r->blast_inner) * (float)r->falloff);
                 } else {
                     hit.damage = 0;
                 }

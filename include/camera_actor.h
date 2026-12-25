@@ -87,10 +87,9 @@ extern int camera_free_look_state AT(0x40f654);
 /* The analog-stick mode copied from the pad state (inferred). */
 extern int pad_analog_mode AT(0x40f778);
 /* Mapped pad buttons (the shoulder pair: bits 0 and 1 together, or bit 2
- * in analog mode; verified from camera_free_look) at 0x34fec0, and the
- * right stick at 0x34ff60 (x) and 0x34ff64 (y) (inferred). */
+ * in analog mode; verified from camera_free_look) at 0x34fec0. The
+ * left stick beside them is pad_input.h's pad_stick_left. */
 extern unsigned int pad_buttons AT(0x34fec0);
-extern float pad_right_stick[2] AT(0x34ff60);
 
 void camera_setup(CameraActor *camera);              /* 0x110630 */
 void camera_update(CameraActor *camera);             /* 0x1151e0 */

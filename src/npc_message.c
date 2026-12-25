@@ -71,14 +71,15 @@ typedef struct NpcData {
     int spawn_health;            /* +0x14 hit points at spawn (verified: npc_init_stats) */
     unsigned int full_health;    /* +0x18 */
     int full_armor;              /* +0x1c */
-    float sight;                 /* +0x20 Npc.sight: the view cone in degrees (verified: npc_init_stats) */
+    float sight;                 /* +0x20 Npc.view_angle: the view cone in degrees (verified: npc_init_stats) */
     int route_index;             /* +0x24 -1 none */
     int pending_item;            /* +0x28 */
     int near_range;              /* +0x2c */
     int far_range;               /* +0x30 */
     unsigned int hit_colour;     /* +0x34 */
     int shadow;                  /* +0x38 shadow mode (verified: shadow_register) */
-    float answer_74;             /* +0x3c */
+    float body_mass;             /* +0x3c the body's mass, answered to message 0x74 (verified: actor_create_body,
+                                  * body_resolve_contact) */
     int unknown_40[3];           /* +0x40..+0x4b nothing reads them for a character (verified: no use) */
     void *script;                /* +0x4c */
     int script_count;            /* +0x50 */
@@ -96,7 +97,8 @@ typedef struct NpcData {
     float timer;                 /* +0x80 */
     Word wait_trigger;           /* +0x84 */
     int wait_flags;              /* +0x88 */
-    int goal_node;               /* +0x8c */
+    int path_walk;               /* +0x8c nonzero: it walks its route, 0: it runs; set by message 0x3a (verified:
+                                  * path_follow_step) */
     int last_hit_type;           /* +0x90 */
     Actor *best_light;           /* +0x94 the nearest light (verified: actor_select_lights) */
     Actor *second_light;         /* +0x98 the next one (verified) */
@@ -106,7 +108,8 @@ typedef struct NpcData {
     int recovers;                /* +0xb0 Npc.recovers: knocked down it gets up again; killed by the player it ends the
                                   * game (verified) */
     int arm_state;               /* +0xb4 Npc.arm_state (verified: npc_change_state) */
-    void *hold_idle;             /* +0xb8 */
+    void *leader;                /* +0xb8 the actor it follows when idle, 0 none (an Actor pointer) (verified:
+                                  * npc_update) */
     int unknown_bc;              /* +0xbc nothing reads it for a character (verified: no use) */
     int voice;                   /* +0xc0 */
     int choice_args;             /* +0xc4 message 0x44's data, Npc.choice_args (verified: npc_message) */
@@ -120,7 +123,7 @@ typedef struct ShotData {
     float blast_near;            /* +0x30 */
 } ShotData;
 
-#define HELD(a) ((Creature *)(a))->held
+#define BODY(a) ((Creature *)(a))->body
 #define POSITION(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
 
 /* o = the up axis of the actor's matrix, or of what it is attached to. */
@@ -318,8 +321,8 @@ int npc_message(Actor *actor, Actor *sender, int message, int argument, void *re
     case 0x2e:
         copy_vec3(&actor->pos, (RwV3d *)argument);
         actor->flags |= 0x2000000;
-        if (HELD(actor) && ((void (**)(void *))HELD(actor))[2])
-            ((void (**)(void *))HELD(actor))[2](HELD(actor));
+        if (BODY(actor) && ((void (**)(void *))BODY(actor))[2])
+            ((void (**)(void *))BODY(actor))[2](BODY(actor));
         break;
     case 0x2f:
         copy_vec3(&actor->right, &((RwMatrix *)argument)->right);
@@ -424,7 +427,7 @@ int npc_message(Actor *actor, Actor *sender, int message, int argument, void *re
             talk_line.active = id[5];
             data->voice = handle;
             data->wait_flags = (int)((Word *)argument)[1];
-            talk_line.volume = fd[6];
+            talk_line.jaw_scale = fd[6];
             n->state_return = n->state;
             n->state = NPC_STATE_TALK;
         } else {
@@ -463,7 +466,7 @@ int npc_message(Actor *actor, Actor *sender, int message, int argument, void *re
             voice_lip_data(line, handle, (LipSync *)&talk_line);
             talk_line.speaker = actor;
             talk_line.active = id[5];
-            talk_line.volume = fd[6];
+            talk_line.jaw_scale = fd[6];
         }
         break;
     }
@@ -486,7 +489,7 @@ int npc_message(Actor *actor, Actor *sender, int message, int argument, void *re
             id[0] = 1;
         break;
     case 0x3a:
-        data->goal_node = id[0];
+        data->path_walk = id[0];
         break;
     case 0x3b:
         n->target = (Actor *)argument;
@@ -527,11 +530,11 @@ int npc_message(Actor *actor, Actor *sender, int message, int argument, void *re
                 return 1;
             actor_aim_at_target(actor, data->watched, 0);
         }
-        if (talk_line.handle && actor == talk_line.speaker)
+        if (talk_line.levels && actor == talk_line.speaker)
             anim_lip_sync(actor->anim, (LipSync *)&talk_line);
         break;
     case 0x74:
-        *fd = data->answer_74;
+        *fd = data->body_mass;
         break;
     case 0x44:
         if (argument)
@@ -608,7 +611,7 @@ int npc_message(Actor *actor, Actor *sender, int message, int argument, void *re
                 voice_fx_off(data->voice);
                 voice_lip_data(line, data->voice, (LipSync *)&talk_line);
                 talk_line.speaker = actor;
-                talk_line.volume = 1.0f;
+                talk_line.jaw_scale = 1.0f;
                 talk_line.active = 0;
             }
             data->lines[0] = 0;
@@ -637,7 +640,7 @@ int npc_message(Actor *actor, Actor *sender, int message, int argument, void *re
         break;
     }
     case 0x76:
-        data->hold_idle = (void *)argument;
+        data->leader = (void *)argument;
         if (n->state == NPC_STATE_FOLLOW && !argument)
             n->state = NPC_STATE_IDLE;
         break;

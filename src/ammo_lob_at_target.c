@@ -3,7 +3,7 @@
  * Sets the velocity of a lobbed shot (flag 1) so it lands on `target`.
  * The target answers message 0x7e with its aim point. With a target level with the shot (within 1)
  * a flag 8 shot flies at 45 degrees, its speed cut to sqrt(distance x 9.8) when that is lower;
- * otherwise the angle is the record's (f4c, degrees) and, when the distance asks for less than
+ * otherwise the angle is the record's (lob_angle, degrees) and, when the distance asks for less than
  * the speed allows, the low arc asin(distance x 9.8 / speed^2) / 2. A target at another height
  * gets its speed from ammo_ballistic_speed (stored in the record). The velocity is the speed
  * split by that angle over the horizontal direction to the target (verified). */
@@ -80,7 +80,7 @@ void ammo_lob_at_target(Actor *actor, Actor *target)
                     speed = reach;
                 }
             } else {
-                angle = r->f4c * 0.017453292f;
+                angle = r->lob_angle * 0.017453292f;
                 grav = 9.8f;
                 speed = r->speed;
                 ratio = dist * grav / (speed * speed);
@@ -96,9 +96,9 @@ void ammo_lob_at_target(Actor *actor, Actor *target)
             float deg;
             float raw;
 
-            raw = ammo_ballistic_speed(r->speed, dist, r->f4c, height);
+            raw = ammo_ballistic_speed(r->speed, dist, r->lob_angle, height);
             r->speed = raw;
-            deg = r->f4c;
+            deg = r->lob_angle;
             k2 = 0.017453292f;
             angle = deg * k2;
             speed = raw;

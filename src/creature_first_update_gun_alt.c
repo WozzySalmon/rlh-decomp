@@ -37,7 +37,7 @@ void creature_first_update_gun_alt(Actor *actor)
                                 * creature_damage_factor(creature->template_model));
         gun_data.lock_range = 100.0f;
         gun_data.fire_rate = 0.5f;
-        gun_data.fire_setting = 0x7b;
+        gun_data.projectile_type = 0x7b;
         gun_data.hit_kind = 0;
         gun_data.capacity = 1;
         gun_data.burst_limit = 1;

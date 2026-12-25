@@ -26,8 +26,10 @@ typedef struct BfgData {
     int dart_damage;             /* +0x3c word 15 (verified use: copied into the dart gun and its record) */
     int dart_damage2;            /* +0x40 word 16: the dart's second damage (inferred) */
     int dart_tint;               /* +0x44 word 17: the dart record's tint, also the dart gun's word 8 (inferred) */
-    float dart_word_18;          /* +0x48 word 18: copied to the dart record's word 23 (verified use; role open) */
-    float dart_word_19;          /* +0x4c word 19: copied to the dart record's word 22 (verified use; role open) */
+    float dart_beam_width;       /* +0x48 word 18: the dart record's beam_width (verified: bfg_make_dart_gun,
+                                  * weapon_projectile_first_update) */
+    float dart_beam_length;      /* +0x4c word 19: the dart record's beam_length (verified: bfg_make_dart_gun,
+                                  * ammo_update) */
     float dart_speed;            /* +0x50 word 20 (inferred) */
     float dart_range;            /* +0x54 word 21 (inferred) */
     int shot_damage;             /* +0x58 word 22 (inferred) */
@@ -38,7 +40,8 @@ typedef struct BfgData {
     float missile_radius;        /* +0x70 word 28: the blast radius (inferred) */
     float missile_speed;         /* +0x74 word 29 (inferred) */
     char unknown_78[0x04];       /* +0x78 word 30: no BFG code reads it (verified: bfg_* sources) */
-    float missile_word_31;       /* +0x7c word 31: copied to the missile record's word 21 (verified use; role open) */
+    float missile_heading_weight;   /* +0x7c word 31: the missile record's heading_weight (verified:
+                                     * bfg_make_missile_gun, ammo_steer_to_target) */
     char unknown_80[0x04];       /* +0x80 word 32: no BFG code reads it (verified: bfg_* sources) */
     int mode;                    /* +0x84 0 beam, 1 darts, 2 shot, 3 missile (the port's notes; cleared by bfg_init) */
     float charge;                /* +0x88 the charge, 0..1 (the port's notes); cleared by bfg_init */
@@ -65,15 +68,15 @@ typedef struct BfgAlignedMatrix {
 typedef struct BfgBeamCreate {
     int model;                   /* +0x00 0: the Prop's model word, PropData.model_now (verified: prop_init reads it) */
     int section;                 /* +0x04 -1: the world section, none yet (verified) */
-    char unknown_08[0x0c];
+    char unknown_08[0x0c];       /* +0x08 nothing uses it by name; its meaning is open */
     float message_74_value;      /* +0x14 as PropData, 0 (verified: offsets) */
-    char unknown_18[0x04];
+    char unknown_18[0x04];       /* +0x18 nothing uses it by name; its meaning is open */
     int word_1c;                 /* +0x1c 0; no prop code reads it (inferred) */
-    char unknown_20[0x04];
+    char unknown_20[0x04];       /* +0x20 nothing uses it by name; its meaning is open */
     int clear_body_flag;         /* +0x24 as PropData, 0 (verified: offsets) */
     int alt_clip;                /* +0x28 as PropData, 0 (verified: offsets) */
     int sway;                    /* +0x2c as PropData, 0 (verified: offsets) */
-    char unknown_30[0x04];
+    char unknown_30[0x04];       /* +0x30 nothing uses it by name; its meaning is open */
     float sway_amplitude;        /* +0x34 as PropData, 0 (verified: offsets) */
     int active_trigger;          /* +0x38 as PropData, 0 (verified: offsets) */
     int spline;                  /* +0x3c as PropData, 0 (verified: offsets) */
@@ -114,7 +117,7 @@ typedef struct BfgGunCreate {
     char unknown_08[0x04];       /* +0x08 0 from the memset; nothing reads it (inferred) */
     int type;                    /* +0x0c 306 (0x132), the weapon type: actor_init takes it as the actor's type, the
                                   * makers passing 0 (verified) */
-    char unknown_10[0x04];
+    char unknown_10[0x04];       /* +0x10 nothing uses it by name; its meaning is open */
     int stack_count;             /* +0x14 as Weapon, 0 (verified: offsets) */
     float pickup_size;           /* +0x18 as Weapon, 0 (verified: offsets) */
     int mode_flags;              /* +0x1c 32 (0x20): the primary fire spawns a projectile (verified: weapon_hitscan) */
@@ -130,20 +133,21 @@ typedef struct BfgGunCreate {
     int capacity;                /* +0x44 1, the magazine size (inferred) */
     int burst_limit;             /* +0x48 1 (verified: offsets) */
     float fire_range;            /* +0x4c as Weapon, 0 (verified: offsets) */
-    int fire_setting;            /* +0x50 the projectile: 133 dart, 129 missile, 131 shot (verified; role open) */
-    char unknown_54[0x04];
+    int projectile_type;         /* +0x50 the gun's projectile type, Weapon +0x1b8 (verified: weapon_spawn_projectile) */
+    char unknown_54[0x04];       /* +0x54 nothing uses it by name; its meaning is open */
     int alt_cost;                /* +0x58 as Weapon, 0 (verified: offsets) */
     int alt_damage;              /* +0x5c as Weapon, 0 (verified: offsets) */
     int alt_hit_kind;            /* +0x60 as Weapon, 0 (verified: offsets) */
     float alt_lock_range;        /* +0x64 as Weapon, 0 (verified: offsets) */
-    float alt_field_1d0;         /* +0x68 as Weapon, 0 (verified: offsets) */
-    float alt_field_1d4;         /* +0x6c as Weapon, 0 (verified: offsets) */
+    float alt_inner_radius;         /* +0x68 as Weapon, 0 (verified: offsets) */
+    float alt_falloff;         /* +0x6c as Weapon, 0 (verified: offsets) */
     float alt_fire_rate;         /* +0x70 as Weapon, 0 (verified: offsets) */
-    char unknown_74[0x04];
+    char unknown_74[0x04];       /* +0x74 nothing uses it by name; its meaning is open */
     int alt_burst_limit;         /* +0x78 as Weapon, 0 (verified: offsets) */
     float alt_fire_range;        /* +0x7c as Weapon, 0 (verified: offsets) */
-    int shell_kind_alt;          /* +0x80 as Weapon, 0 (verified: offsets) */
-    char unknown_84[0x04];
+    int alt_projectile_type;     /* +0x80 the alternate fire's projectile type handed to ammo_create, 0 none; 0x71 also
+                                  * picks shell model 0x77 (verified: weapon_spawn_projectile, weapon_eject_shell) */
+    char unknown_84[0x04];       /* +0x84 nothing uses it by name; its meaning is open */
     float knockback;             /* +0x88 as Weapon, 0 (verified: offsets) */
     int max_damage;              /* +0x8c as Weapon, 0 (verified: offsets) */
     int max_capacity;            /* +0x90 as Weapon, 0 (verified: offsets) */
@@ -159,7 +163,7 @@ typedef struct BfgGunCreate {
     int alt_creature_hit_sound;  /* +0xb8 0, 389 for the shot gun (verified: offsets) */
     int recharge_rate;           /* +0xbc as Weapon, 0 at creation (verified: offsets) */
     float lock_duration;         /* +0xc0 as Weapon, 0 at creation (verified: offsets) */
-    char unknown_c4[0x04];
+    char unknown_c4[0x04];       /* +0xc4 nothing uses it by name; its meaning is open */
     float wait;                  /* +0xc8 as Weapon, 0 at creation (verified: offsets) */
     float alt_wait;              /* +0xcc as Weapon, 0 at creation (verified: offsets) */
     int burst_shots;             /* +0xd0 as Weapon, 0 at creation (verified: offsets) */
@@ -167,7 +171,7 @@ typedef struct BfgGunCreate {
     Actor *effect_actor;         /* +0xd8 as Weapon, 0 at creation (verified: offsets) */
     float effect_timer;          /* +0xdc as Weapon, 0 at creation (verified: offsets) */
     int effect_handle;           /* +0xe0 as Weapon, 0 at creation (verified: offsets) */
-    char unknown_e4[0x04];
+    char unknown_e4[0x04];       /* +0xe4 nothing uses it by name; its meaning is open */
     int beam;                    /* +0xe8 as Weapon, 0 at creation (verified: offsets) */
     int shots_fired;             /* +0xec as Weapon, 0 at creation (verified: offsets) */
     Actor *last_hit;             /* +0xf0 as Weapon, 0 at creation (verified: offsets) */
@@ -205,7 +209,7 @@ typedef struct BfgProjectileRecord {
                                   * store order depends on it (verified) */
     char unknown_08[0x04];       /* +0x08 AmmoRecord +0x08: 0, ammo_init clears it (verified) */
     ProjectileType type;         /* +0x0c the projectile type: 133 dart, 129 missile, 131 shot (verified) */
-    char unknown_10[0x04];
+    char unknown_10[0x04];       /* +0x10 nothing uses it by name; its meaning is open */
     int stack_count;             /* +0x14 as AmmoRecord (inferred) */
     float pickup_size;           /* +0x18 as AmmoRecord (verified: offsets) */
     int damage;                  /* +0x1c (verified) */
@@ -230,7 +234,7 @@ typedef struct BfgProjectileRecord {
     float beam_width;            /* +0x5c the shot's beam width, types 120 and 133 (verified:
                                   * weapon_projectile_first_update) */
     int spawn_sound;             /* +0x60 as AmmoRecord (verified: offsets) */
-    int effect;                  /* +0x64 (shot gun: 389; verified, role inferred) */
+    int hit_sound;               /* +0x64 AmmoRecord.hit_sound, 389 for the shot gun (verified: ammo_update) */
     int lifetime;                /* +0x68 updates (inferred) */
     int light;                   /* +0x6c as AmmoRecord (verified: offsets) */
     RwV3d velocity;              /* +0x70 replaced by speed times the heading (verified: weapon_spawn_projectile) */
@@ -240,21 +244,21 @@ typedef struct BfgProjectileRecord {
     int trail2;                  /* +0x84 as AmmoRecord (verified: offsets) */
     float distance_flown;        /* +0x88 as AmmoRecord (verified: offsets) */
     int beam;                    /* +0x8c as AmmoRecord (verified: offsets) */
-    char unknown_90[0x04];
+    char unknown_90[0x04];       /* +0x90 nothing uses it by name; its meaning is open */
     struct Actor *homing_target; /* +0x94 as AmmoRecord (verified: offsets) */
     int alt_shot;                /* +0x98 as AmmoRecord (verified: offsets) */
-    char unknown_9c[0x04];
+    char unknown_9c[0x04];       /* +0x9c nothing uses it by name; its meaning is open */
     int alt_hit_sound;           /* +0xa0 as AmmoRecord (verified: offsets) */
     int creature_hit_sound;      /* +0xa4 sound of a hit on a character, 389 for the shot gun (verified: ammo_update) */
-    int alt_creature_hit_sound;  /* +0xa8 AmmoRecord.wa8 (verified: ammo_update) */
+    int alt_creature_hit_sound;  /* +0xa8 AmmoRecord.alt_creature_hit_sound (verified: ammo_update) */
     int flight_sound;            /* +0xac sound started on the shot and stopped when it ends, 463 for the missile
                                   * (verified: weapon_spawn_projectile) */
     int sound_loop;              /* +0xb0 as AmmoRecord (verified: offsets) */
-    char unknown_b4[0x0c];
+    char unknown_b4[0x0c];       /* +0xb4 nothing uses it by name; its meaning is open */
     int fx_a;                    /* +0xc0 as AmmoRecord (verified: offsets) */
     int fx_b;                    /* +0xc4 as AmmoRecord (verified: offsets) */
     float fx_scale;              /* +0xc8 as AmmoRecord (verified: offsets) */
-    char unknown_cc[0x04];
+    char unknown_cc[0x04];       /* +0xcc nothing uses it by name; its meaning is open */
 } BfgProjectileRecord;           /* 0xd0 bytes */
 extern BfgProjectileRecord bfg_dart_record AT_ABS(0x411580);      /* the mode-1 gun's */
 extern BfgProjectileRecord bfg_missile_record AT_ABS(0x411650);   /* the mode-3 gun's */

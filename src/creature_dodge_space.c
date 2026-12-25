@@ -33,7 +33,7 @@ int creature_dodge_space(Creature *creature, RwV3d *base, float distance)
         end.z = -nz;
     } else {
         float nx, ny, nz;
-        p = &creature->back_axis;
+        p = &creature->right;
         nx = p->x;
         ny = p->y;
         nz = p->z;

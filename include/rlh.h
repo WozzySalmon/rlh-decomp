@@ -7,7 +7,9 @@
  *                round the record up, or are a vector's unused fourth word.
  *   unknown_XX, field_XX, word_XX, half_XX, byte_XX (XX: the offset, or the
  *                word's number)   a value whose meaning isn't known; the
- *                comment beside it says what is. */
+ *                comment beside it says what is. In a file's own view of a
+ *                record a header describes, unknown_XX is only the part that
+ *                file doesn't use: look the offset up in the header. */
 
 /* AT(address): where the original keeps a global that the Ghidra export
  * leaves unnamed. scripts/swap_check.py reads it from the headers in
@@ -41,7 +43,7 @@
  *                    game's one-pass assembler knows them as small data;
  *                    verified, 77 of 78 in .sdata); in the normal build an
  *                    extern at ADDRESS, so it links to the game's copy:
- *                        OWN(0x40fd04, int screen05_toggle);
+ *                        OWN(0x40fd04, int subtitles_on);
  * The match build is assembled by SN Systems' ps2eeas (scripts/build.sh).
  * scripts/swap_check.py reads AT, AT_ABS (headers) and OWN (the file). */
 #ifdef MATCH_BUILD

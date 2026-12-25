@@ -55,7 +55,8 @@ typedef struct LightData {
     int exclude_kinds[3];        /* +0x88 words 34-36: the first three of the four actor kinds the light does not
                                   * light, word 37 (+0x94) the fourth (verified use: actor_select_lights reads
                                   * words 34-45 this way) */
-    int exclude_word37;          /* +0x94 word 37; 0x30 skips the room-ambient multiply (verified) */
+    int exclude_kind_4;          /* +0x94 word 37: the fourth actor kind the light does not light; 0x30 also skips the
+                                  * room-ambient multiply (verified: actor_select_lights, light_update) */
     int exclude_types[4];        /* +0x98 words 38 to 41: actor types it does not light, 0 an unused slot (verified:
                                   * actor_select_lights) */
     int skip_decl[4];            /* +0xa8 words 42-45 the declaration indices the light does not light, -1 an empty slot (verified use: actor_select_lights reads them; weapon_muzzle_fx sets all four to -1) */

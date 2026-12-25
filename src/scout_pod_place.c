@@ -22,7 +22,7 @@ typedef struct ScoutPodRecord {
     int start_health;            /* +0x14 (+0x17c) Creature.spawn_health */
     unsigned int max_health;     /* +0x18 (+0x180) Creature.max_health */
     int armor_value;             /* +0x1c (+0x184) Creature.armor_value */
-    float sight;                 /* +0x20 (+0x188) Creature.sight */
+    float sight;                 /* +0x20 (+0x188) Creature.view_angle */
     int land_node;               /* +0x24 is the creature's +0x18c (Creature.route_index), the path node the pod
                                     lands on, negative for none (verified: scout_spawner_update copies the
                                     spawner's land_node here) */

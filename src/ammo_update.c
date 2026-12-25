@@ -152,7 +152,7 @@ void ammo_update(Actor *a)
             PaddedVec at;
 
             copy_vec3(&at.v, POSITION(a));
-            if (weapon_any_actor_near(&at.v, from_creature, r->f30 * 0.5f))
+            if (weapon_any_actor_near(&at.v, from_creature, r->blast_inner * 0.5f))
                 spent = 1;
             else if (speed < 1.0f)
                 spent = 1;
@@ -166,7 +166,7 @@ void ammo_update(Actor *a)
         else
             ammo_move_straight(a);
         if (r->beam) {
-            float length = r->f58 < AMMO_DISTANCE_FLOWN(r) ? r->f58 : AMMO_DISTANCE_FLOWN(r);
+            float length = r->beam_length < AMMO_DISTANCE_FLOWN(r) ? r->beam_length : AMMO_DISTANCE_FLOWN(r);
             PaddedVec start;
             PaddedVec end;
 
@@ -222,13 +222,13 @@ void ammo_update(Actor *a)
             r->light = 0;
         }
         actor_delete(a);
-        if (AMMO_TARGET(a) && (AMMO_TARGET(a)->kind == KIND_NPC || AMMO_TARGET(a)->kind == KIND_CREATURE) && ((r->w98 && r->wa8) || r->wa4)) {
-            weapon_play_impact_variant(AMMO_TARGET(a), (r->w98 && r->wa8) ? r->wa8 : r->wa4);
+        if (AMMO_TARGET(a) && (AMMO_TARGET(a)->kind == KIND_NPC || AMMO_TARGET(a)->kind == KIND_CREATURE) && ((r->alt_shot && r->alt_creature_hit_sound) || r->creature_hit_sound)) {
+            weapon_play_impact_variant(AMMO_TARGET(a), (r->alt_shot && r->alt_creature_hit_sound) ? r->alt_creature_hit_sound : r->creature_hit_sound);
         } else {
             PaddedVec where;
 
             copy_vec3(&where.v, POSITION(a));
-            weapon_play_impact(&where.v, (r->w98 && r->wa0) ? r->wa0 : r->w64);
+            weapon_play_impact(&where.v, (r->alt_shot && r->alt_hit_sound) ? r->alt_hit_sound : r->hit_sound);
         }
         actor_sound_stop(r->sound_loop, 0.0f);
     }

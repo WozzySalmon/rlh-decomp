@@ -45,7 +45,7 @@ void shadow_render_actor_silhouette(Actor *actor)
     if (first != 0) {
         ps = &scale;
         pt = &translation;
-        for (child = first; child != 0; child = *(Actor **)((char *)((ActorList *)&actor->children_head)->link_offset + (int)child + 3)) {
+        for (child = first; child != 0; child = *(Actor **)((char *)((ActorList *)&actor->child_count)->link_offset + (int)child + 3)) {
             if (!(child->flags & 8))
                 RpClumpRender(child->anim->clump);
         }

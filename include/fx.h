@@ -53,7 +53,8 @@ typedef struct SparkVertex {
 
 /* A spark burst: 0x90 bytes, 32 of them, one per impact_spark_streak_add. */
 typedef struct SparkBurst {
-    int active;                  /* +0x00 1 while it lives (verified) */
+    int particle_count;          /* +0x00 how many particles the burst has (verified: impact_sparks,
+                                  * impact_spark_streak_add, sparks_update, sparks_draw) */
     SparkParticle *particle;     /* +0x04 (verified) */
     float colour[5][4];          /* +0x08 five colour keys, red green blue alpha, from the streak's head to its tail (verified) */
     int life;                    /* +0x58 the countdown: sparks_update decrements it each update, 0 = dead (verified) */
@@ -116,7 +117,9 @@ typedef struct Beam {
     float scroll;                /* +0x5c -5.0: the texture phase moves this much a second (beam_update_all) */
     int life;                    /* +0x60 updates left; the beam is dead at 0 (verified) */
     int life_total;              /* +0x64 life at the start, int(seconds x 30 + 0.5) (verified) */
-    float colour[4];             /* +0x68 red, green, blue, alpha (verified) */
+    float colour[4];             /* +0x68 in the drawn vertex's order, red, green, blue, alpha; beam_create fills [0]
+                                  * from the argument's .blue member and [2] from .red (verified: beam_create,
+                                  * beam_update_all) */
     float colour_start[4];       /* +0x78 the colour as created, restored by beam_set_endpoints (verified) */
     float fade;                  /* +0x88 added to the alpha each update: the argument / 30 (verified) */
     SparkVertex vertices[18];    /* +0x8c the draw's vertices: the 6 of the start's square, the 6 of the end's, then the body's 6 (verified: beam_update_all writes them and beam_draw_all draws 12 then 6 of them as triangle lists) */

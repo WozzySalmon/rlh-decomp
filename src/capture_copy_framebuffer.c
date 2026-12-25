@@ -74,9 +74,9 @@ void capture_copy_framebuffer(void *raster_in, void *frame_in)
         bits_x = 0;
         bits_y = 0;
         if (draw_colour_flag & 1)
-            target = *(GsFrame *)&draw_gs_state.tex_state_a;
+            target = *(GsFrame *)&draw_gs_state.frame_a;
         else
-            target = *(GsFrame *)&draw_gs_state.tex_state_b;
+            target = *(GsFrame *)&draw_gs_state.frame_b;
         i = 1;
         while (i < frame->width) {
             i <<= 1;

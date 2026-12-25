@@ -51,7 +51,7 @@ static __inline__ float creature_distance(RwV3d *a, RwV3d *b)
 /* The creature's data block (actor + 0x168), which is where the original reads its fields from
  * (verified: the disassembly's addiu s1,actor,360 and the offsets off it): the template model at
  * +0x00, the attack record at +0x5c, the state-command float at +0x68, the held weapon at +0x74,
- * the damage scale at +0xa4, the AI flags at +0xd0 and the link at +0xe4. Where a call comes
+ * the damage scale at +0xa4, the AI flags at +0xd0 and the AI record at +0xe4. Where a call comes
  * before a use, the attack record is read from the block again, as the original does. */
 #define CREATURE_AT(off, type) (*(type *)(d + (off)))
 #define ATTACK (CREATURE_AT(0x5c, int *))
@@ -63,7 +63,7 @@ int creature_melee_hit(Creature *creature)
     Actor *target = creature->target;
     int *rec = ATTACK;
     int upper = 0;
-    Actor *link_actor;
+    AiInfo *info;
     /* The frame's layout is the original's: the two closest points at sp+0 and sp+16, the copies
      * the distance takes at sp+32 and sp+48 (the first of them is also where the message's three
      * words go), its two VU0 blocks at sp+64; the frame is 272 bytes (verified from the disassembly). */
@@ -79,7 +79,7 @@ int creature_melee_hit(Creature *creature)
 
         upper = (unsigned int)clip_index < 0x1d;
     }
-    link_actor = CREATURE_AT(0xe4, CreatureLink *)->actor;
+    info = CREATURE_AT(0xe4, AiRecord *)->info;
     if (target == 0) {
         creature->state = CREATURE_STATE_IDLE;
         return 0;
@@ -177,7 +177,7 @@ int creature_melee_hit(Creature *creature)
                 unsigned int ai_flags = CREATURE_AT(0xd0, unsigned int);
 
                 CREATURE_AT(0xd0, unsigned int) = ai_flags & ~0x20;
-                if (link_actor->flags2 & 0x400) {
+                if (info->flags & 0x400) {
                     creature->state = CREATURE_STATE_JUMP_BACK;
                     return 0;
                 }

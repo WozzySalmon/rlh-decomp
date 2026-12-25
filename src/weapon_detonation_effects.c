@@ -65,9 +65,9 @@ void weapon_detonation_effects(Actor *actor)
     F.data.trigger_b = 0;
     F.data.trigger_c = 0xff;
     *(int *)&F.data.alarm_radius[0] = 0;
-    F.data.heat_radius = r->f2c;
+    F.data.heat_radius = r->blast_radius;
     *(int *)&F.data.region[0] = 0;
-    F.data.burn_count = (int)((float)r->w1c / 5.0f * 2.0f + 0.5f);
+    F.data.burn_count = (int)((float)r->damage / 5.0f * 2.0f + 0.5f);
     F.data.burn_value = 11;
     F.data.lifetime = 1.0f;
     F.data.spline = 0;
@@ -90,7 +90,7 @@ void weapon_detonation_effects(Actor *actor)
     n = rand_int_range(2, 5);
     for (i = 0; i < n; i++) {
         float f = rand_float_range(0.25f, 0.75f);
-        float size = r->f2c * f;
+        float size = r->blast_radius * f;
         int angle = rand_angle() & 0x7ff;
 
         F.spot.x = F.pos.x + cos_table[angle] * size * 0.5f;

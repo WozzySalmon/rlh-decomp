@@ -16,7 +16,7 @@
 void creature_jump_update(Creature *creature)
 {
     Actor *actor = (Actor *)creature;
-    JumpRecord *rec = (JumpRecord *)creature->partner;
+    JumpRecord *rec = (JumpRecord *)creature->state_data;
     RwV3d pos, probe, *p, *v;
     float fraction;
 

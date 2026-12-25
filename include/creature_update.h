@@ -22,7 +22,7 @@ int boss58_update(Creature *creature, int stage);          /* 0x10ad98 */
 int boss58_phase_hide(Creature *creature);                 /* 0x109b60: result returned by boss58_update (inferred) */
 int boss58_phase_attack(Creature *creature);               /* 0x10a560: 0 while dying (verified) */
 void boss58_enter_retreat(Creature *creature);              /* 0x109a68 (batch 49) */
-void boss58_retreat_contact_bounce(Creature *boss, Actor *other);   /* 0x109790: the contact callback boss58_enter_retreat installs at Actor.field_c4; args from the disassembly (batch 49) */
+void boss58_retreat_contact_bounce(Creature *boss, Actor *other);   /* 0x109790: the contact callback boss58_enter_retreat installs at Actor.on_contact; args from the disassembly (batch 49) */
 void boss58_arm(Creature *creature);                       /* 0x1096a0 (batch 49) */
 void boss58_fire(Creature *creature);                        /* 0x10a338 (batch 49) */
 float boss58_phase_value(void);                            /* 0x109ae0: no arguments, reads the timers (inferred from the call) */

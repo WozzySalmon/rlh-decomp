@@ -2,7 +2,7 @@
  * off the +0x168 data block's base built once into s1, and the weapon in a local assigned after the vermin release
  * so it stays in a0).
  * Tears a creature down: releases a vermin group (type 0x1f), deletes
- * the weapon it holds, leaves its formation, spawns its death effect, clears its partner's word
+ * the weapon it holds, leaves its formation, splits when its AI record says so (AI_DEATH_SPAWN: creature_death_spawn), clears its partner's word
  * in CREATURE_STATE_DEAD_FADE, extinguishes its fire and gives back the live-creature count (verified: it
  * reads and decrements creature_live_count, gp-relative). The fields it reads off the +0x168 data
  * block are reached through that block's base, which the original builds once (verified). */
@@ -24,8 +24,7 @@ void creature_delete(Creature *creature)
     }
     if (*(int *)(data + 0xc8) >= 0)
         formation_leave(creature);
-    if (*(CreatureLink **)(data + 0xe4)
-        && (*(CreatureLink **)(data + 0xe4))->actor->flags2 & CREATURE2_SHAKE_QUEUED)
+    if (*(AiRecord **)(data + 0xe4) && (*(AiRecord **)(data + 0xe4))->info->flags & AI_DEATH_SPAWN)
         creature_death_spawn(creature);
     if (creature->state == CREATURE_STATE_DEAD_FADE && *(int **)(data + 0xd4))
         (*(int **)(data + 0xd4))[3] = 0;

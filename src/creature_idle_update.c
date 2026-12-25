@@ -1,5 +1,5 @@
 /* creature_idle_update 0x117768: byte for byte the original's (match_check.py: MATCH, 2026-11-23).
- * The idle state's update. Clears ai_flags' low nine bits; with override_state set it goes to
+ * The idle state's update. Clears ai_flags' low nine bits; with actions set it goes to
  * CREATURE_STATE_ACTIONS (remembering the old one); a non-leader of a formation goes to
  * CREATURE_STATE_FORMATION; else it looks for an attack target, and with none follows its route goal
  * (CREATURE_STATE_ROUTE when a route starts, CREATURE_STATE_GO_TO_GOAL when it walks to the goal point),
@@ -12,15 +12,15 @@
 void creature_idle_update(Creature *creature)
 {
     char *data = (char *)creature + 0x168;   /* the original works from the data block's address */
-    Actor *home;
+    AiInfo *info;
     int clip14, clip;   /* two locals: state-14 clip in a0, state-13 clip in s2 across the call */
     int fidget;   /* the fidget call's result: kept in v0, not in clip's register */
     RwV3d *mt;
     int none;   /* the original keeps -1 in a saved register across the route calls */
 
-    home = D(struct CreatureLink *, 0xe4)->actor;   /* link, the creature's +0x24c */
+    info = D(AiRecord *, 0xe4)->info;   /* ai, the creature's +0x24c */
     D(unsigned int, 0xd0) &= 0xfffffe00;   /* ai_flags */
-    if (D(int, 0x4c))   /* override_state */ {
+    if (D(int, 0x4c))   /* actions */ {
         int old = creature->state;
         creature->state = CREATURE_STATE_ACTIONS;
         creature->prev_state = old;
@@ -83,7 +83,7 @@ void creature_idle_update(Creature *creature)
             break;
         }
     } else {
-        if (!(home->flags2 & 0x1f))
+        if (!(info->flags & 0x1f))
             D(int, 0x24) = -1;
     }
 }

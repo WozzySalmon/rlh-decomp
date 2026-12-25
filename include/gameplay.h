@@ -61,7 +61,8 @@ typedef struct PropData {
     char unknown_04[0x10];       /* words 1-4: nothing in the game's code reads them (verified: by name) */
     float message_74_value;      /* +0x14 answered to message 0x74 (inferred) */
     char unknown_18[0x0c];       /* words 6-8: nothing in the game's code reads them (verified: by name) */
-    int clear_body_flag;         /* +0x24 zero: prop_update clears the body's +0x10 (verified; meaning open) */
+    int solid;                   /* +0x24 word 9: zero and the prop never collides: prop_init clears its flags,
+                                  * prop_update its body's +0x10 (verified) */
     int alt_clip;                /* +0x28 nonzero: the active clip is clip_b's, else clip_a's (verified use; meaning inferred) */
     int sway;                    /* +0x2c word 11 nonzero: prop_init registers the prop for vertex sway (verified use) */
     char unknown_30[0x04];       /* word 12: nothing in the game's code reads them (verified: by name) */
@@ -69,10 +70,12 @@ typedef struct PropData {
     int active_trigger;          /* +0x38 the trigger that makes the prop act (verified) */
     int spline;                  /* +0x3c nonzero: a camera-spline index the prop travels along (verified use; inferred) */
     float spline_speed;          /* +0x40 units a second along it (verified use) */
-    int class_flag_40;           /* +0x44 word 17 nonzero: prop_init sets the actor's class flag 0x40 (verified use; what the flag draws is open) */
+    int keep_blend;              /* +0x44 word 17 nonzero: prop_init sets class flag 0x40, which keeps the normal blend
+                                  * when drawn (verified: actor_draw_pass) */
     int swap_model;              /* +0x48 the model group the swap trigger switches to; 0 none (verified use) */
     int swap_trigger;            /* +0x4c (verified use) */
-    int has_sound;               /* +0x50 message 1 toggles only when set (inferred); prop_update runs prop_beam_update when set */
+    int is_beam;                 /* +0x50 word 20 nonzero: the prop is a beam; message 1 toggles it and prop_update
+                                  * runs prop_beam_update (verified: prop_message, prop_update) */
     float beam_width;            /* +0x54 prop_beam_update: the beam's width, halved (verified use) */
     unsigned char beam_colour[4];   /* +0x58 prop_beam_update: blue, green, red bytes of the beam colour (alpha is 0x80); byte 3 unused (verified use) */
     int beam_sparks;             /* +0x5c nonzero: sparks and decals where the beam ends (verified use; role inferred) */

@@ -4,7 +4,7 @@
  * A shot that hurts everything in front of the weapon (the flamethrower / shotgun-style area attack; `alt` picks the
  * alternate fire's numbers). Actors within range (lock_range) and the cone (fire_range, degrees) with a clear line
  * of sight (no wall, no door / pillar / kind 0x44 actor between) are hurt by message 10 (damage, hit_kind, 0): the
- * full damage out to alt_field_1d0, less (distance - that) x field_1a4 beyond, with the hit sound; water (kind 0x18)
+ * full damage out to alt_inner_radius, less (distance - that) x falloff beyond, with the hit sound; water (kind 0x18)
  * gets a ripple instead. Then: hit_kind 10 adds a wave at the muzzle (near or far by range 10); otherwise, when
  * nothing was hit, 10 (20 for the alternate) rays with a bell-shaped spread leave sparks and a decal where they
  * strike the world. Verified from the disassembly; roles inferred. */
@@ -31,7 +31,7 @@ typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec
 typedef struct AreaData {
     int model;                   /* +0x00 as weapon.h's Weapon at this offset (verified: offsets) */
     int section;                 /* +0x04 as weapon.h's Weapon at this offset (verified: offsets) */
-    char unknown_08[0x0c];
+    char unknown_08[0x0c];       /* +0x08 nothing uses it by name; its meaning is open */
     int stack_count;             /* +0x14 as weapon.h's Weapon at this offset (verified: offsets) */
     float pickup_size;           /* +0x18 as weapon.h's Weapon at this offset (verified: offsets) */
     unsigned int mode_flags;     /* +0x1c */
@@ -47,8 +47,9 @@ typedef struct AreaData {
     int capacity;                /* +0x44 as weapon.h's Weapon at this offset (verified: offsets) */
     int burst_limit;             /* +0x48 as weapon.h's Weapon at this offset (verified: offsets) */
     float fire_range;            /* +0x4c the cone, degrees */
-    int shell_kind;              /* +0x50 as weapon.h's Weapon at this offset (verified: offsets) */
-    char unknown_54[0x04];
+    int projectile_type;         /* +0x50 the projectile type handed to ammo_create, 0 none; 0x71 also picks shell
+                                  * model 0x77 (verified: weapon_spawn_projectile, weapon_eject_shell) */
+    char unknown_54[0x04];       /* +0x54 nothing uses it by name; its meaning is open */
     int alt_cost;                /* +0x58 as weapon.h's Weapon at this offset (verified: offsets) */
     int alt_damage;              /* +0x5c */
     int alt_hit_kind;            /* +0x60 */
@@ -56,11 +57,12 @@ typedef struct AreaData {
     float inner;                 /* +0x68 the alternate's full-damage range, used for both */
     float alt_falloff;           /* +0x6c */
     float alt_fire_rate;         /* +0x70 as weapon.h's Weapon at this offset (verified: offsets) */
-    char unknown_74[0x04];
+    char unknown_74[0x04];       /* +0x74 nothing uses it by name; its meaning is open */
     int alt_burst_limit;         /* +0x78 as weapon.h's Weapon at this offset (verified: offsets) */
     float alt_fire_range;        /* +0x7c */
-    int shell_kind_alt;          /* +0x80 as weapon.h's Weapon at this offset (verified: offsets) */
-    char unknown_84[0x04];
+    int alt_projectile_type;     /* +0x80 the alternate fire's projectile type handed to ammo_create, 0 none; 0x71 also
+                                  * picks shell model 0x77 (verified: weapon_spawn_projectile, weapon_eject_shell) */
+    char unknown_84[0x04];       /* +0x84 nothing uses it by name; its meaning is open */
     float knockback;             /* +0x88 as weapon.h's Weapon at this offset (verified: offsets) */
     int max_damage;              /* +0x8c as weapon.h's Weapon at this offset (verified: offsets) */
     int max_capacity;            /* +0x90 as weapon.h's Weapon at this offset (verified: offsets) */

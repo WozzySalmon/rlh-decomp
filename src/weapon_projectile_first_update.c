@@ -110,7 +110,7 @@ void weapon_projectile_first_update(Actor *a)
             }
             ammo_last_tint = r->tint;
         }
-        if (0.0f < r->f30) {
+        if (0.0f < r->blast_inner) {
             float x = r->velocity.x * 0.5f;
             float y = r->velocity.y * 0.5f;
             float z = r->velocity.z * 0.5f;
@@ -125,7 +125,7 @@ void weapon_projectile_first_update(Actor *a)
     case 133: {
         PaddedVec from;
         PaddedVec to;
-        float length = r->f58 < AMMO_DISTANCE_FLOWN(r) ? r->f58 : AMMO_DISTANCE_FLOWN(r);
+        float length = r->beam_length < AMMO_DISTANCE_FLOWN(r) ? r->beam_length : AMMO_DISTANCE_FLOWN(r);
 
         copy_vec3(&from.v, a->attach ? actor_target_position(a->attach) : &a->pos);
         point_behind(&to.v, &from.v, a, length);
@@ -140,7 +140,7 @@ void weapon_projectile_first_update(Actor *a)
             colour.alpha = 255;
             copy_vec3(&p.v, &from.v);
             copy_vec3(&q.v, &to.v);
-            r->beam = beam_create(&p.v, r->f5c * 0.25f, &q.v, r->f5c * 0.25f, colour, r->f5c, 1, 0.2f, -255.0f) + 1;
+            r->beam = beam_create(&p.v, r->beam_width * 0.25f, &q.v, r->beam_width * 0.25f, colour, r->beam_width, 1, 0.2f, -255.0f) + 1;
         }
         break;
     }
@@ -148,7 +148,7 @@ void weapon_projectile_first_update(Actor *a)
 
     if (r->flags & 0x800) {
         if (a->anim && a->anim->clump) {
-            actor_fx_pipeline_set(a->anim->clump, r->f50, 0x80808080);
+            actor_fx_pipeline_set(a->anim->clump, r->fx_amount, 0x80808080);
             *(void **)&a->fx_mode = (void *)2;   /* stored as a pointer: the original reads the flags before this store (verified order) */
         }
     }

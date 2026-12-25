@@ -98,9 +98,9 @@ int sound_init(SoundSetup *config)
             sound_set_max_stream_limit(SYS(group_c_count) + SYS(group_a_count) * 2 + SYS(group_b_count));
             sndcmd_query_iop_free_memory();
             sound_rpc_flush_commands(0);
-            SYS(stream_memory_left) = 0x1fafef - (SYS(group_a_count) * SYS(group_a_buffer) + SYS(group_b_count) * SYS(group_b_buffer));
+            SYS(spu_memory_left) = 0x1fafef - (SYS(group_a_count) * SYS(group_a_buffer) + SYS(group_b_count) * SYS(group_b_buffer));
             sound_voice_query_status(0, &status);
-            SYS(iop_status_word) = status.first_word;
+            SYS(iop_free_memory) = status.first_word;
             sound_system.flags |= 1;
             memset(&sfx_bank, 0, 36);
         } else {

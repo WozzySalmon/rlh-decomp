@@ -21,7 +21,7 @@
 typedef struct Slot { RwV3d v; float pad; } Slot;
 
 #define TICK 0.03333333507180214f   /* 1/30 */
-#define AMMO_SPIN(r) (*(float *)&(r)->w7c)   /* +0x7c degrees of spin per update about X, 2048 steps to a turn (verified use; role inferred) */
+#define AMMO_SPIN(r) (*(float *)&(r)->spin)   /* +0x7c degrees of spin per update about X, 2048 steps to a turn (verified use; role inferred) */
 
 /* normalise a slot in place on VU0 (as ammo_init does) */
 #define NORMALISE(s) \

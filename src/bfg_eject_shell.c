@@ -32,7 +32,9 @@ typedef struct ShellFrame {
     struct {
         int model;              /* +0x00 CartridgeRecord's model word, left 0; the model is set after (inferred) */
         int section;            /* +0x04 -1: the world section, none yet (verified) */
-        int word2, word3, word4;
+        int unknown_08;         /* +0x08 0 */
+        int template_type;      /* +0x0c 0: the actor's type, the type argument being 0 */
+        int unknown_10;         /* +0x10 0 */
         float velocity_x;       /* +0x14 */
         float velocity_y;       /* +0x18 */
         float velocity_z;       /* +0x1c */
@@ -41,7 +43,8 @@ typedef struct ShellFrame {
         float floor_height;     /* +0x28 */
         int bounces;            /* +0x2c -1: CartridgeRecord.bounces, negative is a delay counted up to 0 before it
                                  * falls (verified: ammo_cartridge_update) */
-        int model_id;           /* +0x30 */
+        int sound;              /* +0x30 CartridgeRecord.sound, played at the first bounce (verified:
+                                 * ammo_cartridge_update) */
     } t;                        /* cleared (0x34 bytes) at +0x10 */
     char pad_44[0x0c];          /* +0x44 alignment before the 16-byte vector at +0x50, never written (verified) */
     RwV3d forward;          /* +0x50 */

@@ -5,7 +5,7 @@
 #include "screen.h"
 #include "card.h"
 
-OWN(0x40fd04, int screen05_toggle);
+OWN(0x40fd04, int subtitles_on);
 
 /* pad port 0's +0x108 word read as 64 bits by the first test (verified: ld) */
 
@@ -20,7 +20,7 @@ void screen05_input(void)
         ui_sound_play(0x15a);
     }
     if (pad_ports[0].pressed & 0x40) {
-        screen05_toggle = ((signed char *)menu_block.bytes)[5] == 0;
+        subtitles_on = ((signed char *)menu_block.bytes)[5] == 0;
         screen_pop();
         ui_sound_play(0x15a);
     }

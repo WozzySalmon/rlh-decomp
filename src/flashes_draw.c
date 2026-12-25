@@ -8,7 +8,7 @@
  * batch fills at 300 vertices.
  * A burst's particles whose life is left are drawn with the burst's texture
  * coordinates (u, v) to (u + 1/4, v + 1/4), or, for a burst with a texture
- * atlas (locked cells), with the coordinates of the atlas cell the particle's
+ * atlas (cell_count), with the coordinates of the atlas cell the particle's
  * age picks, to (u + 1/8, v + 1/8). The flash records fade their alpha by their
  * fresh counter before they are drawn. The render states are the blend ones,
  * the bound raster is kept in a local, and the registers it binds are opened
@@ -96,12 +96,12 @@ void flashes_draw(void)
             }
             if (p->life <= 0)
                 continue;
-            if (bursts[i].locked > 0) {
-                float cell_f = (float)(p->life_start - p->life) / (float)p->life_start * (float)bursts[i].locked + 0.5f;
+            if (bursts[i].cell_count > 0) {
+                float cell_f = (float)(p->life_start - p->life) / (float)p->life_start * (float)bursts[i].cell_count + 0.5f;
                 int cell = (int)cell_f;
 
-                if (cell > bursts[i].locked - 1)
-                    cell = bursts[i].locked - 1;
+                if (cell > bursts[i].cell_count - 1)
+                    cell = bursts[i].cell_count - 1;
                 particle_atlas_cell(cell + bursts[i].atlas_first_cell, &u, &v);
                 u1 = u + 0.125f;
                 v1 = v + 0.125f;

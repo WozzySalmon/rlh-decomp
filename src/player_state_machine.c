@@ -81,10 +81,10 @@ typedef struct PlayerData {
     int world_section;           /* +0x04 the world section (verified) */
     unsigned int draw_flags;     /* +0x08 KIND_DATA_ bits (verified: actor_draw) */
     int unknown_0c[2];           /* +0x0c type and spawner words; nothing reads them for the player */
-    int saved_17c;               /* +0x14 Player.saved_17c (verified) */
-    unsigned int saved_180;      /* +0x18 Player.saved_180 (verified) */
-    unsigned int saved_184;      /* +0x1c Player.saved_184 (verified) */
-    float sight;                 /* +0x20 Player.sight (verified) */
+    int spawn_health;               /* +0x14 Player.spawn_health (verified) */
+    unsigned int max_health;      /* +0x18 Player.max_health (verified) */
+    unsigned int armor_value;      /* +0x1c Player.armor_value (verified) */
+    float sight;                 /* +0x20 Player.view_angle (verified) */
     int path_state;              /* +0x24 Player.path_state (verified) */
     int carried_item;            /* +0x28 a declared item to pick up, -1 none */
     int near_range;              /* +0x2c Player.sight_near (verified: message 0x46) */
@@ -102,14 +102,15 @@ typedef struct PlayerData {
     float cooldown;              /* +0x64 falls to 0 (verified: actor_tick_timers) */
     float step_radius;           /* +0x68 */
     int weapon_type;             /* +0x6c */
-    Actor *follow;               /* +0x70 Player.follow_actor (verified) */
+    Actor *follow;               /* +0x70 Player.watched (verified) */
     Weapon *weapon;              /* +0x74 */
     Actor *listener;             /* +0x78 Player.listener (verified) */
     Actor *item;                 /* +0x7c */
     float timer;                 /* +0x80 */
     int wait_trigger;            /* +0x84 */
     int wait_flags;              /* +0x88 Player.wait_flags (verified) */
-    int saved_8c;                /* +0x8c */
+    int path_walk;               /* +0x8c nonzero: he walks his route, 0: he runs; set by message 0x3a (verified:
+                                  * player_state_machine, path_follow_step) */
     int last_hit_type;           /* +0x90 Player.last_hit_type (verified) */
     Actor *best_light;           /* +0x94 the nearest light (verified: actor_select_lights) */
     Actor *second_light;         /* +0x98 the next one (verified) */
@@ -208,7 +209,7 @@ void player_state_machine(Player *p)
         }
         break;
     case PLAYER_FOLLOW_PATH:
-        if (path_follow_step(actor, data->saved_8c))
+        if (path_follow_step(actor, data->path_walk))
             player_end_state(p, PLAYER_IDLE);
         player_weapon_hold(p);
         break;

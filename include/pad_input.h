@@ -20,8 +20,8 @@ typedef struct DoubleTap {
 } DoubleTap;
 extern DoubleTap double_taps[4] AT(0x341960);
 
-extern float pad_stick_left[2] AT(0x34ff58);    /* x, y of the left stick, -1..1 (inferred; pad_ports[0] +0x198 / +0x19c) */
-extern float pad_stick_right[2] AT(0x34ff60);   /* x, y of the right stick (pad_ports[0] +0x1a0 / +0x1a4) */
+extern float pad_stick_right[2] AT(0x34ff58);   /* x, y of the right stick, -1..1 (verified: pad_update_ports; pad_ports[0] +0x198 / +0x19c) */
+extern float pad_stick_left[2] AT(0x34ff60);    /* x, y of the left stick, -1..1 (verified: pad_update_ports; pad_ports[0] +0x1a0 / +0x1a4) */
 extern float pad_stick_seen_x AT(0x411274);    /* the stick player_build_input read last, x (verified; two variables: the original puts the */
 extern float pad_stick_seen_y AT(0x411278);    /* second's store and load in branch slots, which GCC does only for a small global of its own) */
 extern int pad_toggle_flag AT(0x40fee0);        /* toggled by a fresh L3 press while L1+L2 are held (verified; role open) */

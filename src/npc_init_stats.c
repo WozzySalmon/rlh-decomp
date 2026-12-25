@@ -17,6 +17,6 @@ void npc_init_stats(Actor *actor, char *type_record, char *spawn_record)
     s->armor = DATA_OWNER(Npc, spawn_record)->armor_value;
     s->near_range = DATA_OWNER(Npc, spawn_record)->near_range;
     s->far_range = DATA_OWNER(Npc, spawn_record)->far_range;
-    s->view_angle = DATA_OWNER(Npc, spawn_record)->sight;
+    s->view_angle = DATA_OWNER(Npc, spawn_record)->view_angle;
     ((Npc *)actor)->health = DATA_OWNER(Npc, spawn_record)->spawn_health;
 }

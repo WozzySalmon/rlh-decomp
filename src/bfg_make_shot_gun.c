@@ -31,7 +31,7 @@ void bfg_make_shot_gun(Actor *actor)
     data.fire_rate = 0.5f;
     data.capacity = 1;
     data.burst_limit = 1;
-    data.fire_setting = 131;
+    data.projectile_type = 131;
     data.fire_sound = 309;
     data.alt_fire_sound = 0;
     data.reload_sound = 472;
@@ -61,7 +61,7 @@ void bfg_make_shot_gun(Actor *actor)
     bfg_shot_record.damage2 = 1;
     bfg_shot_record.hit_type2 = HIT_TYPE_12;
     bfg_shot_record.trail = -1;
-    bfg_shot_record.effect = 389;
+    bfg_shot_record.hit_sound = 389;
     bfg_shot_record.flags = 0x20008309;
     bfg_shot_record.creature_hit_sound = 389;
     bfg_shot_record.lob_angle = 45.0f;

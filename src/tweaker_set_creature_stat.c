@@ -51,7 +51,7 @@ int tweaker_set_creature_stat(TweakerCommand *command)
                                 rows[r].records[n].stat_08 = *(float *)&entry->value;
                                 break;
                             case TWEAKER_STAT_KIND:
-                                rows[r].records[n].kind = entry->value;
+                                rows[r].records[n].hit_type = entry->value;
                                 break;
                             }
                         }

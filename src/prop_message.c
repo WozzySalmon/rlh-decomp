@@ -16,7 +16,7 @@ int prop_message(Actor *actor, int unused, int message, void *data, void *data2)
 
     switch (message) {
     case MSG_START:
-        if (p->has_sound) {
+        if (p->is_beam) {
             p->sound_on = (p->sound_on == 0);
             if (p->sound_on) {
                 p->handle_b = actor_play_sound(p->toggle_sound, actor, 0, 0.0f, 0.0f, 0);

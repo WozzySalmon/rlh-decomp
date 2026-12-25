@@ -58,7 +58,7 @@ void level_persist_store(int state, int next_state)
         } while ((int)clear < cend);
     }
     if (next_state != 0) {
-        /* the data block's words +0xbc and +0xc0 are Player.saved_224 and saved_228: the field form
+        /* the data block's words +0xbc and +0xc0 are Player.armor_charges and armor_reduction: the field form
            adds 0x224 to the actor instead of 0xbc to the block, which changes the built code */
         record = (int *)(ACTOR_DATA(controlled_actor));
         health = ACTOR_HEALTH(controlled_actor);

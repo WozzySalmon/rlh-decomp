@@ -9,7 +9,7 @@
 void npc_idle(Actor *actor)
 {
     Npc *npc = (Npc *)actor;
-    char *d = ACTOR_DATA(actor);   /* the data block: arm_state is d+0xb4, route_goal d+0x24, variant_hold d+0x70 */
+    char *d = ACTOR_DATA(actor);   /* the data block: arm_state is d+0xb4, route_goal d+0x24, watched d+0x70 */
     int looking = 0;
     int cur, frame, variant;
 

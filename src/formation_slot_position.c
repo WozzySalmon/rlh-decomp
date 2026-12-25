@@ -95,7 +95,7 @@ int formation_slot_position(Creature *creature, RwV3d *out)
     if (head->creature->attach != 0) {
         neg_vec3(&back, &((RwMatrix *)path_point_position(head->creature->attach))->right);
     } else {
-        neg_vec3(&back, &head->creature->back_axis);
+        neg_vec3(&back, &head->creature->right);
     }
     side.x = dx * back.x;
     side.y = dx * back.y;

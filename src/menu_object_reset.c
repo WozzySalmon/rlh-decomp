@@ -6,7 +6,7 @@
 
 typedef struct MenuObject {
     unsigned int presses[10];    /* +0x00 as CheatInput */
-    char unknown_28[0x04];
+    char unknown_28[0x04];       /* +0x28 nothing uses it by name; its meaning is open */
     int index;                   /* +0x2c the selection, -1 none (verified: stored -1) */
     int state;                   /* +0x30 CheatInput.state: 0 idle (verified: cheat_register, cheat_input) */
     int count;                   /* +0x34 CheatInput.count, presses recorded (verified) */

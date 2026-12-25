@@ -5,7 +5,7 @@
  * (at the floor below, 0.1 of its body size back), the second the other way. Each is created from a copy of the
  * creature's data block (+0x168..+0x268), set to leap to a point one radius further along; if a wall is in the way
  * the dying creature goes to CREATURE_STATE_IDLE instead. The copies are flagged not counted and take
- * creature_split_link. (inferred from the disassembly) */
+ * creature_split_ai_record. (inferred from the disassembly) */
 #define BUILT_AS_CXX
 #include "creature.h"
 #include "actor_kind.h"
@@ -20,18 +20,21 @@ typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec
 
 /* The creature's data block (actor +0x168), copied whole for each smaller one; the words this function changes. */
 typedef struct SpawnData {
-    int words_00[5];
+    int words_00[5];             /* +0x00 declaration words 0 to 4, only copied to the split copies (verified:
+                                  * creature_death_spawn) */
     int health;                  /* +0x14 */
     unsigned int health_max;     /* +0x18 */
-    int words_1c[7];
+    int words_1c[7];             /* +0x1c declaration words 7 to 13, only copied to the split copies (verified:
+                                  * creature_death_spawn) */
     int shadow_type;             /* +0x38 (+0x1a0) cleared: the copies have no shadow (verified store) */
-    int words_3c[30];
+    int words_3c[30];            /* +0x3c declaration words 15 to 44, only copied to the split copies (verified:
+                                  * creature_death_spawn) */
     int regen_percent;           /* +0xb4 (+0x21c) cleared: the copies are never knocked down (verified) */
-    int words_b8[5];
+    int words_b8[5];             /* +0xb8 (+0x220) the creature's words, only copied to the split copies (verified: this file) */
     int gibbed;                  /* +0xcc (+0x234) nonzero: a gibbed creature makes no copies (verified) */
-    int words_d0[5];
-    CreatureLink *link;          /* +0xe4 (+0x24c) */
-    int words_e8[6];
+    int words_d0[5];             /* +0xd0 (+0x238) the creature's words, only copied to the split copies (verified: this file) */
+    AiRecord *ai;                /* +0xe4 (+0x24c) Creature.ai */
+    int words_e8[6];             /* +0xe8 (+0x250) the creature's words, only copied to the split copies (verified: this file) */
 } SpawnData;
 
 static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
@@ -87,7 +90,7 @@ static __inline__ void turned_back(RwV3d *o, Creature *c)
     if (c->attach)
         neg_vec3(o, &((RwMatrix *)path_point_position(c->attach))->right);
     else
-        neg_vec3(o, (RwV3d *)&c->back_axis);
+        neg_vec3(o, (RwV3d *)&c->right);
 }
 
 /* o = the point k out along the creature's back axis, turned round, from `from`. */
@@ -151,14 +154,14 @@ void creature_death_spawn(Creature *creature)
                 data.health = health;
             }
             data.shadow_type = 0;
-            copy = actor_create(KIND_CREATURE, creature->type, &pos.v, creature->attach ? (RwMatrix *)path_point_position(creature->attach) : (RwMatrix *)&creature->back_axis, &data, 0, 0);
+            copy = actor_create(KIND_CREATURE, creature->type, &pos.v, creature->attach ? (RwMatrix *)path_point_position(creature->attach) : (RwMatrix *)&creature->right, &data, 0, 0);
             actor_scale_to_size(copy, 1, size);
             if (collision_line_hits_world(world_sections[WORLD_BASE].world, &pos.v, &to.v))
                 creature->state = CREATURE_STATE_IDLE;
             else
                 creature_leap_attack(copy, &to.v);
             own = (SpawnData *)ACTOR_DATA(copy);
-            own->link = &creature_split_link;
+            own->ai = &creature_split_ai_record;
             copy->flags2 |= CREATURE2_NOT_COUNTED;
             creature_live_count++;
             if (creature_live_count < 4) {
@@ -180,7 +183,7 @@ void creature_death_spawn(Creature *creature)
                     point_out(&r.v, &pos.v, creature, ((Actor *)creature)->bounding_radius);
                     copy_vec3(&to.v, &r.v);
                 }
-                copy = actor_create(KIND_CREATURE, creature->type, &pos.v, creature->attach ? (RwMatrix *)path_point_position(creature->attach) : (RwMatrix *)&creature->back_axis, &data, 0, 0);
+                copy = actor_create(KIND_CREATURE, creature->type, &pos.v, creature->attach ? (RwMatrix *)path_point_position(creature->attach) : (RwMatrix *)&creature->right, &data, 0, 0);
                 actor_scale_to_size(copy, 1, size);
                 if (collision_line_hits_world(world_sections[WORLD_BASE].world, &pos.v, &to.v))
                     creature->state = CREATURE_STATE_IDLE;
@@ -188,7 +191,7 @@ void creature_death_spawn(Creature *creature)
                     creature_leap_attack(copy, &to.v);
                 copy->flags2 |= CREATURE2_NOT_COUNTED;
                 own = (SpawnData *)ACTOR_DATA(copy);
-                own->link = &creature_split_link;
+                own->ai = &creature_split_ai_record;
                 creature_live_count++;
             }
         }

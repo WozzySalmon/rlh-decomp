@@ -59,7 +59,8 @@ typedef struct PadPort {
                                   * pad_update_ports) */
     int buttons_last;            /* +0x110 the last update's buttons, copied from +0x100 (verified) */
     int buttons_up_last;         /* +0x114 the last update's buttons_up, copied from +0x104 (verified) */
-    int analog[16];              /* +0x118..+0x154 sticks, pressure, rumble words: pad_clear_analog_state zeroes them (verified; roles open) */
+    int analog[16];              /* +0x118..+0x154 the right stick's x and y, the left one's, then the twelve
+                                  * buttons' pressure (verified: pad_update_ports) */
     int disabled;                /* +0x158 nonzero: the port is not used (verified: pad_init_ports, pad_wait_all_ports_settled) */
     int mode_id;                 /* +0x15c the pad mode id (-1 on disconnect; compared by pad_query_mode_changed; inferred) */
     char ex_mode_id[4];          /* +0x160 the second mode read: a state change's third argument, cleared before a mode
@@ -77,7 +78,8 @@ typedef struct PadPort {
                                   * (verified: pad_state_snapshot_copy) */
     char unknown_190[4];         /* +0x190 nothing in the game's code touches it (verified: the pad_* files) */
     int status_hold;        /* +0x194 frames to keep returning the old status (verified) */
-    int extra[4];                /* +0x198..+0x1a4 zeroed by pad_clear_analog_state (verified; roles open) */
+    int extra[4];                /* +0x198..+0x1a4 the sticks as floats -1..1: the right one's x and y, then the left one's
+                                  * (verified: pad_update_ports, through PAD_STICK_FLOAT) */
     int small_on;                /* +0x1a8 small motor steady flag (verified) */
     unsigned char large_level;   /* +0x1ac large motor level byte (verified) */
     char pad_1ad[3];             /* +0x1ad alignment */
@@ -96,8 +98,8 @@ typedef struct PadPort {
 typedef char pad_port_size_check[sizeof(PadPort) == 0x200 ? 1 : -1];
 extern PadPort pad_ports[2] AT(0x34fdc0);
 /* Port 0's record as the code that reads its words 64 bits at a time sees it (verified: their ld's). camera_free_look
- * reads the buttons word at +0x100 as 32 bits (lw) in analog mode and as 64 bits (ld) otherwise, and the right stick
- * at +0x1a0 / +0x1a4 as floats (PadPort's extra[2] and extra[3]; pad_input.h's pad_stick_right names the same
+ * reads the buttons word at +0x100 as 32 bits (lw) in analog mode and as 64 bits (ld) otherwise, and the left stick
+ * at +0x1a0 / +0x1a4 as floats (PadPort's extra[2] and extra[3]; pad_input.h's pad_stick_left names the same
  * address); read as fields of this view, its one high part of 0x34fdc0 is kept for all four reads. The screen
  * input handlers (screen02/04/05/06_input) read the pressed word at +0x108 as 64 bits. */
 typedef struct PadPortWide {
@@ -109,14 +111,15 @@ typedef struct PadPortWide {
     long pressed;                /* +0x108 PadPort's pressed word with the next one, 64 bits (verified: ld) */
     int buttons_last;            /* +0x110 as PadPort */
     int buttons_up_last;         /* +0x114 */
-    int other_stick_whole[2];    /* +0x118 PadPort's analog[0] and analog[1], pad bytes 4 and 5 (verified:
-                                  * pad_update_ports) */
-    int stick_whole[2];          /* +0x120 a stick's x and y as whole numbers (verified: player_lockon_move steers its dodge
-                                    by them; PadPort's analog[2] and analog[3]) */
+    int right_stick_whole[2];    /* +0x118 the right stick's x and y as whole numbers, PadPort's analog[0] and
+                                  * analog[1] (verified: pad_update_ports) */
+    int left_stick_whole[2];     /* +0x120 the left stick's x and y as whole numbers (verified: player_lockon_move steers
+                                  * its dodge by them; PadPort's analog[2] and analog[3]) */
     char unknown_128[0x70];      /* +0x128 PadPort's fields from analog[4] to +0x197, unused through this view
                                   * (verified) */
-    float left_stick[2];         /* +0x198 x, +0x19c y */
-    float right_stick[2];        /* +0x1a0 x, +0x1a4 y */
+    float right_stick[2];        /* +0x198 x, +0x19c y: the right stick, pad bytes 4 and 5 (verified: pad_update_ports) */
+    float left_stick[2];         /* +0x1a0 x, +0x1a4 y: the left stick, which walks, pad bytes 6 and 7 (verified:
+                                  * pad_update_ports, player_build_input) */
 } PadPortWide;
 #define PAD_PORT0_WIDE ((PadPortWide *)pad_ports)
 
@@ -184,7 +187,8 @@ int scePadInit(int mode);   /* 0x280530: Sony's; named in the export */
 void pad_open_port(PadRecord *pad, int port, int slot, int value);   /* 0x157d30: clears the record's buffers, initialises libpad once, opens the port (value is stored at +0x128; role open) */
 extern RumbleEnvelope pad_rumble_envelope AT(0x3504d0); /* the envelope pad_update_ports stops (state at +0x28) when it is running */
 extern unsigned char pad_read_buffer[32] AT(0x350518);  /* what scePadRead fills for the port being updated */
-/* The stick values pad_update_ports stores as floats at PadPort +0x198 (the words pad_clear_analog_state zeroes as extra[]). */
+/* The stick values pad_update_ports stores as floats at PadPort +0x198 (extra[]): 0, 1 the right stick's x and y,
+ * 2, 3 the left one's. */
 #define PAD_STICK_FLOAT(p, i) (((float *)(p)->extra)[i])
 
 #endif

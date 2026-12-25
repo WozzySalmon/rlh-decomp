@@ -1,6 +1,6 @@
 /* world_material_bridge 0x151820: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is
  * written with RenderWare's packet macros, its material state is pairs of floats sent as 64-bit halves, and the
- * blend function is one block of assembly).
+ * texture filter is one block of assembly).
  * Draws one material's mesh of the world or a level model (the callback for a whole
  * mesh); a material whose name starts with "q_" is skipped (returns 1). It makes the material's texture resident,
  * sets the blend state when the raster changed, writes the DMA packet, then counts a use of the mesh's buffer and
@@ -54,7 +54,7 @@ int world_material_bridge(void *instance_arg)
     u64 hi;
     u64 count, value;
     u64 address;
-    u64 blend;
+    u64 tex1;
     char *shared;
     PacketBuffer *owner;
     int *buffer;
@@ -92,9 +92,9 @@ int world_material_bridge(void *instance_arg)
         else
             draw_regs_a &= ~1ULL;
         if (material != 0) {
-            blend = draw_regs_c & ~0x1e0ULL;
-            BLEND_FUNCTION(blend, *(int *)((char *)material + 0x54));
-            draw_regs_c = blend;
+            tex1 = draw_regs_c & ~0x1e0ULL;
+            GS_TEX1_FILTER(tex1, *(int *)((char *)material + 0x54));
+            draw_regs_c = tex1;
             draw_regs_b = 0;
             {
                 int wrap;

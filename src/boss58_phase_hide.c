@@ -71,7 +71,7 @@ static __inline__ void face_along(Creature *creature, RwV3d *direction)
     RwMatrix m;
 
     matrix_from_direction(&m, direction);
-    copy_vec3(&creature->back_axis, &m.right);
+    copy_vec3(&creature->right, &m.right);
     copy_vec3(&((Actor *)creature)->up, &m.up);
     copy_vec3(&((Actor *)creature)->forward, &m.at);
 }

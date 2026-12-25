@@ -99,7 +99,9 @@ extern ClipEntry anim_clip_registry[512] AT(0x4323a0);
  * are those of ModelGroup and ModelBox moved by 0x40 and 0x20; the words
  * they shared are one field each). */
 typedef struct ModelRecord {
-    char name[0x20];             /* +0x00 the model's name, copied by model_group_load; the length is open (inferred: the box starts at +0x20) */
+    char name[0x14];             /* +0x00 the model's name, at most 19 characters (verified: model_group_load) */
+    char unknown_14[0x0c];       /* +0x14 only model_tables_init's clear writes it; model_instance_copy skips it
+                                  * (verified) */
     RwV3d size;                  /* +0x20 box size (verified: actor_size_from_model) */
     char pad_2c[0x04];           /* +0x2c the vector's unused fourth word */
     RwV3d centre;                /* +0x30 box centre (verified) */

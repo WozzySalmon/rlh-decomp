@@ -235,7 +235,7 @@ typedef struct SoundStream {
     unsigned char event;         /* +0x07 the driver's 2-bit event of this report (inferred) */
     unsigned char ack_pending;   /* +0x08 */
     unsigned char event_channel; /* +0x09 the channel the event came with (verified: sound_iop_report_handler) */
-    char unknown_0a[2];
+    char unknown_0a[2];          /* +0x0a nothing uses it by name; its meaning is open */
     int spu_position;            /* +0x0c the channel's SPU address in the driver (inferred: SOUND89.IRX) */
     unsigned char load_mode;     /* +0x10 0 normal, 125 to 127 a load to SPU RAM (inferred: SOUND89.IRX) */
     unsigned char busy;          /* +0x11 1 unless the channel's state is 0 or 3 (SoundChannelStatus.busy); sound_stream_open wants it 0 (verified) */
@@ -243,7 +243,7 @@ typedef struct SoundStream {
                                   * voice waits for it (verified: stream_channel_alloc; the wait from voice-start.md) */
     unsigned char voice;         /* +0x13 the SPU voice playing the channel, 80 for a load (verified:
                                   * sound_iop_report_handler) */
-    unsigned char unknown_14;    /* +0x14 a 2-bit code the driver keeps per channel; meaning open */
+    unsigned char byte_14;       /* +0x14 a 2-bit code the driver keeps per channel; meaning open */
     char pad_15;                 /* +0x15 */
     unsigned short envelope;     /* +0x16 the voice's envelope level, ENVX (inferred: SOUND89.IRX) */
     int file_id;                 /* +0x18 the channel's file (inferred: sound-driver.md) */
@@ -310,8 +310,7 @@ typedef struct ActiveSound {
     int group;                   /* +0x0c the group index into sound_groups (verified: sound_slot_unlink) */
     struct ActiveSound *next;    /* +0x10 next in the group (verified) */
     struct ActiveSound *prev;    /* +0x14 previous in the group (verified) */
-    char unknown_18[0x08];       /* +0x18 past the 24-byte pool record: the next slot's first 8 bytes, never touched
-                                  * through this one (verified: sound_slots_reset) */
+
 } ActiveSound;
 
 typedef struct SoundGroup {
@@ -487,7 +486,7 @@ typedef struct SfxBank {
     unsigned int version;        /* +0x04 0x10008, version 1.8 (verified: sound_load_bank) */
     unsigned int data_length;    /* +0x08 bytes of the bank's data loaded to SPU RAM, the file window's length
                                   * (verified: sound_load_bank) */
-    char unknown_0c[0x04];
+    char unknown_0c[0x04];       /* +0x0c nothing uses it by name; its meaning is open */
     unsigned int data_offset;    /* +0x10 where that data starts in the file (verified: sound_load_bank) */
     unsigned int data_base;      /* +0x14 added to a sample's offset for the file window (verified: sound_voice_start) */
     unsigned int count;          /* +0x18 samples (verified) */
@@ -570,14 +569,14 @@ typedef struct SoundVoiceStatus {
     unsigned char event;         /* +0x07 the driver's 2-bit event of this report (inferred) */
     unsigned char ack_pending;   /* +0x08 */
     unsigned char event_channel; /* +0x09 the channel the event came with (verified: sound_iop_report_handler) */
-    char unknown_0a[2];
+    char unknown_0a[2];          /* +0x0a nothing uses it by name; its meaning is open */
     int spu_position;            /* +0x0c the channel's SPU address in the driver (inferred: SOUND89.IRX) */
     unsigned char load_mode;     /* +0x10 0 normal, 125 to 127 a load to SPU RAM (inferred: SOUND89.IRX) */
     unsigned char busy;          /* +0x11 nonzero while the voice or stream is still playing (verified: sound_stream_wait loops on it) */
     unsigned char ready;         /* +0x12 the driver's ready report (verified: sound_voice_query_status) */
     unsigned char voice;         /* +0x13 the SPU voice playing the channel, 80 for a load (verified:
                                   * sound_iop_report_handler) */
-    unsigned char unknown_14;    /* +0x14 a 2-bit code the driver keeps per channel; meaning open */
+    unsigned char byte_14;       /* +0x14 a 2-bit code the driver keeps per channel; meaning open */
     char pad_15;                 /* +0x15 */
     unsigned short envelope;     /* +0x16 the voice's envelope level, ENVX (inferred: SOUND89.IRX) */
     int file_id;                 /* +0x18 the channel's file (inferred: sound-driver.md) */
@@ -604,8 +603,10 @@ typedef struct SoundSetup {
     float master_volume;         /* +0x18 */
     float master_fade_to;        /* +0x1c */
     float volume_limit;          /* +0x20 */
-    unsigned int stream_memory_left;   /* +0x24 0x1fafef minus the stream buffers' bytes (verified: the arithmetic; meaning inferred) */
-    unsigned int iop_status_word;      /* +0x28 the first word of sound_voice_query_status's answer (verified) */
+    unsigned int spu_memory_left;   /* +0x24 SPU RAM left after the stream buffers: 0x1fafef (0x1fffff - 0x5010) minus
+                                     * their bytes (verified: sound_init) */
+    unsigned int iop_free_memory;   /* +0x28 the driver's free IOP memory budget, the status record's first word
+                                     * (verified: sound_init, sound_iop_report_handler; meaning from sound-driver.md) */
     unsigned int stream_count;   /* +0x2c the sum of the three groups below (verified) */
     unsigned int occlusion_interval;   /* +0x30 as SoundSystem; sound_init does not copy it */
     int occlusion_fade;          /* +0x34 likewise */
@@ -667,7 +668,8 @@ typedef struct SoundChannelStatus {
     unsigned char load_mode;     /* +0x10 0 normal, 125 to 127 a load to SPU RAM; 0 links the voice to the channel
                                   * (verified: sound_iop_report_handler; meaning from SOUND89.IRX) */
     unsigned char busy;          /* +0x11 1 unless the channel's state (sndcmd_channel_state) is 0 or 3 */
-    unsigned char flags;         /* +0x12 sndcmd_channel_flags[channel] */
+    unsigned char ready;         /* +0x12 the driver's ready report, sndcmd_channel_flags[channel] (verified:
+                                  * sound_voice_query_status, voice_stream_ready in sound_update) */
     unsigned char voice;         /* +0x13 the SPU voice playing the channel, 80 when the load mode is not 0 (verified:
                                   * sound_iop_report_handler) */
     unsigned char byte_14;       /* +0x14 a 2-bit code the driver keeps per channel (record +0xc4bb: 0, 1 or 3); no EE
@@ -694,7 +696,7 @@ int sound_voice_get_state(int voice);                     /* 0x15b660: sndcmd_vo
 #endif
 
 /* ---- batch 25 (matching run) ---- */
-extern char sound_slot_pool[75][24] AT(0x413f80);   /* the 75 sound records active_sounds points into: 24 bytes each (verified: sound_slots_reset's stride; ActiveSound above is 32 bytes, see results/25.md) */
+extern char sound_slot_pool[75][24] AT(0x413f80);   /* the 75 sound records active_sounds points into: 24 bytes each, sizeof(ActiveSound) (verified: sound_slots_reset's stride) */
 void sound_slots_reset(void);   /* 0x155708: links active_sounds[i] to the pool, clears the groups and counts (verified) */
 int voice_line_alive(int handle);   /* 0x155d78: sound_handle_status of the handle (verified); cutscene_draw_subtitle passes it cutscene_current_actor, which is then a voice handle more than an actor (open) */
 void sound_init_hook(void);   /* 0x155e00: empty (verified) */

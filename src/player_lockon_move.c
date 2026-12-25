@@ -2,7 +2,7 @@
  * scoped 16-byte vectors with inline helpers, the camera heading is made unit in its own buffer and the matrix is
  * inverted in place, and it is built as C++).
  * The player's movement while locked on a target: faces the target, turns the lock view's direction, starts a dodge
- * roll from the stick, or steps 0.1 along the camera-relative right stick and picks the strafe state. */
+ * roll from the stick, or steps 0.1 along the camera-relative left stick and picks the strafe state. */
 #define BUILT_AS_CXX
 #define OWN_ZERO PLAYER_AIM_OFF   /* rlh.h: player_aim_flag_774 is an enum */
 #include "player.h"
@@ -136,8 +136,8 @@ int player_lockon_move(Player *p, int flags)
         flat_camera_heading((RwV3d *)lockon_move_vector);
     camera_lockon_frozen = 0;
     if (pad_analog_mode) {
-        if (PAD_PORT0_WIDE->left_stick[0] != 0.0f) {
-            vec_rotate_y_table((RwV3d *)lockon_move_vector, (-PAD_PORT0_WIDE->left_stick[0]) * 5.0f * 0.017453292f);
+        if (PAD_PORT0_WIDE->right_stick[0] != 0.0f) {
+            vec_rotate_y_table((RwV3d *)lockon_move_vector, (-PAD_PORT0_WIDE->right_stick[0]) * 5.0f * 0.017453292f);
             camera_lockon_frozen = 1;
         }
     } else if (PAD_PORT0_WIDE->buttons.word & 1) {
@@ -169,8 +169,8 @@ int player_lockon_move(Player *p, int flags)
         }
         dodge = player_dodge_timer;
         if (dodge == 0) {
-            float x = (float)-PAD_PORT0_WIDE->stick_whole[0];
-            float y = (float)PAD_PORT0_WIDE->stick_whole[1];
+            float x = (float)-PAD_PORT0_WIDE->left_stick_whole[0];
+            float y = (float)PAD_PORT0_WIDE->left_stick_whole[1];
             float ny = 0.0f;
             float nx = 0.0f;
             float length = vu0_sqrt(x * x + y * y);
@@ -217,10 +217,10 @@ int player_lockon_move(Player *p, int flags)
                     player_aim_flag_774 = PLAYER_AIM_OFF;
             }
         }
-        if (dodge <= 0 && (PAD_PORT0_WIDE->right_stick[0] != 0.0f || PAD_PORT0_WIDE->right_stick[1] != 0.0f)) {
+        if (dodge <= 0 && (PAD_PORT0_WIDE->left_stick[0] != 0.0f || PAD_PORT0_WIDE->left_stick[1] != 0.0f)) {
             PaddedVec heading;
             float side;
-            float ang = atan2f(-PAD_PORT0_WIDE->right_stick[0], -PAD_PORT0_WIDE->right_stick[1]);
+            float ang = atan2f(-PAD_PORT0_WIDE->left_stick[0], -PAD_PORT0_WIDE->left_stick[1]);
 
             camera_forward_vector(&heading.v, &game_camera);
             heading.v.y = 0.0f;

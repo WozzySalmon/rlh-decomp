@@ -166,7 +166,7 @@ void ammo_move_straight(Actor *a)
                     PaddedVec place;
 
                     copy_vec3(&place.v, a->attach ? actor_target_position(a->attach) : &a->pos);
-                    weapon_play_impact(&place.v, r->w98 && r->wa0 ? r->wa0 : r->w64);
+                    weapon_play_impact(&place.v, r->alt_shot && r->alt_hit_sound ? r->alt_hit_sound : r->hit_sound);
                 }
             }
             copy_vec3(&a->pos, &point.v);

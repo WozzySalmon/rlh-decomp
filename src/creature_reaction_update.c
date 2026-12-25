@@ -25,7 +25,7 @@ typedef struct ReactionData {
     int knockdown_health;      /* +0xd8 (+0x240) Creature.knockdown_health (verified) */
     float down_timer;          /* +0xdc (+0x244) Creature.down_timer (verified) */
     float state_timer;         /* +0xe0 (+0x248) Creature.state_timer (verified) */
-    struct CreatureLink *link;
+    struct AiRecord *ai;
 } ReactionData;
 
 
@@ -141,7 +141,7 @@ void creature_reaction_update(Creature *creature, int knocked, int get_up)
     if (creature->anim->frame > creature->armor->reaction_rate_frames)
         creature->anim->rate = 1.0f;
     {
-        int *info = (int *)((AiRecord *)d->link)->info;
+        int *info = (int *)d->ai->info;
 
         flag = 0;
         if (!knocked) {

@@ -1,6 +1,6 @@
 /* weapon_spawn_projectile 0x148558: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its frame
  * is scoped 16-byte vectors with inline helpers, and three of its words are enumerations, and it is built as C++).
- * Fires one projectile (an ammo actor) from a weapon. The type is the weapon's shell_kind (shell_kind_alt for the
+ * Fires one projectile (an ammo actor) from a weapon. The type is the weapon's projectile_type (alt_projectile_type for the
  * alternate fire, mode_flags negative); 0 spawns nothing. Unless `position` is given the shot starts at the muzzle
  * and a line from the holder to just past it is traced: a hit in the way makes the shot detonate at once at the
  * holder's position (the actor is deleted, 0 returned); anything else the trace reports returns 0. The aim matrix
@@ -31,7 +31,7 @@ typedef enum ActorFlags { FLAG_NONE = 0, FLAG_LAST = 0x80000000 } ActorFlags;
 typedef struct ShotData {
     int model;                   /* +0x00 as weapon.h's Weapon at this offset (verified: offsets) */
     int section;                 /* +0x04 as weapon.h's Weapon at this offset (verified: offsets) */
-    char unknown_08[0x0c];
+    char unknown_08[0x0c];       /* +0x08 nothing uses it by name; its meaning is open */
     int stack_count;             /* +0x14 as weapon.h's Weapon at this offset (verified: offsets) */
     float pickup_size;           /* +0x18 as weapon.h's Weapon at this offset (verified: offsets) */
     ModeFlags mode_flags;     /* +0x1c */
@@ -47,20 +47,22 @@ typedef struct ShotData {
     int capacity;                /* +0x44 as weapon.h's Weapon at this offset (verified: offsets) */
     int burst_limit;             /* +0x48 */
     float fire_range;            /* +0x4c as weapon.h's Weapon at this offset (verified: offsets) */
-    int shell_kind;              /* +0x50 */
-    char unknown_54[0x04];
+    int projectile_type;         /* +0x50 the projectile type handed to ammo_create, 0 none; 0x71 also picks shell
+                                  * model 0x77 (verified: weapon_spawn_projectile, weapon_eject_shell) */
+    char unknown_54[0x04];       /* +0x54 nothing uses it by name; its meaning is open */
     int alt_cost;                /* +0x58 as weapon.h's Weapon at this offset (verified: offsets) */
     int alt_damage;              /* +0x5c */
     HitKind alt_hit_kind;            /* +0x60 */
     float alt_lock_range;        /* +0x64 as weapon.h's Weapon at this offset (verified: offsets) */
-    float alt_field_68;          /* +0x68 */
-    float alt_field_6c;          /* +0x6c */
+    float alt_inner_radius;      /* +0x68 (verified) */
+    float alt_falloff;           /* +0x6c (verified) */
     float alt_fire_rate;         /* +0x70 as weapon.h's Weapon at this offset (verified: offsets) */
-    char unknown_74[0x04];
+    char unknown_74[0x04];       /* +0x74 nothing uses it by name; its meaning is open */
     int alt_burst_limit;         /* +0x78 */
     float alt_fire_range;        /* +0x7c as weapon.h's Weapon at this offset (verified: offsets) */
-    int alt_shell_kind;          /* +0x80 */
-    char unknown_84[0x04];
+    int alt_projectile_type;     /* +0x80 the alternate fire's projectile type handed to ammo_create, 0 none; 0x71 also
+                                  * picks shell model 0x77 (verified: weapon_spawn_projectile, weapon_eject_shell) */
+    char unknown_84[0x04];       /* +0x84 nothing uses it by name; its meaning is open */
     float knockback;             /* +0x88 as weapon.h's Weapon at this offset (verified: offsets) */
     int max_damage;              /* +0x8c as weapon.h's Weapon at this offset (verified: offsets) */
     int max_capacity;            /* +0x90 as weapon.h's Weapon at this offset (verified: offsets) */
@@ -76,7 +78,7 @@ typedef struct ShotData {
     int alt_creature_hit_sound;  /* +0xb8 copied to the record's +0xa8, the alternate shot's (verified) */
     int recharge_rate;           /* +0xbc as weapon.h's Weapon at this offset (verified: offsets) */
     float lock_duration;         /* +0xc0 */
-    char unknown_c4[0x04];
+    char unknown_c4[0x04];       /* +0xc4 nothing uses it by name; its meaning is open */
     float wait;                  /* +0xc8 as weapon.h's Weapon at this offset (verified: offsets) */
     float alt_wait;              /* +0xcc as weapon.h's Weapon at this offset (verified: offsets) */
     int counter;                 /* +0xd0 */
@@ -84,7 +86,7 @@ typedef struct ShotData {
     Actor *effect_actor;         /* +0xd8 as weapon.h's Weapon at this offset (verified: offsets) */
     float effect_timer;          /* +0xdc as weapon.h's Weapon at this offset (verified: offsets) */
     int effect_handle;           /* +0xe0 as weapon.h's Weapon at this offset (verified: offsets) */
-    char unknown_e4[0x04];
+    char unknown_e4[0x04];       /* +0xe4 nothing uses it by name; its meaning is open */
     int beam;                    /* +0xe8 as weapon.h's Weapon at this offset (verified: offsets) */
     int shots_fired;             /* +0xec as weapon.h's Weapon at this offset (verified: offsets) */
     Actor *last_hit;             /* +0xf0 as weapon.h's Weapon at this offset (verified: offsets) */
@@ -162,12 +164,12 @@ Actor *weapon_spawn_projectile(Weapon *weapon, Actor *target, RwV3d *position, R
         burst = 1;
         if (data->burst_limit >= 2)
             burst = data->counter;
-        type = data->shell_kind;
+        type = data->projectile_type;
     } else {
         burst = 1;
         if (data->alt_burst_limit >= 2)
             burst = data->alt_counter;
-        type = data->alt_shell_kind;
+        type = data->alt_projectile_type;
     }
     if (type == 0)
         return 0;
@@ -261,7 +263,7 @@ Actor *weapon_spawn_projectile(Weapon *weapon, Actor *target, RwV3d *position, R
     }
     shot = ammo_create(type, &muzzle.v, &aim.m);
     r = &((Ammo *)shot)->r;
-    r->sound_loop = actor_play_sound(r->wac, shot, 0, 0.0f, 0.0f, 0);
+    r->sound_loop = actor_play_sound(r->flight_sound, shot, 0, 0.0f, 0.0f, 0);
     if (tmpl) {
         int trail = r->trail;
         PaddedVec f;
@@ -275,31 +277,31 @@ Actor *weapon_spawn_projectile(Weapon *weapon, Actor *target, RwV3d *position, R
         r->velocity.x = tmpl->speed * f.v.x;
         r->velocity.y = tmpl->speed * f.v.y;
         r->velocity.z = tmpl->speed * f.v.z;
-        r->wa4 = tmpl->wa4;
-        r->w64 = tmpl->w64;
-        r->wa8 = tmpl->wa8;
-        r->wa0 = tmpl->wa0;
+        r->creature_hit_sound = tmpl->creature_hit_sound;
+        r->hit_sound = tmpl->hit_sound;
+        r->alt_creature_hit_sound = tmpl->alt_creature_hit_sound;
+        r->alt_hit_sound = tmpl->alt_hit_sound;
     } else {
-        r->wa4 = data->creature_hit_sound;
-        r->w64 = data->hit_sound;
-        r->wa8 = data->alt_creature_hit_sound;
-        r->wa0 = data->alt_hit_sound;
+        r->creature_hit_sound = data->creature_hit_sound;
+        r->hit_sound = data->hit_sound;
+        r->alt_creature_hit_sound = data->alt_creature_hit_sound;
+        r->alt_hit_sound = data->alt_hit_sound;
         if (alt == 0) {
-            r->w98 = 0;
-            r->w1c = data->damage;
-            r->w34 = (int)data->falloff;
-            r->f30 = data->inner_radius;
+            r->alt_shot = 0;
+            r->damage = data->damage;
+            r->falloff = (int)data->falloff;
+            r->blast_inner = data->inner_radius;
             kind = data->hit_kind;
             if (kind != 0)
-                r->w20 = kind;
+                r->hit_type = kind;
         } else {
-            r->w98 = 1;
-            r->w1c = data->alt_damage;
-            r->w34 = (int)data->alt_field_6c;
-            r->f30 = data->alt_field_68;
+            r->alt_shot = 1;
+            r->damage = data->alt_damage;
+            r->falloff = (int)data->alt_falloff;
+            r->blast_inner = data->alt_inner_radius;
             kind = data->alt_hit_kind;
             if (kind != 0)
-                r->w20 = kind;
+                r->hit_type = kind;
             if (data->mode_flags & 0x2000) {
                 r->life_frames = -1;
                 r->speed = 8.0f;
@@ -308,12 +310,12 @@ Actor *weapon_spawn_projectile(Weapon *weapon, Actor *target, RwV3d *position, R
         }
     }
     if (r->type == 110) {
-        r->f2c = 4.0f;
+        r->blast_radius = 4.0f;
     } else {
-        if (r->w34 != 0)
-            r->f2c = r->f30 * 4.0f;
+        if (r->falloff != 0)
+            r->blast_radius = r->blast_inner * 4.0f;
         else
-            r->f2c = r->f30;
+            r->blast_radius = r->blast_inner;
     }
     if (data->mode_flags & 0x900) {
         r->flags |= 4;

@@ -36,9 +36,9 @@
 typedef struct ShellData {
     int model;                   /* +0x00 as weapon.h's Weapon at this offset (verified: offsets) */
     int section;                 /* +0x04 as weapon.h's Weapon at this offset (verified: offsets) */
-    char unknown_08[0x04];
+    char unknown_08[0x04];       /* +0x08 nothing uses it by name; its meaning is open */
     int kind;                    /* +0x0c kind (+0x174) */
-    char unknown_10[0x04];
+    char unknown_10[0x04];       /* +0x10 nothing uses it by name; its meaning is open */
     int stack_count;             /* +0x14 as weapon.h's Weapon at this offset (verified: offsets) */
     float pickup_size;           /* +0x18 as weapon.h's Weapon at this offset (verified: offsets) */
     unsigned int mode_flags;     /* +0x1c mode_flags (+0x184) */
@@ -54,19 +54,21 @@ typedef struct ShellData {
     int capacity;                /* +0x44 as weapon.h's Weapon at this offset (verified: offsets) */
     int burst_limit;             /* +0x48 as weapon.h's Weapon at this offset (verified: offsets) */
     float fire_range;            /* +0x4c as weapon.h's Weapon at this offset (verified: offsets) */
-    int shell_kind;              /* +0x50 shell_kind (+0x1b8) */
-    char unknown_54[0x04];
+    int projectile_type;         /* +0x50 the projectile type handed to ammo_create, 0 none; 0x71 also picks shell
+                                  * model 0x77 (verified: weapon_spawn_projectile, weapon_eject_shell) */
+    char unknown_54[0x04];       /* +0x54 nothing uses it by name; its meaning is open */
     int alt_cost;                /* +0x58 as weapon.h's Weapon at this offset (verified: offsets) */
     int alt_damage;              /* +0x5c as weapon.h's Weapon at this offset (verified: offsets) */
     int alt_hit_kind;            /* +0x60 as weapon.h's Weapon at this offset (verified: offsets) */
     float alt_lock_range;        /* +0x64 as weapon.h's Weapon at this offset (verified: offsets) */
-    float alt_field_1d0;         /* +0x68 as weapon.h's Weapon at this offset (verified: offsets) */
-    float alt_field_1d4;         /* +0x6c as weapon.h's Weapon at this offset (verified: offsets) */
+    float alt_inner_radius;         /* +0x68 as weapon.h's Weapon at this offset (verified: offsets) */
+    float alt_falloff;         /* +0x6c as weapon.h's Weapon at this offset (verified: offsets) */
     float alt_fire_rate;         /* +0x70 as weapon.h's Weapon at this offset (verified: offsets) */
-    char unknown_74[0x04];
+    char unknown_74[0x04];       /* +0x74 nothing uses it by name; its meaning is open */
     int alt_burst_limit;         /* +0x78 as weapon.h's Weapon at this offset (verified: offsets) */
     float alt_fire_range;        /* +0x7c as weapon.h's Weapon at this offset (verified: offsets) */
-    int shell_kind_alt;          /* +0x80 shell_kind_alt (+0x1e8) */
+    int alt_projectile_type;     /* +0x80 the alternate fire's projectile type handed to ammo_create, 0 none; 0x71 also
+                                  * picks shell model 0x77 (verified: weapon_spawn_projectile, weapon_eject_shell) */
 } ShellData;
 
 /* (Stays here: the function's own stack frame, not game data.) The local frame of the original, in one record because actor_create
@@ -81,7 +83,9 @@ typedef struct ShellFrame {
     struct {
         int model;              /* +0x00 CartridgeRecord's model word, left 0; the model is set after (inferred) */
         int section;            /* +0x04 -1: the world section, none yet (verified) */
-        int word2, word3, word4;
+        int unknown_08;         /* +0x08 0 */
+        int template_type;      /* +0x0c 0: the actor's type, the type argument being 0 */
+        int unknown_10;         /* +0x10 0 */
         float velocity_x;       /* +0x14 */
         float velocity_y;       /* +0x18 */
         float velocity_z;       /* +0x1c */
@@ -90,7 +94,8 @@ typedef struct ShellFrame {
         float floor_height;     /* +0x28 floor 10 below the shell */
         int bounces;            /* +0x2c -1: CartridgeRecord.bounces, negative is a delay counted up to 0 before it
                                  * falls (verified: ammo_cartridge_update) */
-        int model_id;           /* +0x30 527 or 531 (inferred: a model / sound id) */
+        int sound;              /* +0x30 CartridgeRecord.sound, played at the first bounce (verified:
+                                 * ammo_cartridge_update) */
     } t;                        /* cleared (0x34 bytes) at +0x10 */
     char pad_44[0x0c];          /* +0x44 alignment before the 16-byte vector at +0x50, never written (verified) */
     RwV3d forward;          /* +0x50 */
@@ -179,7 +184,7 @@ void weapon_eject_shell(Weapon *weapon)
 
     if ((int)data->mode_flags >= 0) {
         if (data->mode_flags & 0x20) {
-            if (data->shell_kind == 0x71) {
+            if (data->projectile_type == 0x71) {
                 model = 0x77;
                 angle = 0.0f;
             } else {
@@ -194,14 +199,14 @@ void weapon_eject_shell(Weapon *weapon)
             model = 0x75;
         }
     } else if (data->mode_flags & 0x40) {
-        model = (data->shell_kind_alt == 0x71) ? 0x77 : 0x75;
+        model = (data->alt_projectile_type == 0x71) ? 0x77 : 0x75;
     } else {
         model = (data->kind == 0x124) ? 0x76 : 0x75;
     }
     if (model == 0x75) {
-        L.t.model_id = 527;
+        L.t.sound = 527;
     } else {
-        L.t.model_id = 531;
+        L.t.sound = 531;
     }
 
     shell = actor_create(KIND_AMMO_CARTRIDGE, 0, &L.pos, actor->attach ? (RwMatrix *)path_point_position(actor->attach) : (RwMatrix *)&actor->right, &L.t, 0, 0);

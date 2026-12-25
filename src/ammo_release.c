@@ -49,7 +49,7 @@ void ammo_release(Actor *actor)
                 break;
             }
             case 0x7d: {
-                float scale = r->f2c > 0.0f ? 2.0f : 1.0f;
+                float scale = r->blast_radius > 0.0f ? 2.0f : 1.0f;
                 RwV3d *pos = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
                 START_EFFECT(actor, *(int *)(data + 0x3c), scale, pos, 0, 0);
                 break;

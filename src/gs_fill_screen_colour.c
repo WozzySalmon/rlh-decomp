@@ -15,7 +15,8 @@ typedef struct MovieDbuffView {
     char disp[0x50];             /* +0x00 the two display environments (inferred: sceGsDBuff's disp[2]) */
     GifTag giftag0;              /* +0x50 */
     char draw01[0x20];           /* +0x60 the first draw environment (sceGsDrawEnv1) */
-    unsigned long draw01_word_20;   /* +0x80 cleared after sceGsSetDefDrawEnv (open) */
+    unsigned long draw01_xyoffset;   /* +0x80 the first draw environment's XYOFFSET_1, zeroed after sceGsSetDefDrawEnv
+                                      * (inferred: Sony's sceGsDrawEnv1 layout) */
 } MovieDbuffView;
 #define movie_dbuff (*(MovieDbuffView *)movie_gs_dbuff)
 
@@ -32,7 +33,7 @@ void gs_fill_screen_colour(int r, int g, int b, int width, int height)
     movie_dbuff.giftag0.nreg = 1;
     movie_dbuff.giftag0.regs = (movie_dbuff.giftag0.regs & ~0xfUL) | 0xe;
     sceGsSetDefDrawEnv(movie_dbuff.draw01, 0, width, (((height / 2 + 31) / 32) + ((height + 31) / 32)) << 6, 0, 0);
-    movie_dbuff.draw01_word_20 = 0;
+    movie_dbuff.draw01_xyoffset = 0;
     FlushCache(0);
     dma_wait_vif1_gif_idle(0, 0);
     dma_gif_send_packet_wait(&movie_dbuff.giftag0);

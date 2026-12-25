@@ -1,11 +1,11 @@
 /* creature_self_destruct 0x11cba0: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the third
  * (0.33333334f) is a variable set early, and the height is 1.5f times the extent (found by the permuter)).
- * The forced match's notes: the two BlastData words written in
+ * The forced match's notes: the two PuddleData words written in
  * actor_create's data argument make the allocator hold a0 and a1 over the stores, so 99 goes to a3 and the section
  * to a1 as in the original.
  * The creature blows up. Turns off its gravity and tells its target (message 0x4a); takes the next of 16 fade
  * records (the old user of that slot is let go), sized by its pose's height x 1.5;
- * makes the blast actor (kind 0x19) at its position and matrix; the floor below (10 units) goes into the record; plays sound 243;
+ * makes the blood puddle (kind 0x19) at its position and matrix; the floor below (10 units) goes into the record; plays sound 243;
  * then, with an effect id in death_effect, starts that effect (the fade
  * rate doubled), else spawns an explosion half a unit below it. */
 #include "creature.h"
@@ -26,7 +26,7 @@ typedef struct {
     RwV3d pmax; float pad_max;
     RwV3d pos; float pad_pos;
     Mat8 matrix;
-    BlastData data; char pad_data[12];
+    PuddleData data; char pad_data[12];
     RwV3d floor_at; float pad_floor;
     RwV3d v1; float pad_v1;
     RwV3d v2; float pad_v2;
@@ -68,15 +68,15 @@ void creature_self_destruct(Creature *creature)
     int high_colour;
 
     actor_disable_gravity((Actor *)creature);
-    creature->held[4] = 0;
+    creature->body[4] = 0;
     if (creature->target)
         actor_send_message(creature->target, (Actor *)creature, 0x4a, 0, 0);
     old = (Creature *)creature_blast_slots[creature_blast_next].active;
     if (old) {
-        old->partner = 0;
+        old->state_data = 0;
         old->flags &= ~0x1000000;
     }
-    ACTOR_OF(d)->partner = (int *)&creature_blast_slots[creature_blast_next];
+    ACTOR_OF(d)->state_data = (int *)&creature_blast_slots[creature_blast_next];
     anim_pose_bounds(creature->anim, &F.pmin, &F.pmax);
     height = 1.5f * (F.pmax.y - F.pmin.y);
     src = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
@@ -84,7 +84,7 @@ void creature_self_destruct(Creature *creature)
     F.pos.y = src->y;
     F.pos.z = src->z;
     actor_joint_world_position((Actor *)creature, 1094, &F.pos);
-    m = creature->attach ? (Mat8 *)path_point_position(creature->attach) : (Mat8 *)&creature->back_axis;
+    m = creature->attach ? (Mat8 *)path_point_position(creature->attach) : (Mat8 *)&creature->right;
     F.matrix = *m;
     memset((char *)&F.data, 0, 52);
     zero = 0.0f;
@@ -105,7 +105,7 @@ void creature_self_destruct(Creature *creature)
      * register allocation keeps them out of a0 and a1 across the call. */
     blast = actor_create(0x19, 99, &F.pos, (RwMatrix *)&F.matrix,
                          (F.data.section = sec, F.data.template_type = cnt99, (char *)&F.data), 0, 0);
-    fade = (DeadFade *)ACTOR_OF(d)->partner;
+    fade = (DeadFade *)ACTOR_OF(d)->state_data;
     radius = ACTOR_FIELD(creature, float, 0x130);
     at = &F.floor_at;
     fade->rate = 0.015f;

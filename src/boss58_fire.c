@@ -82,7 +82,7 @@ void boss58_fire(Creature *creature)
     if (creature->attach) {
         v3_neg(&back, (RwV3d *)path_point_position(creature->attach));
     } else {
-        v3_neg(&back, &creature->back_axis);
+        v3_neg(&back, &creature->right);
     }
     actor_send_message((Actor *)creature, 0, MSG_AIM_POINT, (int)&muzzle, 0);
     n = boss58_shots & TURN_MASK;

@@ -31,9 +31,9 @@ void sparks_draw(void)
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (int)(spark_bursts + i)->raster);
         v = (Im3DVertex *)(spark_bursts + i)->particle->segments;
         if (!(spark_bursts + i)->mote)
-            count = (spark_bursts + i)->active * 8;
+            count = (spark_bursts + i)->particle_count * 8;
         else
-            count = (spark_bursts + i)->active * 6;
+            count = (spark_bursts + i)->particle_count * 6;
         if (rw_im3d_transform(v, count, 0, (spark_bursts + i)->raster != 0)) {
             if (!(spark_bursts + i)->mote)
                 RwIm3DRenderPrimitive(1);

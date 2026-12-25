@@ -1,7 +1,7 @@
 /* creature_dead_fade_step 0x11d040: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the
  * pointer's two-arm assignment and four short-lived float locals give the original's registers).
  * One step of a dead creature's fade
- * (record in Creature.partner): advances its progress by its rate, sets the
+ * (record in Creature.state_data): advances its progress by its rate, sets the
  * position to the attach / own position with Y set to the record's base Y
  * lowered by progress times depth, and at 1.0 clears the record's active word and flag 0x1000000 and
  * stops its sound. */
@@ -9,7 +9,7 @@
 
 void creature_dead_fade_step(Creature *creature)
 {
-    DeadFade *fade = (DeadFade *)creature->partner;
+    DeadFade *fade = (DeadFade *)creature->state_data;
     RwV3d *p;
     RwV3d *pos;
     unsigned int flags;

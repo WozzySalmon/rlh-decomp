@@ -10,8 +10,8 @@ void *fx_skinned_instance_node_create(void *inner)
     RxNodeDefinition *definition;
 
     pipeline = RxPipelineCreate();
-    pipeline->flags_a = 278;
-    pipeline->flags_b = 1;
+    pipeline->plugin_id = 278;
+    pipeline->plugin_data = 1;
     locked = RxPipelineLock(pipeline);
     definition = RxNodeDefinitionGetPS2All();
     locked = RxLockedPipeAddFragment(locked, 0, definition, 0);

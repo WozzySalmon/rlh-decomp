@@ -166,7 +166,7 @@ int boss58_phase_attack(Creature *creature)
         phase_value = boss58_phase_value() + 1.0f;
         effect_block = (int *)(unsigned int)DATA_OWNER(Creature, block)->charge_effect_handle;
         creature->anim->rate = phase_value;
-        frame_set_matrix(creature->attach ? (RwMatrix *)path_point_position(creature->attach) : (RwMatrix *)&creature->back_axis, MATRIX);
+        frame_set_matrix(creature->attach ? (RwMatrix *)path_point_position(creature->attach) : (RwMatrix *)&creature->right, MATRIX);
         p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
         MATRIX->pos = *p;
         MATRIX->pos.y = MATRIX->pos.y + 1.0f;

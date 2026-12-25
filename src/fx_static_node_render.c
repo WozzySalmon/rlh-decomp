@@ -70,9 +70,9 @@ typedef struct GrowthMaterial {
     char masked;                 /* +0x30 nonzero when the base texture has a mask name: the mask and highlight passes then write no pixels (inferred from the port's biogrowth.md) */
     char mask_rest[31];          /* +0x31 the rest of RwTexture.mask */
     int ref_count;               /* +0x50 RwTexture.ref_count */
-    int blend;                   /* +0x54 2 to 6: picks the ALPHA bits cached in draw_regs_c (verified use; role inferred) */
-    int alpha_mode;              /* +0x58 3 sets bit 0 of draw_regs_b (verified use; role open) */
-    int test_mode;               /* +0x5c 3 sets bit 2 of draw_regs_b (verified use; role open) */
+    int filter_mode;             /* +0x54 RwTexture.filter_mode, 2 to 6: sets TEX1's MMAG and MMIN bits (verified) */
+    int u_address_mode;          /* +0x58 RwTexture.u_address_mode; 3 (clamp) sets CLAMP's WMS (verified) */
+    int v_address_mode;          /* +0x5c RwTexture.v_address_mode; 3 (clamp) sets CLAMP's WMT (verified) */
 } GrowthMaterial;
 
 #define GROWTH_MATERIAL(instance) (*(GrowthMaterial **)((char *)(instance) + 0x40))
@@ -100,7 +100,7 @@ int fx_static_node_render(struct ModelInstance *instance)
     u64 hi;
     u64 count, value;
     u64 address;
-    u64 blend;
+    u64 tex1;
     char *shared;
     PacketBuffer *owner;
     int *buffer;
@@ -136,9 +136,9 @@ int fx_static_node_render(struct ModelInstance *instance)
         else
             draw_regs_a &= ~1ULL;
         if (material != 0) {
-            blend = draw_regs_c & ~0x1e0ULL;
-            BLEND_FUNCTION(blend, *(int *)((char *)material + 0x54));
-            draw_regs_c = blend;
+            tex1 = draw_regs_c & ~0x1e0ULL;
+            GS_TEX1_FILTER(tex1, *(int *)((char *)material + 0x54));
+            draw_regs_c = tex1;
             draw_regs_b = 0;
             {
                 int wrap;
@@ -222,9 +222,9 @@ int fx_static_node_render(struct ModelInstance *instance)
     }
     {
         if (draw_colour_flag & 1)
-            quad.d[0] = draw_gs_state.colour_b;
+            quad.d[0] = draw_gs_state.scissor_b;
         else
-            quad.d[0] = draw_gs_state.colour_a;
+            quad.d[0] = draw_gs_state.scissor_a;
         quad.d[1] = 65;
         PACKET_COPY(&quad);
     }

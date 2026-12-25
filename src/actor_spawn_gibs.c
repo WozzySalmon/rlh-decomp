@@ -49,10 +49,10 @@ Actor *actor_spawn_gibs(Actor *source, RwV3d *pos, RwV3d *velocity, float scale,
     rec->spin = rand_float_range(-15.0f, 15.0f);
     rec->bounce = 0.5f;
     rec->field_28 = 0;
-    rec->speed_scale = rand_bell() + 1.0f;
+    rec->time_left = rand_bell() + 1.0f;
     rec->colour = a3;
     rec->trail_rate = 2;
-    rec->life = 1.0f;
+    rec->trail_life = 1.0f;
     rec->gravity = 9.8f;
     rec->velocity.x = velocity->x;
     rec->velocity.y = velocity->y;
@@ -63,7 +63,7 @@ Actor *actor_spawn_gibs(Actor *source, RwV3d *pos, RwV3d *velocity, float scale,
     data = GIB_DATA(gib);
     data->material = model_first_material(source->anim->clump);
     data->trail_size = 0.1f;
-    data->fade_rate = -data->trail_size / data->life;
+    data->trail_growth = -data->trail_size / data->trail_life;
     gib->tint = source->tint;
     gib->model_scale = scale;
     return gib;

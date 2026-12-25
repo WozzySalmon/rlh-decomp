@@ -56,11 +56,11 @@ cache_call:
     mc = geometry->morph_count;
     instance->morph_count = mc;
     if (mc >= 2) {
-        char *scales = (char *)atomic + 76;   /* + 12 is atomic->scale_a, + 16 scale_b: read from this base, as the original does */
+        char *scales = (char *)atomic + 76;   /* + 12 is atomic->morph_recip_time, + 16 morph_position: read from this base, as the original does */
 
         do {
-            float sb = ((RpAtomic *)(scales - 76))->scale_b;
-            float sa = ((RpAtomic *)(scales - 76))->scale_a;
+            float sb = ((RpAtomic *)(scales - 76))->morph_position;
+            float sa = ((RpAtomic *)(scales - 76))->morph_recip_time;
             instance->scale = sa * sb;
         } while (0);
     }
@@ -90,9 +90,9 @@ cache_call:
                     instance->flags |= 2 | (geometry->lock_flags << 3);
             }
             if (((RpAtomic *)(info - 76))->instance_flags & 1) {
-                if (((MeshInstanceData *)(entry - 24))->instance_b != ((RpAtomic *)(info - 76))->instance_b)
+                if (((MeshInstanceData *)(entry - 24))->end_morph_target != ((RpAtomic *)(info - 76))->end_morph_target)
                     instance->flags |= 4;
-                else if (((MeshInstanceData *)(entry - 24))->instance_a != ((RpAtomic *)(info - 76))->instance_a)
+                else if (((MeshInstanceData *)(entry - 24))->start_morph_target != ((RpAtomic *)(info - 76))->start_morph_target)
                     instance->flags |= 4;
             }
         }

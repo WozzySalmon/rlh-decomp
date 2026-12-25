@@ -20,7 +20,7 @@ typedef struct Weapon {
                                                 * past +0x168 (verified) */
     int model;                   /* +0x168 the weapon's model, handed to actor_change_model by weapon_init (verified) */
     int section;                 /* +0x16c the world section it is in, -1 none: actor.h ACTOR_WORLD_SECTION (verified) */
-    char unknown_170[0x04];
+    char unknown_170[0x04];      /* +0x170 nothing uses it by name; its meaning is open */
     int kind;                    /* +0x174 weapon type, indexes the tables below like actor.type (verified use in player_reload) */
     struct Actor *spawner;       /* +0x178 the spawner that made it: spawner.h SPAWNED_BY, stored by spawn_copy in
                                   * every copy (inferred: no weapon code reads it) */
@@ -41,20 +41,24 @@ typedef struct Weapon {
     int capacity;                /* +0x1ac magazine size (inferred) */
     int burst_limit;             /* +0x1b0 with mode_flags bit 3: shots allowed before burst_shots stops npc_state_shoot; 0 or less: no limit (verified use, role inferred) */
     float fire_range;            /* +0x1b4 how far a shot goes when above 0, else 30 (player_fire; verified use, role inferred) */
-    int shell_kind;              /* +0x1b8 0x71 picks the shell model 0x77 in weapon_eject_shell (verified use, role inferred) */
+    int projectile_type;         /* +0x1b8 the projectile type handed to ammo_create, 0 none; 0x71 also picks shell
+                                  * model 0x77 (verified: weapon_spawn_projectile, weapon_eject_shell) */
     char unknown_1bc[0x04];      /* +0x1bc saved and loaded by weapon_serialize; no other code found reading it
                                   * (verified) */
     int alt_cost;                /* +0x1c0 rounds one alternate shot spends (weapon_spend_rounds; verified use, role inferred) */
     int alt_damage;              /* +0x1c4 the same for the alternate fire (saved; verified read, role inferred) */
     int alt_hit_kind;            /* +0x1c8 the alternate fire's hit_kind, copied when nonzero (weapon_spawn_projectile; verified) */
     float alt_lock_range;        /* +0x1cc the alternate fire's lock_range, the range creature_weapon_lob_range returns for a non-lobbing alternate (verified use, role inferred) */
-    float alt_field_1d0;         /* +0x1d0 the alternate fire's inner_radius (verified) */
-    float alt_field_1d4;         /* +0x1d4 the alternate fire's field_1a4 (verified) */
+    float alt_inner_radius;      /* +0x1d0 the alternate fire's inner_radius; weapon_area_fire uses it for both fires
+                                  * (verified: weapon_spawn_projectile, weapon_area_fire) */
+    float alt_falloff;           /* +0x1d4 the alternate fire's falloff (verified: weapon_spawn_projectile,
+                                  * weapon_area_fire) */
     float alt_fire_rate;         /* +0x1d8 the same for the alternate fire (weapon_spend_rounds; verified use, role inferred) */
     char unknown_1dc[0x04];      /* +0x1dc nothing in the game's code found touching it (inferred) */
     int alt_burst_limit;         /* +0x1e0 the alternate fire's limit, as burst_limit (verified use: player_try_fire) */
     float alt_fire_range;        /* +0x1e4 the alternate fire's fire_range (weapon_area_fire; verified use) */
-    int shell_kind_alt;          /* +0x1e8 the same test for a mode_flags 0x40 weapon (weapon_eject_shell; verified use, role inferred) */
+    int alt_projectile_type;     /* +0x1e8 the alternate fire's projectile type handed to ammo_create, 0 none; 0x71
+                                  * also picks shell model 0x77 (verified: weapon_spawn_projectile, weapon_eject_shell) */
     char unknown_1ec[0x04];      /* +0x1ec nothing in the game's code found touching it (inferred) */
     float knockback;             /* +0x1f0 answered to MSG_KNOCKBACK, which creature_on_hit sends the weapon that hit
                                   * (verified: weapon_message) */
@@ -95,9 +99,9 @@ typedef struct Weapon {
     unsigned int state_flags;    /* +0x264 bit 0 effect_handle running, bit 1 (verified: weapon_update for type 0x129; roles open) */
     struct ActorArmor *armor;    /* +0x268 actor.h ACTOR_ARMOR (verified) */
     short health;                /* +0x26c actor.h ACTOR_HEALTH (verified) */
-    char unknown_26e[0x02];
+    char unknown_26e[0x02];      /* +0x26e nothing uses it by name; its meaning is open */
     int state;                   /* +0x270 actor state: item_init sets 2 (verified: ACTOR_STATE) */
-    char unknown_274[0x04];
+    char unknown_274[0x04];      /* +0x274 nothing uses it by name; its meaning is open */
     struct Actor *attached_child;   /* +0x278 actor.h ACTOR_ATTACHED_CHILD (verified) */
     Actor *lock_target;          /* +0x27c the actor the weapon is locked on to (weapon_lock_reticle; verified use) */
 } Weapon;
@@ -141,7 +145,8 @@ typedef struct MuzzleLightRecord {
     char unknown_08[0x04];       /* +0x08 not set; LightData does not read it (verified) */
     int kind;                    /* +0x0c 0x55 (inferred: the projectile type) */
     char unknown_10[0x04];       /* +0x10 nothing reads it for a light (verified: LightData) */
-    int word5, word6;            /* +0x14 +0x18 cleared */
+    int flag_a;                  /* +0x14 first trigger, 0: always set */
+    int flag_b;                  /* +0x18 second trigger */
     int flags;                   /* +0x1c 3: LightData.flags, lights models and the world (verified: LIGHT_FLAG_WORLD) */
     int colour;                  /* +0x20 the first argument: the light's colour, three packed bytes (verified:
                                   * LightData.colour) */
@@ -149,27 +154,31 @@ typedef struct MuzzleLightRecord {
     float intensity;             /* +0x28 the second argument: LightData.intensity (verified: offsets) */
     float min_brightness;        /* +0x2c LightData.min_brightness, not set (verified: offsets) */
     float radius;                /* +0x30 the third argument: LightData.radius (verified: offsets) */
-    int word13, word14;          /* +0x34 +0x38 cleared */
+    int cone;                    /* +0x34 LightData.cone, 0 */
+    int anim;                    /* +0x38 LightData.anim, 0: steady */
     int flicker;                 /* +0x3c LightData.flicker, not set (verified: offsets) */
-    int word16, word17, word18, word19, word20;   /* +0x40..+0x50 cleared */
-    char unknown_54[0x04];
+    int phase_length[4];         /* +0x40 LightData.phase_length; int as the zero stores are */
+    int phase_time;              /* +0x50 LightData.phase_time */
+    char unknown_54[0x04];       /* +0x54 nothing uses it by name; its meaning is open */
     int refresh_only_global;     /* +0x58 as LightData (verified: offsets) */
     int one_shot;                /* +0x5c as LightData (verified: offsets) */
     int link;                    /* +0x60 as LightData (verified: offsets) */
     int start_effect;            /* +0x64 as LightData (verified: offsets) */
-    char unknown_68[0x10];
+    char unknown_68[0x10];       /* +0x68 nothing uses it by name; its meaning is open */
     int link_id;                 /* +0x78 as LightData (verified: offsets) */
     int mono;                    /* +0x7c as LightData (verified: offsets) */
     int on_sound;                /* +0x80 as LightData (verified: offsets) */
     int off_sound;               /* +0x84 as LightData (verified: offsets) */
     int exclude_kinds[3];        /* +0x88 as LightData (verified: offsets) */
-    int exclude_word37;          /* +0x94 as LightData (verified: offsets) */
-    char unknown_98[0x10];
-    int word42, word43, word44, word45;           /* +0xa8..+0xb4 -1 */
+    int exclude_kind_4;          /* +0x94 word 37: the fourth actor kind the light does not light; 0x30 also skips the
+                                  * room-ambient multiply (verified: actor_select_lights, light_update) */
+    char unknown_98[0x10];       /* +0x98 nothing uses it by name; its meaning is open */
+    int skip_decl[4];            /* +0xa8 declarations not lit, -1 empty */
     int packed_colour;           /* +0xb8 LightData.packed_colour (verified: offsets) */
-    int word47, word48;          /* +0xbc +0xc0 cleared */
+    int world_light;             /* +0xbc LightData.world_light, 0 none yet */
+    int on;                      /* +0xc0 LightData.on, 0 off */
     int sound_handle;            /* +0xc4 LightData.sound_handle (verified: offsets) */
-    char unknown_c8[0x08];
+    char unknown_c8[0x08];       /* +0xc8 nothing uses it by name; its meaning is open */
 } MuzzleLightRecord;
 void muzzle_light_template(int word8, float word10, float word12);   /* 0x145280 (verified: src/muzzle_light_template.c) */
 extern MuzzleLightRecord muzzle_light_record AT(0x412e80);
@@ -216,10 +225,10 @@ typedef struct AimRecord {
     RwV3d from;                  /* +0x00 where the ray starts (verified read) */
     char pad_0c[0x04];           /* +0x0c the vector's unused fourth word */
     RwV3d direction;             /* +0x10 the ray's direction, unit (verified read; scaled by 500 for the world trace) */
-    char unknown_1c[0x04];
+    char unknown_1c[0x04];       /* +0x1c nothing uses it by name; its meaning is open */
     RwV3d right;                 /* +0x20 the camera's right unit vector: the record is hud.h's ScopeView sent with
                                   * message 100 (verified: player_fire_shot) */
-    char unknown_2c[0x04];
+    char unknown_2c[0x04];       /* +0x2c nothing uses it by name; its meaning is open */
     RwV3d point;                 /* +0x30 where the ray hit (verified write) */
     char pad_3c[0x04];           /* +0x3c unused fourth word of point (verified) */
     RwV3d normal;                /* +0x40 the surface normal at the hit (verified write) */

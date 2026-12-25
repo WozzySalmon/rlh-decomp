@@ -75,7 +75,7 @@ void creature_jump_land(Creature *creature)
         return;
     p = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
     pos.x = p->x; pos.y = p->y; pos.z = p->z;
-    rec = (JumpRecord *)creature->partner;
+    rec = (JumpRecord *)creature->state_data;
     if (!rec)
         return;
     actor->anim->rate = 1.0f;

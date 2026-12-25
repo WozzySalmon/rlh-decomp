@@ -2,7 +2,7 @@
  * block's address is built once (ACTOR_DATA) and the fields are read off it with the original's int casts, and the
  * state and type constants come out in v0 and v1, as in the original).
  * Gives the creature `target` (0 clears it). In CREATURE_STATE_GUARD_INACTIVE
- * and CREATURE_STATE_GUARD_READY a target whose link actor lacks flags2
+ * and CREATURE_STATE_GUARD_READY a type whose AiInfo.flags lack
  * 0x80 sends CREATURE_STATE_GUARD_READY back through a change-state command
  * 17; otherwise it chooses an attack and enters CREATURE_STATE_ATTACK (a
  * type 26 also sets ai_flags bit 2 or 4 on
@@ -24,7 +24,7 @@ int creature_attack_target(Creature *creature, Actor *target)
     if (target) {
         int state = creature->state;
         if (state == CREATURE_STATE_GUARD_INACTIVE || state == CREATURE_STATE_GUARD_READY) {
-            if (!(D(CreatureLink *, 0xe4)->actor->flags2 & 0x80) && state == CREATURE_STATE_GUARD_READY) {
+            if (!(D(AiRecord *, 0xe4)->info->flags & 0x80) && state == CREATURE_STATE_GUARD_READY) {
                 command.command = STATE_COMMAND_LEAVE_GUARD;
                 cts_change_actor_state(creature, &command);
                 target = 0;

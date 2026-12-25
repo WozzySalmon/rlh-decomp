@@ -150,7 +150,7 @@ typedef struct CardSettings {
 } CardSettings;
 #define CARD_SETTINGS_OFFSET 0xc10   /* where the first save's record is in the card object */
 #define CARD_SETTINGS_STRIDE 0x28    /* record to record (the records are padded to 0x28) */
-extern int screen05_toggle AT(0x40fd04);   /* the word screen05_enter flips and card_settings_load/store keep in a save (role open) */
+extern int subtitles_on AT(0x40fd04);   /* nonzero with subtitles on; screen 5 sets it and a save keeps it (verified: brightness_apply, movie_decode_loop) */
 int sound_set_output_mode(int mode);          /* 0x15ea90 (one argument seen at the call sites; return unused; inferred) */
 int card_settings_store(CardObject *card, CardSettings *out);   /* 0x1afff8: fills out from the live settings; the card is not used (verified from the words; card_write passes its card object) */
 int sceScfGetDateNotation(void);   /* 0x1f0e38: Sony's; the console's date order: 0 year/month/day, 1 month/day/year, else day/month/year (verified: card_save_entry_label) */

@@ -10,8 +10,8 @@ void *overlay_render_node_create(void)
     RxNodeDefinition *definition;
 
     pipeline = RxPipelineCreate();
-    pipeline->flags_a = 278;
-    pipeline->flags_b = 1;
+    pipeline->plugin_id = 278;
+    pipeline->plugin_data = 1;
     locked = RxPipelineLock(pipeline);
     definition = rw_ps2all_get_allmat_csl_name();
     locked = RxLockedPipeAddFragment(locked, 0, definition, 0);

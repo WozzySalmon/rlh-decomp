@@ -38,13 +38,13 @@ int player_serialize(Player *p, int mode, char *buffer)
         }
     }
     base = ACTOR_DATA(p);
-    buffer += serialize_u32(&p->saved_190, buffer, mode);
+    buffer += serialize_u32(&p->pending_item, buffer, mode);
     buffer += serialize_u32(&p->weapon, buffer, mode);
     buffer += serialize_u32(&p->weapon_type, buffer, mode);
-    buffer += serialize_u32(&p->saved_1f4, buffer, mode);
-    buffer += serialize_u32(&p->saved_17c, buffer, mode);
-    buffer += serialize_u32(&p->saved_228, buffer, mode);
-    buffer += serialize_u32(&p->saved_224, buffer, mode);
+    buffer += serialize_u32(&p->path_walk, buffer, mode);
+    buffer += serialize_u32(&p->spawn_health, buffer, mode);
+    buffer += serialize_u32(&p->armor_reduction, buffer, mode);
+    buffer += serialize_u32(&p->armor_charges, buffer, mode);
     buffer += serialize_u32(&p->actor.model, buffer, mode);
     buffer += serialize_u32(&weapon_class_slots[0], buffer, mode);
     buffer += serialize_u32(&weapon_class_slots[1], buffer, mode);
@@ -54,15 +54,15 @@ int player_serialize(Player *p, int mode, char *buffer)
     buffer += serialize_u32(&bits1, buffer, mode);
     if (mode & 8) {
         buffer += serialize_actor_base(&p->actor, buffer, mode);
-        buffer += serialize_u32(&p->saved_180, buffer, mode);
+        buffer += serialize_u32(&p->max_health, buffer, mode);
     }
     if (mode & 2) {
         unsigned int bit;
 
         if (p->actor.model == 8)
             actor_change_model(&p->actor, 8);
-        p->stats[1] = (unsigned short)PD(saved_228);
-        p->stats[0] = (unsigned short)PD(saved_180);
+        p->stats[1] = (unsigned short)PD(armor_reduction);
+        p->stats[0] = (unsigned short)PD(max_health);
         if (PD(weapon) != 0)
             PD(weapon) = (Weapon *)inventory_find(PD(weapon_type));
         bit = 1;

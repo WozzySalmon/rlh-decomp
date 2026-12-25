@@ -1,6 +1,6 @@
 /* camera_free_look 0x110b60: byte for byte the original's (match_check.py: MATCH, 2026-11-19). The follow
  * camera's free look. While the shoulder pair is held (both L2 and R2; the one button in analog mode) the eye sits
- * 2.0 above the subject (its centre when attached), looking along the subject's forward turned by the right stick
+ * 2.0 above the subject (its centre when attached), looking along the subject's forward turned by the left stick
  * (yaw -1.5 x x, pitch 0.5 x factor x y); the eye is pulled in by a line test and an actor query (radius 1.5,
  * options 0x6c), the blend set to 0.12 and the camera placed. Not held: the saved amount is cleared, the used blend
  * follows word 21 and the free look's state is cleared. The negated forward (neg_fwd) is stored and never read, as
@@ -9,7 +9,7 @@
  * What the original's shape needed (each verified by match_check):
  * - the factor clamped as MAX(MIN(f, 1), 0) written out, the inner MIN twice (its second copy as !(1 < f) ? f : 1);
  * - the pad read through PadPortWide (input.h): the buttons as a 32-bit word in analog mode and a 64-bit one
- *   otherwise, the right stick as floats of the same record (the original's one high part of 0x34fdc0 kept);
+ *   otherwise, the left stick as floats of the same record (the original's one high part of 0x34fdc0 kept);
  * - the forward copied in each arm of an if (the original's per-arm first load), by small vector helpers;
  * - the unit vector of the aim worked on in place through a pointer to `up` (lqc2/sqc2 on it, no temporary);
  * - the look point (3 ahead) computed before the eye point (1 behind). */
@@ -84,7 +84,7 @@ void camera_free_look(CameraActor *camera, Actor *subject)
     else
         v3_copy(&fwd, &subject->forward);
     v3_neg(&neg_fwd, &fwd);
-    v3_set(&aim, -PAD_PORT0_WIDE->right_stick[0] * 1.5f, factor * 0.5f * PAD_PORT0_WIDE->right_stick[1], 1.0f);
+    v3_set(&aim, -PAD_PORT0_WIDE->left_stick[0] * 1.5f, factor * 0.5f * PAD_PORT0_WIDE->left_stick[1], 1.0f);
     {
         RwV3d *u = &up;
 

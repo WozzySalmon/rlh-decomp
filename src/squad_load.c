@@ -60,7 +60,7 @@ void squad_load(void)
         token = strtok(0, squad_delimiters);
         next = n + 1;
         record = &squad_records[n];
-        *(SquadName *)&record->slot[16] = *(SquadName *)token;
+        *(SquadName *)record->name = *(SquadName *)token;
         record->slots_used = atoi(strtok(0, squad_delimiters));
         for (i = 0; i < 16; i++) {
             record->slot[i].x = atof(strtok(0, squad_delimiters));

@@ -5,7 +5,7 @@
  * runs from the base colour, each channel times a brightness (1, or the
  * actor's tone_a + tone_b when it has a model, clamped to 0..1) with alpha
  * 128, to the same colour with alpha 0; the trail is allocated for
- * rate * 30 * min(life, trail_cap) particles, and its handle kept
+ * rate * 30 * min(life, time_left) particles, and its handle kept
  * (verified). */
 #include "shrapnel.h"
 #include "ammo.h"
@@ -26,10 +26,10 @@ void shrapnel_init(Actor *actor)
     int four = 4;   /* a named size keeps the memset calls (a constant 4 would be inlined) */
 
     count = (float)(d->trail_rate * 30);
-    if (d->life < d->trail_cap)
-        count = count * d->life;
+    if (d->trail_life < d->time_left)
+        count = count * d->trail_life;
     else
-        count = count * d->trail_cap;
+        count = count * d->time_left;
     length = (int)count;
 
     brightness = 1.0f;
@@ -57,5 +57,5 @@ void shrapnel_init(Actor *actor)
     t2.c[2] = blue;
     last = t2;
     particle_set_colour_range(first.c, last.c);
-    d->trail = particle_trail_alloc(length, d->life, -d->fade / d->life);
+    d->trail = particle_trail_alloc(length, d->trail_life, -d->trail_size / d->trail_life);
 }

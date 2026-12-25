@@ -216,7 +216,7 @@ int boss5e_update(Creature *creature, int stage)
         if (creature->attach)
             vec3_negate(&fwd, &path_point_position(creature->attach)->right);
         else
-            vec3_negate(&fwd, &creature->back_axis);
+            vec3_negate(&fwd, &creature->right);
         vec3_copy(&from, &player_pos);
         /* nudge: scale and copy in both arms so GCC cross-jumps them and reloads dir for vec3_add */
         if (vec3_dot(&fwd, &dir) < 0.0f) {

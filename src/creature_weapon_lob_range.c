@@ -34,19 +34,21 @@ typedef struct WeaponLobData {
     int capacity;                /* +0x44 (+0x1ac) Weapon.capacity */
     int burst_limit;             /* +0x48 (+0x1b0) Weapon.burst_limit */
     float fire_range;            /* +0x4c (+0x1b4) Weapon.fire_range */
-    int shell_kind;              /* +0x50 shell_kind (+0x1b8) */
+    int projectile_type;         /* +0x50 the projectile type handed to ammo_create, 0 none; 0x71 also picks shell
+                                  * model 0x77 (verified: weapon_spawn_projectile, weapon_eject_shell) */
     char unknown_54[0x04];       /* +0x54 not read here */
     int alt_cost;                /* +0x58 (+0x1c0) Weapon.alt_cost */
     int alt_damage;              /* +0x5c (+0x1c4) Weapon.alt_damage */
     int alt_hit_kind;            /* +0x60 (+0x1c8) Weapon.alt_hit_kind */
     float alt_lock_range;        /* +0x64 alt_lock_range (+0x1cc) */
-    float alt_blast_radius;      /* +0x68 (+0x1d0) Weapon.alt_field_1d0 */
-    float alt_blast_falloff;     /* +0x6c (+0x1d4) Weapon.alt_field_1d4 */
+    float alt_blast_radius;      /* +0x68 (+0x1d0) Weapon.alt_inner_radius */
+    float alt_blast_falloff;     /* +0x6c (+0x1d4) Weapon.alt_falloff */
     float alt_fire_rate;         /* +0x70 (+0x1d8) Weapon.alt_fire_rate */
     char unknown_74[0x04];       /* +0x74 not read here */
     int alt_burst_limit;         /* +0x78 (+0x1e0) Weapon.alt_burst_limit */
     float alt_fire_range;        /* +0x7c (+0x1e4) Weapon.alt_fire_range */
-    int shell_kind_alt;          /* +0x80 shell_kind_alt (+0x1e8) */
+    int alt_projectile_type;     /* +0x80 the alternate fire's projectile type handed to ammo_create, 0 none; 0x71 also
+                                  * picks shell model 0x77 (verified: weapon_spawn_projectile, weapon_eject_shell) */
 } WeaponLobData;
 
 float creature_weapon_lob_range(Actor *actor, int slot)
@@ -60,10 +62,10 @@ float creature_weapon_lob_range(Actor *actor, int slot)
         lobs = 1;
     if (!lobs)
         return slot != 0 ? d->alt_lock_range : d->lock_range;
-    record.type = slot == 0 ? d->shell_kind : d->shell_kind_alt;
+    record.type = slot == 0 ? d->projectile_type : d->alt_projectile_type;
     ammo_defaults(&record);
     if ((record.flags ^ 1) & 1)
         return slot != 0 ? d->alt_lock_range : d->lock_range;
-    idx = (int)((record.f4c + record.f4c) * 2048.0f / 360.0f) & 0x7ff;
+    idx = (int)((record.lob_angle + record.lob_angle) * 2048.0f / 360.0f) & 0x7ff;
     return sin_table[idx] * (record.speed * record.speed) / 9.8f;
 }

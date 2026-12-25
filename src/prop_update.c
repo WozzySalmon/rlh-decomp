@@ -40,7 +40,7 @@ void prop_update(Actor *actor)
     PropData *p = (PropData *)(ACTOR_DATA(actor));
     int state;
 
-    if (p->clear_body_flag == 0 && ACTOR_BODY(actor)) {
+    if (p->solid == 0 && ACTOR_BODY(actor)) {
         int *body = (int *)ACTOR_BODY(actor);
         if (body[4] != 0)
             body[4] = 0;
@@ -156,6 +156,6 @@ void prop_update(Actor *actor)
         prop_set_vec(&actor->up, &m.up);
         prop_set_vec(&actor->forward, &m.at);
     }
-    if (p->has_sound)
+    if (p->is_beam)
         prop_beam_update(actor);
 }

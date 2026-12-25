@@ -13,19 +13,20 @@
 /* The voice's flag words at +0x80 and +0x88, read as 64-bit units with 1-bit fields (the original clears them one field at a time; verified: the instructions). */
 typedef struct VoiceBits {
     char before[0x80];                  /* +0x00 the rest of the voice */
-    unsigned short s80;                 /* +0x80 */
-    unsigned short s82;                 /* +0x82 */
-    short s84;                          /* +0x84 */
-    signed char c86;                    /* +0x86 */
-    unsigned long b56 : 1, b57 : 1, b58 : 1, b59 : 1, b60 : 2, b62 : 1, b63 : 1;
-    unsigned long f0 : 1, f1 : 1, f2 : 1, f3 : 1, f4 : 1, f5 : 1, f6 : 1, f7 : 1, f8 : 1, f9 : 1;
+    unsigned short word_08;             /* +0x80 as SoundVoiceFlags.word_08 (verified: sound_descriptor_volume) */
+    unsigned short word_0a;             /* +0x82 as SoundVoiceFlags.word_0a (verified: sound_descriptor_volume) */
+    short sound;                        /* +0x84 the sound's id (verified: sound_descriptor_volume) */
+    signed char group;                   /* +0x86 the sound group (verified: sound_descriptor_volume) */
+    /* bits 56 to 63, then +0x88's bits 0 to 9: SoundVoiceFlags' (sound.h) */
+    unsigned long starts_out_of_range : 1, positional : 1, bit_58 : 1, streamed : 1, falloff : 2, own_range : 1, waits_out_of_range : 1;
+    unsigned long panned : 1, stereo : 1, reused : 1, spread : 1, doppler : 1, effects : 1, waits_for_voice : 1, occludes : 1, directional : 1, occluded : 1;
 } VoiceBits;
 
 void soft_voice_init(SoundVoice *v)
 {
     VoiceBits *b = (VoiceBits *)v;
 
-    b->c86 = -1;
+    b->group = -1;
     v->second_pan_left = 0;
     v->pan_target[2] = 0;
     v->second_pan_right = 0;
@@ -41,28 +42,28 @@ void soft_voice_init(SoundVoice *v)
     v->flags = 0;
     v->ramp_left = 0;
     memset(&v->position, 0, 16);
-    b->s80 = 0;
-    b->s82 = 0;
-    b->b57 = 0;
-    b->b56 = 0;
-    b->b58 = 0;
-    b->b59 = 0;
-    b->b62 = 0;
-    b->b60 = 0;
-    b->b63 = 0;
-    b->f0 = 0;
-    b->f1 = 0;
-    b->f2 = 0;
-    b->f4 = 0;
-    b->f5 = 0;
-    b->f6 = 0;
-    b->f9 = 0;
-    b->f7 = 0;
+    b->word_08 = 0;
+    b->word_0a = 0;
+    b->positional = 0;
+    b->starts_out_of_range = 0;
+    b->bit_58 = 0;
+    b->streamed = 0;
+    b->own_range = 0;
+    b->falloff = 0;
+    b->waits_out_of_range = 0;
+    b->panned = 0;
+    b->stereo = 0;
+    b->reused = 0;
+    b->doppler = 0;
+    b->effects = 0;
+    b->waits_for_voice = 0;
+    b->occluded = 0;
+    b->occludes = 0;
     v->ramp_value = 1.0f;
     v->occlusion_gain = 1.0f;
     v->voice = -1;
     v->voice2 = -1;
-    b->s84 = -1;
+    b->sound = -1;
     v->stream = -1;
     v->ramp_total = 0;
     v->state = 0;

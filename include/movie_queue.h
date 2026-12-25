@@ -31,7 +31,7 @@ typedef struct MovieFrameQueue {
 typedef struct MovieTimestamp {
     long long first;
     long long second;
-    long long unknown_10[2];     /* open */
+    long long unknown_10[2];     /* +0x10 nothing writes or reads them (verified: mpeg_timestamp_queue_pop, movie_mpeg_timestamp_callback) */
 } MovieTimestamp;
 
 /* The picture record the MPEG library hands the callback; only +8..+0x18 is written here. */

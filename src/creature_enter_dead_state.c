@@ -1,5 +1,5 @@
 /* creature_enter_dead_state 0x116820: byte for byte the original's (match_check.py: MATCH, 2026-11-12, storing
- * state before the second flags |= makes the original's store order: state, then flags in the held test's delay
+ * state before the second flags |= makes the original's store order: state, then flags in the body test's delay
  * slot).
  * The creature dies: leaves the live
  * count (if spawned and counted), sets the dead flag, plays its death clip
@@ -24,6 +24,6 @@ void creature_enter_dead_state(Creature *creature)
     }
     creature->state = CREATURE_STATE_DEATH_CLIP;
     creature->flags |= ACTOR_DEAD;
-    if (creature->held != 0)
-        creature->held[5] = 0;
+    if (creature->body != 0)
+        creature->body[5] = 0;
 }

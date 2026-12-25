@@ -10,7 +10,7 @@
  * (cos 0.866) and the line to it is clear of the world, phase 2 and the closest distance resets.  2 attack:
  * ammo_steer_to_target's step; within 15 units and heading within 0.999 of the target (cos, the original's
  * 0x3f7fbe77 at 0x14ce94), phase 3; and while it is closing keeps the closest distance, ending its life (life_frames
- * = 0) once within the record's f30 and receding.  3 dive: speed grows by 1/30 of itself per update, straight along
+ * = 0) once within the record's blast_inner and receding.  3 dive: speed grows by 1/30 of itself per update, straight along
  * the heading; the same closest-distance end test. Other values leave the step unset. */
 #define BUILT_AS_CXX
 #include "ammo.h"
@@ -226,7 +226,7 @@ RwV3d *ammo_homing_move(RwV3d *out, Actor *ammo)
             if (distance < 15.0f && dir.v.x * f.v.x + dir.v.y * f.v.y + dir.v.z * f.v.z > 0.999f)
                 AMMO_ACTOR_0X270(ammo) = 3;
         }
-        if (distance < r->f30 && homing_closest_distance < distance)
+        if (distance < r->blast_inner && homing_closest_distance < distance)
             r->life_frames = 0;
         else
             homing_closest_distance = distance;
@@ -245,7 +245,7 @@ RwV3d *ammo_homing_move(RwV3d *out, Actor *ammo)
             actor_send_message(AMMO_TARGET(ammo), ammo, MSG_AIM_POINT, (int)&aim, 0);
             sub_vec3(&dir.v, &aim.v, &pos.v);
             distance = point_distance(&aim.v, &pos.v);
-            if (distance < r->f30 && homing_closest_distance < distance)
+            if (distance < r->blast_inner && homing_closest_distance < distance)
                 r->life_frames = 0;
             else
                 homing_closest_distance = distance;

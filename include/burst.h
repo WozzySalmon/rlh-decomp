@@ -59,8 +59,10 @@ typedef struct ParticleBurst {
     float spawn_colour[4];       /* +0x7c emitter: the colour handed to particle_burst_add (verified use; role open) */
     char unknown_8c[4];          /* +0x8c nothing in the game's code touches it (inferred) */
     float drag;                  /* +0x90 particle_burst_alloc's last argument (arg_e there); fx_emitters_update scales each velocity by 1 - drag every update (verified use) */
-    char atlas_first_cell;       /* +0x94 the burst texture's first atlas cell: flashes_draw adds it to the cell a particle's age picks, and particle_burst_create sets it from its first flag byte (verified). The cell count that goes with it is `locked` at +0x95 for a flash burst; particle_burst_alloc only tests that byte as nonzero (verified use) */
-    signed char locked;          /* +0x95 nonzero: the slot is never reused (inferred) */
+    char atlas_first_cell;       /* +0x94 the burst texture's first atlas cell: flashes_draw adds it to the cell a particle's age picks, and particle_burst_create sets it from its first flag byte (verified). The cell count that goes with it is `cell_count` at +0x95 for a flash burst; particle_burst_alloc only tests that byte as nonzero (verified use) */
+    signed char cell_count;      /* +0x95 the number of atlas cells a particle steps through over its life, 0 none;
+                                  * nonzero also keeps the slot from being reused (verified: flashes_draw,
+                                  * particle_burst_alloc) */
     char unknown_96[0x0a];       /* +0x96 to the record's end at 0xa0; nothing in the game's code touches it (inferred) */
 } ParticleBurst;
 extern ParticleBurst particle_bursts[256] AT(0x462f80);

@@ -12,9 +12,9 @@
 void scene_mgr_bars_reset(SceneMgr *mgr)
 {
     char *d = (char *)ACTOR_DATA(mgr);    /* the original builds the data block's base (+0x168) and reads the fields off it */
-    int *t_on = mgr->bar_on;
-    int *t_values = mgr->bar_values;
-    int *t_random = mgr->bar_random;
+    int *t_on = mgr->bar_direction;
+    int *t_values = mgr->bar_speed;
+    int *t_random = mgr->bar_position;
     int *on, *values, *random;
     unsigned int i = 0;
 

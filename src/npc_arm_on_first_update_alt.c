@@ -30,7 +30,7 @@ void npc_arm_on_first_update_alt(Actor *actor)
         data.fire_rate = 0.5f;
         data.capacity = 1;
         data.burst_limit = 1;
-        data.fire_setting = 119;
+        data.projectile_type = 119;
         pos = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
         at = (RwMatrix *)(actor->attach ? path_point_position(actor->attach) : &actor->right);
         gun = actor_create(KIND_WEAPON, 306, pos, at, &data, (int)actor, 0);

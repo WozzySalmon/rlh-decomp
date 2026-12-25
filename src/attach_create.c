@@ -8,7 +8,7 @@ void attach_create(Actor *parent, Actor *child, int mode, int joint)
 {
     Attach *attach;
 
-    actor_list_push((ActorList *)&parent->children_head, child);
+    actor_list_push((ActorList *)&parent->child_count, child);
     attach = attach_pool_alloc();
     child->attach = attach;
     attach->joint = joint;

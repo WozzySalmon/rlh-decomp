@@ -83,7 +83,7 @@ typedef struct HandData {
 typedef struct WeaponData {
     char unknown_00[0x1c];       /* +0x00..+0x1b Weapon.model to pickup_size (weapon.h); not read here (verified) */
     unsigned int mode_flags;     /* +0x1c (+0x184) */
-    char unknown_20[0x20];       /* +0x20..+0x3f Weapon.tint to field_1a4 (weapon.h); not read here (verified) */
+    char unknown_20[0x20];       /* +0x20..+0x3f Weapon.tint to falloff (weapon.h); not read here (verified) */
     float fire_rate;             /* +0x40 (+0x1a8) */
     char unknown_44[0x04];       /* +0x44 Weapon.capacity (weapon.h); not read here (verified) */
     int burst_limit;             /* +0x48 (+0x1b0) */

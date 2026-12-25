@@ -7,10 +7,8 @@
  * CREATURE_STATE_IDLE.
  * Any other target: takes a point (the move target when it has none, the target's attach position when it has one, else its position)
  * and keeps away from it by word +0x1d0, going to CREATURE_STATE_IDLE when the hold-off is done, or at once
- * when the first word of the
- * link's actor is below its health. That pointer is an AiInfo record, not an actor: CreatureLink overlies AiRecord
- * (creature.h), whose +8 is AiInfo, and every creature_ai_table entry's +8 points at the info records (verified: the
- * table's data).
+ * when its AI record's help_health is below its health (AiInfo, creature.h; every creature_ai_table entry's +8 points
+ * at one: verified, the table's data).
  *
  * The move-target arm reads the point through a pointer into two temporaries, x and z in one and y in the other: that
  * gives the original's registers (x in f1, y in f0, z in f1 again) and its base register for the y and z loads, with
@@ -68,7 +66,7 @@ void creature_follow_path_target(Creature *creature)
         point.y = g;
         f = point.z = mt->z;    /* nudge: the z load feeds the store and f, as the original's single lwc1 does */
     }
-    if ((*(CreatureLink **)(data + 0xe4))->actor->unknown_00 < creature->health) {
+    if ((*(AiRecord **)(data + 0xe4))->info->help_health < creature->health) {
         creature->state = CREATURE_STATE_IDLE;
         return;
     }

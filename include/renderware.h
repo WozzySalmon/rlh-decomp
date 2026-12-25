@@ -32,8 +32,9 @@ int fx_mat_bridge(void *instance);   /* 0x17f8f8: material callback slot 5 of th
 typedef struct RxPipelineHeader {
     char unknown_00[0x2c];       /* +0x00 RxPipeline's lock, node and cluster words, up to its plugin id (inferred:
                                   * RenderWare's public layout) */
-    int flags_a;                 /* +0x2c set to 278 by the effect and overlay node builders (verified; role open) */
-    int flags_b;                 /* +0x30 set to 1 (verified; role open) */
+    int plugin_id;               /* +0x2c RxPipeline.pluginId: 0x116 (the skin plugin) for the effect and overlay
+                                  * nodes, 1 for the light node's (verified stores; RenderWare's name, inferred) */
+    int plugin_data;             /* +0x30 RxPipeline.pluginData, set to 1 (verified store; RenderWare's name, inferred) */
 } RxPipelineHeader;
 extern void *fx_skinned_vu_code_array[32] AT(0x313218);   /* the VU code pointers handed to the skinned effects node (verified: 32 entries) */
 extern void *fx_static_vu_code_array[32] AT(0x313298);    /* the same for the growth effect's node (verified: 32 entries) */
@@ -204,11 +205,14 @@ typedef struct RpAtomic {
     void *clump_link_next, *clump_link_prev;   /* +0x40 (inferred) */
     void (*render)(void *atomic);   /* +0x48 the atomic's own render function (verified: overlay_atomic_render calls it) */
     unsigned int instance_flags; /* +0x4c bit 0: its instance must be checked again; cleared by model_instance_setup (verified use, role inferred) */
-    short instance_a;            /* +0x50 compared with the cached instance's +0x3c (verified use, role open) */
-    short instance_b;            /* +0x52 compared with the cached instance's +0x40 (verified use, role open) */
+    short start_morph_target;    /* +0x50 RpInterpolator.startMorphTarget; a change from the cached value marks the
+                                  * instance (verified use; RenderWare's name, inferred) */
+    short end_morph_target;      /* +0x52 RpInterpolator.endMorphTarget, checked the same way (verified use; name
+                                  * inferred) */
     float morph_time;            /* +0x54 RpInterpolator.time (inferred: RenderWare's public layout) */
-    float scale_a;               /* +0x58 times scale_b is a multi-morph instance's scale (verified use, role inferred) */
-    float scale_b;               /* +0x5c */
+    float morph_recip_time;      /* +0x58 RpInterpolator.recipTime; times morph_position is the blend of a multi-morph
+                                  * instance (verified use; name inferred) */
+    float morph_position;        /* +0x5c RpInterpolator.position (verified use; name inferred) */
     unsigned short render_frame; /* +0x60 (inferred: RenderWare's public layout) */
     unsigned short pad_62;
     void *sector_list_next, *sector_list_prev;   /* +0x64 llWorldSectorsInAtomic (inferred) */
@@ -396,22 +400,23 @@ void capture_copy_framebuffer(void *raster, void *frame_raster);   /* 0x18aa30: 
 typedef struct DrawGsState {
     char unknown_00[0x60];            /* +0x00 the two display environments and the first GIF tag (inferred: Sony's
                                        * sceGsDBuffDc, whose draw environments sit at +0x60 and +0x1d0) */
-    unsigned long long tex_state_a;   /* +0x60 (0x3e1830): bits 0-8, 16-21 and 24-29 go into TEX0's TBP0, TBW and PSM, that order (verified use; the rest is open) */
+    unsigned long long frame_a;       /* +0x60 (0x3e1830) the first set's GS FRAME register: its FBP, FBW and PSM build TEX0 (verified) */
     char unknown_68[0x18];            /* +0x68 FRAME_1's address word, ZBUF_1 and its address (inferred: sceGsDrawEnv1) */
     unsigned short offset_x_a;        /* +0x80 (0x3e1850): XYOFFSET's x and the sprite's first x (verified use) */
     char pad_82[0x02];                /* +0x82 unused bits 16-31 of XYOFFSET_1 (inferred: the GS register) */
     unsigned short offset_y_a;        /* +0x84 (0x3e1854): XYOFFSET's y and the sprite's first y (verified use) */
     char unknown_86[0x0a];            /* +0x86 the rest of XYOFFSET_1 and its address word (inferred: sceGsDrawEnv1) */
-    unsigned long long colour_a;      /* +0x90 (0x3e1860) the word fx_static_node_render uploads at 0x41 when bit 0 of draw_colour_flag is clear (verified) */
+    unsigned long long scissor_a;     /* +0x90 (0x3e1860) a GS SCISSOR value, uploaded to SCISSOR_2 when bit 0 of
+                                       * draw_colour_flag is clear (verified: fx_static_node_render) */
     char unknown_98[0x138];           /* +0x98 the rest of the first draw environments, the clear and the second GIF
                                        * tag (inferred: sceGsDBuffDc) */
-    unsigned long long tex_state_b;   /* +0x1d0 (0x3e19a0): the second set's word, same fields (verified use) */
+    unsigned long long frame_b;       /* +0x1d0 (0x3e19a0) the second set's FRAME register (verified) */
     char unknown_1d8[0x18];           /* +0x1d8 the second set's FRAME address, ZBUF and its address (inferred) */
     unsigned short offset_x_b;        /* +0x1f0 (0x3e19c0) (verified use) */
     char pad_1f2[0x02];               /* +0x1f2 unused bits of the second XYOFFSET (inferred) */
     unsigned short offset_y_b;        /* +0x1f4 (0x3e19c4) (verified use) */
     char unknown_1f6[0x0a];           /* +0x1f6 the rest of the second XYOFFSET and its address word (inferred) */
-    unsigned long long colour_b;      /* +0x200 (0x3e19d0) the same, when the bit is set (verified) */
+    unsigned long long scissor_b;     /* +0x200 (0x3e19d0) the second set's SCISSOR value, used when the bit is set (verified) */
 } DrawGsState;
 extern DrawGsState draw_gs_state AT(0x3e17d0);
 

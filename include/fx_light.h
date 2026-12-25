@@ -73,7 +73,7 @@ typedef struct LightInstance {
     unsigned int packed;             /* +0x18 = ModelInstance.packed */
     float scale;                     /* +0x1c */
     int morph_count;                 /* +0x20 */
-    char unknown_24[0x04];
+    char unknown_24[0x04];           /* +0x24 nothing uses it by name; its meaning is open */
     unsigned char draw_flags, draw_type, bit6, texture_index;   /* +0x28 */
     unsigned short **indices;        /* +0x2c a record whose first word is the mesh's vertex index table */
     char **entry;                    /* +0x30 the mesh's cache entry: 0x18 bytes, then the LightPacketHeader */
@@ -102,11 +102,11 @@ typedef struct LightPacketHeader {
     char *data;                      /* +0x08 the packet */
     int count;                       /* +0x0c the mesh's vertices */
     unsigned int packed;             /* +0x10 = MeshInstanceData.packed (inferred: entry +0x28) */
-    char unknown_14[0x04];
+    char unknown_14[0x04];           /* +0x14 nothing uses it by name; its meaning is open */
     int batch_size;                  /* +0x18 the most vertices in one batch */
-    char unknown_1c[0x08];
-    int instance_a;                  /* +0x24 = MeshInstanceData.instance_a (inferred: entry +0x3c) */
-    int instance_b;                  /* +0x28 = MeshInstanceData.instance_b (inferred) */
+    char unknown_1c[0x08];           /* +0x1c nothing uses it by name; its meaning is open */
+    int start_morph_target;          /* +0x24 the atomic's start_morph_target when last drawn (verified use) */
+    int end_morph_target;            /* +0x28 the atomic's end_morph_target when last drawn (verified use) */
     char unknown_2c[0x5c];           /* +0x2c up to the field records */
     LightField field[5];             /* +0x88 by LIGHT_FIELD_... */
 } LightPacketHeader;

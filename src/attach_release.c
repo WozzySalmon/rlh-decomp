@@ -21,7 +21,7 @@ void attach_release(Actor *parent, Actor *child)
     copy_axis(&child->right, &m->right);
     copy_axis(&child->up, &m->up);
     copy_axis(&child->forward, &m->at);
-    actor_list_unlink((ActorList *)&parent->children_head, child);
+    actor_list_unlink((ActorList *)&parent->child_count, child);
     attach = child->attach;
     child->attach = 0;
     attach->in_use = 0;

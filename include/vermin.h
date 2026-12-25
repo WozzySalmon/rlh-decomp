@@ -28,8 +28,9 @@ typedef struct Vermin {
     float orbit_step;            /* +0x194 the last step of the angle, 25 or -25 (verified) */
     float speed;                 /* +0x198 units a update it flies when diving (vermin_group_start_dive sets it; verified use) */
     float scale;                 /* +0x19c the creature's model scale or 1; multiplies the offsets from the creature (verified) */
-    float swarm_field_1a0;       /* +0x1a0 a swarm member: hive_release_swarm's second float argument (verified store; role open) */
-    int swarm_field_1a4;         /* +0x1a4 a swarm member: hive_release_swarm's fifth argument (verified store; role open) */
+    float orbit_radius;          /* +0x1a0 a swarm member's orbit radius round its hive (verified: swarm_orbit,
+                                  * swarm_return) */
+    int blast_damage;            /* +0x1a4 the damage of a swarm member's explosion (verified: swarm_attack) */
     char unknown_1a8[0xc0];      /* +0x1a8 open */
     ActorArmor *armor;           /* +0x268 the armour record, 0 none (verified: ACTOR_ARMOR) */
     short health;                /* +0x26c hit points (verified: ACTOR_HEALTH) */

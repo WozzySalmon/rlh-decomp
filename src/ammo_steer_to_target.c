@@ -3,7 +3,7 @@
  * of the block after the first).
  * The step of a projectile steered at its target (flag 0x400). Asks the target (AMMO_TARGET) for its aim point
  * (message 0x7e), takes the unit vector from the projectile's position (attach point or own) to it, adds the
- * projectile's forward axis (the attach matrix's at row, or its own forward) scaled by the record's f54,
+ * projectile's forward axis (the attach matrix's at row, or its own forward) scaled by the record's heading_weight,
  * normalises the sum, turns the projectile to it with weapon_orient_to_direction when flag 0x100 is set, and
  * writes the step (that direction x speed / 30) to `out`. Returns `out` (verified from the words; the roles
  * inferred). `fwd.x` and `fwd.y` are set inside both arms to keep the original's per-arm x load. */
@@ -67,7 +67,7 @@ RwV3d *ammo_steer_to_target(RwV3d *out, Actor *ammo)
     {
         RwV3d n;
 
-        scale_add(&n, &fwd, r->f54, &diff);
+        scale_add(&n, &fwd, r->heading_weight, &diff);
         vec3_normalize_inline(&n);
         {
             RwV3d step;

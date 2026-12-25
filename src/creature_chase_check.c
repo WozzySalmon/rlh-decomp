@@ -25,7 +25,7 @@
 
 /* The creature's data block (actor + 0x168) is read from its base, as the
  * original does: its fields are at +0xd0 (creature.h's ai_flags), +0xe4 (the
- * link) and +0xf4 (lost_sight_timer) (verified: the disassembly's
+ * AI record) and +0xf4 (lost_sight_timer) (verified: the disassembly's
  * addiu s2,s1,360 and the lw/lwc1 off s2 that follow). */
 #define D(type, off) (*(type *)(data + (off)))
 
@@ -83,7 +83,7 @@ int creature_chase_check(Creature *creature)
     Actor *self = (Actor *)creature;
     Actor *target = creature->target;
     char *data = ACTOR_DATA(creature);
-    AiInfo *info = ((AiRecord *)D(CreatureLink *, 0xe4))->info;
+    AiInfo *info = D(AiRecord *, 0xe4)->info;
     RwV3d from, d, end, v;
     int ok, flags;
 
@@ -127,7 +127,7 @@ int creature_chase_check(Creature *creature)
             if (self->attach)
                 vec3_neg(&end, (RwV3d *)path_point_position(self->attach));
             else
-                vec3_neg(&end, &creature->back_axis);
+                vec3_neg(&end, &creature->right);
             vec3_add(&d, &end, &end);
             vec3_add(&end, &from, &d);
             if (collision_line_hits_world(world_sections[WORLD_BASE].world, &from, &end)) {

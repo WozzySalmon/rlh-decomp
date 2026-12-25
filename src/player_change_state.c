@@ -17,7 +17,7 @@
 #include "creature.h"
 
 /* The player's own words (+0x168 on) are read through a base pointer: the original keeps p + 0x168 in s2 and
- * reads armed (+0xa0), ladder_timer (+0x80), follow_actor (+0x70), step_radius (+0x68), weapon (+0x74) and
+ * reads armed (+0xa0), ladder_timer (+0x80), watched (+0x70), step_radius (+0x68), weapon (+0x74) and
  * upper_request (+0xa4) off it (verified: addiu s2,s0,360, then 128(s2), 160(s2), 112(s2), 104(s2), 116(s2),
  * 164(s2)). */
 #define PF(field) (DATA_OWNER(Player, base)->field)
@@ -122,16 +122,16 @@ void player_change_state(Player *p, PlayerCommand *cmd)
         return;
     case PLAYER_CMD_FOLLOW_ACTOR:
         if (cmd->actor_index == -1 || !(0.0f < cmd->radius)) {
-            PF(follow_actor) = 0;
+            PF(watched) = 0;
             return;
         }
         found = actor_by_decl_index(cmd->actor_index);
-        PF(follow_actor) = found;
+        PF(watched) = found;
         if (found && ACTOR_HEALTH(found) > 0) {
             PF(step_radius) = cmd->radius;
             return;
         }
-        PF(follow_actor) = 0;
+        PF(watched) = 0;
         return;
     case PLAYER_CMD_LADDER_MOUNT:
         PF(ladder_timer) = 0.0f;

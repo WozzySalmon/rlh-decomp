@@ -15,7 +15,7 @@
 int card_settings_store(CardObject *card, CardSettings *out)
 {
     float status[28];    /* the sound status block (96 bytes) and the frame's other 16 bytes */
-    int toggle;              /* screen05_toggle, kept in a1 as the original has it */
+    int toggle;              /* subtitles_on, kept in a1 as the original has it */
     int arm;                 /* player_arm_toggle, kept in a2 as the original has it */
 
     sound_get_status_block(status);
@@ -25,7 +25,7 @@ int card_settings_store(CardObject *card, CardSettings *out)
     /* Read as a pointer-sized word (32 bits, as an int) and converted back: the value is the same, and the
      * load gets the alias set the original's has, so it is scheduled before the sound_mode store as in the
      * original. */
-    toggle = (int)*(const int *const *)&screen05_toggle;
+    toggle = (int)*(const int *const *)&subtitles_on;
     out->subtitles = toggle;
     out->scheme = pad_ports[0].control_scheme;
     out->vibration = pad_ports[0].vibration_off;

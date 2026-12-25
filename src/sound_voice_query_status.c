@@ -44,7 +44,7 @@ int sound_voice_query_status(int channel, SoundVoiceStatus *out)
         r->busy = 1;
     r->spu_position = sndcmd_channel_w0[channel];
     r->load_mode = sndcmd_channel_b0[channel];
-    r->flags = sndcmd_channel_flags[channel];
+    r->ready = sndcmd_channel_flags[channel];
     r->voice = sndcmd_channel_b2[channel];
     r->file_id = sndcmd_channel_w1[channel];
     r->play_address = sndcmd_channel_w2[channel];

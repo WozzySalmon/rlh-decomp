@@ -3,7 +3,7 @@
  * Works out where the IPU has read up to in the bitstream ring (channel 4's MADR, less the 16-byte units still in
  * the IPU's FIFO per IPU_BP, plus the bytes consumed in the saved BP's current quadword, as an offset into the ring),
  * then under the ring's semaphore looks through the timestamp records (oldest first) for the one whose range
- * (field_10, field_14 bytes) covers that offset. Copies its two timestamps to *out (both -1 when none), marks the
+ * (position, length bytes) covers that offset. Copies its two timestamps to *out (both -1 when none), marks the
  * record unused (-1, -1) and drops stamp_head by one (not below 0). Returns 1 (verified: disassembly; the reading
  * is inferred). */
 #include "ipu.h"

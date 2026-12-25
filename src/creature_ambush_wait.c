@@ -77,7 +77,7 @@ typedef struct WaitData {
     int formation_index;         /* +0xc8 (+0x230) Creature.formation_index */
     int gibbed;                  /* +0xcc (+0x234) Creature.gibbed */
     unsigned int ai_flags;       /* +0xd0 (+0x238) Creature.ai_flags */
-    int partner;                 /* +0xd4 (+0x23c) Creature.partner */
+    int partner;                 /* +0xd4 (+0x23c) Creature.state_data */
     int knockdown_health;        /* +0xd8 (+0x240) Creature.knockdown_health */
     float down_timer;            /* +0xdc (+0x244) Creature.down_timer */
     float state_timer;           /* +0xe0 (+0x248) Creature.state_timer */

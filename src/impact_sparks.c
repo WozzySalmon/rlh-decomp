@@ -50,7 +50,7 @@ void impact_sparks(RwV3d *position, int count, float speed, int life, float grav
     seg = first * 8;
     burst = &spark_bursts[spark_burst_next];
     burst->gravity = -gravity * (1.0f / 30.0f) * (1.0f / 30.0f);
-    burst->active = count;
+    burst->particle_count = count;
     burst->life = life;
     burst->life_total = life;
     burst->particle = &spark_particles[first];

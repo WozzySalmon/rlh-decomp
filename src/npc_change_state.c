@@ -17,7 +17,7 @@
 void npc_change_state(Actor *actor, NpcCommand *command)
 {
     Npc *npc = (Npc *)actor;
-    /* the data block: weapon is d+0x74, arm_state d+0xb4, variant_hold d+0x70, step_radius d+0x68 */
+    /* the data block: weapon is d+0x74, arm_state d+0xb4, watched d+0x70, step_radius d+0x68 */
     char *d = ACTOR_DATA(actor);
     Actor *hold;
 

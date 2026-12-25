@@ -5,5 +5,5 @@
 void creature_free(Creature *creature)
 {
     if (creature == creature_track.creature)
-        creature_track.active = 0;
+        creature_track.levels = 0;
 }

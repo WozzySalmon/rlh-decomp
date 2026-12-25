@@ -14,7 +14,7 @@ typedef struct NpcDataTail {
     char unknown_00[0x6c];       /* +0x00..+0x6b the character's earlier words (npc.h); this function does not touch
                                   * them through this view (verified) */
     int held_type;               /* +0x6c */
-    char unknown_70[0x04];       /* +0x70 the watched actor (Npc.variant_hold); not touched here (verified) */
+    char unknown_70[0x04];       /* +0x70 the watched actor (Npc.watched); not touched here (verified) */
     Actor *weapon;               /* +0x74 */
 } NpcDataTail;
 
@@ -40,7 +40,7 @@ void npc_arm_on_first_update(Actor *actor)
         data.fire_rate = 20.0f;
         data.capacity = 1;
         data.burst_limit = 1;
-        data.fire_setting = 120;
+        data.projectile_type = 120;
         data.fire_sound = 315;
         data.hit_sound = 402;
         data.creature_hit_sound = 405;

@@ -26,7 +26,7 @@ OWN(0x40fe98, int hud_last_ammo);
 
 void screen00_input(void)
 {
-    char *data;     /* the player's record (+0x168): its held weapon is word 29 (Player.weapon, +0x1dc), saved_180 word 6 */
+    char *data;     /* the player's record (+0x168): its held weapon is word 29 (Player.weapon, +0x1dc), max_health word 6 */
     Actor *weapon;
     int hp;
 

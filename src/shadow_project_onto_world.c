@@ -29,7 +29,7 @@ typedef struct ReceiverSector {
     signed char (*normals)[4];        /* +0x0c as BspGeometry (verified: offset) */
     void *texcoords[8];               /* +0x10 (inferred: RpWorldSector) */
     void *colours;                    /* +0x30 */
-    char unknown_34[0x58];
+    char unknown_34[0x58];            /* +0x34 nothing uses it by name; its meaning is open */
     unsigned short material_table;    /* +0x8c the sector's material table index (verified) */
 } ReceiverSector;
 

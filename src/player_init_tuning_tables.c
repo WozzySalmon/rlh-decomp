@@ -11,7 +11,7 @@
 #include "move_profile.h"
 #include "npc.h"
 
-/* One record's values. field_38 and field_3c are the walk and run steps times 360 / turn (verified: in single
+/* One record's values. walk_arc and run_arc are the walk and run steps times 360 / turn (verified: in single
  * precision these give the original's stored words exactly, 2.68, 14.94, 2.0000002 and 4.0000005, and the
  * default record's turn of 0 gives its 0 / 0, a NaN; the meaning is inferred: the distance walked or run while
  * turning a full circle). The store order is the original's (verified: the words). */

@@ -76,10 +76,10 @@ typedef struct CreatureData {
     unsigned int life_flags;     /* +0x08 (+0x170) Creature.life_flags */
     int template_type;           /* +0x0c (+0x174) Creature.template_type */
     int spawner;                 /* +0x10 (+0x178) Creature.spawner */
-    int saved_health;            /* +0x14 */
+    int spawn_health;            /* +0x14 */
     int full_health;             /* +0x18 */
     int full_armor;              /* +0x1c */
-    float sight;                 /* +0x20 (+0x188) Creature.sight; not read here (verified layout) */
+    float sight;                 /* +0x20 (+0x188) Creature.view_angle; not read here (verified layout) */
     int route_index;             /* +0x24 -1 none */
     int weapon_decl;             /* +0x28 */
     int near_range;              /* +0x2c copied to the armour record's +0x14 (verified) */
@@ -263,8 +263,8 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
     case 0x2e:
         copy_vec3(&c->pos, (RwV3d *)data);
         c->flags |= 0x2000000;
-        if (c->held && ((void (**)(void *))c->held)[2])
-            ((void (**)(void *))c->held)[2](c->held);
+        if (c->body && ((void (**)(void *))c->body)[2])
+            ((void (**)(void *))c->body)[2](c->body);
         break;
     case 0x2f:
         copy_vec3(&actor->right, &((RwMatrix *)data)->right);
@@ -387,7 +387,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
                 return 1;
             actor_aim_at_target(actor, own->watched, 0);
         }
-        if (creature_track.active && c == creature_track.creature)
+        if (creature_track.levels && c == creature_track.creature)
             anim_lip_sync(c->anim, (LipSync *)&creature_track);
         break;
     case 0x74:
@@ -564,8 +564,8 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         break;
     case 0x7d:
         if ((int)data == 4) {
-            own->saved_health = (int)reply;
-            c->health = own->saved_health;
+            own->spawn_health = (int)reply;
+            c->health = own->spawn_health;
         }
     case 0x4f:
         if (!(c->state & CREATURE_STATE_DYING) && c->state != CREATURE_STATE_WEAPON_USE && c->anim->clip != 0x62) {

@@ -8,7 +8,7 @@
  * block TRXPOS, TRXDIR and an IMAGE tag referencing the block's memory; nonzero: not uploaded here). Then one more
  * packet draws the frame as a sprite: TEXFLUSH, TEX1_1, TEX0_1, PRIM, and the UV / XYZ2 pairs of the two corners
  * ((8, 8) to (width * 16 + 8, height * 16 + 8) on the texture; (0x6c00, 0x7900) and 0x2800 x 0xe00 on the screen,
- * 640 x 224 pixels in 1/16 units); with subtitles on (screen05_toggle) that packet is opened as a CNT, otherwise
+ * 640 x 224 pixels in 1/16 units); with subtitles on (subtitles_on) that packet is opened as a CNT, otherwise
  * as an END. The rectangle is set by movie_mode, to the same numbers in all three cases (verified: the original still
  * tests the mode, for nothing). The transfer direction is an unsigned int (inferred: widening it to add_ad's 64 bits
  * leaves the original's unused store at sp+0x50). */
@@ -83,7 +83,7 @@ unsigned int movie_frame_upload_and_draw(unsigned int packet, unsigned char *ima
         rect[6] = 10240;
         rect[7] = 3584;
     }
-    if (screen05_toggle) {
+    if (subtitles_on) {
         sce_dma_pack_open_cnt(&pack, 0, 0, 0);
         sce_dma_pack_begin_gif_tag(&pack, *(SceQword *)tag_a);
         sce_dma_pack_add_ad(&pack, 63, 0);

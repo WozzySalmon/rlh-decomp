@@ -65,7 +65,7 @@ void level_persist_restore(int state)
             }
         }
         if (state != 0 && state != 74) {
-            /* the data block's words +0xbc and +0xc0 are Player.saved_224 and saved_228: the field form
+            /* the data block's words +0xbc and +0xc0 are Player.armor_charges and armor_reduction: the field form
                adds 0x224 to the actor instead of 0xbc to the block, which changes the built code */
             record = (int *)(ACTOR_DATA(controlled_actor));
             if (persist_carried_armour > 0)

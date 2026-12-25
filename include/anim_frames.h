@@ -34,7 +34,8 @@ typedef struct LipSync {
     int handle;                  /* +0x0c the voice line's sound handle (verified) */
     struct Actor *speaker;       /* +0x10 = TalkLine.speaker (verified: same record, npc_message) */
     int active;                  /* +0x14 = TalkLine.active (verified: npc_update) */
-    float scale;                 /* +0x18 the line's jaw scale (verified) */
+    float jaw_scale;             /* +0x18 scales the jaw's angle; npc_message stores a talk message's value or 1.0
+                                  * (verified) */
 } LipSync;
 
 /* The level's lip table (header +0xa8 / +0xac; the port's voice-start.md): 0x3c-byte records. */

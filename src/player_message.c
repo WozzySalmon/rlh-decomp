@@ -52,17 +52,18 @@ typedef struct PlayerData {
     int world_section;           /* +0x04 the world section (verified) */
     unsigned int draw_flags;     /* +0x08 KIND_DATA_ bits (verified: actor_draw) */
     int unknown_0c[2];           /* +0x0c type and spawner words; nothing reads them for the player */
-    int saved_17c;               /* +0x14 Player.saved_17c: health at spawn and in saves (verified: player_init) */
+    int spawn_health;               /* +0x14 Player.spawn_health: health at spawn and in saves (verified: player_init) */
     int full_health;             /* +0x18 */
     int full_armor;              /* +0x1c */
-    float sight;                 /* +0x20 Player.sight (verified: player_init) */
+    float sight;                 /* +0x20 Player.view_angle (verified: player_init) */
     int route_index;             /* +0x24 -1 none */
     int carried_item;            /* +0x28 */
     int near_range;              /* +0x2c */
     int far_range;               /* +0x30 */
     unsigned int hit_colour;     /* +0x34 Player.hit_colour (verified) */
     int shadow;                  /* +0x38 shadow mode (verified) */
-    float answer_74;             /* +0x3c */
+    float body_mass;             /* +0x3c the body's mass, answered to message 0x74 (verified: actor_create_body,
+                                  * body_resolve_contact) */
     int unknown_40[3];           /* +0x40..+0x4b nothing reads them for the player (verified: no use) */
     void *script;                /* +0x4c */
     int script_count;            /* +0x50 */
@@ -73,14 +74,15 @@ typedef struct PlayerData {
     float cooldown;              /* +0x64 falls to 0 (verified: actor_tick_timers) */
     float step_radius;           /* +0x68 */
     int weapon_type;             /* +0x6c */
-    Actor *follow;               /* +0x70 */
+    Actor *watched;              /* +0x70 Player.watched (verified: player_message) */
     Weapon *weapon;              /* +0x74 */
     Actor *listener;             /* +0x78 */
     Actor *item;                 /* +0x7c */
     float timer;                 /* +0x80 */
     Word wait_trigger;           /* +0x84 */
     int wait_flags;              /* +0x88 */
-    int saved_8c;                /* +0x8c */
+    int path_walk;               /* +0x8c nonzero: he walks his route, 0: he runs; set by message 0x3a (verified:
+                                  * player_state_machine, path_follow_step) */
     int last_hit_type;           /* +0x90 */
     Actor *best_light;           /* +0x94 the nearest light (verified: actor_select_lights) */
     Actor *second_light;         /* +0x98 the next one (verified) */
@@ -118,7 +120,7 @@ typedef struct FlagBits {
 #define FLAG_BITS(a) ((FlagBits *)&(a)->flags)
 
 #define TABLES ((struct ItemAndWeaponTables *)item_table)
-#define HELD(a) ((Creature *)(a))->held
+#define BODY(a) ((Creature *)(a))->body
 #define POSITION(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
 #define MATRIX(a) ((a)->attach ? path_point_position((a)->attach) : (RwMatrix *)&(a)->right)
 
@@ -317,8 +319,8 @@ int player_message(Player *p, Actor *sender, int message, void *argument, void *
     case 0x2e:
         copy_vec3(&p->actor.pos, (RwV3d *)argument);
         p->actor.flags |= 0x2000000;
-        if (HELD(&p->actor) && ((void (**)(void *))HELD(&p->actor))[2])
-            ((void (**)(void *))HELD(&p->actor))[2](HELD(&p->actor));
+        if (BODY(&p->actor) && ((void (**)(void *))BODY(&p->actor))[2])
+            ((void (**)(void *))BODY(&p->actor))[2](BODY(&p->actor));
         break;
     case 0x2f:
         copy_vec3(&p->actor.right, &((RwMatrix *)argument)->right);
@@ -432,18 +434,18 @@ int player_message(Player *p, Actor *sender, int message, void *argument, void *
         id[0] = (double)player_move_speed(p) < 1e-6;
         break;
     case 0x3a:
-        data->saved_8c = id[0];
+        data->path_walk = id[0];
         break;
     case 0x3b:
         p->target = (Actor *)argument;
         p->state = PLAYER_TURN_TO_ACTOR;
         break;
     case MSG_LOOK_AT:
-        data->follow = (Actor *)argument;
+        data->watched = (Actor *)argument;
         data->step_radius = 0.0f;
         break;
     case MSG_CHARACTER_TICK: {
-        Actor *aim = data->follow;
+        Actor *aim = data->watched;
 
         if (data->armed) {
             aim = p->target;
@@ -463,7 +465,7 @@ int player_message(Player *p, Actor *sender, int message, void *argument, void *
         break;
     }
     case 0x74:
-        *fd = data->answer_74;
+        *fd = data->body_mass;
         break;
     case 0x44:
         if (argument)

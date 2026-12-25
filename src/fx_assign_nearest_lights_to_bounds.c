@@ -96,7 +96,7 @@ void fx_assign_nearest_lights_to_bounds(RpWorld *world)
         lit = (!(data->flags & 1));
         if (lit)
             continue;
-        if (*(int *)((char *)skip + (int)&((LightData *)0)->exclude_word37 - 0x88) == KIND_BIOGROWTH)
+        if (*(int *)((char *)skip + (int)&((LightData *)0)->exclude_kind_4 - 0x88) == KIND_BIOGROWTH)
             lit = 1;
         if (lit)
             continue;

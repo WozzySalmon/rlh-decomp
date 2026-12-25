@@ -14,8 +14,8 @@ void explosion_flash_setup(unsigned int colour, float size, float scale)
     r->type = 85;
     r->flags = 3;
     r->colour = colour;
-    r->size = size;
-    r->scale = scale;
+    r->intensity = size;
+    r->radius = scale;
     r->section = -1;
     r->on = 0;
     r->word_08 = 0;
@@ -23,11 +23,11 @@ void explosion_flash_setup(unsigned int colour, float size, float scale)
     r->flag_b = 0;
     r->cone = 0;
     r->anim = 0;
-    r->words_40[0] = 0;
-    r->words_40[1] = 0;
-    r->words_40[2] = 0;
-    r->words_40[3] = 0;
-    r->words_40[4] = 0;
+    r->phase_length[0] = 0;
+    r->phase_length[1] = 0;
+    r->phase_length[2] = 0;
+    r->phase_length[3] = 0;
+    r->phase_time = 0;
     do {
         r->world_light = 0;
     } while (0);

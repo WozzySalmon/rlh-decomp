@@ -76,7 +76,7 @@ typedef struct SightData {
     int start_health;            /* +0x14 (+0x17c) Creature.spawn_health */
     unsigned int max_health;     /* +0x18 (+0x180) Creature.max_health */
     int armor_value;             /* +0x1c (+0x184) Creature.armor_value */
-    float sight;                 /* +0x20 (+0x188) Creature.sight */
+    float sight;                 /* +0x20 (+0x188) Creature.view_angle */
     int route_index;             /* +0x24 (+0x18c) Creature.route_index */
     int weapon_decl;             /* +0x28 (+0x190) Creature.weapon_decl */
     unsigned int near_range;     /* +0x2c (+0x194) */
@@ -120,7 +120,7 @@ typedef struct SightData {
     int formation_index;         /* +0xc8 (+0x230) Creature.formation_index */
     int gibbed;                  /* +0xcc (+0x234) Creature.gibbed */
     unsigned int ai_flags;       /* +0xd0 (+0x238) */
-    int partner;                 /* +0xd4 (+0x23c) Creature.partner */
+    int partner;                 /* +0xd4 (+0x23c) Creature.state_data */
     int knockdown_health;        /* +0xd8 (+0x240) Creature.knockdown_health */
     float down_timer;            /* +0xdc (+0x244) Creature.down_timer */
     float state_timer;           /* +0xe0 (+0x248) Creature.state_timer */
@@ -207,7 +207,7 @@ int creature_sight(Creature *creature)
             if ((double)creature_alert_level(creature) > 1e-6)
                 actor_start_idle(self);
             {
-                Actor *other = actor_find_target((Actor *)creature, 3, 0, AIINFO_FIELD_14(info), creature->armor->view_angle, reach + 2.0f);
+                Actor *other = actor_find_target((Actor *)creature, 3, 0, info->target_flags, creature->armor->view_angle, reach + 2.0f);
 
                 if (other && other != creature->target)
                     creature_attack_target(creature, other);

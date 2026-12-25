@@ -21,6 +21,6 @@ void creature_apply_type_record(Creature *creature, char *record, void *data)
     a->armor = DATA_OWNER(Creature, data)->armor_value;
     a->near_range = DATA_OWNER(Creature, data)->near_range;
     a->far_range = DATA_OWNER(Creature, data)->far_range;
-    a->view_angle = DATA_OWNER(Creature, data)->sight;
+    a->view_angle = DATA_OWNER(Creature, data)->view_angle;
     creature->health = DATA_OWNER(Creature, data)->spawn_health;
 }

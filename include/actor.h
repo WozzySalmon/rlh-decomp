@@ -62,7 +62,8 @@ typedef struct Actor {
     char pad_9c[0x04];           /* +0x9c the vector's unused fourth word */
     struct Actor *owner;         /* +0xa0 the actor it belongs to / reports to (verified as read by weapon_update; role inferred) */
     void *attach;                /* +0xa4 attachment record; 0 when free (verified: animation-rules.md) */
-    int children_head;           /* +0xa8 with first_child, the ActorList that attach_create pushes onto (verified; this word open) */
+    int child_count;             /* +0xa8 attached actors: the count word of the ActorList attach_create pushes onto
+                                  * (verified: actor_list_push) */
     struct Actor *first_child;   /* +0xac first actor attached to this one (actor_release_children; verified) */
     struct Actor *last_child;    /* +0xb0 the last attached actor: the ActorList's last word, actor_init clears it
                                   * (verified) */

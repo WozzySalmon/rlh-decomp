@@ -60,7 +60,7 @@ void sparks_update(void)
                 c2.x = rx - ux; c2.y = ry - uy; c2.z = rz - uz;
                 c3.x = rx + ux; c3.y = ry + uy; c3.z = rz + uz;
             }
-            for (n = 0; n < spark_bursts[b].active;) {
+            for (n = 0; n < spark_bursts[b].particle_count;) {
                 SparkBurst *ib = &spark_bursts[b];
                 SparkParticle *p = (SparkParticle *)(n * (int)sizeof(SparkParticle) + (int)ib->particle);
                 SparkVertex *v = (SparkVertex *)p->segments;

@@ -1,7 +1,7 @@
 /* anim_lip_sync 0x19d4f0: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
  * Moves the speaking model's jaw for one update from the line's lip levels: takes the 4-bit level of the current
  * step (odd steps average with the next), starts the voice on the first step, then turns the jaw node by level /
- * 15 x 20 degrees x scale (node 3000 about z, about x for model group 0x53; group 0x12 turns nodes 3003 and 3004
+ * 15 x 20 degrees x jaw_scale (node 3000 about z, about x for model group 0x53; group 0x12 turns nodes 3003 and 3004
  * by -/+ level / 15 x 40) and updates the hierarchy. Clears the levels when the line ends (verified). */
 #include "anim_frames.h"
 #include "anim_hierarchy_types.h"
@@ -78,7 +78,7 @@ void anim_lip_sync(AnimState *anim, LipSync *lip)
         angle = (float)(int)hi;
         angle /= 15.0f;
         angle *= 40.0f;
-        angle *= lip->scale;
+        angle *= lip->jaw_scale;
         axis = (RwV3d){ 1.0f, 0.0f, 0.0f };
         anim_key_quat_read(quat, hier, node);
         RtQuatRotate(quat, (float *)&axis, -angle, 2);
@@ -94,7 +94,7 @@ void anim_lip_sync(AnimState *anim, LipSync *lip)
         if (node == -1)
             return;
         hi = level & 0xf;
-        angle = (float)(int)hi / 15.0f * 20.0f * lip->scale;
+        angle = (float)(int)hi / 15.0f * 20.0f * lip->jaw_scale;
         axis = (RwV3d){ 0.0f, 0.0f, 1.0f };
         if (anim->group == 0x53) {
             axis.x = 1.0f;

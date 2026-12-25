@@ -72,9 +72,9 @@ static __inline__ void actor_forward(RwV3d *o, Actor *a)
 typedef struct WeaponData {
     int model;                   /* +0x00 as weapon.h's Weapon at this offset (verified: offsets) */
     int section;                 /* +0x04 as weapon.h's Weapon at this offset (verified: offsets) */
-    char unknown_08[0x04];
+    char unknown_08[0x04];       /* +0x08 nothing uses it by name; its meaning is open */
     int kind;                    /* +0x0c (+0x174) */
-    char unknown_10[0x04];
+    char unknown_10[0x04];       /* +0x10 nothing uses it by name; its meaning is open */
     int stack_count;             /* +0x14 as weapon.h's Weapon at this offset (verified: offsets) */
     float pickup_size;           /* +0x18 as weapon.h's Weapon at this offset (verified: offsets) */
     unsigned int mode_flags;     /* +0x1c (+0x184) */
@@ -90,20 +90,22 @@ typedef struct WeaponData {
     int capacity;                /* +0x44 (+0x1ac) */
     int burst_limit;             /* +0x48 (+0x1b0) */
     float fire_range;            /* +0x4c as weapon.h's Weapon at this offset (verified: offsets) */
-    int shell_kind;              /* +0x50 as weapon.h's Weapon at this offset (verified: offsets) */
-    char unknown_54[0x04];
+    int projectile_type;         /* +0x50 the projectile type handed to ammo_create, 0 none; 0x71 also picks shell
+                                  * model 0x77 (verified: weapon_spawn_projectile, weapon_eject_shell) */
+    char unknown_54[0x04];       /* +0x54 nothing uses it by name; its meaning is open */
     int alt_cost;                /* +0x58 (+0x1c0) */
     int alt_damage;              /* +0x5c (+0x1c4) */
     int alt_hit_kind;            /* +0x60 (+0x1c8) */
     float alt_lock_range;        /* +0x64 as weapon.h's Weapon at this offset (verified: offsets) */
-    float alt_field_1d0;         /* +0x68 as weapon.h's Weapon at this offset (verified: offsets) */
-    float alt_field_1d4;         /* +0x6c as weapon.h's Weapon at this offset (verified: offsets) */
+    float alt_inner_radius;         /* +0x68 as weapon.h's Weapon at this offset (verified: offsets) */
+    float alt_falloff;         /* +0x6c as weapon.h's Weapon at this offset (verified: offsets) */
     float alt_fire_rate;         /* +0x70 as weapon.h's Weapon at this offset (verified: offsets) */
-    char unknown_74[0x04];
+    char unknown_74[0x04];       /* +0x74 nothing uses it by name; its meaning is open */
     int alt_burst_limit;         /* +0x78 as weapon.h's Weapon at this offset (verified: offsets) */
     float alt_fire_range;        /* +0x7c as weapon.h's Weapon at this offset (verified: offsets) */
-    int shell_kind_alt;          /* +0x80 as weapon.h's Weapon at this offset (verified: offsets) */
-    char unknown_84[0x04];
+    int alt_projectile_type;     /* +0x80 the alternate fire's projectile type handed to ammo_create, 0 none; 0x71 also
+                                  * picks shell model 0x77 (verified: weapon_spawn_projectile, weapon_eject_shell) */
+    char unknown_84[0x04];       /* +0x84 nothing uses it by name; its meaning is open */
     float knockback;             /* +0x88 (+0x1f0) answered to MSG_KNOCKBACK (verified) */
     int max_damage;              /* +0x8c (+0x1f4) */
     int max_capacity;            /* +0x90 (+0x1f8) */
@@ -120,7 +122,7 @@ typedef struct WeaponData {
     int recharge_rate;           /* +0xbc (+0x224) rounds recharged per second, 0 none; a recharging weapon asks no
                                   * reload (verified) */
     float lock_duration;         /* +0xc0 as weapon.h's Weapon at this offset (verified: offsets) */
-    char unknown_c4[0x04];
+    char unknown_c4[0x04];       /* +0xc4 nothing uses it by name; its meaning is open */
     float wait;                  /* +0xc8 as weapon.h's Weapon at this offset (verified: offsets) */
     float alt_wait;              /* +0xcc as weapon.h's Weapon at this offset (verified: offsets) */
     int burst_shots;             /* +0xd0 (+0x238) shots fired in the current burst (verified) */
@@ -128,7 +130,7 @@ typedef struct WeaponData {
     Actor *effect_actor;         /* +0xd8 as weapon.h's Weapon at this offset (verified: offsets) */
     float effect_timer;          /* +0xdc as weapon.h's Weapon at this offset (verified: offsets) */
     int effect_handle;           /* +0xe0 as weapon.h's Weapon at this offset (verified: offsets) */
-    char unknown_e4[0x04];
+    char unknown_e4[0x04];       /* +0xe4 nothing uses it by name; its meaning is open */
     int beam;                    /* +0xe8 as weapon.h's Weapon at this offset (verified: offsets) */
     int shots_fired;             /* +0xec (+0x254) */
     Actor *last_hit;             /* +0xf0 (+0x258) */
@@ -450,118 +452,118 @@ int weapon_message(Weapon *w, Actor *sender, int message, int data, void *reply)
 void ammo_defaults_117(AmmoRecord *r)
 {
     r->range = 150;
-    r->w20 = 1;
+    r->hit_type = 1;
     r->speed = 45.0f;
     r->trail = -1;
-    r->w1c = 0;
-    r->f2c = 0.0f;
-    r->f30 = 0.0f;
-    r->w34 = 0;
-    r->w7c = 0;
+    r->damage = 0;
+    r->blast_radius = 0.0f;
+    r->blast_inner = 0.0f;
+    r->falloff = 0;
+    r->spin = 0;
     r->flags = 32768;
 }
 
 void ammo_defaults_118(AmmoRecord *r)
 {
     r->range = 150;
-    r->w20 = 4;
-    r->f2c = 4.0f;
-    r->f30 = 1.0f;
-    r->w34 = 15;
+    r->hit_type = 4;
+    r->blast_radius = 4.0f;
+    r->blast_inner = 1.0f;
+    r->falloff = 15;
     r->speed = 15.0f;
-    r->f4c = 45.0f;
+    r->lob_angle = 45.0f;
     r->trail = -1;
-    r->w1c = 0;
-    r->w7c = 0;
+    r->damage = 0;
+    r->spin = 0;
     r->flags = 32769;
 }
 
 void ammo_defaults_131(AmmoRecord *r)
 {
     r->range = 150;
-    r->w20 = 11;
-    r->f2c = 2.0f;
-    r->f30 = 0.5f;
-    r->w34 = 15;
+    r->hit_type = 11;
+    r->blast_radius = 2.0f;
+    r->blast_inner = 0.5f;
+    r->falloff = 15;
     r->speed = 19.0f;
-    r->f4c = 15.0f;
+    r->lob_angle = 15.0f;
     r->flags = 33537;
-    r->w1c = 0;
-    r->w7c = 0;
-    r->wac = 462;
+    r->damage = 0;
+    r->spin = 0;
+    r->flight_sound = 462;
 }
 
 void ammo_defaults_133(AmmoRecord *r)
 {
-    r->w20 = 1;
+    r->hit_type = 1;
     r->range = 150;
-    r->w1c = 10;
-    r->w24 = 1;
-    r->w28 = 12;
+    r->damage = 10;
+    r->damage2 = 1;
+    r->hit_type2 = 12;
     r->speed = 15.0f;
     r->trail = -1;
     r->flags = 536871236;
-    r->f58 = 3.0f;
-    r->f5c = 0.600000024f;
-    r->f2c = 0.0f;
-    r->f30 = 0.0f;
-    r->w34 = 0;
-    r->w7c = 0;
-    r->wac = 461;
+    r->beam_length = 3.0f;
+    r->beam_width = 0.600000024f;
+    r->blast_radius = 0.0f;
+    r->blast_inner = 0.0f;
+    r->falloff = 0;
+    r->spin = 0;
+    r->flight_sound = 461;
 }
 
 void ammo_defaults_129(AmmoRecord *r)
 {
     r->range = 250;
-    r->w20 = 4;
-    r->f2c = 4.0f;
-    r->f30 = 1.0f;
-    r->w34 = 15;
+    r->hit_type = 4;
+    r->blast_radius = 4.0f;
+    r->blast_inner = 1.0f;
+    r->falloff = 15;
     r->speed = 8.0f;
     r->trail = -1;
-    r->f54 = 5.0f;
+    r->heading_weight = 5.0f;
     r->flags = 28928;
-    r->w1c = 0;
-    r->w7c = 0;
-    r->wac = 463;
+    r->damage = 0;
+    r->spin = 0;
+    r->flight_sound = 463;
 }
 
 void ammo_defaults_115(AmmoRecord *r)
 {
     r->range = 150;
-    r->w20 = 4;
-    r->f2c = 4.0f;
-    r->f30 = 1.0f;
-    r->w34 = 15;
+    r->hit_type = 4;
+    r->blast_radius = 4.0f;
+    r->blast_inner = 1.0f;
+    r->falloff = 15;
     r->speed = 25.0f;
     r->trail = -1;
-    r->w1c = 0;
-    r->w7c = 0;
+    r->damage = 0;
+    r->spin = 0;
     r->flags = 256;
 }
 
 void ammo_defaults_116(AmmoRecord *r)
 {
     r->range = 150;
-    r->w20 = 10;
+    r->hit_type = 10;
     r->speed = 25.0f;
     r->trail = -1;
-    r->w1c = 0;
-    r->f2c = 0.0f;
-    r->f30 = 0.0f;
-    r->w34 = 0;
-    r->w7c = 0;
+    r->damage = 0;
+    r->blast_radius = 0.0f;
+    r->blast_inner = 0.0f;
+    r->falloff = 0;
+    r->spin = 0;
     r->flags = 256;
 }
 
 void ammo_defaults_293(AmmoRecord *r)
 {
     r->range = 30;
-    r->w1c = 90;
-    r->w20 = 4;
-    r->f2c = 4.0f;
-    r->f30 = 1.0f;
-    r->w34 = 15;
+    r->damage = 90;
+    r->hit_type = 4;
+    r->blast_radius = 4.0f;
+    r->blast_inner = 1.0f;
+    r->falloff = 15;
     r->speed = 10.0f;
     r->trail = -1;
     r->flags = 73;
@@ -570,156 +572,156 @@ void ammo_defaults_293(AmmoRecord *r)
 void ammo_defaults_120(AmmoRecord *r)
 {
     r->range = 150;
-    r->w1c = 10;
-    r->w20 = 1;
+    r->damage = 10;
+    r->hit_type = 1;
     r->speed = 15.0f;
     r->trail = -1;
     r->flags = 260;
-    r->f58 = 0.25f;
-    r->f2c = 0.0f;
-    r->f30 = 0.0f;
-    r->w34 = 0;
-    r->w7c = 0;
-    r->f5c = 0.0500000007f;
+    r->beam_length = 0.25f;
+    r->blast_radius = 0.0f;
+    r->blast_inner = 0.0f;
+    r->falloff = 0;
+    r->spin = 0;
+    r->beam_width = 0.0500000007f;
 }
 
 void ammo_defaults_127(AmmoRecord *r)
 {
     r->range = 150;
-    r->w20 = 11;
-    r->f2c = 2.0f;
-    r->f30 = 0.5f;
-    r->w34 = 15;
+    r->hit_type = 11;
+    r->blast_radius = 2.0f;
+    r->blast_inner = 0.5f;
+    r->falloff = 15;
     r->speed = 21.0f;
-    r->f4c = 30.0f;
-    r->w1c = 0;
-    r->w7c = 0;
+    r->lob_angle = 30.0f;
+    r->damage = 0;
+    r->spin = 0;
     r->flags = 769;
 }
 
 void ammo_defaults_125(AmmoRecord *r)
 {
     r->range = 150;
-    r->w20 = 1;
+    r->hit_type = 1;
     r->speed = 30.0f;
     r->trail = -1;
-    r->w1c = 0;
-    r->f2c = 0.0f;
-    r->f30 = 0.0f;
-    r->w34 = 0;
-    r->w7c = 0;
+    r->damage = 0;
+    r->blast_radius = 0.0f;
+    r->blast_inner = 0.0f;
+    r->falloff = 0;
+    r->spin = 0;
     r->flags = 33024;
 }
 
 void ammo_defaults_126(AmmoRecord *r)
 {
     r->range = 150;
-    r->w20 = 1;
+    r->hit_type = 1;
     r->speed = 20.0f;
     r->trail = -1;
     r->flags = 33024;
-    r->w1c = 0;
-    r->f2c = 0.0f;
-    r->f30 = 0.0f;
-    r->w34 = 0;
-    r->w7c = 0;
-    r->wac = 466;
+    r->damage = 0;
+    r->blast_radius = 0.0f;
+    r->blast_inner = 0.0f;
+    r->falloff = 0;
+    r->spin = 0;
+    r->flight_sound = 466;
 }
 
 void ammo_defaults_113(AmmoRecord *r)
 {
     r->range = 150;
-    r->w1c = 90;
-    r->w20 = 4;
-    r->f2c = 4.0f;
-    r->f30 = 1.0f;
-    r->w34 = 15;
+    r->damage = 90;
+    r->hit_type = 4;
+    r->blast_radius = 4.0f;
+    r->blast_inner = 1.0f;
+    r->falloff = 15;
     r->speed = 19.0f;
-    r->f4c = 15.0f;
+    r->lob_angle = 15.0f;
     r->flags = 33089;
-    r->w7c = 0;
-    r->wac = 157;
+    r->spin = 0;
+    r->flight_sound = 157;
 }
 
 void ammo_defaults_110(AmmoRecord *r)
 {
     r->range = 600;
-    r->w1c = 250;
-    r->w20 = 4;
-    r->f2c = 4.0f;
-    r->f30 = 1.0f;
-    r->w34 = 20;
+    r->damage = 250;
+    r->hit_type = 4;
+    r->blast_radius = 4.0f;
+    r->blast_inner = 1.0f;
+    r->falloff = 20;
     r->speed = 25.0f;
     r->trail = -1;
-    r->f54 = 5.0f;
+    r->heading_weight = 5.0f;
     r->flags = 34048;
-    r->w7c = 0;
-    r->wac = 464;
+    r->spin = 0;
+    r->flight_sound = 464;
 }
 
 void ammo_defaults_119(AmmoRecord *r)
 {
     r->range = 150;
-    r->w1c = 10;
-    r->w20 = 1;
+    r->damage = 10;
+    r->hit_type = 1;
     r->speed = 25.0f;
     r->trail = -1;
-    r->f2c = 0.0f;
-    r->f30 = 0.0f;
-    r->w34 = 0;
-    r->w7c = 0;
+    r->blast_radius = 0.0f;
+    r->blast_inner = 0.0f;
+    r->falloff = 0;
+    r->spin = 0;
     r->flags = 256;
 }
 
 void ammo_defaults_128(AmmoRecord *r)
 {
-    r->wb8 = 1;
-    r->wb4 = 707;
-    r->fbc = 1.5f;
+    r->word_b8 = 1;
+    r->word_b4 = 707;
+    r->field_bc = 1.5f;
     r->range = 150;
-    r->w20 = 1;
+    r->hit_type = 1;
     r->speed = 15.0f;
     r->trail = -1;
     r->flags = 1378560;
-    r->w1c = 0;
-    r->f2c = 0.0f;
-    r->f30 = 0.0f;
-    r->w34 = 0;
-    r->w7c = 0;
-    r->f50 = 0.0299999993f;
+    r->damage = 0;
+    r->blast_radius = 0.0f;
+    r->blast_inner = 0.0f;
+    r->falloff = 0;
+    r->spin = 0;
+    r->fx_amount = 0.0299999993f;
 }
 
 void ammo_defaults_123(AmmoRecord *r)
 {
     r->range = 150;
-    r->w1c = 10;
-    r->w20 = 1;
+    r->damage = 10;
+    r->hit_type = 1;
     r->speed = 25.0f;
     r->trail = -1;
-    r->f2c = 0.0f;
-    r->f30 = 0.0f;
-    r->w34 = 0;
-    r->w7c = 0;
+    r->blast_radius = 0.0f;
+    r->blast_inner = 0.0f;
+    r->falloff = 0;
+    r->spin = 0;
     r->flags = 33024;
 }
 
 void ammo_defaults_114(AmmoRecord *r)
 {
     r->range = 150;
-    r->w20 = 1;
+    r->hit_type = 1;
     r->speed = 30.0f;
     r->trail = -1;
-    r->w1c = 0;
-    r->f2c = 0.0f;
-    r->f30 = 0.0f;
-    r->w34 = 0;
-    r->w7c = 0;
+    r->damage = 0;
+    r->blast_radius = 0.0f;
+    r->blast_inner = 0.0f;
+    r->falloff = 0;
+    r->spin = 0;
     r->flags = 256;
 }
 
 void ammo_defaults_112(AmmoRecord *r)
 {
     r->flags = 2;
-    r->w64 = 291;
-    r->wa4 = 291;
+    r->hit_sound = 291;
+    r->creature_hit_sound = 291;
 }

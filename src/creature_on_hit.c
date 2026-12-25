@@ -116,7 +116,7 @@ typedef struct CreatureData {
     int start_health;            /* +0x14 (+0x17c) Creature.spawn_health */
     unsigned int full_health;    /* +0x18 */
     unsigned int full_armor;     /* +0x1c */
-    float sight;                 /* +0x20 (+0x188) Creature.sight */
+    float sight;                 /* +0x20 (+0x188) Creature.view_angle */
     int route_index;             /* +0x24 (+0x18c) Creature.route_index */
     int weapon_decl;             /* +0x28 (+0x190) Creature.weapon_decl */
     unsigned int near_range;     /* +0x2c (+0x194) Creature.near_range */
@@ -132,8 +132,7 @@ typedef struct CreatureData {
     int actions_cursor;          /* +0x54 (+0x1bc) Creature.actions_cursor */
     int actions_mask;            /* +0x58 (+0x1c0) Creature.actions_mask */
     AttackRecord *attack;        /* +0x5c (+0x1c4) Creature.attack */
-    float field_60;              /* +0x60 (+0x1c8) Creature.field_1c8: drained by hit type 9, no reader found
-                                  * (verified: no use found) */
+    float fade_in;               /* +0x60 (+0x1c8) Creature.fade_in: hit type 9 lowers it (verified: actor_tick_timers) */
     float stun_buildup;          /* +0x64 (+0x1cc) hit type 10's damage summed; at 1.0 message 0x66 (verified) */
     float move_range;            /* +0x68 (+0x1d0) Creature.move_range */
     int weapon_type;             /* +0x6c (+0x1d4) Creature.weapon_type */
@@ -315,7 +314,7 @@ void creature_on_hit(Creature *c, Actor *source, CreatureHit *hit)
     blame = hit_source(source);
     if (HIT_TYPE(hit) == 9) {
         if (data->full_armor < 60)
-            data->field_60 -= (float)hit->damage * 0.033333335f * 0.01f;
+            data->fade_in -= (float)hit->damage * 0.033333335f * 0.01f;
     } else if (HIT_TYPE(hit) == 10) {
         if ((source->type == 300 && c->armor->armor >= 52) || (source->type == 301 && c->armor->armor >= 76)) {
             PaddedVec away;
@@ -568,7 +567,7 @@ void creature_on_hit(Creature *c, Actor *source, CreatureHit *hit)
                 return;
             }
             c->flags2 &= 0xfffffffd;
-            data->field_60 = 1.0f;
+            data->fade_in = 1.0f;
             c->anim->rate = 1.0f;
             if (!(c->flags & 0x60000)) {
                 creature_enter_dead_state(c);

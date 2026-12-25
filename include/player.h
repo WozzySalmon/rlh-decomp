@@ -23,12 +23,16 @@ typedef struct Player {
     unsigned int draw_flags;     /* +0x170 KIND_DATA_ bits (verified: actor_draw) */
     char unknown_174[0x08];      /* +0x174 the type and spawner words of the common head; nothing reads them for the
                                   * player */
-    int saved_17c;               /* +0x17c saved by player_serialize (open) */
-    unsigned int saved_180;      /* +0x180 saved; its low half goes to the stat block's first short on load (verified; meaning open) */
-    unsigned int saved_184;      /* +0x184 its low half goes to the stat block's second short (message 0x86; verified use) */
-    float sight;                 /* +0x188 copied into the stat block's +0x20 (verified: player_init; the name is npc.h's, inferred) */
+    int spawn_health;            /* +0x17c hit points at spawn, copied to health (verified: player_init) */
+    unsigned int max_health;     /* +0x180 full health: the stat block's first short (verified: player_init,
+                                  * player_message) */
+    unsigned int armor_value;    /* +0x184 the stat block's armor at init and on message 0x86 (verified: player_init,
+                                  * player_message) */
+    float view_angle;            /* +0x188 the view cone in degrees, copied to the stat block's view_angle (verified:
+                                  * creature_look_around) */
     int path_state;              /* +0x18c -1: the pending actions end in state 1, else state 0x29 (verified use: player_run_pending_actions; meaning open) */
-    int saved_190;               /* +0x190 saved by player_serialize (open) */
+    int pending_item;            /* +0x190 declaration index of an item to take on the next update, -1 none (verified:
+                                  * player_state_machine) */
     unsigned int sight_near;     /* +0x194 message 0x46 stores it in the stat block's +0x14 (verified use; role inferred) */
     unsigned int sight_far;      /* +0x198 message 0x46: stat block +0x1c (verified use; role inferred) */
     unsigned int hit_colour;     /* +0x19c packed 0x00RRGGBB: player_on_hit scales it for the hit sparks' colour (verified use; role inferred) */
@@ -42,18 +46,21 @@ typedef struct Player {
     unsigned int script_flags;   /* +0x1c0 bit 0: run the path node's actions when the list ends (verified use) */
     char unknown_1c4[0x04];      /* +0x1c4 nothing reads it for the player (verified: no use; a character keeps its
                                   * shoot row here) */
-    float drain_gauge;           /* +0x1c8 hit type 9 takes damage x 1/30 x 0.01 off it; at 0 or less actor flags2 bit 2 is set (verified use; role open) */
+    float fade_in;               /* +0x1c8 0..1 how faded in he is; hit type 9 lowers it, and at 0 or less flags2 bit 2
+                                  * hides him (verified: actor_tick_timers, player_on_hit) */
     float cooldown;              /* +0x1cc falls 1/600 a tick to 0 (verified: actor_tick_timers) */
     float step_radius;           /* +0x1d0 the radius / speed the path-walk and path-run states pass (path_step_walk, path_step_run; verified use) */
     int weapon_type;             /* +0x1d4 the held weapon's type (verified) */
-    Actor *follow_actor;         /* +0x1d8 the actor state command 14 names (alive, radius above 0); 0 none (verified store: player_change_state; use open) */
+    Actor *watched;              /* +0x1d8 the actor he watches and aims at, 0 none (verified: player_message,
+                                  * player_change_state) */
     Weapon *weapon;              /* +0x1dc the held weapon actor, 0 none (verified) */
     Actor *listener;             /* +0x1e0 the actor message 0x32 registers; message 0x33 is forwarded to it (verified) */
     Actor *item;                 /* +0x1e4 the item being picked up, used or put down by states 6, 7, 0x20-0x25 (verified use; role inferred) */
     float ladder_timer;          /* +0x1e8 counts down 1 per update while the ladder clip 0xd0 plays; gravity returns at 0 (verified use; unit open) */
     int wait_trigger;            /* +0x1ec trigger that ends the wait state 0x13; 0 none (verified: trigger_get) */
     unsigned int wait_flags;     /* +0x1f0 states 0x13 / 0x14: bit 1 stops message 0x89 from ending the wait (verified use; role inferred) */
-    int saved_1f4;               /* +0x1f4 saved by player_serialize (open) */
+    int path_walk;               /* +0x1f4 nonzero: he walks his route, 0: he runs; set by message 0x3a (verified:
+                                  * player_state_machine, path_follow_step) */
     int last_hit_type;           /* +0x1f8 the type (second word) of the last hit, message 10 (verified: player_on_hit; as Npc.last_damage_type) */
     Actor *best_light;           /* +0x1fc the nearest light, which his shadow follows (verified: actor_select_lights) */
     Actor *second_light;         /* +0x200 the next one (verified) */
@@ -64,8 +71,9 @@ typedef struct Player {
                                   * (PAT_TestSplineController); cleared when he dies (verified: player_message,
                                   * player_on_hit) */
     char unknown_214[0x10];      /* +0x214..+0x223 nothing reads them (verified: no use by name or offset) */
-    int saved_224;               /* +0x224 saved by player_serialize; armour charges: each hit uses one up while nonzero (verified use: player_on_hit) */
-    unsigned int saved_228;      /* +0x228 saved; its low half goes to the stat block's second short on load (verified; meaning open) */
+    int armor_charges;           /* +0x224 armour charges: each hit uses one while nonzero (verified: player_on_hit) */
+    unsigned int armor_reduction;   /* +0x228 damage the worn armour takes off each hit: the stat block's armor while
+                                     * charges last (verified: player_on_hit) */
     char unknown_22c[0x04];      /* +0x22c player_init clears it; nothing reads it (verified) */
     int armour_sound;            /* +0x230 played when a charge absorbs a hit (verified use: player_on_hit; role inferred) */
     char unknown_234[0x34];      /* +0x234..+0x267 nothing reads them for the player (verified: no use by name or
@@ -125,7 +133,7 @@ typedef struct Player {
 #define PLAYER_PICKUP_ITEM    0x24  /* message 6 to the item, then into the inventory; back to idle (verified) */
 #define PLAYER_MELEE          0x25  /* clips 0x8c / 0x8d (ANIM_KICK / ANIM_RIFLE_BUTT): hits the nearest creature at the event frame (verified) */
 #define PLAYER_WALK_BACK      0x28  /* player_walk_back_clip backwards (verified) */
-#define PLAYER_FOLLOW_PATH    0x29  /* path_follow_step at the speed message 0x3a saved (saved_1f4); ends into idle (verified) */
+#define PLAYER_FOLLOW_PATH    0x29  /* path_follow_step at the speed message 0x3a saved (path_walk); ends into idle (verified) */
 #define PLAYER_WALK           0x2a  /* player_walk_clip forward (verified) */
 #define PLAYER_PATH_WALK      0x2b  /* path_follow_step at walking speed (verified) */
 #define PLAYER_SIDE_STEP_LEFT 0x2d  /* the lock-on stick left: clip 201 (ANIM_WALK_SIDE_STEP_LEFT) at the negative run speed (verified use; side inferred from the port's test) */
@@ -337,7 +345,7 @@ typedef struct PlayerCommand {
 #define PLAYER_CMD_LADDER_UP         0x0a   /* clip 0xd0 once from a stored time, count pulls: the climb (verified: the port's measured climb) */
 #define PLAYER_CMD_DIE               0x0b   /* hit points 0, PLAYER_HIT_CLIP_FIRST, PLAYER_HIT_REACTION, then PLAYER_DEAD (verified) */
 #define PLAYER_CMD_GET_UP            0x0d   /* clip 34 (ANIM_GET_UP) once, one-shot (verified) */
-#define PLAYER_CMD_FOLLOW_ACTOR      0x0e   /* keep the radius from the declared actor (follow_actor, step_radius); -1 or a radius of 0 clears (verified) */
+#define PLAYER_CMD_FOLLOW_ACTOR      0x0e   /* keep the radius from the declared actor (watched, step_radius); -1 or a radius of 0 clears (verified) */
 #define PLAYER_CMD_SET_WEAPON        0x0f   /* weapon_type 0 puts the held weapon away; else that type's weapon goes into his hand at once, no draw clip (verified) */
 #define PLAYER_CMD_HOLSTER           0x10   /* player_start_weapon_draw_or_stow with PLAYER_UPPER_ONCE: holsters on its clip (verified) */
 #define PLAYER_CMD_IDLE_HOLD         0x11   /* clears the armed flag, upper body hold, state idle (verified use; role from the port's notes) */
