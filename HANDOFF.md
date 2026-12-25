@@ -634,6 +634,12 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
 - **Hidden functions with no C yet: none (2026-12-25).** pad_state_snapshot_copy, spline_load_looped, spline_load_open,
   card_base_list_save_dirs and two routines of two instructions are written and match (`research/hidden-functions.md`).
   `scripts/uncovered.py` checks every word of the game's code for a routine without C.
+- **The half-named struct fields: done (2026-12-25, the owner's "do all").** Names like `word_32` went from 323 to 64, gaps
+  like `unknown_1c` from 991 to 578 (228 more are marked `pad_XX`: nothing in them). What is left has a note saying what is
+  known; most of it no code uses. Names that were wrong are corrected: the left and right stick were swapped
+  (`pad_input.h`, `PadPortWide`), `Creature.link` is its AI record (`AiRecord`; `CreatureLink` is gone), `screen05_toggle` is
+  `subtitles_on`, `BLEND_FUNCTION` is `GS_TEX1_FILTER`, `shell_kind` is `projectile_type`, `ActiveSound` is 24 bytes.
+  Conventions: `include/rlh.h`, top. Scripts: `research/lead/naming/`. Function names stay the export's.
 - **`build/` was deleted, with the lead's notes in it.** They are recovered from think's older copy and live in
   `research/lead/` now, in git (its `README.md` says what was not recovered). `build/` on pi was refilled with what
   think had; `build/pads/` and `build/permuter/` are gone (the pads are made again when needed).
