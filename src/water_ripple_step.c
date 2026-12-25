@@ -1,181 +1,145 @@
-/* water_ripple_step 0x1e46d0: one step of a water grid's ripple simulation. Each point pulls its eight neighbours
- * (four straight, four at 1/sqrt 2 of the coupling; a cylinder grid wraps its columns) towards its height into an
- * acceleration buffer; velocity += 0.02 acceleration, height += velocity + gain acceleration, then the model's
- * vertices are moved along the normal (a cylinder: scaled about its centre) and heights damped. Tracks the
- * amplitude and marks the grid at rest when every height is under 5e-5. Rebuilds the surface when asked, or when
- * it has just come to rest (verified). */
+/* water_ripple_step 0x1e46d0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, once compiled by the
+ * game's own compiler, SN Systems' build: settled set only when no rebuild was asked for).
+ * One step of a water grid's ripple simulation. Each point pulls its eight neighbours (four straight, four at 1/sqrt
+ * 2 of the coupling; a cylinder grid wraps its columns) towards its height into an acceleration buffer; velocity +=
+ * 0.02 acceleration, height += velocity + gain acceleration, then the model's vertices are moved along the normal (a
+ * cylinder: scaled about its centre) and heights damped. Tracks the amplitude and marks the grid at rest when every
+ * height is under 5e-5. Rebuilds the surface when asked, or when it has just come to rest (verified). */
 #include "water.h"
-#include "water_mesh.h"
 
-/* The length of the first three floats of the game camera, by vsqrt on VU0 (verified). */
-static float vu0_length3(void *p)
-{
-    float t[4] __attribute__((aligned(16)));
-    float r;
+/* One point of the grid's mesh (16 bytes). */
+typedef struct WaterPoint { float x, y, z, w; } WaterPoint;
 
-    t[0] = ((float *)p)[0]; t[1] = ((float *)p)[1]; t[2] = ((float *)p)[2];
-    __asm__ __volatile__(
-        "lqc2 $vf5, %2\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $8, $vi22\n\t"
-        "mtc1 $8, %0"
-        : "=f"(r), "=m"(*(Vec4f *)t) : "1"(*(Vec4f *)t) : "$8");
-    return r;
-}
+#define GRID (water_grids + grid)
 
-static float fabs_(float x) { return x < 0.0f ? -x : x; }
+#define POINT(n) (((WaterPoint *)GRID->positions)[n])
+
+/* Point `at` pulls its neighbour n, and is pulled back as much. */
+#define PULL(n, strength) \
+    pull = (heights[at] - heights[n]) * (strength); \
+    GRID->accel[at] -= pull; \
+    GRID->accel[n] += pull
 
 void water_ripple_step(int grid_index, void *model, int unused, int force_rebuild)
 {
-    WaterGrid *grid;
-    WaterMeshGeometry *geometry;
-    RwV3d *out;
-    float *h;
-    float k, k2, keep;
+    RpGeometry *geometry;
+    RwV3d *points;
+    int first;             /* the grid's number from 0; the original keeps it twice */
+    int settled;
+    int grid;
+    float rate;
+    float straight;
+    float diagonal;
+    float keep;
+    float limit;
+    float pull;
+    float *heights;
+    int at;
+    int j;
     int quiet;
-    int count;
-    int rows, cols;
-    int idx;
-    int r, c;
-    int settled_now = 0;
+    int k;
 
-    if ((unsigned int)(grid_index - 1) >= WATER_GRID_SLOTS)
+    grid_index--;
+    first = grid_index;
+    if ((unsigned int)first >= WATER_GRID_SLOTS)
         return;
-    grid = &water_grids[grid_index - 1];
-    if (grid->used == 0)
+    if (!water_grids[first].used)
         return;
-    if (grid->mesh_ready == 0) {
-        if (vu0_length3(&game_camera) != 0.0f) {
-            water_ripple_mesh(grid_index, model);
-            grid->mesh_ready = 1;
-            goto run;
-        }
-    }
-    if (grid->at_rest != 0)
+    grid = first;
+    if (!GRID->mesh_ready && vec3_length_inline((RwV3d *)&game_camera) != 0.0f) {
+        water_ripple_mesh(first + 1, model);
+        GRID->mesh_ready = 1;
+    } else if (GRID->at_rest) {
         return;
-run:
-    k = grid->coupling;
-    keep = 1.0f - grid->damping;
-    k2 = k * 0.70710677f;
-    h = grid->heights;
-    count = grid->vertex_count;
-    quiet = 0;
-    if (count > 0 && fabs_(h[0]) < 5e-5f) {
-        quiet = 1;
-        while (quiet < count && fabs_(h[quiet]) < 5e-5f)
-            quiet++;
     }
-    if (quiet == grid->vertex_count) {
-        grid->at_rest = 1;
-        memset(h, 0, quiet * 4);
-        settled_now = 1;
-        memset(grid->velocity, 0, quiet * 4);
-        if (force_rebuild != 0)
-            settled_now = 0;
+
+    settled = 0;
+    straight = GRID->coupling;
+    keep = 1.0f - GRID->damping;
+    diagonal = straight * 0.70710677f;
+    rate = 0.02f;
+    heights = GRID->heights;
+    for (quiet = 0; quiet < GRID->vertex_count && __builtin_fabsf(heights[quiet]) < 5e-5f; quiet++)
+        ;
+    if (quiet == GRID->vertex_count) {
+        GRID->at_rest = 1;
+        memset(heights, 0, quiet * 4);
+        memset(GRID->velocity, 0, quiet * 4);
+        if (!force_rebuild)
+            settled = 1;
     }
-    geometry = *(WaterMeshGeometry **)(((WaterModel *)model)->inner - 0x28);
-    out = (RwV3d *)geometry->morph->vertices;
+
+    geometry = *(RpGeometry **)(*(char **)((char *)model + 8) - 0x28);
+    points = geometry->morphTarget->verts;
     RpGeometryLock(geometry, 0x16);
-    memset(grid->accel, 0, grid->vertex_count * 4);
-
-    cols = grid->columns;
-    idx = cols;
-    {
-        float *acc = grid->accel;
-        int cyl;
-        float f;
-
-        for (r = 1; r < grid->rows - 1; r++) {
-            cyl = grid->shape == 1;
-            cols = grid->columns;
-            if (cyl) {   /* column 0: its west neighbour is the row's last point */
-                f = (h[idx] - h[idx - cols]) * k;  acc[idx] -= f;  acc[idx - cols] += f;
-                f = (h[idx] - h[idx + cols - 1]) * k;  acc[idx] -= f;  acc[idx + cols - 1] += f;
-                f = (h[idx] - h[idx + cols]) * k;  acc[idx] -= f;  acc[idx + cols] += f;
-                f = (h[idx] - h[idx + 1]) * k;  acc[idx + 1] += f;  acc[idx] -= f;
-                f = (h[idx] - h[idx - 1]) * k2;  acc[idx] -= f;  acc[idx - 1] += f;
-                f = (h[idx] - h[idx + 2 * cols - 1]) * k2;  acc[idx] -= f;  acc[idx + 2 * cols - 1] += f;
-                f = (h[idx] - h[idx - cols + 1]) * k2;  acc[idx] -= f;  acc[idx - cols + 1] += f;
-                f = (h[idx] - h[idx + cols + 1]) * k2;  acc[idx] -= f;  acc[idx + cols + 1] += f;
-            }
-            idx++;
-            if (1 < cols - 1) {
-                c = 1;
-                do {
-                    c++;
-                    cols = grid->columns;
-                    f = (h[idx] - h[idx - cols]) * k;  acc[idx] -= f;  acc[idx - cols] += f;
-                    f = (h[idx] - h[idx - 1]) * k;  acc[idx - 1] += f;  acc[idx] -= f;
-                    f = (h[idx] - h[idx + cols]) * k;  acc[idx] -= f;  acc[idx + cols] += f;
-                    f = (h[idx] - h[idx + 1]) * k;  acc[idx + 1] += f;  acc[idx] -= f;
-                    f = (h[idx] - h[idx - cols - 1]) * k2;  acc[idx] -= f;  acc[idx - cols - 1] += f;
-                    f = (h[idx] - h[idx + cols - 1]) * k2;  acc[idx] -= f;  acc[idx + cols - 1] += f;
-                    f = (h[idx] - h[idx - cols + 1]) * k2;  acc[idx] -= f;  acc[idx - cols + 1] += f;
-                    f = (h[idx] - h[idx + cols + 1]) * k2;  acc[idx] -= f;  acc[idx + cols + 1] += f;
-                    idx++;
-                } while (c < cols - 1);
-            }
-            if (grid->shape == 1) {   /* last column: its east neighbour is the row's first point */
-                cols = grid->columns;
-                f = (h[idx] - h[idx - cols]) * k;  acc[idx] -= f;  acc[idx - cols] += f;
-                f = (h[idx] - h[idx - 1]) * k;  acc[idx - 1] += f;  acc[idx] -= f;
-                f = (h[idx] - h[idx + cols]) * k;  acc[idx] -= f;  acc[idx + cols] += f;
-                f = (h[idx] - h[idx - cols + 1]) * k;  acc[idx - cols + 1] += f;  acc[idx] -= f;
-                f = (h[idx] - h[idx - cols - 1]) * k2;  acc[idx] -= f;  acc[idx - cols - 1] += f;
-                f = (h[idx] - h[idx + cols - 1]) * k2;  acc[idx] -= f;  acc[idx + cols - 1] += f;
-                f = (h[idx] - h[idx - 2 * cols + 1]) * k2;  acc[idx] -= f;  acc[idx - 2 * cols + 1] += f;
-                f = (h[idx] - h[idx + 1]) * k2;  acc[idx] -= f;  acc[idx + 1] += f;
-            }
-            idx++;
+    memset(GRID->accel, 0, GRID->vertex_count * 4);
+    at = GRID->columns;
+    for (j = 1; j < GRID->rows - 1; j++) {
+        if (GRID->shape == 1) {      /* the first column's west neighbours are the last column's points */
+            PULL(at - GRID->columns, straight);
+            PULL(at + GRID->columns - 1, straight);
+            PULL(at + GRID->columns, straight);
+            PULL(at + 1, straight);
+            PULL(at - GRID->columns + GRID->columns - 1, diagonal);
+            PULL(at + GRID->columns + GRID->columns - 1, diagonal);
+            PULL(at - GRID->columns + 1, diagonal);
+            PULL(at + GRID->columns + 1, diagonal);
         }
+        at++;
+        for (k = 1; k < GRID->columns - 1; at++, k++) {
+            PULL(at - GRID->columns, straight);
+            PULL(at - 1, straight);
+            PULL(at + GRID->columns, straight);
+            PULL(at + 1, straight);
+            PULL(at - GRID->columns - 1, diagonal);
+            PULL(at + GRID->columns - 1, diagonal);
+            PULL(at - GRID->columns + 1, diagonal);
+            PULL(at + GRID->columns + 1, diagonal);
+        }
+        if (GRID->shape == 1) {      /* the last column's east neighbours are the first column's */
+            PULL(at - GRID->columns, straight);
+            PULL(at - 1, straight);
+            PULL(at + GRID->columns, straight);
+            PULL(at - GRID->columns + 1, straight);
+            PULL(at - GRID->columns - 1, diagonal);
+            PULL(at + GRID->columns - 1, diagonal);
+            PULL(at - GRID->columns - GRID->columns + 1, diagonal);
+            PULL(at + GRID->columns - GRID->columns + 1, diagonal);
+        }
+        at++;
     }
 
-    rows = grid->vertex_count;
-    grid->amplitude = 0.0f;
-    for (idx = 0; idx < rows; idx++) {
-        float limit = grid->amplitude_limit;
-        float v, clamped;
-        RwV3d *p;
+    limit = GRID->amplitude_limit;
+    GRID->amplitude = 0.0f;
+    for (at = 0; at < GRID->vertex_count; at++) {
+        float height;
 
-        v = grid->velocity[idx] + grid->accel[idx] * 0.02f;
-        grid->velocity[idx] = v;
-        h[idx] = h[idx] + (v + grid->velocity_gain * grid->accel[idx]);
-        if ((double)limit > 1e-6) {
-            clamped = h[idx];
-            if (clamped < limit) {
-                if (!(-limit < clamped))
-                    clamped = -limit;
-            } else {
-                clamped = limit;
-            }
+        GRID->velocity[at] += GRID->accel[at] * rate;
+        GRID->heights[at] += GRID->velocity[at] + GRID->velocity_gain * GRID->accel[at];
+        if (limit > 1e-6)
+            height = heights[at] < limit ? heights[at] > -limit ? heights[at] : -limit : limit;
+        else
+            height = heights[at];
+        if (height > GRID->amplitude)
+            GRID->amplitude = height;
+        if (GRID->shape != 1) {
+            points[at].x = POINT(at).x + GRID->normal.x * height;
+            points[at].y = POINT(at).y + GRID->normal.y * height;
+            points[at].z = POINT(at).z + GRID->normal.z * height;
         } else {
-            clamped = h[idx];
-        }
-        if (grid->amplitude < clamped)
-            grid->amplitude = clamped;
-        p = (RwV3d *)((char *)grid->positions + idx * 16);
-        if (grid->shape == 1) {
-            float s = (clamped + grid->offset) / grid->offset;
+            float scale = (height + GRID->offset) / GRID->offset;
 
-            out[idx].x = grid->normal.x + (p->x - grid->normal.x) * s;
-            out[idx].y = p->y;
-            out[idx].z = grid->normal.z + (p->z - grid->normal.z) * s;
-        } else {
-            out[idx].x = p->x + grid->normal.x * clamped;
-            out[idx].y = p->y + grid->normal.y * clamped;
-            out[idx].z = p->z + grid->normal.z * clamped;
+            points[at].x = GRID->normal.x + (POINT(at).x - GRID->normal.x) * scale;
+            points[at].y = POINT(at).y;
+            points[at].z = GRID->normal.z + (POINT(at).z - GRID->normal.z) * scale;
         }
-        h[idx] = h[idx] * keep;
+        GRID->heights[at] *= keep;
     }
-    if ((double)grid->amplitude_limit > 1e-6)
-        grid->amplitude = grid->amplitude / grid->amplitude_limit;
-    if (grid->amplitude > 1.0f)
-        grid->amplitude = 1.0f;
-    if (force_rebuild != 0 || settled_now)
-        water_surface_rebuild(grid_index, model);
+    if (GRID->amplitude_limit > 1e-6)
+        GRID->amplitude /= GRID->amplitude_limit;
+    if (GRID->amplitude > 1.0f)
+        GRID->amplitude = 1.0f;
+    if (force_rebuild || settled)
+        water_surface_rebuild(first + 1, model);
     RpGeometryUnlock(geometry);
 }
