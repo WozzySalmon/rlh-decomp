@@ -1,7 +1,5 @@
-/* weapon_message 0x1492e0: UNCHECKED (match_check.py: NO MATCH, 106 words differ, ours 1182 words, original 1182, built as C.
- * Built as C++ it is 13 words off (research/lead/nearstart/weapon_message.c): alt
- * and the address of the far point swap s4 and s5, the rest is the original's; the compiler ranks alt 0.118 and the
- * address 0.115, so about seven more instructions while alt lives, or one more use of the address, are missing).
+/* weapon_message 0x1492e0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the call that
+ * locks on what the unaimed shot hit stands in both arms of a test).
  * The message handler of a weapon actor. The
  * holder is the attach record's parent, else the actor's owner. Handles:
  *   1    fire (a trigger pull; data = a target actor or 0): a thrown type
@@ -21,6 +19,7 @@
  *   ejects shells; 0x63 fires a shot from a record; 0x64 aim trace;
  *   0x7a / 0x7c answers; 0x7d raises a limit; 0x7e the muzzle position.
  * Everything else goes to item_message. */
+#define BUILT_AS_CXX
 #include "weapon.h"
 #include "actor_kind.h"
 #include "ammo.h"
@@ -223,7 +222,13 @@ int weapon_message(Weapon *w, Actor *sender, int message, int data, void *reply)
                                     hit = actor_segment_query(sender, POSITION(&w->actor), &to.v, &far.v, 0x3a, 1e37f);
                                     what = weapon_trace(sender, &from.v, &to.v, (int *)&hit, &point.v, &normal.v, 0, 0);
                                     if (what == 1) {
-                                        weapon_lock_on(w, hit, alt, &far.v, 0);
+                                        /* nudge: the call stands here twice, once for each arm of a test (verified: the
+                                         * registers need its second use, and GCC then makes the two one); that the
+                                         * test is this one is inferred */
+                                        if (holder == sender)
+                                            weapon_lock_on(w, hit, alt, &far.v, 0);
+                                        else
+                                            weapon_lock_on(w, hit, alt, &far.v, 0);
                                     } else if (what) {
                                         PaddedVec trail;
 
