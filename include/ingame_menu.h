@@ -22,30 +22,9 @@ extern int menu_screen_up AT_ABS(0x2e7560);
 /* The level the New Game choice asks for (verified: screen65_input; level.h's level_requested). */
 
 void *menu_object_reset(void *object);        /* 0x175c70: returns the object */
-/* The menu view's state block (0x2e1b30; 100 bytes). Fields are the values menu_view_init stores; roles are open. */
-typedef struct MenuViewState {
-    int clip;                    /* +0x00 256 (verified: stored) */
-    int zero_04;                 /* +0x04 cleared (verified) */
-    int zero_08;                 /* +0x08 cleared (verified) */
-    int zero_0c;                 /* +0x0c cleared (verified) */
-    int mode;                    /* +0x10 167 (verified: stored) */
-    int one_14;                  /* +0x14 1 (verified) */
-    int one_18;                  /* +0x18 1 (verified) */
-    int zero_1c;                 /* +0x1c cleared (verified) */
-    int zero_20;                 /* +0x20 cleared (verified) */
-    int zero_24;                 /* +0x24 cleared (verified) */
-    char unknown_28[0x08];
-    RwV3d origin;                /* +0x30 cleared (verified: three floats) */
-    char unknown_3c[0x04];
-    float zero_40;               /* +0x40 0.0 (verified) */
-    char unknown_44[0x04];
-    float scale_48;              /* +0x48 1.0 (verified) */
-    float scale_4c;              /* +0x4c 1.0 (verified) */
-    int zero_50;                 /* +0x50 cleared (verified) */
-    int zero_54;                 /* +0x54 cleared (verified) */
-    char unknown_58[0x08];
-    int zero_60;                 /* +0x60 cleared (verified) */
-} MenuViewState;
+/* The menu view's animation state (0x2e1b30): an AnimState, inferred from the offsets, types and starting values in
+ * menu_view_init (group 256, clip 167, mode ANIM_LOOP_FLAG). */
+typedef AnimState MenuViewState;
 extern MenuViewState menu_view_state AT(0x2e1b30);
 void menu_view_init(void);                    /* 0x175a60 */
 struct Actor *ingame_menu_mode(void);          /* 0x175e30: returns menu_weapon (the export's name is a guess) */

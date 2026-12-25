@@ -1,48 +1,47 @@
-/* menu_view_init 0x175a60: UNCHECKED (match_check.py: NO MATCH, 18 words differ, ours 132 words, original 132; the
- * shared 1 and a pointer swap registers (ours a3 and a2, the original a2 and a3), and in each of the page loops
- * the two counters swap a0 and a1; 2026-11-20: was a forced match, its three register pins dropped by the owner's
- * rule of 2026-11-19). The forced match's notes: the state stores were reordered into the original's schedule and
- * the clip store was written through a void **, on top of the goto delay loops and page loops from r1271.
- * Initialises the
- * menu view: stores the default clip, mode and scale values into the block at 0x2e1b30, runs three empty counting loops
- * (their bodies are empty in the original: verified, only R5900 loop padding nops), clears the label lists of the quick
- * slots, the tab bar and the six pages (18 records each), and calls camera_reset_menu on the saved camera (verified from
- * the disassembly; roles of the block's fields open). */
+/* menu_view_init 0x175a60: MATCH (match_check.py).
+ * Sets the menu view's animation state (0x2e1b30) to its starting values, runs three empty counting loops (their bodies are
+ * empty in the original: verified, only R5900 loop padding nops), clears the label lists of the quick slots, the tab bar and
+ * the six pages (18 records each), and calls camera_reset_menu on the saved camera (verified from the disassembly).
+ * The original is probably the compiler's own start-up function for C++ global objects, the empty loops their empty
+ * constructors (inferred): written so, with real classes, it matches too (GPT-6.3 Astra, 2026-12-25). This is the same in C.
+ * nudge: each text loop has its own copy of the next outer counter, and DEBUG_STUB() stands for alignment. */
 #include "ui_draw.h"
 #include "ingame_menu.h"
 
-typedef struct TextInit { int text; int x; int y; } TextInit;
+static inline void copy_origin(RwV3d *out, const RwV3d *v)
+{
+    out->x = v->x;
+    out->y = v->y;
+    out->z = v->z;
+}
 
 void menu_view_init(void)
 {
     RwV3d zero;
-    int c_one = 1;
     MenuViewState *s = &menu_view_state;
-    RwV3d *o = &s->origin;
     int k;
 
     zero.x = 0.0f;
     zero.y = 0.0f;
     zero.z = 0.0f;
-    o->x = zero.x;
-    o->y = zero.x;
-    o->z = zero.x;
-    s->zero_04 = 0;
-    s->one_14 = c_one;
-    *(void **)&menu_view_state.clip = (void *)256;   /* nudge: the pointer alias set places this store in the original slot */
-    s->mode = 167;
-    s->zero_1c = 0;
-    s->zero_24 = 0;
-    s->scale_48 = 1.0f;
-    s->zero_54 = 0;
-    s->zero_40 = zero.x;
-    s->zero_50 = 0;
-    s->zero_08 = 0;
-    s->scale_4c = 1.0f;
-    s->one_18 = c_one;
-    s->zero_0c = 0;
-    s->zero_20 = 0;
-    s->zero_60 = 0;
+
+    s->clump = 0;
+    s->playing = 1;
+    copy_origin(&s->root_pos, &zero);
+    s->group = (ModelGroupId)256;
+    s->clip = 167;
+    s->frame = 0;
+    s->root_frame = 0;
+    s->rate = 1.0f;
+    s->upper_playing = 0;
+    s->blend_weight = 0.0f;
+    s->upper_clip = 0;
+    s->instance = 0;
+    s->root_scale = 1.0f;
+    s->mode = ANIM_LOOP_FLAG;
+    s->interp = 0;
+    s->record = 0;
+    s->upper_record = 0;
     {
         int m;
         for (m = 109; m != -1; m--)
@@ -85,72 +84,64 @@ void menu_view_init(void)
             goto next_m3;
     }
     {
-        TextInit *row;
-        TextInit *next;
+        MenuPageText *row;
+        MenuPageText *next;
         int outer;
-        int outer_next;
+        int outer_next, outer_next2, outer_next3;
         int lim;
-        row = (TextInit *)menu_quick_slot_texts;
+        row = menu_quick_slot_texts;
         outer = 0;
         lim = -1;
     ploop1:
         outer_next = outer - 1;
         next = row + 18;
         k = 17;
-        DEBUG_STUB();   /* nudge: alignment before the inner loop */
-    pinner1:
-        row->text = 0;
-        k--;
-        row->x = 0;
-        row->y = 0;
-        row++;
-        if (k != lim)
-            goto pinner1;
+        do {
+            row->text = 0;
+            k--;
+            row->x = 0;
+            row->y = 0;
+            row++;
+        } while (k != lim);
         outer = outer_next;
         if (outer != lim) {
             row = next;
             goto ploop1;
         }
-        row = (TextInit *)menu_tab_texts;
+        row = menu_tab_texts;
         outer = 0;
-        lim = 0;
-        lim--;
+        lim = -1;
     ploop2:
-        outer_next = outer - 1;
+        outer_next2 = outer - 1;
         next = row + 18;
         k = 17;
-        DEBUG_STUB();   /* nudge: alignment before the inner loop */
-    pinner2:
-        row->text = 0;
-        k--;
-        row->x = 0;
-        row->y = 0;
-        row++;
-        if (k != lim)
-            goto pinner2;
-        outer = outer_next;
+        do {
+            row->text = 0;
+            k--;
+            row->x = 0;
+            row->y = 0;
+            row++;
+        } while (k != lim);
+        outer = outer_next2;
         if (outer != lim) {
             row = next;
             goto ploop2;
         }
-        row = (TextInit *)menu_automap_texts;
+        row = menu_automap_texts;
         outer = 5;
-        lim = 0;
-        lim--;
+        lim = -1;
     ploop3:
-        outer_next = outer - 1;
+        outer_next3 = outer - 1;
         next = row + 18;
         k = 17;
-        DEBUG_STUB();   /* nudge: alignment before the inner loop */
-    pinner3:
-        row->text = 0;
-        k--;
-        row->x = 0;
-        row->y = 0;
-        row++;
-        if (k != lim)
-            goto pinner3;
-        outer = outer_next;
+        do {
+            row->text = 0;
+            k--;
+            row->x = 0;
+            row->y = 0;
+            row++;
+        } while (k != lim);
+        outer = outer_next3;
         if (outer != lim) {
             row = next;
             goto ploop3;
