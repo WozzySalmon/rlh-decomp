@@ -17,19 +17,12 @@
 /* The 64 bytes of a matrix, 8-aligned, so its copy is ld/sd pairs. */
 typedef struct { long align8[0]; RwMatrix m; } AlignedMatrix;
 
-static __inline__ void vector_copy(RwV3d *to, RwV3d *from)
-{
-    to->x = from->x;
-    to->y = from->y;
-    to->z = from->z;
-}
-
 /* An actor's three rows from a matrix. */
 static __inline__ void actor_set_rows(Actor *actor, RwMatrix *m)
 {
-    vector_copy(&actor->right, &m->right);
-    vector_copy(&actor->up, &m->up);
-    vector_copy(&actor->forward, &m->at);
+    copy_vec3(&actor->right, &m->right);
+    copy_vec3(&actor->up, &m->up);
+    copy_vec3(&actor->forward, &m->at);
 }
 
 void ammo_release(Actor *actor)

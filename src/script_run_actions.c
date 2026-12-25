@@ -61,29 +61,14 @@ typedef enum ScriptFlags { SCRIPT_FLAGS_0, SCRIPT_FLAGS_MAX = 100000 } ScriptFla
 #define ACTION_FLAGS (*(ScriptFlags *)&args[1])
 #define ACTION_ID (((ScriptAction *)act)->id)
 
-
 typedef struct ScriptHit { int a, b, c; } ScriptHit;
 typedef struct ScriptPoint { float x, y; } ScriptPoint;
 
-static __inline__ void copy_vec(RwV3d *out, RwV3d *in)
-{
-    out->x = in->x;
-    out->y = in->y;
-    out->z = in->z;
-}
-
 static __inline__ void set_rows(Actor *a, RwMatrix *m)
 {
-    copy_vec(&a->right, &m->right);
-    copy_vec(&a->up, &m->up);
-    copy_vec(&a->forward, &m->at);
-}
-
-static __inline__ void set_vec(RwV3d *out, float x, float y, float z)
-{
-    out->x = x;
-    out->y = y;
-    out->z = z;
+    copy_vec3(&a->right, &m->right);
+    copy_vec3(&a->up, &m->up);
+    copy_vec3(&a->forward, &m->at);
 }
 
 int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cursor)
@@ -272,7 +257,7 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                 RwV3d *from = e0->attach != 0 ? actor_target_position(e0->attach) : &e0->pos;
                 RwV3d d;
 
-                set_vec(&d, to->x - from->x, 0.0f, to->z - from->z);
+                set_vec3(&d, to->x - from->x, 0.0f, to->z - from->z);
                 vec3_normalize_inline(&d);
                 RwMatrix m;
                 matrix_from_direction(&m, &d);
@@ -639,9 +624,9 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
 
             matrix_identity(&m);
             stick->direction.y = 0.0f;
-            copy_vec(&stick_dir, (RwV3d *)&stick->direction);
-            copy_vec(&dir, &stick_dir);
-            set_vec(&up, 0.0f, 1.0f, 0.0f);
+            copy_vec3(&stick_dir, (RwV3d *)&stick->direction);
+            copy_vec3(&dir, &stick_dir);
+            set_vec3(&up, 0.0f, 1.0f, 0.0f);
             actor_face_direction(&m, &dir, &up);
             set_rows(t, &m);
             break;
@@ -736,7 +721,7 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
             int a = args[2], b = args[3];
             RwV3d pos;
 
-            set_vec(&pos, PF(5), PF(6), PF(7));
+            set_vec3(&pos, PF(5), PF(6), PF(7));
             automap_label(a, b, &pos);
             break;
         }

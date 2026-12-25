@@ -17,18 +17,6 @@
 
 #define TOLERANCE 1e-4f
 
-/* out = a - b, with all three differences computed before any is stored. */
-static __inline__ void vec_sub(RwV3d *out, RwV3d *a, RwV3d *b)
-{
-    float tx = a->x - b->x;
-    float ty = a->y - b->y;
-    float tz = a->z - b->z;
-
-    out->x = tx;
-    out->y = ty;
-    out->z = tz;
-}
-
 /* The walker's blend for two points, with its points held as pointers. */
 static __inline__ void nearest_walker_point(SplineWalker *w, RwV3d *out)
 {
@@ -104,7 +92,7 @@ static __inline__ void nearest_walker_point_last(SplineWalker *w, RwV3d *a, RwV3
 static __inline__ void nearest_point_diff(SplineWalker *w, RwV3d *p, RwV3d *out)
 {
     nearest_walker_point(w, p);
-    vec_sub(out, &w->target, p);
+    sub_vec3(out, &w->target, p);
 }
 
 /* The tangent's two-point difference (c2 - c1), computed z, y, x and stored that way. */
@@ -134,7 +122,6 @@ float path_spline_nearest(RwV3d *out, RwV3d *pos, int spline, float radius, floa
         nearest_point_diff(&w, &cur, &d);
         dist2 = d.x * d.x + d.y * d.y + d.z * d.z;
         if (w.radius2 + 1.0f < dist2) {
-
 
             spline_seek(&w, spline_polyline_nearest(&w));
             nearest_point_diff(&w, &cur, &d);

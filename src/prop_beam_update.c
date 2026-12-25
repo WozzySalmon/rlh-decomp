@@ -23,43 +23,12 @@
 /* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
 OWN(0x40f6c0, int prop_beam_ready);
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    dst->x = a->x - b->x;
-    dst->y = a->y - b->y;
-    dst->z = a->z - b->z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = v->x * k;
-    dst->y = v->y * k;
-    dst->z = v->z * k;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    dst->x = a->x + b->x;
-    dst->y = a->y + b->y;
-    dst->z = a->z + b->z;
-}
-
 /* o = a + b, worked out in a vector of its own. */
 static __inline__ void set_add(RwV3d *o, RwV3d *a, RwV3d *b)
 {
     RwV3d r;
 
-    add_vec3(&r, a, b);
+    add_vec3_each(&r, a, b);
     copy_vec3(o, &r);
 }
 
@@ -106,8 +75,8 @@ void prop_beam_update(Actor *actor)
         PaddedVec r;
         PaddedVec d;
 
-        scale_vec3(&d.v, &dir.v, 500.0f);
-        add_vec3(&r.v, &start.v, &d.v);
+        scale_vec3_each(&d.v, &dir.v, 500.0f);
+        add_vec3_each(&r.v, &start.v, &d.v);
         copy_vec3(&end.v, &r.v);
     }
     hit = 0;
@@ -135,7 +104,7 @@ void prop_beam_update(Actor *actor)
         if (hit == 0) {
             PaddedVec d;
 
-            sub_vec3(&d.v, &point.v, &prop_beam_last_decal);
+            sub_vec3_each(&d.v, &point.v, &prop_beam_last_decal);
             if (width * width * 0.0625f < d.v.x * d.v.x + d.v.y * d.v.y + d.v.z * d.v.z) {
                 RwRGBA colour_a;
                 RwRGBA colour_b;
@@ -182,14 +151,14 @@ void prop_beam_update(Actor *actor)
             {
                 PaddedVec line;
 
-                sub_vec3(&line.v, &end.v, &start.v);
+                sub_vec3_each(&line.v, &end.v, &start.v);
                 closest.v.x = start.v.x + t * line.v.x;
                 closest.v.y = pos.v.y;
                 closest.v.z = start.v.z + t * line.v.z;
             }
-            sub_vec3(&push.v, &pos.v, &closest.v);
+            sub_vec3_each(&push.v, &pos.v, &closest.v);
             vec3_normalize_inline(&push.v);
-            scale_vec3(&push.v, &push.v, ((Body *)hit->body)->radius + 0.05f);
+            scale_vec3_each(&push.v, &push.v, ((Body *)hit->body)->radius + 0.05f);
             copy_vec3(&hit->last_pos, actor->attach ? actor_target_position(actor->attach) : &actor->pos);
             hit->flags2 |= 0x40000;
             set_add(&pos.v, &closest.v, &push.v);

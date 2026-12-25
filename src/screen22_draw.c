@@ -22,13 +22,6 @@
         (m)->flags |= 0x20003; \
     } while (0)
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 static __inline__ ModelRecord *model_record(int group)
 {
     return &model_records[group];

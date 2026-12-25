@@ -8,27 +8,6 @@
 #include "trigger.h"
 #include "path.h"
 
-static __inline__ void v3_copy(RwV3d *o, RwV3d *v)
-{
-    o->x = v->x;
-    o->y = v->y;
-    o->z = v->z;
-}
-
-static __inline__ void v3_add(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    o->x = a->x + b->x;
-    o->y = a->y + b->y;
-    o->z = a->z + b->z;
-}
-
-static __inline__ void v3_scale(RwV3d *o, RwV3d *v, float k)
-{
-    o->x = v->x * k;
-    o->y = v->y * k;
-    o->z = v->z * k;
-}
-
 void trigger_init(Trigger *trigger)
 {
     RwV3d low;
@@ -79,14 +58,14 @@ void trigger_init(Trigger *trigger)
             high.z = t2;
         }
     }
-    v3_add(&trigger->search_centre, &high, &low);
-    v3_scale(&trigger->search_centre, &trigger->search_centre, 0.5f);
+    add_vec3_each(&trigger->search_centre, &high, &low);
+    scale_vec3_each(&trigger->search_centre, &trigger->search_centre, 0.5f);
     trigger->search_radius =
         (high.x - trigger->search_centre.x) > (high.z - trigger->search_centre.z)
             ? (high.x - trigger->search_centre.x)
             : (high.z - trigger->search_centre.z);
     return;
 point_only:
-    v3_copy(&trigger->search_centre, &trigger->pos);
+    copy_vec3(&trigger->search_centre, &trigger->pos);
     trigger->search_radius = 0.0f;
 }

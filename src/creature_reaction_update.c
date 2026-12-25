@@ -28,15 +28,7 @@ typedef struct ReactionData {
     struct AiRecord *ai;
 } ReactionData;
 
-
 typedef struct { float f; } FloatWord;  /* nudge: a whole-word struct store gets its own alias set */
-
-static __inline__ void reaction_v3_copy(RwV3d *to, RwV3d *from)
-{
-    to->x = from->x;
-    to->y = from->y;
-    to->z = from->z;
-}
 
 void creature_reaction_update(Creature *creature, int knocked, int get_up)
 {
@@ -63,7 +55,7 @@ void creature_reaction_update(Creature *creature, int knocked, int get_up)
 
         pos = &creature->pos;
         p = creature->attach ? actor_target_position(creature->attach) : pos;
-        reaction_v3_copy(&start, p);
+        copy_vec3(&start, p);
         turn = (short)d->push;
         dist = (float)(d->push >> 16) * 0.00390625f;
         a = (float)(turn < 0 ? -turn : turn) * 6.2831855f * 0.00048828125f;

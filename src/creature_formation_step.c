@@ -20,24 +20,6 @@
 #define CREATURE_LAST_POS(c) OFS(c, RwV3d, 0xe0)
 #define CREATURE_FORWARD(c) OFS(c, RwV3d, 0x80)
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
 void creature_formation_step(Creature *creature)
 {
     RwV3d *mt;

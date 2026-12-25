@@ -37,13 +37,6 @@ typedef struct Slot { RwV3d v; float pad; } Slot;
         "sqc2 $vf5, 0(%0)" \
         : : "r"(s) : "memory")
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 void ammo_move_ballistic(Actor *a)
 {
     AmmoRecord *r = &((Ammo *)a)->r;

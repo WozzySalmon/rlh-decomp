@@ -13,23 +13,6 @@
 #include "maths.h"
 #include "system.h"
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
 void vermin_explode(float scale, Actor *vermin, int damage)
 {
     PaddedVec centre;

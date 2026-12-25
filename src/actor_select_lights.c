@@ -52,18 +52,6 @@ typedef union LightScratch {
     RwRGBAReal colour;
 } LightScratch;
 
-/* o = a - b (a macro or inline of the original's; it is written out in several functions) */
-static __inline__ void vec_sub(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
-
 /* A LightSlot with its four lights (point, directional, spot, soft spot) as one array, as the last loop walks them (the
  * original's words need the array: verified). */
 typedef struct SlotLights {
@@ -118,7 +106,7 @@ void actor_select_lights(Actor *self)
         entities = skip->entities;
         from = self->attach ? actor_target_position(self->attach) : &self->pos;
         to = cand->attach ? actor_target_position(cand->attach) : &cand->pos;
-        vec_sub(&scratch.offset, from, to);
+        sub_vec3(&scratch.offset, from, to);
         score = scratch.offset.x * scratch.offset.x + scratch.offset.y * scratch.offset.y + scratch.offset.z * scratch.offset.z;
         score -= data->radius * data->radius + self->bounding_radius * self->bounding_radius;
         if (data->on == 0)

@@ -16,41 +16,6 @@
 #include "collision.h"
 #include "maths.h"
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = k * v->x;
-    dst->y = k * v->y;
-    dst->z = k * v->z;
-}
-
 /* o = the point k back along the actor's heading from `from`. */
 static __inline__ void point_behind(RwV3d *o, RwV3d *from, Actor *a)
 {
@@ -61,7 +26,7 @@ static __inline__ void point_behind(RwV3d *o, RwV3d *from, Actor *a)
         copy_vec3(&f, &((RwMatrix *)path_point_position(a->attach))->at);
     else
         copy_vec3(&f, &a->forward);
-    scale_vec3(&d, &f, 0.1f);
+    times_vec3_each(&d, &f, 0.1f);
     sub_vec3(o, from, &d);
 }
 

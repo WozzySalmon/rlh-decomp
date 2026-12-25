@@ -11,13 +11,6 @@
 #include "attach.h"
 #include "player.h"
 
-static __inline__ void v3_copy(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 int creature_go_to_ambush(Creature *creature, Actor *point)
 {
     Actor *self = (Actor *)creature;
@@ -73,18 +66,18 @@ int creature_go_to_ambush(Creature *creature, Actor *point)
 
             d = AMBUSH_POINT_DATA(point);
             a = point->attach ? actor_target_position(point->attach) : &point->pos;
-            v3_copy(&pos, a);
+            copy_vec3(&pos, a);
             if (self->attach)
-                v3_copy(&fwd, &path_point_position(self->attach)->at);
+                copy_vec3(&fwd, &path_point_position(self->attach)->at);
             else
-                v3_copy(&fwd, &self->forward);
+                copy_vec3(&fwd, &self->forward);
             if (self->attach)
-                v3_copy(&up, &path_point_position(self->attach)->up);
+                copy_vec3(&up, &path_point_position(self->attach)->up);
             else
-                v3_copy(&up, &self->up);
-            v3_copy(&argpos, &pos);
-            v3_copy(&argfwd, &fwd);
-            v3_copy(&argup, &up);
+                copy_vec3(&up, &self->up);
+            copy_vec3(&argpos, &pos);
+            copy_vec3(&argfwd, &fwd);
+            copy_vec3(&argup, &up);
             actor_place_oriented(self, &argpos, &argfwd, &argup);
             if (d->node_index != -1)
                 d->spot = (RwV3d *)path_node_by_index(d->node_index);

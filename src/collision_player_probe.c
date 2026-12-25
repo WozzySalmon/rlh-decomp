@@ -4,13 +4,6 @@
 #include "attach.h"
 #include "player.h"
 
-static __inline__ void copy_v3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 int collision_player_probe(Player *p, float distance)
 {
     RwV3d back, from, to;
@@ -24,9 +17,9 @@ int collision_player_probe(Player *p, float distance)
 
     if (p->actor.attach) {
         m = path_point_position(p->actor.attach);
-        copy_v3(&from, &m->at);
+        copy_vec3(&from, &m->at);
     } else {
-        copy_v3(&from, &p->actor.forward);
+        copy_vec3(&from, &p->actor.forward);
     }
     back.y = 0.0f;
     back.x = from.x * -distance;

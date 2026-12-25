@@ -8,7 +8,7 @@
 
 /* The pool's inlined iterator (verified: the original keeps the pool and the cursor in one stack record, and
  * computes the last index (count - 1) before scaling it). */
-static __inline__ int body_iter_more(Pool *pool, Body **cursor, int span)
+static __inline__ int body_iter_more_span(Pool *pool, Body **cursor, int span)
 {
     return cursor <= (Body **)((char *)POOL_ITEMS(pool) + span);
 }
@@ -30,12 +30,12 @@ void bodies_resolve_contacts(void)
         if (((Body *)*it.cursor)->in_contact_list) {
             jt.pool = &body_pool;
             jt.cursor = it.cursor + 1;
-            if (body_iter_more(jt.pool, (Body **)jt.cursor, span)) {
+            if (body_iter_more_span(jt.pool, (Body **)jt.cursor, span)) {
                 do {
                     if (((Body *)*jt.cursor)->in_contact_list)
                         body_resolve_contact((Body *)*it.cursor, (Body *)*jt.cursor);
                     jt.cursor++;
-                } while (body_iter_more(jt.pool, (Body **)jt.cursor, span));
+                } while (body_iter_more_span(jt.pool, (Body **)jt.cursor, span));
             }
         }
         it.cursor++;

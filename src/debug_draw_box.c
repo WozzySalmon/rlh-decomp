@@ -23,17 +23,6 @@ static __inline__ void vec3_scale(RwV3d *dst, float s, RwV3d *src)
     dst->z = z;
 }
 
-static __inline__ void vec3_add(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
 static __inline__ void vec3_add_scaled(RwV3d *dst, RwV3d *a, RwV3d *b, float s)
 {
     float x = a->x + s * b->x;
@@ -101,10 +90,10 @@ void debug_draw_box(struct RwMatrix *axes, RwV3d *size)
 
         vec3_scale(&rx, local.x, &axes->right);
         vec3_scale(&ry, local.y, &axes->up);
-        vec3_add(&s1, &rx, &ry);
+        add_vec3(&s1, &rx, &ry);
         vec3_scale(&rz, local.z, &axes->at);
-        vec3_add(&s2, &s1, &rz);
-        vec3_add(&p, &s2, &axes->pos);
+        add_vec3(&s2, &s1, &rz);
+        add_vec3(&p, &s2, &axes->pos);
 
         vec3_add_scaled(&local, &p, &axes->at, size->z);
 

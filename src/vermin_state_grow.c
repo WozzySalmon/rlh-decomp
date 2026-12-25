@@ -71,14 +71,6 @@ static inline void unit_vector(float *v, RwV3d *a)
     a->x = v[0]; a->y = pa[1]; a->z = pa[2];
 }
 
-/* d = *s, one component at a time */
-static __inline__ void copy_vec3(RwV3d *d, RwV3d *s)
-{
-    d->x = s->x;
-    d->y = s->y;
-    d->z = s->z;
-}
-
 void vermin_state_grow(Actor *self)
 {
     Actor *actor = self;

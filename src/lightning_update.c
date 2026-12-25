@@ -18,62 +18,8 @@ OWN(0x410744, float lightning_sound_fade);
 #include "player.h"
 #include "system.h"
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
 /* Where an actor is: the point it is attached at, else its own position. */
 #define POSITION(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    float x = v->x * k;
-    float y = v->y * k;
-    float z = v->z * k;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void times_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    float x = k * v->x;
-    float y = k * v->y;
-    float z = k * v->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
 
 /* Copies a point through the scratch vector t. */
 #define SET_POINT(o, p, t) \

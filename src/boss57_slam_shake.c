@@ -13,26 +13,6 @@
 #include "sound.h"
 #include "creature_update.h"
 
-/* The VU0 distance between two points, through copies of both and two 16-byte blocks (u_long128) filled through
- * one float pointer to the first: the second point goes in at p[4], which is the block vb, as GCC places it right
- * after va (verified: our words up to the distance's result are the original's, the stores at +16 to +24 and the
- * second lqc2 from the same slot included). */
-static __inline__ float point_distance(RwV3d *pa, RwV3d *pb)
-{
-    RwV3d a, b;
-    u_long128 va, vb;
-    float *p;
-    float r;
-
-    a.x = pa->x; a.y = pa->y; a.z = pa->z;
-    b.x = pb->x; b.y = pb->y; b.z = pb->z;
-    p = (float *)&va;
-    p[0] = a.x; p[1] = a.y; p[2] = a.z;
-    p[4] = b.x; p[5] = b.y; p[6] = b.z;
-    VU0_DISTANCE_T8_ASM(r, p, (float *)&vb);
-    return r;
-}
-
 /* Sends `to` a hit (message 10) of the given type, joint and damage. */
 static __inline__ void send_hit(Actor *to, Actor *from, int type, int joint, int damage)
 {

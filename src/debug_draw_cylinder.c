@@ -14,8 +14,6 @@
 
 /* A pair or a point in a 16-byte slot of its own, as the original keeps them. */
 typedef struct { float x, y; } __attribute__((aligned(16))) PaddedPair;
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
 #define WHITE 0xffffff00u     /* red, green, blue, alpha from the top byte down */
 
 /* A colour's four bytes, red first. */

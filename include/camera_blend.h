@@ -4,9 +4,6 @@
 #include "rlh.h"
 #include "maths.h"
 
-/* A vector and a matrix as the original keeps them: 16-byte vectors with the last word unused, and a matrix copied
- * by 64-bit words (inferred: the frame's slots, the copies). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
 typedef struct { RwMatrix m; } __attribute__((aligned(16))) AlignedMatrix;
 
 /* The game camera's eye, look point and view rows as the blend began (verified: camera_apply saves them when the

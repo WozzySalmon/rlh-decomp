@@ -20,9 +20,6 @@
 #include "system.h"
 #include "maths.h"
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
 /* The creature's data block at actor +0x168, only the words this function reads. */
 typedef struct WaitData {
     int template_model;          /* +0x00 (+0x168) Creature.template_model */
@@ -87,60 +84,6 @@ typedef struct WaitData {
     int phase;                   /* +0xf0 (+0x258) */
 } WaitData;
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void neg_vec3(RwV3d *dst, RwV3d *src)
-{
-    float x = -src->x;
-    float y = -src->y;
-    float z = -src->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = k * v->x;
-    dst->y = k * v->y;
-    dst->z = k * v->z;
-}
-
 /* v = -v, worked out in a vector of its own. */
 static __inline__ void turn_back(RwV3d *v)
 {
@@ -157,17 +100,6 @@ static __inline__ void set_add(RwV3d *o, RwV3d *a, RwV3d *b)
 
     add_vec3(&r, a, b);
     copy_vec3(o, &r);
-}
-
-/* The distance between two points, each copied first. */
-static __inline__ float point_distance(RwV3d *p, RwV3d *q)
-{
-    RwV3d a;
-    RwV3d b;
-
-    copy_vec3(&a, p);
-    copy_vec3(&b, q);
-    return vec3_distance_inline(&a, &b);
 }
 
 void creature_ambush_wait(Creature *creature)
@@ -195,7 +127,7 @@ void creature_ambush_wait(Creature *creature)
             copy_vec3(&f.v, &((RwMatrix *)path_point_position(self->attach))->at);
         else
             copy_vec3(&f.v, &self->forward);
-        scale_vec3(&d.v, &f.v, offset);
+        times_vec3_each(&d.v, &f.v, offset);
         add_vec3(&a.v, &a.v, &d.v);
     }
     seen = 0;

@@ -13,9 +13,6 @@
 #include "player.h"
 #include "renderware.h"
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
 /* The two effects' settings, as their payload's words hold them (verified use; roles inferred). */
 typedef struct TintFade {
     float amount;                /* +0x00 the tint's amount, moved by step every update */
@@ -32,24 +29,6 @@ typedef struct SpinGrow {
 
 /* Where an actor is: the point it is attached at, else its own position. */
 #define POSITION(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void neg_vec3(RwV3d *dst, RwV3d *v)
-{
-    float x = -v->x;
-    float y = -v->y;
-    float z = -v->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
 
 /* RenderWare's own way to set a matrix to the identity (a macro there too). */
 #define SET_IDENTITY(m) \

@@ -11,41 +11,13 @@
 #include "attach.h"
 #include "maths.h"
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    dst->x = a->x - b->x;
-    dst->y = a->y - b->y;
-    dst->z = a->z - b->z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = k * v->x;
-    dst->y = k * v->y;
-    dst->z = k * v->z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    dst->x = a->x + b->x;
-    dst->y = a->y + b->y;
-    dst->z = a->z + b->z;
-}
-
 /* o = v x k + w. */
 static __inline__ void scale_add(RwV3d *o, RwV3d *v, float k, RwV3d *w)
 {
     RwV3d p;
 
-    scale_vec3(&p, v, k);
-    add_vec3(o, &p, w);
+    times_vec3_each(&p, v, k);
+    add_vec3_each(o, &p, w);
 }
 
 RwV3d *ammo_steer_to_target(RwV3d *out, Actor *ammo)
@@ -62,7 +34,7 @@ RwV3d *ammo_steer_to_target(RwV3d *out, Actor *ammo)
     else
         copy_vec3(&fwd, &ammo->forward);
     actor_send_message(AMMO_TARGET(ammo), ammo, 0x7e, (int)&aim, 0);
-    sub_vec3(&diff, &aim, &pos);
+    sub_vec3_each(&diff, &aim, &pos);
     vec3_normalize_inline(&diff);
     {
         RwV3d n;
@@ -72,7 +44,7 @@ RwV3d *ammo_steer_to_target(RwV3d *out, Actor *ammo)
         {
             RwV3d step;
 
-            scale_vec3(&step, &n, r->speed * 0.033333335f);
+            times_vec3_each(&step, &n, r->speed * 0.033333335f);
             if (r->flags & 0x100)
                 weapon_orient_to_direction(ammo, &n);
             copy_vec3(out, &step);

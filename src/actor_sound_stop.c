@@ -7,13 +7,6 @@ OWN(0x410114, int sound_track_count);
 #include "gameplay.h"
 #include "sound.h"
 
-static __inline__ void v3assign(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 void actor_sound_stop(int handle, float fade)
 {
     int i;
@@ -28,7 +21,7 @@ void actor_sound_stop(int handle, float fade)
             SoundTrack *last = &sound_tracks[--sound_track_count];
             SoundTrack *dst = &sound_tracks[i];
 
-            v3assign(&dst->pos, &last->pos);
+            copy_vec3(&dst->pos, &last->pos);
             dst->record = last->record;
             dst->owner = last->owner;
             dst->sound = last->sound;

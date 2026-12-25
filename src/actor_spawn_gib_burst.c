@@ -22,47 +22,6 @@
 #include "rand.h"
 #include "renderware.h"
 
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
-static __inline__ void v3_copy(RwV3d *o, RwV3d *v)
-{
-    o->x = v->x;
-    o->y = v->y;
-    o->z = v->z;
-}
-
-static __inline__ void v3_scale(RwV3d *o, RwV3d *v, float k)
-{
-    float x = k * v->x, y = k * v->y, z = k * v->z;
-
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
-
-static __inline__ void v3_add(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x, y = a->y + b->y, z = a->z + b->z;
-
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
-
-/* o = v turned by m, plus the position of m. */
-static __inline__ void v3_transform(RwV3d *o, RwV3d *v, RwMatrix *m)
-{
-    RwV3d sum3, sum2, sum1, a, b, c;
-
-    v3_scale(&a, &m->right, v->x);
-    v3_scale(&b, &m->up, v->y);
-    v3_add(&sum1, &a, &b);
-    v3_scale(&c, &m->at, v->z);
-    v3_add(&sum2, &sum1, &c);
-    v3_add(&sum3, &sum2, &m->pos);
-    v3_copy(o, &sum3);
-}
-
 /* o = base plus `speed` along the direction of the two angles (2048 to the turn). */
 static __inline__ void throw_velocity(RwV3d *o, RwV3d *base, float speed, int elevation, int azimuth)
 {
@@ -79,7 +38,7 @@ void actor_spawn_gib_burst(float scale, Actor *a, RwV3d *position, int count)
     float half_radius;
 
     if (!actor_joint_world_position(a, 0x447, &from.v)) {
-        v3_copy(&from.v, a->attach ? actor_target_position(a->attach) : &a->pos);
+        copy_vec3(&from.v, a->attach ? actor_target_position(a->attach) : &a->pos);
         from.v.y += a->height * 0.5f;
     }
     actor_play_sound(0xbb, a, 0, 0.0f, 0.0f, 0);
@@ -107,24 +66,24 @@ void actor_spawn_gib_burst(float scale, Actor *a, RwV3d *position, int count)
         void *bone = anim_random_bone(a->anim);
 
         if (!bone) {
-            v3_copy(&from.v, a->attach ? actor_target_position(a->attach) : &a->pos);
+            copy_vec3(&from.v, a->attach ? actor_target_position(a->attach) : &a->pos);
             from.v.y += a->height * 0.5f;
         } else {
             PaddedVec at;
 
             if ((model_records + a->model)->root_motion != 0) {
-                v3_copy(&at.v, &((RwMatrix *)RwFrameGetLTM(bone))->pos);
-                v3_copy(&from.v, &at.v);
+                copy_vec3(&at.v, &((RwMatrix *)RwFrameGetLTM(bone))->pos);
+                copy_vec3(&from.v, &at.v);
             } else {
                 {
                     PaddedVec local;
                     PaddedVec moved;
 
-                    v3_copy(&local.v, &FRAME_MATRIX(bone)->pos);
-                    { v3_transform(&moved.v, &local.v, (RwMatrix *)(model_records + a->model)->frame); }
-                    v3_copy(&at.v, &moved.v);
+                    copy_vec3(&local.v, &FRAME_MATRIX(bone)->pos);
+                    { transform_vec3(&moved.v, &local.v, (RwMatrix *)(model_records + a->model)->frame); }
+                    copy_vec3(&at.v, &moved.v);
                 }
-                { v3_transform(&from.v, &at.v, (RwMatrix *)(a->attach ? path_point_position(a->attach) : (void *)&a->right)); }
+                { transform_vec3(&from.v, &at.v, (RwMatrix *)(a->attach ? path_point_position(a->attach) : (void *)&a->right)); }
             }
         }
         {

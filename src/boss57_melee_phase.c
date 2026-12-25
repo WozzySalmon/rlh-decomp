@@ -33,60 +33,6 @@ OWN(0x40f57c, float boss57_melee_leap_ratio);
 OWN(0x40f580, float boss57_melee_timer);
 OWN(0x40f584, int boss57_melee_started);
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void neg_vec3(RwV3d *dst, RwV3d *src)
-{
-    float x = -src->x;
-    float y = -src->y;
-    float z = -src->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    float x = v->x * k;
-    float y = v->y * k;
-    float z = v->z * k;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
 /* The boss's own data block at actor +0x168, only the words this function reads. */
 typedef struct BossData {
     int template_model;          /* +0x00 (+0x168) Creature.template_model */
@@ -152,29 +98,6 @@ typedef struct BossData {
 } BossData;
 
 #define POSITION(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
-
-/* o = the way an actor faces: its forward row, or that of what it is attached to. */
-static __inline__ void actor_forward(RwV3d *o, Actor *a)
-{
-    if (a->attach)
-        copy_vec3(o, &((RwMatrix *)path_point_position(a->attach))->at);
-    else
-        copy_vec3(o, &a->forward);
-}
-
-/* o = the direction to the actor's left: its right row (or that of what it is attached to) turned round. */
-static __inline__ void actor_left(RwV3d *o, Actor *a)
-{
-    if (a->attach)
-        neg_vec3(o, (RwV3d *)path_point_position(a->attach));
-    else
-        neg_vec3(o, &a->right);
-}
-
-static __inline__ float dot_vec3(RwV3d *a, RwV3d *b)
-{
-    return a->x * b->x + a->y * b->y + a->z * b->z;
-}
 
 /* A vector divided by a length. */
 static __inline__ void divide_vec3(RwV3d *v, float k)

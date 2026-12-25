@@ -24,9 +24,6 @@
 #include "system.h"
 #include "water.h"
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
 /* The weapon data block at actor +0x168, only the words this function reads. */
 typedef struct AreaData {
     int model;                   /* +0x00 as weapon.h's Weapon at this offset (verified: offsets) */
@@ -80,53 +77,6 @@ typedef struct AreaData {
 
 typedef struct { RwMatrix m; } __attribute__((aligned(16))) AlignedMatrix;
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void neg_vec3(RwV3d *dst, RwV3d *src)
-{
-    float x = -src->x;
-    float y = -src->y;
-    float z = -src->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = k * v->x;
-    dst->y = k * v->y;
-    dst->z = k * v->z;
-}
-
-/* The distance between two points, each copied first. */
-static __inline__ float point_distance(RwV3d *p, RwV3d *q)
-{
-    RwV3d a;
-    RwV3d b;
-
-    copy_vec3(&a, p);
-    copy_vec3(&b, q);
-    return vec3_distance_inline(&a, &b);
-}
-
 /* o = the actor's facing x k, worked out in a vector of its own. */
 static __inline__ void ahead_by(RwV3d *o, Actor *a, float k)
 {
@@ -137,7 +87,7 @@ static __inline__ void ahead_by(RwV3d *o, Actor *a, float k)
         copy_vec3(&f, &((RwMatrix *)path_point_position(a->attach))->at);
     else
         copy_vec3(&f, &a->forward);
-    scale_vec3(&p, &f, k);
+    times_vec3_each(&p, &f, k);
     copy_vec3(o, &p);
 }
 

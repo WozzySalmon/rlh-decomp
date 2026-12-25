@@ -11,14 +11,6 @@
 #include "item.h"
 #include "rand.h"
 
-
-static __inline__ void v3_copy(RwV3d *o, RwV3d *v)
-{
-    o->x = v->x;
-    o->y = v->y;
-    o->z = v->z;
-}
-
 /* VU0 in-place vector normalize with a typed memory operand (no global memory clobber so r->flags stays live). */
 static __inline__ void vu0_normalize_at(float *pa)
 {
@@ -54,9 +46,9 @@ void ammo_init(Ammo *ammo)
     u_long128 buf;
 
     if (actor->attach)
-        v3_copy(&fwd, (RwV3d *)((char *)path_point_position(actor->attach) + 0x20));
+        copy_vec3(&fwd, (RwV3d *)((char *)path_point_position(actor->attach) + 0x20));
     else
-        v3_copy(&fwd, &actor->forward);
+        copy_vec3(&fwd, &actor->forward);
     r->light = 0;
     ammo_defaults(r);
     if (r->flags & 0x800)

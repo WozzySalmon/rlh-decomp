@@ -8,20 +8,6 @@
 #include "creature.h"
 #include "maths.h"
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    dst->x = a->x - b->x;
-    dst->y = a->y - b->y;
-    dst->z = a->z - b->z;
-}
-
 int actor_in_view_cone(Actor *viewer, Actor *target, float angle, int *behind)
 {
     RwV3d direction, fwd;
@@ -38,7 +24,7 @@ int actor_in_view_cone(Actor *viewer, Actor *target, float angle, int *behind)
     copy_vec3(&fwd, &forward);
     tp = target->attach ? actor_target_position(target->attach) : &target->pos;
     vp = viewer->attach ? actor_target_position(viewer->attach) : &viewer->pos;
-    sub_vec3(&direction, tp, vp);
+    sub_vec3_each(&direction, tp, vp);
     direction.y = 0.0f;      /* after the z difference, so the original's (dead) y store stays */
     vec3_normalize_unguarded(&direction);
     if (behind)

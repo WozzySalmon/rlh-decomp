@@ -19,28 +19,6 @@ typedef struct SplineProbe {
     int looped;
 } SplineProbe;
 
-/* to = from, a field at a time: the original passes both addresses, so the
- * copy reads and writes through base registers (verified). */
-static __inline__ void vec_copy(RwV3d *to, RwV3d *from)
-{
-    to->x = from->x;
-    to->y = from->y;
-    to->z = from->z;
-}
-
-/* out = a - b, with all three differences computed before any is stored (the
- * original's schedule has them so: verified). */
-static __inline__ void vec_sub(RwV3d *out, RwV3d *a, RwV3d *b)
-{
-    float tx = a->x - b->x;
-    float ty = a->y - b->y;
-    float tz = a->z - b->z;
-
-    out->x = tx;
-    out->y = ty;
-    out->z = tz;
-}
-
 /* spline_walker_point's blend for a two-point spline (the probe's version;
  * spline.h's inline is the walker's own). */
 static __inline__ void probe_point(SplineProbe *probe, RwV3d *out)
@@ -67,10 +45,10 @@ static __inline__ void probe_point(SplineProbe *probe, RwV3d *out)
 static __inline__ void copy_back(SplineWalker *w, SplineProbe *trial)
 {
     w->spline = trial->spline;
-    vec_copy(&w->control[0].pos, &trial->control[0].pos);
-    vec_copy(&w->control[1].pos, &trial->control[1].pos);
-    vec_copy(&w->control[2].pos, &trial->control[2].pos);
-    vec_copy(&w->control[3].pos, &trial->control[3].pos);
+    copy_vec3(&w->control[0].pos, &trial->control[0].pos);
+    copy_vec3(&w->control[1].pos, &trial->control[1].pos);
+    copy_vec3(&w->control[2].pos, &trial->control[2].pos);
+    copy_vec3(&w->control[3].pos, &trial->control[3].pos);
     w->t = trial->t;
     w->segment = trial->segment;
     w->segments = trial->segments;
@@ -123,7 +101,7 @@ void spline_step_to_crossing(SplineWalker *w)
     int rounds, close;
 
     walker_point(w, &p);
-    vec_sub(&d, &p, &w->target);
+    sub_vec3(&d, &p, &w->target);
     dist2 = (d.x * d.x + d.y * d.y) + d.z * d.z;
     over = dist2 - w->radius2;
     if (over <= 0.0f)
@@ -132,17 +110,17 @@ void spline_step_to_crossing(SplineWalker *w)
         SplineProbe trial;
 
         trial.spline = w->spline;
-        vec_copy(&trial.control[0].pos, &w->control[0].pos);
-        vec_copy(&trial.control[1].pos, &w->control[1].pos);
-        vec_copy(&trial.control[2].pos, &w->control[2].pos);
-        vec_copy(&trial.control[3].pos, &w->control[3].pos);
+        copy_vec3(&trial.control[0].pos, &w->control[0].pos);
+        copy_vec3(&trial.control[1].pos, &w->control[1].pos);
+        copy_vec3(&trial.control[2].pos, &w->control[2].pos);
+        copy_vec3(&trial.control[3].pos, &w->control[3].pos);
         trial.t = w->t;
         trial.segment = w->segment;
         trial.segments = w->segments;
         trial.looped = w->looped;
         spline_advance((SplineWalker *)&trial, 0.001f);
         probe_point(&trial, &p);
-        vec_sub(&d, &p, &w->target);
+        sub_vec3(&d, &p, &w->target);
         next = (d.x * d.x + d.y * d.y) + d.z * d.z;
         if (over < 0.0f)
             step = (dist2 < next) ? 0.01f : -0.01f;
@@ -156,17 +134,17 @@ void spline_step_to_crossing(SplineWalker *w)
 
             param = w->t + (float)w->segment;
             trial.spline = w->spline;
-            vec_copy(&trial.control[0].pos, &w->control[0].pos);
-            vec_copy(&trial.control[1].pos, &w->control[1].pos);
-            vec_copy(&trial.control[2].pos, &w->control[2].pos);
-            vec_copy(&trial.control[3].pos, &w->control[3].pos);
+            copy_vec3(&trial.control[0].pos, &w->control[0].pos);
+            copy_vec3(&trial.control[1].pos, &w->control[1].pos);
+            copy_vec3(&trial.control[2].pos, &w->control[2].pos);
+            copy_vec3(&trial.control[3].pos, &w->control[3].pos);
             trial.t = w->t;
             trial.segment = w->segment;
             trial.segments = w->segments;
             trial.looped = w->looped;
             spline_advance((SplineWalker *)&trial, step);
             probe_point(&trial, &p);
-            vec_sub(&d, &p, &w->target);
+            sub_vec3(&d, &p, &w->target);
             next_step = (d.x * d.x + d.y * d.y) + d.z * d.z;
             next_over = next_step - w->radius2;
             if (next_over * over <= 0.0f) {         /* crossed the radius */

@@ -81,4 +81,13 @@ void body_enable_collision(Actor *actor);   /* 0x1a9428 */
 void body_place_from_actor(Body *body);   /* 0x1a59e8 */
 float body_radius(Actor *actor);   /* 0x1a2a18 */
 
+/* The pool's inlined iterator (verified: the original keeps the pool and the cursor in one stack record, and
+ * computes the last index (count - 1) before scaling it). */
+static __inline__ int body_iter_more(Pool *pool, Body **cursor)
+{
+    int last = pool->next - 1;
+
+    return cursor <= (Body **)POOL_ITEMS(pool) + last;
+}
+
 #endif

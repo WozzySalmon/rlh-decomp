@@ -25,77 +25,11 @@
 /* Words of the Prop's record past the actor (verified use here, meaning open). */
 #define PROP_MOVABLE(a)   ACTOR_FIELD(a, int, 0x184)
 #define PROP_MOVABLE_BY_MOVER(a) ACTOR_FIELD(a, int, 0x188)
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void times_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    float x = k * v->x;
-    float y = k * v->y;
-    float z = k * v->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void add_plain(RwV3d *d, RwV3d *v)
-{
-    d->x += v->x;
-    d->y += v->y;
-    d->z += v->z;
-}
-
 static __inline__ void take_plain(RwV3d *d, RwV3d *v)
 {
     d->x -= v->x;
     d->y -= v->y;
     d->z -= v->z;
-}
-
-static __inline__ float dot_vec3(RwV3d *a, RwV3d *b)
-{
-    return a->x * b->x + a->y * b->y + a->z * b->z;
-}
-
-/* The distance between two points, each copied first. */
-static __inline__ float point_distance(RwV3d *p, RwV3d *q)
-{
-    RwV3d a;
-    RwV3d b;
-
-    copy_vec3(&a, p);
-    copy_vec3(&b, q);
-    return vec3_distance_inline(&a, &b);
 }
 
 typedef void (*ContactCb)(Actor *, Actor *);
@@ -314,7 +248,7 @@ void body_resolve_contact(Body *a, Body *b)
                             PaddedVec part;
 
                             times_vec3(&part.v, &push.v, part_b);
-                            add_plain(&b->pos, &part.v);
+                            inc_vec3(&b->pos, &part.v);
                         }
                         if (gone_a > gone_b)
                             actor_send_message(ba, aa, MSG_PUSHED, 0, 0);
@@ -349,7 +283,7 @@ void body_resolve_contact(Body *a, Body *b)
                         }
                     }
                     b->actor->flags |= ACTOR_MOVED;
-                    add_plain(&b->pos, &push.v);
+                    inc_vec3(&b->pos, &push.v);
                     actor_send_message(aa, ba, MSG_PUSHED, 0, 0);
                 }
                 return;
@@ -408,8 +342,8 @@ void body_resolve_contact(Body *a, Body *b)
             
                 a->actor->flags |= ACTOR_MOVED;
                 b->actor->flags |= ACTOR_MOVED;
-                add_plain(&a->pos, &push_a.v);
-                add_plain(&b->pos, &push_b.v);
+                inc_vec3(&a->pos, &push_a.v);
+                inc_vec3(&b->pos, &push_b.v);
             }
         }
     }

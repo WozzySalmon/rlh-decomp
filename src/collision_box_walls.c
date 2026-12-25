@@ -14,13 +14,6 @@
 
 #define SIDE_MIN 1e-6   /* a double (verified) */
 
-static __inline__ void vec_copy(RwV3d *out, RwV3d *in)
-{
-    out->x = in->x;
-    out->y = in->y;
-    out->z = in->z;
-}
-
 void collision_box_walls(Body *b)
 {
     RwV3d e, p, a, c, p1, p2, p3, p4;
@@ -49,7 +42,7 @@ void collision_box_walls(Body *b)
         e.y = hz * ay;
         e.z = hz * az;
         }
-        vec_copy(&p, &b->pos);
+        copy_vec3(&p, &b->pos);
         p.y = 0.0f;
         a.x = p.x + e.x;
         c.x = p.x - e.x;
@@ -74,7 +67,7 @@ void collision_box_walls(Body *b)
         e.y = b->box_half_x * ry;
         e.x = b->box_half_x * rx;
         }
-        vec_copy(&p, &b->pos);
+        copy_vec3(&p, &b->pos);
         p.y = 0.0f;
         a.x = p.x + e.x;
         c.x = p.x - e.x;
@@ -110,7 +103,7 @@ void collision_box_walls(Body *b)
     hzz = hzz * rz;
     p.y = hzz;
     }
-    vec_copy(&a, &b->pos);
+    copy_vec3(&a, &b->pos);
     a.y = 0.0f;
     {
     float p1x, p2x;

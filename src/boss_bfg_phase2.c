@@ -98,13 +98,6 @@ static __inline__ float distance_slots(RwV3d *frame_a, RwV3d *frame_b, RwV3d *s0
         "mtc1 $2, %0" \
         : "=f"(OUT) : "r"(PA) : "$2", "memory")
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 #define self ((Actor *)creature)
 int boss_bfg_phase2(Creature *creature)
 {

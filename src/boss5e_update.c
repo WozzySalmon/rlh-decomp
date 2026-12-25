@@ -60,12 +60,6 @@ static __inline__ void vec3_add(RwV3d *dst, const RwV3d *a, const RwV3d *b)
     dst->z = a->z + b->z;
 }
 
-/* The point an actor's position is read from. */
-static __inline__ RwV3d *actor_point(Actor *a)
-{
-    return a->attach ? actor_target_position(a->attach) : &a->pos;
-}
-
 /* The VU0 length of a vector held in the 16-byte stack block, as the original inlines it here. */
 static __inline__ float dir_length(RwV3d *v)
 {
@@ -106,7 +100,7 @@ int boss5e_update(Creature *creature, int stage)
         return 0;
     if (!boss5e_started) {
         boss5e_owner = self->owner;
-        p = actor_point(self);
+        p = actor_place(self);
         boss5e_start_pos.x = p->x;
         boss5e_started = 1;
         boss5e_start_pos.y = p->y;
@@ -118,9 +112,9 @@ int boss5e_update(Creature *creature, int stage)
     state = creature->state;
     if (CREATURE_STATE_DEAD_MASK & state)
         return 0;
-    q = actor_point(self);
+    q = actor_place(self);
     boss_pos.x = q->x; boss_pos.y = q->y; boss_pos.z = q->z;
-    q = actor_point(controlled_actor);
+    q = actor_place(controlled_actor);
     player_pos.x = q->x; player_pos.y = q->y; player_pos.z = q->z;
 
     phase = d[60];

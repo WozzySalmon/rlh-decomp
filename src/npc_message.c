@@ -24,39 +24,6 @@
 #include "renderware.h"
 #include "path.h"
 
-
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void times_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    float x = k * v->x;
-    float y = k * v->y;
-    float z = k * v->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
 /* A message word that is not an int: some type of its own (inferred: only so do its loads and stores keep the
  * original's order; creature_message has the same). */
 typedef enum { WORD_NONE = 0, WORD_LAST = 0x7fffffff } Word;
@@ -125,15 +92,6 @@ typedef struct ShotData {
 
 #define BODY(a) ((Creature *)(a))->body
 #define POSITION(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
-
-/* o = the up axis of the actor's matrix, or of what it is attached to. */
-static __inline__ void actor_up(RwV3d *o, Actor *a)
-{
-    if (a->attach)
-        copy_vec3(o, &((RwMatrix *)path_point_position(a->attach))->up);
-    else
-        copy_vec3(o, &a->up);
-}
 
 /* The actor to blame for a hit: who the one that struck is attached to or belongs to, or itself. */
 static __inline__ Actor *hit_source(Actor *attacker)

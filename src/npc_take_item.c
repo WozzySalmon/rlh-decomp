@@ -8,20 +8,6 @@
 #include "npc.h"
 #include "actor_kind.h"
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
 int npc_take_item(Actor *actor, Actor *giver)
 {
     Actor *item;

@@ -8,13 +8,6 @@
 #include "attach.h"
 #include "camera_actor.h"
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 /* The actor's forward axis (the attach matrix's row at +0x20 of the path point, else the actor's forward
  * axis at +0x80) copied into *out. Writing the copy in both arms lets jump2 merge the shared tail while
  * keeping the stack reloads after the merge (verified). */

@@ -68,38 +68,6 @@ static inline float vu0_length(float *v, RwV3d *a)
     return r;
 }
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void neg_vec3(RwV3d *dst, RwV3d *src)
-{
-    float x = -src->x;
-    float y = -src->y;
-    float z = -src->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    dst->x = a->x + b->x;
-    dst->y = a->y + b->y;
-    dst->z = a->z + b->z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    dst->x = a->x - b->x;
-    dst->y = a->y - b->y;
-    dst->z = a->z - b->z;
-}
-
 void vermin_state_orbit(Actor *actor)
 {
     OrbitData *d = (OrbitData *)ACTOR_DATA(actor);
@@ -172,8 +140,8 @@ void vermin_state_orbit(Actor *actor)
     F.speed = d->speed * actor->model_scale;
     vermin_orbit_offset(&F.off, &F.axis, &F.side, &d->orbit_angle, &d->orbit_step, &F.speed);
     sptr = &F.step;
-    add_vec3(&F.cur, &F.cur, &F.off);
-    sub_vec3(&F.delta, &F.cur, &F.ownerpos);
+    add_vec3_each(&F.cur, &F.cur, &F.off);
+    sub_vec3_each(&F.delta, &F.cur, &F.ownerpos);
     len = vu0_length(sptr, &F.delta);
     if (reach < len) {
         float k = reach / len;

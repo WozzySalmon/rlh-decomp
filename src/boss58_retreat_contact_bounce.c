@@ -1,6 +1,6 @@
 /* boss58_retreat_contact_bounce 0x109790: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since
  * the VU0 length's aligned block shares its stack slot with the forward-axis copy and is filled in place).
- * The three matrix rows are copied by a file-local v3_set inline on the fields' own addresses, creature_jump_land's
+ * The three matrix rows are copied by a file-local copy_vec3 inline on the fields' own addresses, creature_jump_land's
  * helper: lwc1/swc1 per component, the first store folded off the actor base (verified: the words).
  * Boss 0x58's contact callback while it retreats (installed at Actor.on_contact by boss58_enter_retreat): when
  * `other` is within its body radius + 0.5 of the boss on the ground plane, turns the boss to its forward axis
@@ -11,15 +11,6 @@
 #include "maths.h"
 #include "creature_update.h"
 #include "body.h"
-
-/* d = *s, one component at a time: the original's copies of a matrix row are lwc1/swc1 pairs, not a struct move
- * (inferred: the words; the same helper as creature_jump_land's, whose row copies these are word for word). */
-static __inline__ void v3_set(RwV3d *d, RwV3d *s)
-{
-    d->x = s->x;
-    d->y = s->y;
-    d->z = s->z;
-}
 
 void boss58_retreat_contact_bounce(Creature *boss, Actor *other)
 {
@@ -84,8 +75,8 @@ void boss58_retreat_contact_bounce(Creature *boss, Actor *other)
         n.x = blk.v.x; n.y = blk.v.y; n.z = blk.v.z;
         vec3_reflect(&out, &in, &n);
         matrix_from_direction(&m, &out);
-        v3_set(&((Actor *)boss)->right, &m.right);
-        v3_set(&((Actor *)boss)->up, &m.up);
+        copy_vec3(&((Actor *)boss)->right, &m.right);
+        copy_vec3(&((Actor *)boss)->up, &m.up);
         ((Actor *)boss)->forward.x = m.at.x;
         body = (Body *)((Actor *)boss)->body;
         bslide = &body->slide;

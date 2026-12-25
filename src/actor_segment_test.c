@@ -14,33 +14,11 @@
 #include "path.h"
 #include "water.h"
 
-/* nudge: inline vector helpers with out-pointers keep the component load/store order and stack reloads. */
-static __inline__ void vec3_copy(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void vec3_sub(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    dst->x = a->x - b->x;
-    dst->y = a->y - b->y;
-    dst->z = a->z - b->z;
-}
-
 static __inline__ void vec3_scale(RwV3d *dst, float s, RwV3d *src)
 {
     dst->x = s * src->x;
     dst->y = s * src->y;
     dst->z = s * src->z;
-}
-
-static __inline__ void vec3_add(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    dst->x = a->x + b->x;
-    dst->y = a->y + b->y;
-    dst->z = a->z + b->z;
 }
 
 int actor_segment_test(SegmentQuery *query)
@@ -83,7 +61,7 @@ int actor_segment_test(SegmentQuery *query)
         t = collision_segment_box_entry(query->current, &query->from, &query->to, &hit);
         if (0.0f < t) {
             query->fraction = t;
-            vec3_copy(&query->hit, &hit);
+            copy_vec3(&query->hit, &hit);
             if (query->mode & 8)
                 return (int)query->current;
             actor_send_message(query->current, query->ignore, MSG_NOT_FLAG, (int)&reply, 0);
@@ -97,7 +75,7 @@ int actor_segment_test(SegmentQuery *query)
         if (!water_segment_test(a, &query->from, &query->to, &hit))
             return 0;
         query->fraction = segment_closest_param_xz(&query->from, &query->to, &hit);
-        vec3_copy(&query->hit, &hit);
+        copy_vec3(&query->hit, &hit);
         return (int)query->current;
     } else {
         int reply2;
@@ -110,27 +88,27 @@ int actor_segment_test(SegmentQuery *query)
                 p = actor_target_position(a->attach);
             else
                 p = &a->pos;
-            vec3_copy(&hit, p);
+            copy_vec3(&hit, p);
         }
         t = segment_closest_param_xz(&query->from, &query->to, &hit);
-        vec3_sub(&dir, &query->to, &query->from);
+        sub_vec3_each(&dir, &query->to, &query->from);
         if (t < 0.0f) {
-            vec3_copy(&closest, &query->from);
+            copy_vec3(&closest, &query->from);
         } else if (1.0f < t) {
-            vec3_copy(&closest, &query->to);
+            copy_vec3(&closest, &query->to);
         } else {
             vec3_scale(&scaled, t, &dir);
-            vec3_add(&v, &query->from, &scaled);
-            vec3_copy(&closest, &v);
+            add_vec3_each(&v, &query->from, &scaled);
+            copy_vec3(&closest, &v);
         }
         a = query->current;
-        /* nudge: duplicating vec3_copy in both arms lets GCC merge the shared tail and keep the v.y reload. */
+        /* nudge: duplicating copy_vec3 in both arms lets GCC merge the shared tail and keep the v.y reload. */
         if (a->attach != 0) {
             RwV3d *pp = path_point_position(a->attach);
             a = query->current;
-            vec3_copy(&v, (RwV3d *)((char *)pp + 0x10));
+            copy_vec3(&v, (RwV3d *)((char *)pp + 0x10));
         } else {
-            vec3_copy(&v, &a->up);
+            copy_vec3(&v, &a->up);
         }
         if (0.0f < v.y) {
             lo = hit.y;
@@ -147,8 +125,8 @@ int actor_segment_test(SegmentQuery *query)
             return 0;
         if (hi < closest.y)
             return 0;
-        vec3_sub(&v, &closest, &hit);
-        vec3_copy(&dir, &v);
+        sub_vec3_each(&v, &closest, &hit);
+        copy_vec3(&dir, &v);
         d2 = v.x * v.x + v.z * v.z;
         if (a->body != 0)
             r = ((Body *)a->body)->radius;
@@ -157,7 +135,7 @@ int actor_segment_test(SegmentQuery *query)
         if (r * r < d2)
             return 0;
         query->fraction = t;
-        vec3_copy(&query->hit, &closest);
+        copy_vec3(&query->hit, &closest);
         actor_send_message(query->current, query->ignore, MSG_NOT_FLAG, (int)&reply2, 0);
         if (reply2 == 0)
             return 0;

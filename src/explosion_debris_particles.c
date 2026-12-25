@@ -10,34 +10,6 @@
 #include "maths.h"
 #include "rand.h"
 
-static __inline__ void v3_set(RwV3d *o, float x, float y, float z)
-{
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
-
-static __inline__ void v3_copy(RwV3d *o, RwV3d *v)
-{
-    o->x = v->x;
-    o->y = v->y;
-    o->z = v->z;
-}
-
-static __inline__ void v3_scale(RwV3d *o, RwV3d *v, float k)
-{
-    o->x = k * v->x;
-    o->y = k * v->y;
-    o->z = k * v->z;
-}
-
-static __inline__ void v3_add(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    o->x = a->x + b->x;
-    o->y = a->y + b->y;
-    o->z = a->z + b->z;
-}
-
 void explosion_debris_particles(Actor *actor, int count, RwV3d *direction, float size, float speed)
 {
     ExplosionData *e = EXPLOSION(actor);
@@ -54,8 +26,8 @@ void explosion_debris_particles(Actor *actor, int count, RwV3d *direction, float
     else
         at = &actor->pos;
     total = count * 2;
-    v3_copy(&origin, at);
-    v3_set(&zero, 0.0f, 0.0f, 0.0f);
+    copy_vec3(&origin, at);
+    set_vec3(&zero, 0.0f, 0.0f, 0.0f);
     drift.x = e->drift.x;
     drift.y = e->drift.y;
     drift.z = e->drift.z;
@@ -83,8 +55,8 @@ void explosion_debris_particles(Actor *actor, int count, RwV3d *direction, float
     basis_b.x = basis_b.x * size;
     basis_b.y = basis_b.y * size;
     basis_b.z = basis_b.z * size;
-    v3_scale(&sum, direction, speed);
-    v3_copy(&along, &sum);
+    times_vec3_each(&sum, direction, speed);
+    copy_vec3(&along, &sum);
     for (i = 0; i < total; i++) {
         float s = size * (rand_bell() * 0.25f + 1.0f);
         float start = s * 0.5f;
@@ -95,18 +67,18 @@ void explosion_debris_particles(Actor *actor, int count, RwV3d *direction, float
         float c2 = sin_table[second & 0x7ff] * sin_table[first & 0x7ff];
         float c3 = cos_table[second & 0x7ff];
 
-        v3_scale(&part_a, &basis_a, c1);
-        v3_scale(&part_b, &basis_b, c2);
-        v3_add(&sum1, &part_a, &part_b);
-        v3_scale(&part_c, &along, c3);
-        v3_add(&sum, &sum1, &part_c);
-        v3_scale(&step, &sum, 1.0f / ramp);
-        v3_copy(&vel, &step);
-        v3_copy(&pos, &origin);
+        times_vec3_each(&part_a, &basis_a, c1);
+        times_vec3_each(&part_b, &basis_b, c2);
+        add_vec3_each(&sum1, &part_a, &part_b);
+        times_vec3_each(&part_c, &along, c3);
+        add_vec3_each(&sum, &sum1, &part_c);
+        times_vec3_each(&step, &sum, 1.0f / ramp);
+        copy_vec3(&vel, &step);
+        copy_vec3(&pos, &origin);
         vel.x = vel.x * (rand_bell() * 0.1f + 1.0f);
         vel.y = vel.y * (rand_bell() * 0.1f + 1.0f);
         vel.z = vel.z * (rand_bell() * 0.1f + 1.0f);
-        v3_add(&vel, &vel, &drift);
+        add_vec3_each(&vel, &vel, &drift);
         rand_bell();
         particle_burst_add(burst, &pos, &vel, start, &col_a, rate, 0.0f, rand_bell() * 180.0f, 45.0f, 0);
     }

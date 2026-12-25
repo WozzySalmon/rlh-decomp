@@ -21,19 +21,6 @@ static __inline__ void attach_scale(RwV3d *o, float s, RwV3d *v)
     o->z = z;
 }
 
-/* o = a + b, the same way (verified: the sums' stores). */
-static __inline__ void attach_add(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    float x, y, z;
-
-    x = a->x + b->x;
-    y = a->y + b->y;
-    z = a->z + b->z;
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
-
 /* A point: the same, plus the parent's position. */
 static __inline__ void attach_point(RwV3d *out, RwV3d *c, RwMatrix *p)
 {
@@ -41,15 +28,14 @@ static __inline__ void attach_point(RwV3d *out, RwV3d *c, RwMatrix *p)
 
     attach_scale(&px, c->x, &p->right);
     attach_scale(&py, c->y, &p->up);
-    attach_add(&s, &px, &py);
+    add_vec3(&s, &px, &py);
     attach_scale(&pz, c->z, &p->at);
-    attach_add(&r, &s, &pz);
-    attach_add(&o, &r, &p->pos);
+    add_vec3(&r, &s, &pz);
+    add_vec3(&o, &r, &p->pos);
     out->x = o.x;
     out->y = o.y;
     out->z = o.z;
 }
-
 
 void attach_world_position(Attach *attach)
 {

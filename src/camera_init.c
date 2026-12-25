@@ -37,13 +37,6 @@ static __inline__ float vu0_aligned_length(RwV3d *v)
     return r;
 }
 
-static __inline__ void copy_v3(RwV3d *out, RwV3d *in)
-{
-    out->x = in->x;
-    out->y = in->y;
-    out->z = in->z;
-}
-
 void camera_init(Actor *actor)
 {
     CameraWords *w = &((CameraActor *)actor)->words;
@@ -58,14 +51,14 @@ void camera_init(Actor *actor)
         w->start_pos.y = (ACTOR_FIELD(actor, void *, 0xa4) ? actor_target_position(ACTOR_FIELD(actor, void *, 0xa4)) : &actor->pos)->y;
         w->start_pos.z = (ACTOR_FIELD(actor, void *, 0xa4) ? actor_target_position(ACTOR_FIELD(actor, void *, 0xa4)) : &actor->pos)->z;
         if (ACTOR_FIELD(actor, void *, 0xa4))
-            copy_v3(&a, &((RwMatrix *)path_point_position(ACTOR_FIELD(actor, void *, 0xa4)))->at);
+            copy_vec3(&a, &((RwMatrix *)path_point_position(ACTOR_FIELD(actor, void *, 0xa4)))->at);
         else
-            copy_v3(&a, &actor->forward);
+            copy_vec3(&a, &actor->forward);
         {
             RwV3d *d;
 
             d = &dir;
-            copy_v3(d, &a);
+            copy_vec3(d, &a);
             length = vu0_aligned_length(d);
         }
         w->spline_angle = asinf(a.y / length) * 57.295776f;

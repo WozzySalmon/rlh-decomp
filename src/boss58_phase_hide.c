@@ -26,34 +26,13 @@ The sub-phase is a six-entry jump table (0x3f57b0): 0 to 3 are the bodies above 
 OWN(0x40f590, float boss58_point_x);
 OWN(0x40f594, float boss58_point_y);
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = k * v->x;
-    dst->y = k * v->y;
-    dst->z = k * v->z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    dst->x = a->x + b->x;
-    dst->y = a->y + b->y;
-    dst->z = a->z + b->z;
-}
-
 /* o += v x k. */
 static __inline__ void add_scaled(RwV3d *o, RwV3d *v, float k)
 {
     RwV3d p;
 
-    scale_vec3(&p, v, k);
-    add_vec3(o, o, &p);
+    times_vec3_each(&p, v, k);
+    add_vec3_each(o, o, &p);
 }
 
 /* o = v x k + w. */
@@ -61,8 +40,8 @@ static __inline__ void scale_add(RwV3d *o, RwV3d *v, float k, RwV3d *w)
 {
     RwV3d p;
 
-    scale_vec3(&p, v, k);
-    add_vec3(o, &p, w);
+    times_vec3_each(&p, v, k);
+    add_vec3_each(o, &p, w);
 }
 
 /* Sets the creature's three axes from the way it faces. */
@@ -145,8 +124,8 @@ int boss58_phase_hide(Creature *creature)
             break;
         case 2:
             value = boss58_phase_value();
-            scale_vec3(&scratch.v, &forward, creature->armor->run_speed * value);
-            add_vec3(&c_pos, &c_pos, &scratch.v);
+            times_vec3_each(&scratch.v, &forward, creature->armor->run_speed * value);
+            add_vec3_each(&c_pos, &c_pos, &scratch.v);
             copy_vec3(&((Actor *)creature)->last_pos, creature->attach ? actor_target_position(creature->attach) : &creature->pos);
             actor_set_body_position((Actor *)creature, &c_pos);
             creature->flags2 |= 0x40000;

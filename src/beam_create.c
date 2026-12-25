@@ -7,15 +7,6 @@
 
 OWN(0x410584, int beam_next);
 
-/* nudge: copying start and end through an inline helper before taking `beam = &beams[slot]`
- * keeps separate base pointers for start and end and matches the register allocation. */
-static __inline__ void vec3_copy(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 int beam_create(RwV3d *start, float start_width, RwV3d *end, float end_width, RwRGBA colour,
                 float repeat, int row, float seconds, float fade)
 {
@@ -31,12 +22,12 @@ int beam_create(RwV3d *start, float start_width, RwV3d *end, float end_width, Rw
     else if (r >= 2)
         r = 1;
     slot = beam_next;
-    vec3_copy(&beams[slot].start, start);
+    copy_vec3(&beams[slot].start, start);
     beam = &beams[slot];
     beam->start_width = start_width;
     beam->quarter_a = 0.25f;
     *(float *)&beam->zero_18 = 0.0f;
-    vec3_copy(&beams[slot].end, end);
+    copy_vec3(&beams[slot].end, end);
     beam->quarter_b = 0.25f;
     beam->end_width = end_width;
     beam->cap_v = 0.0f;

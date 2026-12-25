@@ -11,8 +11,6 @@
 #include "fx.h"
 #include "rand.h"
 
-
-
 /* The weapon's data block from +0x168 (the original builds this base once);
  * offsets relative to the block, the Weapon offset in the comment. */
 typedef struct WeaponImpactBlock {
@@ -62,13 +60,6 @@ typedef struct WeaponImpactBlock {
     int hit_sound;               /* +0xac = Weapon.hit_sound */
     int alt_hit_sound;           /* +0xb0 = Weapon.alt_hit_sound */
 } WeaponImpactBlock;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
 
 void weapon_world_impact(Weapon *weapon, RwV3d *position, RwV3d *normal, int kind)
 {

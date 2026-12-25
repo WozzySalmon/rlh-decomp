@@ -14,13 +14,6 @@
 #include "player.h"
 #include "boss.h"
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 static __inline__ void scale_add(RwV3d *out, RwV3d *a, float s, RwV3d *b)
 {
     RwV3d prod __attribute__((aligned(16)));

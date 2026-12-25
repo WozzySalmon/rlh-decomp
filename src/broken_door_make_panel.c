@@ -27,13 +27,6 @@
 typedef struct PanelPosition { float x, y, z, pad; } PanelPosition;
 typedef struct PanelUv { float u, v; } PanelUv;
 
-static __inline__ void copy_vec3(RwV3d *o, RwV3d *v)
-{
-    o->x = v->x;
-    o->y = v->y;
-    o->z = v->z;
-}
-
 void broken_door_make_panel(Actor *actor, Actor *door)
 {
     int nearest[8];

@@ -16,7 +16,6 @@
 #include "actor.h"
 #include "maths.h"
 
-
 /* The attacher of an item: the actor it hangs on, 0 when free or when its matrix is the world one. */
 static __inline__ Actor *held_by(Actor *a)
 {
@@ -35,30 +34,6 @@ static __inline__ RwV3d *sender_position(Actor *sender)
     if (sender->attach != 0)
         return actor_target_position(sender->attach);
     return &sender->pos;
-}
-
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } PaddedVec;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    dst->x = a->x + b->x;
-    dst->y = a->y + b->y;
-    dst->z = a->z + b->z;
 }
 
 int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply)
@@ -196,7 +171,7 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
             PaddedVec muzzle;
 
             if (weapon_muzzle_position((Weapon *)sender, &muzzle.v) && scope_view_active == 0) {
-                add_vec3(&muzzle.v, &muzzle.v, &offset.v);
+                add_vec3_each(&muzzle.v, &muzzle.v, &offset.v);
                 actor->flags |= 0x2000000;
                 copy_vec3(&actor->pos, &muzzle.v);
             }

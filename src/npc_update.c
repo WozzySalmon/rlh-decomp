@@ -16,16 +16,6 @@
 #include "collision.h"
 #include "rand.h"
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 /* The character's data block at actor +0x168, only the words this function reads (npc.h's Npc has the same fields). */
 typedef struct NpcData {
     int model;                   /* +0x00 the model group (verified: npc_init) */

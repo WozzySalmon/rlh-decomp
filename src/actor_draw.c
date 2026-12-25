@@ -39,7 +39,6 @@
 /* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
 OWN(0x410118, int actor_draw_debug_cubes);
 
-
 /* Actor flags (+0x08) this function reads and writes. */
 #define ACTOR_FLAG_MODEL_FRAME 0x8u   /* give the clump's frame the matrix instead of drawing (inferred: the branch) */
 #define ACTOR_FLAG_DEBUG_BOX 0x200u   /* draw the kind-coloured target cube this frame, then clear it (inferred: the only use) */
@@ -60,73 +59,10 @@ OWN(0x410118, int actor_draw_debug_cubes);
 #define KIND_DATA_STATE_20 0x1u
 #define KIND_DATA_NO_CULL 0x2u
 
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
-static __inline__ void v3_copy(RwV3d *o, RwV3d *v)
-{
-    o->x = v->x;
-    o->y = v->y;
-    o->z = v->z;
-}
-
-static __inline__ void v3_scale(RwV3d *o, RwV3d *v, float k)
-{
-    float x = k * v->x, y = k * v->y, z = k * v->z;
-
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
-
-static __inline__ void v3_add(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x, y = a->y + b->y, z = a->z + b->z;
-
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
-
-/* o = v turned by m: x times the right row of m plus y times its up row plus z times its at row. */
-static __inline__ void v3_rotate(RwV3d *o, RwV3d *v, RwMatrix *m)
-{
-    RwV3d sum2, sum1, a, b, c;
-
-    v3_scale(&a, &m->right, v->x);
-    v3_scale(&b, &m->up, v->y);
-    v3_add(&sum1, &a, &b);
-    v3_scale(&c, &m->at, v->z);
-    v3_add(&sum2, &sum1, &c);
-    v3_copy(o, &sum2);
-}
-
-/* o = v turned by m, plus the position of m. */
-static __inline__ void v3_transform(RwV3d *o, RwV3d *v, RwMatrix *m)
-{
-    RwV3d sum3, sum2, sum1, a, b, c;
-
-    v3_scale(&a, &m->right, v->x);
-    v3_scale(&b, &m->up, v->y);
-    v3_add(&sum1, &a, &b);
-    v3_scale(&c, &m->at, v->z);
-    v3_add(&sum2, &sum1, &c);
-    v3_add(&sum3, &sum2, &m->pos);
-    v3_copy(o, &sum3);
-}
-
-/* r = the rows of a through b: three turned rows and the moved position row. */
-static __inline__ void pose_compose(RwMatrix *r, RwMatrix *a, RwMatrix *b)
-{
-    { v3_rotate(&r->right, &a->right, b); }
-    { v3_rotate(&r->up, &a->up, b); }
-    { v3_rotate(&r->at, &a->at, b); }
-    { v3_transform(&r->pos, &a->pos, b); }
-}
-
 /* The same, then RenderWare's update of the matrix's flags. */
 static __inline__ void compose_and_update(RwMatrix *r, RwMatrix *a, RwMatrix *b)
 {
-    pose_compose(r, a, b);
+    compose_matrix(r, a, b);
     RwMatrixUpdate(r);
 }
 
@@ -225,7 +161,7 @@ void actor_draw(Actor *actor, int pass)
                     centre.v.y = 256.0f;
                     centre.v.z = 301.67f;
                 } else {
-                    { v3_transform(&centre.v, (RwV3d *)&actor->box_centre_x, (RwMatrix *)MATRIX(actor)); }
+                    { transform_vec3(&centre.v, (RwV3d *)&actor->box_centre_x, (RwMatrix *)MATRIX(actor)); }
                 }
                 {
                     int dead = ACTOR_HEALTH(actor) <= 0 && actor->type == 4;

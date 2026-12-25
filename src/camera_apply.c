@@ -14,52 +14,6 @@ OWN(0x40f5e8, int camera_blend_finish);
 OWN(0x40f5f0, int camera_blend_flag_a);
 OWN(0x40f5f4, int camera_blend_flag_b);
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    float x = v->x * k;
-    float y = v->y * k;
-    float z = v->z * k;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-/* The length of a vector. */
-static __inline__ float length_of(RwV3d *v)
-{
-    return vu0_sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
-}
-
 #define POSITION(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
 
 /* Whether two points are the same one. */
@@ -163,7 +117,7 @@ void camera_apply(CameraActor *actor_in, RwV3d *look, RwMatrix *matrix, int lag)
                 sub_vec3(&apart.v, &dest.v, &eye.v);
                 scale_vec3(&step.v, &apart.v, 0.2f);
             }
-            len = length_of(&step.v);
+            len = length_vec3(&step.v);
             if (len > 0.4f)
                 scale_vec3(&step.v, &step.v, 0.4f / len);
             {

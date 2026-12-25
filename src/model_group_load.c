@@ -29,61 +29,23 @@ typedef struct AxisMatrix {
     RwV3d pos;   float pad3;
 } AxisMatrix;
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (the frame's slots). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
 /* Group g's axis matrix. */
 #define AXES_OF(g) ((AxisMatrix *)model_groups[g].frame)
-
-static __inline__ void set_vec(RwV3d *out, float x, float y, float z)
-{
-    out->x = x;
-    out->y = y;
-    out->z = z;
-}
-
-static __inline__ void copy_vec(RwV3d *out, RwV3d *in)
-{
-    out->x = in->x;
-    out->y = in->y;
-    out->z = in->z;
-}
-
-static __inline__ void negate_vec(RwV3d *out, RwV3d *in)
-{
-    out->x = -in->x;
-    out->y = -in->y;
-    out->z = -in->z;
-}
-
-static __inline__ void add_vec(RwV3d *out, RwV3d *a, RwV3d *b)
-{
-    out->x = a->x + b->x;
-    out->y = a->y + b->y;
-    out->z = a->z + b->z;
-}
-
-static __inline__ void scale_vec(RwV3d *out, RwV3d *in, float k)
-{
-    out->x = k * in->x;
-    out->y = k * in->y;
-    out->z = k * in->z;
-}
 
 /* The unit vector of a two-character axis name into V: the letter picks r = (0,0,1), b = (0,1,0), g = (-1,0,0) (any other
  * letter leaves V as it was), then a leading '-' negates it, through R (inferred from the words). */
 #define AXIS_LETTER(V, name) \
     if ((name)[1] == 'r') { \
-        set_vec(&V.v, 0.0f, 0.0f, 1.0f); \
+        set_vec3(&V.v, 0.0f, 0.0f, 1.0f); \
     } else if ((name)[1] == 'b') { \
-        set_vec(&V.v, 0.0f, 1.0f, 0.0f); \
+        set_vec3(&V.v, 0.0f, 1.0f, 0.0f); \
     } else if ((name)[1] == 'g') { \
-        set_vec(&V.v, -1.0f, 0.0f, 0.0f); \
+        set_vec3(&V.v, -1.0f, 0.0f, 0.0f); \
     }
 #define AXIS_NEG(V, R, name) \
     if ((name)[0] == '-') { \
-        negate_vec(&R.v, &V.v); \
-        copy_vec(&V.v, &R.v); \
+        neg_vec3_each(&R.v, &V.v); \
+        copy_vec3(&V.v, &R.v); \
     }
 
 /* Inverts a rotation and a position: the rotation transposed, the position row -(p R); the rows' last words 0, 0, 0, 1. */
@@ -91,19 +53,19 @@ static __inline__ void invert_rigid(AxisMatrix *m)
 {
     PaddedVec c0, c1, c2, n, s2, s1, p0, p1, p2;
 
-    set_vec(&c0.v, m->right.x, m->up.x, m->at.x);
-    set_vec(&c1.v, m->right.y, m->up.y, m->at.y);
-    set_vec(&c2.v, m->right.z, m->up.z, m->at.z);
-    scale_vec(&p0.v, &c0.v, m->pos.x);
-    scale_vec(&p1.v, &c1.v, m->pos.y);
-    add_vec(&s1.v, &p0.v, &p1.v);
-    scale_vec(&p2.v, &c2.v, m->pos.z);
-    add_vec(&s2.v, &s1.v, &p2.v);
-    negate_vec(&n.v, &s2.v);
-    copy_vec(&m->right, &c0.v);
-    copy_vec(&m->up, &c1.v);
-    copy_vec(&m->at, &c2.v);
-    copy_vec(&m->pos, &n.v);
+    set_vec3(&c0.v, m->right.x, m->up.x, m->at.x);
+    set_vec3(&c1.v, m->right.y, m->up.y, m->at.y);
+    set_vec3(&c2.v, m->right.z, m->up.z, m->at.z);
+    times_vec3_each(&p0.v, &c0.v, m->pos.x);
+    times_vec3_each(&p1.v, &c1.v, m->pos.y);
+    add_vec3_each(&s1.v, &p0.v, &p1.v);
+    times_vec3_each(&p2.v, &c2.v, m->pos.z);
+    add_vec3_each(&s2.v, &s1.v, &p2.v);
+    neg_vec3_each(&n.v, &s2.v);
+    copy_vec3(&m->right, &c0.v);
+    copy_vec3(&m->up, &c1.v);
+    copy_vec3(&m->at, &c2.v);
+    copy_vec3(&m->pos, &n.v);
     m->pad0 = 0.0f;
     m->pad1 = 0.0f;
     m->pad2 = 0.0f;
@@ -117,18 +79,18 @@ static __inline__ void set_axes(AxisMatrix *m, const char *at, const char *up, c
 
     AXIS_LETTER(v, at)
     AXIS_NEG(v, r, at)
-    copy_vec(&t.v, &v.v);
-    copy_vec(&m->at, &t.v);
+    copy_vec3(&t.v, &v.v);
+    copy_vec3(&m->at, &t.v);
     AXIS_LETTER(v, up)
     AXIS_NEG(v, r, up)
-    copy_vec(&t.v, &v.v);
-    copy_vec(&m->up, &t.v);
+    copy_vec3(&t.v, &v.v);
+    copy_vec3(&m->up, &t.v);
     AXIS_LETTER(w, right)
     AXIS_NEG(w, wr, right)
-    copy_vec(&v.v, &w.v);
-    negate_vec(&t.v, &v.v);
-    copy_vec(&m->right, &t.v);
-    set_vec(&m->pos, 0.0f, 0.0f, 0.0f);
+    copy_vec3(&v.v, &w.v);
+    neg_vec3_each(&t.v, &v.v);
+    copy_vec3(&m->right, &t.v);
+    set_vec3(&m->pos, 0.0f, 0.0f, 0.0f);
     invert_rigid(m);
 }
 

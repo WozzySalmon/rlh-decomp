@@ -4,22 +4,13 @@
 #include "grid.h"
 #include "system.h"
 
-/* The three-component difference, inlined as the original has it: the size pointer first, the box, then the box's
- * second vector (the argument order is what schedules the prologue's register saves). */
-static __inline__ void vec_sub(RwV3d *out, RwV3d *a, RwV3d *b)
-{
-    out->x = a->x - b->x;
-    out->y = a->y - b->y;
-    out->z = a->z - b->z;
-}
-
 void actor_grid_setup(ActorGrid *grid, RwV3d *box)
 {
     RwV3d size;
     int max_x;
     int max_z;
 
-    vec_sub(&size, box, box + 1);
+    sub_vec3_each(&size, box, box + 1);
     memset(grid, 0, 0x1000);
     max_x = (int)size.x;
     max_z = (int)size.z;

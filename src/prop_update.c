@@ -25,16 +25,6 @@ static __inline__ void prop_vu0_normalize(RwV3d *v)
         : : "r"(v) : "memory");
 }
 
-/* d = *s, one component at a time: the original's vector copies are lwc1/swc1 pairs, not a struct move. Callers
- * pass the field's address itself (&actor->right), not a pointer variable: with the address in a register of its
- * own GCC hoists one row's loads past another row's stores and the six copies come out interleaved. */
-static __inline__ void prop_set_vec(RwV3d *d, RwV3d *s)
-{
-    d->x = s->x;
-    d->y = s->y;
-    d->z = s->z;
-}
-
 void prop_update(Actor *actor)
 {
     PropData *p = (PropData *)(ACTOR_DATA(actor));
@@ -127,11 +117,11 @@ void prop_update(Actor *actor)
         dir.y = t->y;
         dir.z = t->z;
         matrix_from_direction(&m, &dir);
-        prop_set_vec(&actor->right, &m.right);
+        copy_vec3(&actor->right, &m.right);
         actor->flags |= ACTOR_MOVED;
-        prop_set_vec(&actor->up, &m.up);
-        prop_set_vec(&actor->forward, &m.at);
-        prop_set_vec(&actor->pos, &pos);
+        copy_vec3(&actor->up, &m.up);
+        copy_vec3(&actor->forward, &m.at);
+        copy_vec3(&actor->pos, &pos);
       }
     }
     if (p->turning) {
@@ -152,9 +142,9 @@ void prop_update(Actor *actor)
         dir.x = sin_table[idx];
         dir.z = cos_table[idx];
         matrix_from_direction(&m, &dir);
-        prop_set_vec(&actor->right, &m.right);
-        prop_set_vec(&actor->up, &m.up);
-        prop_set_vec(&actor->forward, &m.at);
+        copy_vec3(&actor->right, &m.right);
+        copy_vec3(&actor->up, &m.up);
+        copy_vec3(&actor->forward, &m.at);
     }
     if (p->is_beam)
         prop_beam_update(actor);

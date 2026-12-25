@@ -5,40 +5,17 @@
 #include "joint_pose.h"
 #include "renderware.h"
 
-static __inline__ void v3_copy(RwV3d *o, RwV3d *v)
-{
-    o->x = v->x;
-    o->y = v->y;
-    o->z = v->z;
-}
-
-static __inline__ void v3_scale(RwV3d *o, RwV3d *v, float k)
-{
-    float x = k * v->x, y = k * v->y, z = k * v->z;
-
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
-
-static __inline__ void v3_add(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    o->x = a->x + b->x;
-    o->y = a->y + b->y;
-    o->z = a->z + b->z;
-}
-
 /* o = v turned by m: x times the right row of m plus y times its up row plus z times its at row. */
 static __inline__ void v3_rotate(RwV3d *o, RwV3d *v, RwMatrix *m)
 {
     RwV3d sum2, sum1, a, b, c;
 
-    v3_scale(&a, &m->right, v->x);
-    v3_scale(&b, &m->up, v->y);
-    v3_add(&sum1, &a, &b);
-    v3_scale(&c, &m->at, v->z);
-    v3_add(&sum2, &sum1, &c);
-    v3_copy(o, &sum2);
+    times_vec3(&a, &m->right, v->x);
+    times_vec3(&b, &m->up, v->y);
+    add_vec3_each(&sum1, &a, &b);
+    times_vec3(&c, &m->at, v->z);
+    add_vec3_each(&sum2, &sum1, &c);
+    copy_vec3(o, &sum2);
 }
 
 /* o = v turned by m, plus the position of m. */
@@ -46,13 +23,13 @@ static __inline__ void v3_transform(RwV3d *o, RwV3d *v, RwMatrix *m)
 {
     RwV3d sum3, sum2, sum1, a, b, c;
 
-    v3_scale(&a, &m->right, v->x);
-    v3_scale(&b, &m->up, v->y);
-    v3_add(&sum1, &a, &b);
-    v3_scale(&c, &m->at, v->z);
-    v3_add(&sum2, &sum1, &c);
-    v3_add(&sum3, &sum2, &m->pos);
-    v3_copy(o, &sum3);
+    times_vec3(&a, &m->right, v->x);
+    times_vec3(&b, &m->up, v->y);
+    add_vec3_each(&sum1, &a, &b);
+    times_vec3(&c, &m->at, v->z);
+    add_vec3_each(&sum2, &sum1, &c);
+    add_vec3_each(&sum3, &sum2, &m->pos);
+    copy_vec3(o, &sum3);
 }
 
 /* r = the rows of a through b: three turned rows and the moved position row (verified: the float operations). */
@@ -74,10 +51,10 @@ int actor_joint_world_matrix(Actor *actor, int joint, RwMatrix *out)
         if ((model_records + actor->model)->root_motion != 0) {
             RwMatrix *ltm = (RwMatrix *)RwFrameGetLTM(frame);
 
-            v3_copy(&out->right, &ltm->right);
-            v3_copy(&out->up, &ltm->up);
-            v3_copy(&out->at, &ltm->at);
-            v3_copy(&out->pos, &ltm->pos);
+            copy_vec3(&out->right, &ltm->right);
+            copy_vec3(&out->up, &ltm->up);
+            copy_vec3(&out->at, &ltm->at);
+            copy_vec3(&out->pos, &ltm->pos);
         } else {
             RwMatrix local;
             RwMatrix *parent;

@@ -13,15 +13,6 @@
 #include "collision.h"
 #include "water.h"
 
-/* The original's dead copies of the two actors' last positions, the push
- * result and an unused vector keep its stack frame, so keep them here. */
-static __inline__ void copy_vector(RwV3d *to, RwV3d *from)
-{
-    to->x = from->x;
-    to->y = from->y;
-    to->z = from->z;
-}
-
 /* The matrix rows are copied field by field, x then z. */
 static __inline__ void copy_xz(XzPoint *to, RwV3d *from)
 {
@@ -51,9 +42,9 @@ void platform_contact(Actor *platform, Actor *rider)
     here.x = p->x;
     here.y = p->y;
     here.z = p->z;
-    copy_vector(&platform_was, &platform->last_pos);
-    copy_vector(&rider_was, &rider->last_pos);
-    copy_vector(&size, (RwV3d *)&platform->box_size_x);
+    copy_vec3(&platform_was, &platform->last_pos);
+    copy_vec3(&rider_was, &rider->last_pos);
+    copy_vec3(&size, (RwV3d *)&platform->box_size_x);
     size.y = size.y + 1.0f;
     flags = rider->flags2;
     was_rider = flags >> 3;

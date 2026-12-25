@@ -14,45 +14,6 @@
 /* this water's ripple grid */
 #define GRID (water_grids + grid)
 
-static __inline__ void vector_copy(RwV3d *o, RwV3d *v)
-{
-    o->x = v->x;
-    o->y = v->y;
-    o->z = v->z;
-}
-
-static __inline__ void vector_scale(RwV3d *o, RwV3d *v, float s)
-{
-    o->x = v->x * s;
-    o->y = v->y * s;
-    o->z = v->z * s;
-}
-
-static __inline__ void vector_subtract(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
-
-static __inline__ float vector_length(RwV3d *v)
-{
-    return vu0_sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
-}
-
-/* the actor's third matrix row (verified: its attachment's when it has one); the original ripples the water there */
-static __inline__ void actor_forward(Actor *actor, RwV3d *o)
-{
-    if (actor->attach)
-        vector_copy(o, &path_point_position(actor->attach)->at);
-    else
-        vector_copy(o, &actor->forward);
-}
-
 void water_update(Actor *actor)
 {
     WaterData *water = WATER_DATA(actor);
@@ -70,8 +31,8 @@ void water_update(Actor *actor)
             v.z = GRID->normal.x;
             body->pre_cb = collision_sheet_walls;
             vec3_normalize_inline(&v);
-            vector_scale(&v, &v, body->box_half_x);
-            vector_copy(&body->half_size, &v);
+            scale_vec3_each(&v, &v, body->box_half_x);
+            copy_vec3(&body->half_size, &v);
         }
     } else {
         body->pre_cb = body_place_from_matrix;
@@ -87,8 +48,8 @@ void water_update(Actor *actor)
         if (water->mode == 3) {
             RwV3d at;
 
-            actor_forward(actor, &v);
-            actor_forward(actor, &at);
+            actor_forward(&v, actor);
+            actor_forward(&at, actor);
             water_add_ripple(water->grid, &at, 4.0f);
         }
         /* falls into the next case */
@@ -107,7 +68,7 @@ void water_update(Actor *actor)
         if (water->mode == 3) {
             water_add_ripple(water->grid, &GRID->corner_a, 1.0f);
             water_add_ripple(water->grid, &GRID->corner_c, 1.0f);
-            actor_forward(actor, &v);
+            actor_forward(&v, actor);
             water_add_ripple(water->grid, &v, 4.0f);
         }
         /* falls into the next case */
@@ -143,8 +104,8 @@ void water_update(Actor *actor)
             colours = geometry->preLitLum;
             count = geometry->numVertices;
             points = geometry->morphTarget->verts;
-            vector_subtract(&v, &GRID->corner_b, &GRID->corner_a);
-            far = vector_length(&v) * (1.0f - GRID->level);
+            sub_vec3(&v, &GRID->corner_b, &GRID->corner_a);
+            far = length_vec3(&v) * (1.0f - GRID->level);
             near = far - water->fade_width > 0.0f ? far - water->fade_width : 0.0f;
             RpGeometryLock(geometry, 8);
             for (i = 0; i < count; i++) {

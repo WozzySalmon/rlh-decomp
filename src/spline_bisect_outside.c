@@ -19,28 +19,6 @@ typedef struct SplineProbe {
     int looped;
 } SplineProbe;
 
-/* to = from, a field at a time: the original passes both addresses, so the
- * copy reads and writes through base registers (verified). */
-static __inline__ void vec_copy(RwV3d *to, RwV3d *from)
-{
-    to->x = from->x;
-    to->y = from->y;
-    to->z = from->z;
-}
-
-/* out = a - b, with all three differences computed before any is stored (the
- * original's schedule has them so: verified). */
-static __inline__ void vec_sub(RwV3d *out, RwV3d *a, RwV3d *b)
-{
-    float tx = a->x - b->x;
-    float ty = a->y - b->y;
-    float tz = a->z - b->z;
-
-    out->x = tx;
-    out->y = ty;
-    out->z = tz;
-}
-
 /* spline_walker_point's blend for a two-point spline, with the two points it
  * blends held as pointers: the original keeps their addresses in registers
  * across the loop (verified). */
@@ -78,10 +56,10 @@ void spline_bisect_outside(SplineWalker *w, float param, float tolerance)
     p1 = &probe.control[1].pos;
     p2 = &probe.control[2].pos;
     p3 = &probe.control[3].pos;
-    vec_copy(p0, &w->control[0].pos);
-    vec_copy(p1, &w->control[1].pos);
-    vec_copy(p2, &w->control[2].pos);
-    vec_copy(p3, &w->control[3].pos);
+    copy_vec3(p0, &w->control[0].pos);
+    copy_vec3(p1, &w->control[1].pos);
+    copy_vec3(p2, &w->control[2].pos);
+    copy_vec3(p3, &w->control[3].pos);
     probe.t = w->t;
     probe.segment = w->segment;
     probe.segments = w->segments;
@@ -92,7 +70,7 @@ void spline_bisect_outside(SplineWalker *w, float param, float tolerance)
 
         spline_seek((SplineWalker *)&probe, mid);
         probe_point(&probe, &p);
-        vec_sub(&d, &w->target, &p);
+        sub_vec3(&d, &w->target, &p);
         if (w->radius2 <= (d.x * d.x + d.y * d.y) + d.z * d.z)
             cur = mid;
         else

@@ -16,50 +16,6 @@
 
 OWN(0x410608, float platform_rider_lift);
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: its frame's slots and the actor's fields). */
-typedef struct { RwV3d v; float unused; } PaddedVec;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    dst->x = a->x - b->x;
-    dst->y = a->y - b->y;
-    dst->z = a->z - b->z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = k * v->x;
-    dst->y = k * v->y;
-    dst->z = k * v->z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-/* o = v x k, worked out in a vector of its own. */
-static __inline__ void set_scaled(RwV3d *o, RwV3d *v, float k)
-{
-    RwV3d p;
-
-    scale_vec3(&p, v, k);
-    copy_vec3(o, &p);
-}
-
 void platform_update(Actor *actor)
 {
     PlatformData *p = PLATFORM(actor);
@@ -77,7 +33,7 @@ void platform_update(Actor *actor)
 
             copy_vec3(&cur.v, actor->attach ? actor_target_position(actor->attach) : &actor->pos);
             platform_stop_position(&stop.v, p->target_stop);
-            sub_vec3(&delta.v, &stop.v, &cur.v);
+            sub_vec3_each(&delta.v, &stop.v, &cur.v);
             step = p->speed * 0.033333335f / vec3_length_inline(&delta.v);
             limit = p->rate;
             if (p->remaining < limit)
@@ -181,7 +137,7 @@ void platform_update(Actor *actor)
 
                     copy_vec3(&c, actor->attach ? actor_target_position(actor->attach) : &actor->pos);
                     copy_vec3(&o, other->attach ? actor_target_position(other->attach) : &other->pos);
-                    sub_vec3(&d, &o, &c);
+                    sub_vec3_each(&d, &o, &c);
                     dist = vu0_sqrt(d.x * d.x + d.z * d.z);
                     angle_to = atan2f(d.z, d.x);
                     turned = (int)((angle_to - p->rate * 0.017453292f) * 2048.0f / 6.2831855f) & TURN_MASK;

@@ -13,43 +13,6 @@
 #include "scriptent.h"
 #include "cone.h"
 
-/* The VU0 distance as this file inlines it (as npc_distance_at_least): the two points in two 16-byte blocks,
- * u_long128 locals (maths.h) filled through a float pointer to the first, the second point at pa[4]. GCC can't
- * fold that pointer onto sp, so the stores go through it and the caller's copies are read back from their stack
- * slots, as in the original. */
-static __inline__ float scriptent_distance(RwV3d *a, RwV3d *b)
-{
-    u_long128 va, vb;
-    float *pa;
-    float r;
-
-    pa = (float *)&va;
-    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
-    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"((float *)&vb) : "memory");
-    return r;
-}
-
-/* One matrix row copied member by member, the way the original writes each of the three (verified: the compare
- * shows the destination row's address in a register for its last two words and the source row's the same). */
-static __inline__ void scriptent_copy_row(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 int scriptent_use_message(Actor *actor, int sender_arg, int message, void *data, void *data2)
 {
     ScriptEntData *d = SCRIPTENT(actor);
@@ -71,7 +34,7 @@ int scriptent_use_message(Actor *actor, int sender_arg, int message, void *data,
         a.x = p->x; a.y = p->y; a.z = p->z;
         q = sender->attach ? actor_target_position(sender->attach) : &sender->pos;
         b.x = q->x; b.y = q->y; b.z = q->z;
-        dist = scriptent_distance(&a, &b);
+        dist = vec3_distance_inline(&a, &b);
         if (d->range != 0.0f && !(dist <= d->range))
             return 1;
         if (actor_in_view_cone(sender, actor, (float)d->cone, 0)) {
@@ -93,9 +56,9 @@ int scriptent_use_message(Actor *actor, int sender_arg, int message, void *data,
     if (message == 0x2f) {
         RwMatrix *m = (RwMatrix *)data;
 
-        scriptent_copy_row(&actor->right, &m->right);
-        scriptent_copy_row(&actor->up, &m->up);
-        scriptent_copy_row(&actor->forward, &m->at);
+        copy_vec3(&actor->right, &m->right);
+        copy_vec3(&actor->up, &m->up);
+        copy_vec3(&actor->forward, &m->at);
         return 1;
     }
     /* The positive test with braces (not `if (message != 0x12) return 0;`) is what the original's

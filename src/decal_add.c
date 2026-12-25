@@ -21,41 +21,20 @@ static __inline__ void v3_copy(RwV3d *o, RwV3d *v)
     o->z = z;
 }
 
-static __inline__ void v3_scale(RwV3d *o, RwV3d *v, float k)
-{
-    o->x = v->x * k;
-    o->y = v->y * k;
-    o->z = v->z * k;
-}
-
-static __inline__ void v3_add(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    o->x = a->x + b->x;
-    o->y = a->y + b->y;
-    o->z = a->z + b->z;
-}
-
-static __inline__ void v3_sub(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    o->x = a->x - b->x;
-    o->y = a->y - b->y;
-    o->z = a->z - b->z;
-}
-
 /* The four corners of the square: centre minus and plus `up`, each minus and plus `side`. */
 static __inline__ void quad_corners(RwV3d *a, RwV3d *b, RwV3d *c, RwV3d *d, RwV3d *centre, RwV3d *up, RwV3d *side)
 {
     RwV3d low;
     RwV3d high;
 
-    v3_sub(&low, centre, up);
-    v3_sub(b, &low, side);
-    v3_sub(&low, centre, up);
-    v3_add(a, &low, side);
-    v3_add(&high, centre, up);
-    v3_sub(c, &high, side);
-    v3_add(&high, centre, up);
-    v3_add(d, &high, side);
+    sub_vec3_each(&low, centre, up);
+    sub_vec3_each(b, &low, side);
+    sub_vec3_each(&low, centre, up);
+    add_vec3_each(a, &low, side);
+    add_vec3_each(&high, centre, up);
+    sub_vec3_each(c, &high, side);
+    add_vec3_each(&high, centre, up);
+    add_vec3_each(d, &high, side);
 }
 
 /* A vertex's colour: bytes 2, 1, 0, 3 of the given one. */
@@ -104,10 +83,10 @@ void decal_add(RwV3d *position, int kind, RwV3d *normal, unsigned char *colour_a
     random_cross_axes(normal, &axis_u, &axis_v);
     cell_u = (float)col;
     cell_v = (float)row;
-    v3_scale(&axis_u, &axis_u, size);
-    v3_scale(&axis_v, &axis_v, size);
-    v3_scale(&n, &n, 0.01f);
-    v3_add(&centre, position, &n);
+    scale_vec3_each(&axis_u, &axis_u, size);
+    scale_vec3_each(&axis_v, &axis_v, size);
+    scale_vec3_each(&n, &n, 0.01f);
+    add_vec3_each(&centre, position, &n);
     quad_corners(&a, &b, &c, &d, &centre, &axis_v, &axis_u);
     cell_u *= 0.25f;
     cell_v *= 0.25f;

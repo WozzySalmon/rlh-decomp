@@ -18,27 +18,6 @@
  * original builds that base once (addiu s0,actor,360) and adds these. */
 #define WEP_OFF(field) ((unsigned int)&((Weapon *)0)->field - (unsigned int)&((Weapon *)0)->model)
 
-static __inline__ void v3_copy(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void v3_scale(RwV3d *dst, RwV3d *src, float s)
-{
-    dst->x = src->x * s;
-    dst->y = src->y * s;
-    dst->z = src->z * s;
-}
-
-static __inline__ void v3_negate(RwV3d *dst, RwV3d *src)
-{
-    dst->x = -src->x;
-    dst->y = -src->y;
-    dst->z = -src->z;
-}
-
 void weapon_muzzle_fx(Weapon *weapon, int alt)
 {
     Actor *actor = &weapon->actor;
@@ -85,12 +64,12 @@ void weapon_muzzle_fx(Weapon *weapon, int alt)
         colour[0] = (tint >> 16) & 0xff;
         colour[3] = 0xff;
         if (actor->attach)
-            v3_copy(&from, (RwV3d *)((char *)path_point_position(actor->attach) + 0x20));
+            copy_vec3(&from, (RwV3d *)((char *)path_point_position(actor->attach) + 0x20));
         else
-            v3_copy(&from, &actor->forward);
-        v3_negate(&back, &from);
-        v3_copy(&pos, &muzzle);
-        v3_scale(&scaled, &from, 0.25f);
+            copy_vec3(&from, &actor->forward);
+        neg_vec3_each(&back, &from);
+        copy_vec3(&pos, &muzzle);
+        scale_vec3_each(&scaled, &from, 0.25f);
         shot_smoke_streak(&pos, &back, colour, 0.02f, 1.0f / 3.0f, 0.0f, 1.32f,
                           (float)(-(int)colour[3]) / (1.0f / 3.0f), 0.25f, (int)&scaled, 0.25f);
     }
@@ -117,7 +96,7 @@ void weapon_muzzle_fx(Weapon *weapon, int alt)
     } else {
         Actor *light = *(Actor **)(d + WEP_OFF(effect_actor));
         light->flags = 0;
-        v3_copy(&light->pos, &muzzle);
+        copy_vec3(&light->pos, &muzzle);
         actor_send_message(light, light, MSG_START, 0, 0);
     }
     *(float *)(d + WEP_OFF(effect_timer)) = 4.0f / 30.0f;

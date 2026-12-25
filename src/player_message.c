@@ -31,17 +31,6 @@ OWN(0x40f748, int player_fire_flags);
 OWN(0x40f75c, Actor *talk_owner);
 OWN(0x40f764, float player_timer_764);
 
-
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 /* A message word that is not an int: some type of its own (inferred: only so do its loads and stores keep the
  * original's order; creature_message has the same). */
 typedef enum { WORD_NONE = 0, WORD_LAST = 0x7fffffff } Word;
@@ -144,14 +133,6 @@ static __inline__ Actor *carrier_of(Actor *a)
     return attach->parent;
 }
 
-/* o = a - b, a component at a time. */
-static __inline__ void sub_plain(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    o->x = a->x - b->x;
-    o->y = a->y - b->y;
-    o->z = a->z - b->z;
-}
-
 #define SMALLER(a, b) ((a) < (b) ? (a) : (b))
 
 int player_message(Player *p, Actor *sender, int message, void *argument, void *reply)
@@ -193,7 +174,7 @@ int player_message(Player *p, Actor *sender, int message, void *argument, void *
         } else {
             PaddedVec apart;
 
-            sub_plain(&apart.v, POSITION(&p->actor), (RwV3d *)argument);
+            sub_vec3_each(&apart.v, POSITION(&p->actor), (RwV3d *)argument);
             if (apart.v.x * apart.v.x + apart.v.y * apart.v.y + apart.v.z * apart.v.z <= 6.25f) {
                 actor_detach_stub(&p->actor);
                 actor_set_position(&p->actor, (RwV3d *)argument, MATRIX(&p->actor));

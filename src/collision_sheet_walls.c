@@ -5,23 +5,13 @@
  * to pos + half_size (x and z), kind +0x154, between pos.y and pos.y + step (verified). */
 #include "collision.h"
 
-/* The original writes these three-fields copies member by member through pointer arguments (a struct assignment
- * gives ldl/ldr instead, and per-field assignments off the record give immediate offsets only): out stays at
- * 0(sp)/16(sp) and the source's y and z come off one base register. collision_box_walls inlines the same shape. */
-static __inline__ void vec_copy(RwV3d *out, RwV3d *in)
-{
-    out->x = in->x;
-    out->y = in->y;
-    out->z = in->z;
-}
-
 void collision_sheet_walls(Body *b)
 {
     RwV3d e, p, a, c;
 
     body_place_from_matrix(b);
-    vec_copy(&e, &b->half_size);
-    vec_copy(&p, &b->pos);
+    copy_vec3(&e, &b->half_size);
+    copy_vec3(&p, &b->pos);
     p.y = 0.0f;
     a.x = p.x + e.x;
     a.y = p.y + e.y;

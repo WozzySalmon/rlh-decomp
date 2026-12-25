@@ -12,13 +12,6 @@
 #include "attach.h"
 #include "maths.h"
 
-static __inline__ void v3_copy(RwV3d *d, RwV3d *s)
-{
-    d->x = s->x;
-    d->y = s->y;
-    d->z = s->z;
-}
-
 void bfg_missile_recoil(Actor *actor)
 {
     BfgData *d = BFG(actor);
@@ -46,13 +39,13 @@ void bfg_missile_recoil(Actor *actor)
                 colour_a = bfg_exhaust_colour_a;
                 colour_b = bfg_exhaust_colour_b;
                 if (actor->attach)
-                    v3_copy(&direction, (RwV3d *)((char *)path_point_position(actor->attach) + 0x20));
+                    copy_vec3(&direction, (RwV3d *)((char *)path_point_position(actor->attach) + 0x20));
                 else
-                    v3_copy(&direction, &actor->forward);
+                    copy_vec3(&direction, &actor->forward);
                 p = unit;
-                v3_copy((RwV3d *)p, &direction);
+                copy_vec3((RwV3d *)p, &direction);
                 VU0_NORMALIZE_AT(p);
-                v3_copy(&direction, (RwV3d *)p);
+                copy_vec3(&direction, (RwV3d *)p);
                 scale = -4.0f / two;
                 direction.x = direction.x * scale;
                 direction.y = direction.y * scale;

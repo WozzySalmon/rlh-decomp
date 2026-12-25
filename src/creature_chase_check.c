@@ -29,55 +29,6 @@
  * addiu s2,s1,360 and the lw/lwc1 off s2 that follow). */
 #define D(type, off) (*(type *)(data + (off)))
 
-/* nudge: inline vector helpers with out-pointers and float temps match the original's load/store order and
- * aliasing reloads without hand-scheduled locals. */
-static __inline__ void vec3_copy(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void vec3_neg(RwV3d *dst, RwV3d *src)
-{
-    float x = -src->x;
-    float y = -src->y;
-    float z = -src->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void vec3_add(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    dst->x = a->x + b->x;
-    dst->y = a->y + b->y;
-    dst->z = a->z + b->z;
-}
-
-static __inline__ void vec3_sub(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void vec3_scale(RwV3d *dst, RwV3d *v, float s)
-{
-    float x = v->x * s;
-    float y = v->y * s;
-    float z = v->z * s;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
 int creature_chase_check(Creature *creature)
 {
     Actor *self = (Actor *)creature;
@@ -109,11 +60,11 @@ int creature_chase_check(Creature *creature)
             creature->state = CREATURE_STATE_TURN_TO_POINT;
             pa = self->attach ? actor_target_position(self->attach) : &self->pos;
             if (self->attach)
-                vec3_copy(&d, &path_point_position(self->attach)->at);
+                copy_vec3(&d, &path_point_position(self->attach)->at);
             else
-                vec3_copy(&d, &self->forward);
-            vec3_sub(&from, pa, &d);
-            vec3_copy(&creature->move_target, &from);
+                copy_vec3(&d, &self->forward);
+            sub_vec3(&from, pa, &d);
+            copy_vec3(&creature->move_target, &from);
             creature->target = 0;
             creature->flags2 &= ~0x20000000u;
             D(float, 0xf4) = 0.0f;
@@ -123,24 +74,24 @@ int creature_chase_check(Creature *creature)
             RwV3d *pa;
 
             pa = self->attach ? actor_target_position(self->attach) : &self->pos;
-            vec3_copy(&from, pa);
+            copy_vec3(&from, pa);
             if (self->attach)
-                vec3_neg(&end, (RwV3d *)path_point_position(self->attach));
+                neg_vec3(&end, (RwV3d *)path_point_position(self->attach));
             else
-                vec3_neg(&end, &creature->right);
-            vec3_add(&d, &end, &end);
-            vec3_add(&end, &from, &d);
+                neg_vec3(&end, &creature->right);
+            add_vec3_each(&d, &end, &end);
+            add_vec3_each(&end, &from, &d);
             if (collision_line_hits_world(world_sections[WORLD_BASE].world, &from, &end)) {
-                vec3_sub(&v, &from, &d);
-                vec3_copy(&end, &v);
+                sub_vec3(&v, &from, &d);
+                copy_vec3(&end, &v);
                 if (collision_line_hits_world(world_sections[WORLD_BASE].world, &from, &end))
                     goto sight;
-                vec3_scale(&v, &d, -0.1f);
-                vec3_copy(&self->velocity, &v);
+                scale_vec3(&v, &d, -0.1f);
+                copy_vec3(&self->velocity, &v);
                 creature->flags2 |= 0x800000u;
             } else {
-                vec3_scale(&v, &d, 0.1f);
-                vec3_copy(&self->velocity, &v);
+                scale_vec3(&v, &d, 0.1f);
+                copy_vec3(&self->velocity, &v);
                 creature->flags2 |= 0x800000u;
             }
         }
@@ -153,9 +104,9 @@ sight:
         RwV3d *pa;
 
         pa = self->attach ? actor_target_position(self->attach) : &self->pos;
-        vec3_copy(&from, pa);
+        copy_vec3(&from, pa);
         pa = target->attach ? actor_target_position(target->attach) : &target->pos;
-        vec3_copy(&d, pa);
+        copy_vec3(&d, pa);
         from.y = dptofp(dpadd(fptodp(from.y), 0.5));
         d.y = dptofp(dpadd(fptodp(d.y), 0.5));
         ok = collision_line_clear(&from, &d);

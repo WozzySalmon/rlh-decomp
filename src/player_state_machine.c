@@ -27,51 +27,8 @@ OWN(0x40f750, int player_down_flag);
 OWN(0x40f754, float player_cooldown);
 OWN(0x40f764, float player_timer_764);
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
 /* A matrix as the original keeps one: on 16 bytes. */
 typedef struct { RwMatrix m; } __attribute__((aligned(16))) AlignedMatrix;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    float x = v->x * k;
-    float y = v->y * k;
-    float z = v->z * k;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-/* The distance between two points, each copied first. */
-static __inline__ float point_distance(RwV3d *p, RwV3d *q)
-{
-    RwV3d a;
-    RwV3d b;
-
-    copy_vec3(&a, p);
-    copy_vec3(&b, q);
-    return vec3_distance_inline(&a, &b);
-}
 
 #define FRAME_STEP 0.033333335f
 
@@ -151,15 +108,6 @@ typedef struct Talk {
 #define TALK ((Talk *)&talk_active)
 
 #define POSITION(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
-
-/* o = the way an actor faces: its forward row, or that of what it is attached to. */
-static __inline__ void actor_forward(RwV3d *o, Actor *a)
-{
-    if (a->attach)
-        copy_vec3(o, &((RwMatrix *)path_point_position(a->attach))->at);
-    else
-        copy_vec3(o, &a->forward);
-}
 
 void player_state_machine(Player *p)
 {

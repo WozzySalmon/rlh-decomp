@@ -28,14 +28,6 @@ typedef struct ScoutPodRecord {
                                     spawner's land_node here) */
 } ScoutPodRecord;
 
-/* d = *s, one component at a time (the original's vector copies are lwc1/swc1 pairs, not a struct move). */
-static __inline__ void v3_set(RwV3d *d, RwV3d *s)
-{
-    d->x = s->x;
-    d->y = s->y;
-    d->z = s->z;
-}
-
 /* Keeps the 32 bytes the original's frame reserves under `land`, which no word of its code writes: an
    otherwise unused local would be dropped, and the frame's slots must stay the original's. */
 static __inline__ void reserved_block(float *b)
@@ -91,9 +83,9 @@ void scout_pod_place(Creature *pod, Actor *host)
     }
 
     if (p->attach)
-        v3_set(&here, &path_point_position(p->attach)->at);
+        copy_vec3(&here, &path_point_position(p->attach)->at);
     else
-        v3_set(&here, &p->forward);
+        copy_vec3(&here, &p->forward);
     here.y = 0.0f;
     {
         float *pa = (float *)&flat;   /* the block is the one `flat` had: it is dead here */
@@ -110,9 +102,9 @@ void scout_pod_place(Creature *pod, Actor *host)
         actor_detach_from_parent(p);
         actor_set_body_position(p, &spot);
         body_sync_to_actor(p);
-        v3_set(&p->right, &m.right);
-        v3_set(&p->up, &m.up);
-        v3_set(&p->forward, &m.at);
+        copy_vec3(&p->right, &m.right);
+        copy_vec3(&p->up, &m.up);
+        copy_vec3(&p->forward, &m.at);
     }
     actor_size_from_model(p);
     actor_grid_move(&actor_grid, p);

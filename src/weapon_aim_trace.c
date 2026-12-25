@@ -8,24 +8,9 @@
 #include "camera.h"
 #include "collision.h"
 
-
-/* An inlined member-wise store. Written out in the caller, the record's point and normal go through other
- * argument registers and the compiler reloads values across the inline VU0 block (verified in the words). */
-static __inline__ void aim_v3_store(RwV3d *d, RwV3d *s)
-{
-    d->x = s->x; d->y = s->y; d->z = s->z;
-}
-
-/* nudge: passing x, y, z as arguments makes GCC evaluate the direction multiplies right-to-left
- * (z, y, x) and hold all three live, matching the original's else arm. */
-static __inline__ void aim_v3_set(RwV3d *d, float x, float y, float z)
-{
-    d->x = x; d->y = y; d->z = z;
-}
-
 static __inline__ void aim_v3_scale(RwV3d *d, RwV3d *s, float k)
 {
-    aim_v3_set(d, s->x * k, s->y * k, s->z * k);
+    set_vec3(d, s->x * k, s->y * k, s->z * k);
 }
 
 void weapon_aim_trace(void *data)
@@ -55,9 +40,9 @@ void weapon_aim_trace(void *data)
         weapon_trace(0, &from, &to, &actor_hit, &point, &normal, 0, 0);
         hit = (Actor *)actor_hit;
     }
-    aim_v3_store(&rec->point, &point);
+    copy_vec3(&rec->point, &point);
     rec->target = hit;
-    aim_v3_store(&rec->normal, &normal);
+    copy_vec3(&rec->normal, &normal);
     from.x = rec->from.x; from.y = rec->from.y; from.z = rec->from.z;
     to.x = point.x; to.y = point.y; to.z = point.z;
     VU0_DISTANCE_T8(rec->distance, t, from, to);

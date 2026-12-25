@@ -12,54 +12,8 @@
 #include "maths.h"
 #include "player.h"
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
 /* Where an actor is: the point it is attached at, else its own position. */
 #define POSITION(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void neg_vec3(RwV3d *dst, RwV3d *v)
-{
-    float x = -v->x;
-    float y = -v->y;
-    float z = -v->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ float dot_vec3(RwV3d *a, RwV3d *b)
-{
-    return a->x * b->x + a->y * b->y + a->z * b->z;
-}
-
-/* Copies the way an actor faces: its attachment's `at` row, else its own. */
-static __inline__ void actor_forward(RwV3d *o, Actor *a)
-{
-    if (a->attach)
-        copy_vec3(o, &path_point_position(a->attach)->at);
-    else
-        copy_vec3(o, &a->forward);
-}
 
 /* Ripples the water where the actor stands and plays the contact sound. */
 #define SPLASH() \

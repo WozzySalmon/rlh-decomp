@@ -8,13 +8,6 @@
 
 typedef struct { long word[8]; } Copy64;   /* 8-byte aligned, so the copy is ld/sd */
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 void *model_instance_copy(void *to_, void *from_)
 {
     ModelRecord *to = to_;

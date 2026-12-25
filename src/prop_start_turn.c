@@ -37,13 +37,6 @@ static __inline__ void prop_vu0_normalize(RwV3d *v)
     v->x = pa[0]; v->y = pa[1]; v->z = pa[2];
 }
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 void prop_start_turn(Actor *actor, float target, float rate)
 {
     PropData *p = (PropData *)(ACTOR_DATA(actor));

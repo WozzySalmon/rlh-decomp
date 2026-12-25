@@ -12,13 +12,6 @@
 #include "maths.h"
 #include "system.h"
 
-static __inline__ void v3_copy(RwV3d *d, RwV3d *s)
-{
-    d->x = s->x;
-    d->y = s->y;
-    d->z = s->z;
-}
-
 static __inline__ void v3_sub_to(RwV3d *dst, RwV3d *a, RwV3d *b)
 {
     RwV3d tmp;
@@ -54,12 +47,12 @@ void ammo_lob_at_target(Actor *actor, Actor *target)
     int idx, idx2;
 
     if (actor->attach)
-        v3_copy(&dir, &path_point_position(actor->attach)->at);
+        copy_vec3(&dir, &path_point_position(actor->attach)->at);
     else
-        v3_copy(&dir, &actor->forward);
+        copy_vec3(&dir, &actor->forward);
     actor_send_message(target, actor, 0x7e, (int)&aim, 0);
     p = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
-    v3_copy(&pos, p);
+    copy_vec3(&pos, p);
     height = pos.y - aim.y;
     aim.y = pos.y; /* the original stores this dead value */
     v3_sub_to(&delta, &aim, &pos);

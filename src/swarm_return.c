@@ -53,13 +53,6 @@ static __inline__ void move_step(RwV3d *pos, RwV3d *ax, float speed)
     pos->z = pos->z + prod.z;
 }
 
-static __inline__ void copy_row(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 int swarm_return(Actor *actor)
 {
     char *d = ACTOR_DATA(actor);
@@ -107,10 +100,10 @@ int swarm_return(Actor *actor)
             RwMatrix mat;
             matrix_from_direction(&mat, &turn);
 
-            copy_row(&actor->right, &mat.right);
+            copy_vec3(&actor->right, &mat.right);
             actor->flags2 |= 0x40000;
-            copy_row(&actor->up, &mat.up);
-            copy_row(&actor->forward, &mat.at);
+            copy_vec3(&actor->up, &mat.up);
+            copy_vec3(&actor->forward, &mat.at);
         }
         {
             float speed = *(float *)(d + 0x30);

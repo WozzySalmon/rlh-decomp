@@ -7,76 +7,24 @@
  * its second path). */
 #include "maths.h"
 
-static __inline__ void v3_copy(RwV3d *o, RwV3d *v)
-{
-    o->x = v->x;
-    o->y = v->y;
-    o->z = v->z;
-}
-
-static __inline__ void v3_scale(RwV3d *o, RwV3d *v, float k)
-{
-    float x = k * v->x, y = k * v->y, z = k * v->z;
-
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
-
-static __inline__ void v3_add(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x, y = a->y + b->y, z = a->z + b->z;
-
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
-
-/* o = v turned by m: x times the right row of m plus y times its up row plus z times its at row. */
-static __inline__ void v3_rotate(RwV3d *o, RwV3d *v, RwMatrix *m)
-{
-    RwV3d sum2, sum1, a, b, c;
-
-    v3_scale(&a, &m->right, v->x);
-    v3_scale(&b, &m->up, v->y);
-    v3_add(&sum1, &a, &b);
-    v3_scale(&c, &m->at, v->z);
-    v3_add(&sum2, &sum1, &c);
-    v3_copy(o, &sum2);
-}
-
-/* o = v turned by m, plus the position of m. */
-static __inline__ void v3_transform(RwV3d *o, RwV3d *v, RwMatrix *m)
-{
-    RwV3d sum3, sum2, sum1, a, b, c;
-
-    v3_scale(&a, &m->right, v->x);
-    v3_scale(&b, &m->up, v->y);
-    v3_add(&sum1, &a, &b);
-    v3_scale(&c, &m->at, v->z);
-    v3_add(&sum2, &sum1, &c);
-    v3_add(&sum3, &sum2, &m->pos);
-    v3_copy(o, &sum3);
-}
-
 void matrix_multiply(RwMatrix *out, RwMatrix *a, RwMatrix *b)
 {
     if (out != a && out != b) {
-        { v3_rotate(&out->right, &b->right, a); }
-        { v3_rotate(&out->up, &b->up, a); }
-        { v3_rotate(&out->at, &b->at, a); }
-        { v3_transform(&out->pos, &b->pos, a); }
+        { rotate_vec3(&out->right, &b->right, a); }
+        { rotate_vec3(&out->up, &b->up, a); }
+        { rotate_vec3(&out->at, &b->at, a); }
+        { transform_vec3(&out->pos, &b->pos, a); }
     } else {
         RwMatrix tmp;
 
-        { v3_rotate(&tmp.right, &b->right, a); }
-        { v3_rotate(&tmp.up, &b->up, a); }
-        { v3_rotate(&tmp.at, &b->at, a); }
-        { v3_transform(&tmp.pos, &b->pos, a); }
-        v3_copy(&out->right, &tmp.right);
-        v3_copy(&out->up, &tmp.up);
-        v3_copy(&out->at, &tmp.at);
-        v3_copy(&out->pos, &tmp.pos);
+        { rotate_vec3(&tmp.right, &b->right, a); }
+        { rotate_vec3(&tmp.up, &b->up, a); }
+        { rotate_vec3(&tmp.at, &b->at, a); }
+        { transform_vec3(&tmp.pos, &b->pos, a); }
+        copy_vec3(&out->right, &tmp.right);
+        copy_vec3(&out->up, &tmp.up);
+        copy_vec3(&out->at, &tmp.at);
+        copy_vec3(&out->pos, &tmp.pos);
     }
     out->flags = 0;
     out->pad1 = 0;

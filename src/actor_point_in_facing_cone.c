@@ -10,20 +10,6 @@
 #include "maths.h"
 #include "system.h"
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    dst->x = a->x - b->x;
-    dst->y = a->y - b->y;
-    dst->z = a->z - b->z;
-}
-
 int actor_point_in_facing_cone(float angle, Actor *viewer, RwV3d *point, int *behind)
 {
     RwV3d direction, fwd;
@@ -34,7 +20,7 @@ int actor_point_in_facing_cone(float angle, Actor *viewer, RwV3d *point, int *be
     if (angle >= 360.0f)
         return 1;
     vp = viewer->attach ? actor_target_position(viewer->attach) : &viewer->pos;
-    sub_vec3(&direction, point, vp);
+    sub_vec3_each(&direction, point, vp);
     direction.y = 0.0f;
     vec3_normalize_unguarded(&direction);
     if (viewer->attach)

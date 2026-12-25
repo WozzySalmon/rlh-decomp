@@ -12,39 +12,6 @@
 #include "water.h"
 #include "path.h"
 
-static __inline__ void vector_copy(RwV3d *o, RwV3d *v)
-{
-    o->x = v->x;
-    o->y = v->y;
-    o->z = v->z;
-}
-
-static __inline__ void vector_add(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    o->x = a->x + b->x;
-    o->y = a->y + b->y;
-    o->z = a->z + b->z;
-}
-
-static __inline__ void vector_scale(RwV3d *o, RwV3d *v, float s)
-{
-    o->x = v->x * s;
-    o->y = v->y * s;
-    o->z = v->z * s;
-}
-
-/* reads all three before it writes any, as the original's does here */
-static __inline__ void vector_subtract(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
-
 /* where the actor is: its attachment's point, or its own position */
 static __inline__ void actor_point(Actor *actor, RwV3d *o)
 {
@@ -102,22 +69,22 @@ void water_init(Actor *actor)
         water_corner_points(w->corner_node, &p0, &p1, &p2);
         mode = w->mode;
         if (mode == 3) {
-            vector_add(&sum, &p0, &p2);
-            vector_scale(&result, &sum, 0.5f);
-            vector_copy(&centre, &result);
+            add_vec3_each(&sum, &p0, &p2);
+            scale_vec3_each(&result, &sum, 0.5f);
+            copy_vec3(&centre, &result);
         } else {
-            vector_add(&first, &p0, &p1);
-            vector_add(&sum, &first, &p2);
-            vector_scale(&result, &sum, 1.0f / 3.0f);
-            vector_copy(&centre, &result);
+            add_vec3_each(&first, &p0, &p1);
+            add_vec3_each(&sum, &first, &p2);
+            scale_vec3_each(&result, &sum, 1.0f / 3.0f);
+            copy_vec3(&centre, &result);
         }
-        vector_copy(&actor->pos, &centre);
+        copy_vec3(&actor->pos, &centre);
         actor->flags |= 0x2000000;
-        vector_subtract(&c, &p0, &centre);
-        vector_subtract(&result, &p1, &centre);
-        vector_copy(&a, &result);
-        vector_subtract(&result, &p2, &centre);
-        vector_copy(&b, &result);
+        sub_vec3(&c, &p0, &centre);
+        sub_vec3(&result, &p1, &centre);
+        copy_vec3(&a, &result);
+        sub_vec3(&result, &p2, &centre);
+        copy_vec3(&b, &result);
     }
     colour[2] = w->colour & 0xff;
     colour[1] = (w->colour & 0xff00) >> 8;

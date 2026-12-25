@@ -19,43 +19,15 @@
 
 OWN(0x40f56c, Actor *boss_nearest_target);
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    dst->x = a->x - b->x;
-    dst->y = a->y - b->y;
-    dst->z = a->z - b->z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = k * v->x;
-    dst->y = k * v->y;
-    dst->z = k * v->z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    dst->x = a->x + b->x;
-    dst->y = a->y + b->y;
-    dst->z = a->z + b->z;
-}
-
 /* o = the direction from the point to `a` when `first` is set, to `b` otherwise. */
 static __inline__ void direction_to_either(RwV3d *o, RwV3d *point, RwV3d *a, RwV3d *b, int first)
 {
     RwV3d d;
 
     if (first)
-        sub_vec3(&d, a, point);
+        sub_vec3_each(&d, a, point);
     else
-        sub_vec3(&d, b, point);
+        sub_vec3_each(&d, b, point);
     copy_vec3(o, &d);
 }
 
@@ -93,7 +65,7 @@ int boss_move_toward_target(Creature *creature, int use_path, int avoid, int run
     copy_vec3(&target_pos, target->attach ? actor_target_position(target->attach) : &target->pos);
     target_pos.y = point.y;
     boss_pos.y = point.y;   /* all three on the nearest actor's height: only the ground plane counts */
-    sub_vec3(&dir, &boss_pos, &point);
+    sub_vec3_each(&dir, &boss_pos, &point);
     vec3_normalize_inline(&dir);
     {
         /* the nearest target's own +0x17c and +0x180 words, read off its data block */
@@ -109,8 +81,8 @@ int boss_move_toward_target(Creature *creature, int use_path, int avoid, int run
         side.x = 2.0f * dir.z;
         side.y = 0.0f;
         side.z = -2.0f * dir.x;
-        add_vec3(&plus, &boss_pos, &side);
-        sub_vec3(&minus, &boss_pos, &side);
+        add_vec3_each(&plus, &boss_pos, &side);
+        sub_vec3_each(&minus, &boss_pos, &side);
         d_right = (plus.x - target_pos.x) * (plus.x - target_pos.x) + (plus.z - target_pos.z) * (plus.z - target_pos.z);
         d_left = (minus.x - target_pos.x) * (minus.x - target_pos.x) + (minus.z - target_pos.z) * (minus.z - target_pos.z);
         if (d_right < d_left)
@@ -123,8 +95,8 @@ int boss_move_toward_target(Creature *creature, int use_path, int avoid, int run
         RwV3d a;
         RwV3d b;
 
-        scale_vec3(&b, &dir, rad);
-        add_vec3(&a, &point, &b);
+        times_vec3_each(&b, &dir, rad);
+        add_vec3_each(&a, &point, &b);
         copy_vec3(&far_point, &a);
         if (run)
             path_step_run((Actor *)creature, (PathNode *)&far_point, 1.0f);

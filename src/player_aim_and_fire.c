@@ -21,24 +21,6 @@ OWN(0x40f750, int player_down_flag);
 OWN(0x40f7b8, int player_fine_move_enabled);
 OWN(0x40f7c8, int player_arm_toggle);
 
-
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
 /* The player's data block at actor +0x168, only the words this function reads. */
 typedef struct HandData {
     char unknown_00[0x74];       /* +0x00..+0x73 Player's words before weapon; not read here (verified) */

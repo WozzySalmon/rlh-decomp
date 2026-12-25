@@ -15,13 +15,6 @@
 
 OWN(0x410608, float platform_rider_lift);
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 void platform_start_segment(Actor *platform, Actor *target)
 {
     PlatformData *d;

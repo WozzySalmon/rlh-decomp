@@ -15,16 +15,6 @@
 #include "system.h"
 #include "maths.h"
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 /* The weapon data block at actor +0x168, only the words this function reads. */
 typedef struct ShotData {
     int model;                   /* +0x00 as weapon.h's Weapon at this offset (verified: offsets) */
@@ -88,13 +78,6 @@ typedef struct ShotData {
     int beam;                    /* +0xe8 (+0x250) */
 } ShotData;
 
-static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
 /* o = a - (x, y, z). */
 static __inline__ void sub_xyz(RwV3d *o, RwV3d *a, float bx, float by, float bz)
 {
@@ -107,57 +90,12 @@ static __inline__ void sub_xyz(RwV3d *o, RwV3d *a, float bx, float by, float bz)
     o->z = z;
 }
 
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = k * v->x;
-    dst->y = k * v->y;
-    dst->z = k * v->z;
-}
-
-static __inline__ void neg_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = -src->x;
-    dst->y = -src->y;
-    dst->z = -src->z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-/* o = v x k, worked out in a vector of its own. */
-static __inline__ void set_scaled(RwV3d *o, RwV3d *v, float k)
-{
-    RwV3d p;
-
-    scale_vec3(&p, v, k);
-    copy_vec3(o, &p);
-}
-
 /* o = -v, worked out in a vector of its own. */
 static __inline__ void set_neg(RwV3d *o, RwV3d *v)
 {
     RwV3d r;
 
-    neg_vec3(&r, v);
+    neg_vec3_each(&r, v);
     copy_vec3(o, &r);
 }
 
@@ -257,7 +195,7 @@ void weapon_shot_trail(Weapon *weapon, RwV3d *end, RwV3d *from, RwV3d *point)
         step = 2.0f;
         count = (int)((len - 1.0f) / step);
         vec3_normalize_inline(&d.v);
-        scale_vec3(&d.v, &d.v, step);
+        times_vec3_each(&d.v, &d.v, step);
         set_neg(&back.v, &d.v);
         {
             PaddedVec pos;

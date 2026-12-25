@@ -8,13 +8,6 @@
 #include "attach.h"
 #include "path.h"
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 RwV3d *platform_stop_facing(RwV3d *out, Actor *stop)
 {
     RwV3d there;

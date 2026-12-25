@@ -8,13 +8,6 @@
 #include "creature.h"
 #include "attach.h"
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 int actor_hit_side(Actor *actor, RwV3d *from, int two_way)
 {
     RwV3d facing, side;

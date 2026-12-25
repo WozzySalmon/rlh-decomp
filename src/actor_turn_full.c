@@ -26,14 +26,6 @@ static __inline__ void v3sub(RwV3d *r, RwV3d *a, RwV3d *b)
     r->z = az - bz;
 }
 
-/* *dst = *s, member by member (a struct assignment would use ldl/ldr). */
-static __inline__ void v3copy(RwV3d *dst, RwV3d *s)
-{
-    dst->x = s->x;
-    dst->y = s->y;
-    dst->z = s->z;
-}
-
 int actor_turn_full(Actor *actor, RwV3d *point, int away, float step)
 {
     RwV3d d;
@@ -51,23 +43,23 @@ int actor_turn_full(Actor *actor, RwV3d *point, int away, float step)
         F.x = -d.x;
         F.y = -d.y;
         F.z = -d.z;
-        v3copy(&d, &F);
+        copy_vec3(&d, &F);
     }
     if (!actor_face_point_full(actor, &out, &d))
         return 0;
     if (actor->attach) {
         fp = &actor->forward;
         src = &((RwMatrix *)path_point_position(actor->attach))->at;
-        v3copy(&F, src);
+        copy_vec3(&F, src);
     } else {
         fp = &actor->forward;
-        v3copy(&F, fp);
+        copy_vec3(&F, fp);
     }
     angle = vec3_angle_between(&F, &d);
     if (angle < step) {
-        v3copy(&actor->right, &out.right);
-        v3copy(&actor->up, &out.up);
-        v3copy(&actor->forward, &out.at);
+        copy_vec3(&actor->right, &out.right);
+        copy_vec3(&actor->up, &out.up);
+        copy_vec3(&actor->forward, &out.at);
         return 1;
     }
     matrix_to_quat(&out, q_target);
@@ -78,8 +70,8 @@ int actor_turn_full(Actor *actor, RwV3d *point, int away, float step)
     matrix_to_quat(cur, q_cur);
     quat_slerp(q_cur, q_target, q_out, step / angle);
     quat_to_matrix(&out, q_out);
-    v3copy(&actor->right, &out.right);
-    v3copy(&actor->up, &out.up);
-    v3copy(&actor->forward, &out.at);
+    copy_vec3(&actor->right, &out.right);
+    copy_vec3(&actor->up, &out.up);
+    copy_vec3(&actor->forward, &out.at);
     return 0;
 }

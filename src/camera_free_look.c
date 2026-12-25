@@ -18,27 +18,6 @@
 #include "input.h"
 #include "maths.h"
 
-static __inline__ void v3_set(RwV3d *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
-static __inline__ void v3_copy(RwV3d *d, RwV3d *s)
-{
-    d->x = s->x;
-    d->y = s->y;
-    d->z = s->z;
-}
-
-static __inline__ void v3_neg(RwV3d *d, RwV3d *s)
-{
-    d->x = -s->x;
-    d->y = -s->y;
-    d->z = -s->z;
-}
-
 /* The unit vector of *v, in place on VU0; v must be 16-byte aligned (lqc2/sqc2 on it; verified). */
 static __inline__ void free_look_normalize(RwV3d *v)
 {
@@ -80,20 +59,20 @@ void camera_free_look(CameraActor *camera, Actor *subject)
     p.z = src->z;
     p.y = p.y + 2.0f;
     if (subject->attach)
-        v3_copy(&fwd, (RwV3d *)((char *)path_point_position(subject->attach) + 32));
+        copy_vec3(&fwd, (RwV3d *)((char *)path_point_position(subject->attach) + 32));
     else
-        v3_copy(&fwd, &subject->forward);
-    v3_neg(&neg_fwd, &fwd);
-    v3_set(&aim, -PAD_PORT0_WIDE->left_stick[0] * 1.5f, factor * 0.5f * PAD_PORT0_WIDE->left_stick[1], 1.0f);
+        copy_vec3(&fwd, &subject->forward);
+    neg_vec3_each(&neg_fwd, &fwd);
+    set_vec3(&aim, -PAD_PORT0_WIDE->left_stick[0] * 1.5f, factor * 0.5f * PAD_PORT0_WIDE->left_stick[1], 1.0f);
     {
         RwV3d *u = &up;
 
-        v3_copy(u, &aim);
+        copy_vec3(u, &aim);
         free_look_normalize(u);
-        v3_copy(&aim, u);
+        copy_vec3(&aim, u);
     }
     matrix_identity(&m);
-    v3_set(&up, 0.0f, 1.0f, 0.0f);
+    set_vec3(&up, 0.0f, 1.0f, 0.0f);
     actor_matrix_look_along(&m, &fwd, &up);
     vec3_mul_matrix(&look, &m, &aim);   /* the aim turned into the world: the view direction */
     neg.x = -look.x;
@@ -109,7 +88,7 @@ void camera_free_look(CameraActor *camera, Actor *subject)
     actor_segment_query(0, &p, &back, &back, 108, 1.5f);
     words->blend_time = 0.0f;
     words->blend_used = 0.12f;
-    v3_copy(&camera->actor.pos, &back);
+    copy_vec3(&camera->actor.pos, &back);
     camera->actor.flags |= ACTOR_MOVED;
     camera_apply(camera, &look, 0, 0);
 }

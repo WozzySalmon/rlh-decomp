@@ -9,11 +9,6 @@
 #include "attach.h"
 #include "effect.h"
 
-static __inline__ RwV3d *actor_point(Actor *a)
-{
-    return a->attach ? actor_target_position(a->attach) : &a->pos;
-}
-
 /* The two VU0 distances are maths.h's VU0_DISTANCE_T8, written out where they are used: the actor one on `t`; the
  * camera one copies the eye into the first half of `t` (T_POINT) and takes the distance on `u` (verified: the
  * original's slots at sp+32 and sp+64). */
@@ -72,7 +67,7 @@ int sound_actor_active(Actor *actor)
                 h2 = h;
             in_region = 0;
             if (has_region)
-                in_region = region_contains_point(actor_point(ca), h2, s->region) != 0;
+                in_region = region_contains_point(actor_place(ca), h2, s->region) != 0;
             in_range = (has_range && dist <= s->play_arg_b) ? 1 : 0;
             near_actor = (!have_triggers || triggers_ok) && ((!has_region || in_region) && (!has_range || in_range)) ? 1 : 0;
         }
@@ -90,7 +85,7 @@ int sound_actor_active(Actor *actor)
                 float cy;
                 float k;
                 float h3;
-                cy = actor_point(cb)->y;
+                cy = actor_place(cb)->y;
                 k = 1.7f;
                 h3 = cy + k;
                 in_region = 0;

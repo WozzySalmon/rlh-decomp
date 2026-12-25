@@ -15,18 +15,8 @@
 /* The messages are named in include/actor.h. */
 #define CENTRE_JOINT       0x447
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 /* dst = a + b; returns dst. */
-static __inline__ RwV3d *add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+static __inline__ RwV3d *sum_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
 {
     float x = a->x + b->x;
     float y = a->y + b->y;
@@ -36,26 +26,6 @@ static __inline__ RwV3d *add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
     dst->y = y;
     dst->z = z;
     return dst;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *a, float k)
-{
-    float x = k * a->x;
-    float y = k * a->y;
-    float z = k * a->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-/* o = the up axis of the actor's matrix, or of its path point's. */
-static __inline__ void actor_up(RwV3d *o, Actor *a)
-{
-    if (a->attach)
-        copy_vec3(o, &((RwMatrix *)path_point_position(a->attach))->up);
-    else
-        copy_vec3(o, &a->up);
 }
 
 void actor_send_message(Actor *actor, Actor *sender, int message, int data, void *reply)
@@ -101,8 +71,8 @@ void actor_send_message(Actor *actor, Actor *sender, int message, int data, void
         base = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
         half = actor->height * 0.5f;
         actor_up(&up.v, actor);
-        scale_vec3(&offset.v, &up.v, half);
-        copy_vec3((RwV3d *)data, add_vec3(&centre.v, base, &offset.v));
+        times_vec3(&offset.v, &up.v, half);
+        copy_vec3((RwV3d *)data, sum_vec3(&centre.v, base, &offset.v));
         return;
     }
     case MSG_NOT_FLAG:

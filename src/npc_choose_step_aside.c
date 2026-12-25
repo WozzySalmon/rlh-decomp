@@ -6,55 +6,11 @@
 #include "camera_actor.h"
 #include "rand.h"
 
-/* nudge: inline vector helpers with out-pointers keep the stack temporaries, load/store order and
- * scalar-first multiplication order matching the original. */
-static __inline__ void vec3_copy(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void vec3_neg(RwV3d *dst, RwV3d *src)
-{
-    float x = -src->x;
-    float y = -src->y;
-    float z = -src->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
 static __inline__ void vec3_scale(RwV3d *dst, float s, RwV3d *src)
 {
     dst->x = s * src->x;
     dst->y = s * src->y;
     dst->z = s * src->z;
-}
-
-static __inline__ void vec3_add(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    dst->x = a->x + b->x;
-    dst->y = a->y + b->y;
-    dst->z = a->z + b->z;
-}
-
-static __inline__ void vec3_sub(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    dst->x = a->x - b->x;
-    dst->y = a->y - b->y;
-    dst->z = a->z - b->z;
-}
-
-static __inline__ float vec3_dot(RwV3d *a, RwV3d *b)
-{
-    return a->x * b->x + a->y * b->y + a->z * b->z;
-}
-
-static __inline__ RwV3d *position_of(Actor *a)
-{
-    return a->attach ? actor_target_position(a->attach) : &a->pos;
 }
 
 int npc_choose_step_aside(Actor *actor, Actor *other)
@@ -63,12 +19,12 @@ int npc_choose_step_aside(Actor *actor, Actor *other)
     float reach, side, dot;
     int found;
 
-    vec3_copy(&p, position_of(actor));
-    vec3_copy(&q, position_of(other));
+    copy_vec3(&p, actor_place(actor));
+    copy_vec3(&q, actor_place(other));
     if (other->attach)
-        vec3_copy(&d, (RwV3d *)((char *)path_point_position(other->attach) + 0x20));
+        copy_vec3(&d, (RwV3d *)((char *)path_point_position(other->attach) + 0x20));
     else
-        vec3_copy(&d, &other->forward);
+        copy_vec3(&d, &other->forward);
 
     /* Normalize the flat difference (p - q) in place in t on VU0, then build the perpendicular t = (n.z, 0, -n.x).
      * nudge: tying t with "=m"/"0" keeps the normalize buffer in t's own slot and v0 as the base pointer. */
@@ -100,27 +56,27 @@ int npc_choose_step_aside(Actor *actor, Actor *other)
         t.x = n.z;
     }
 
-    dot = vec3_dot(&d, &n);
+    dot = dot_vec3(&d, &n);
     reach = actor->bounding_radius * 1.25f;
     if (0.99f < dot) {
         side = reach;
         if (rand_short() & 1)
             side = -reach;
         vec3_scale(&scratch1, side, &t);
-        vec3_add(&scratch0, &p, &scratch1);
-        vec3_copy(&x, &scratch0);
+        add_vec3_each(&scratch0, &p, &scratch1);
+        copy_vec3(&x, &scratch0);
         if (npc_step_aside_clear(actor, &x)) {
             found = 1;
         } else {
             vec3_scale(&scratch1, side, &t);
-            vec3_sub(&scratch0, &p, &scratch1);
-            vec3_copy(&x, &scratch0);
+            sub_vec3_each(&scratch0, &p, &scratch1);
+            copy_vec3(&x, &scratch0);
             if (npc_step_aside_clear(actor, &x)) {
                 found = 1;
             } else {
                 vec3_scale(&scratch1, actor->bounding_radius, &n);
-                vec3_add(&scratch0, &p, &scratch1);
-                vec3_copy(&x, &scratch0);
+                add_vec3_each(&scratch0, &p, &scratch1);
+                copy_vec3(&x, &scratch0);
                 /* nudge: branching on the return value lets GCC cross-jump the two final calls without sltu. */
                 {
                     int clear = npc_step_aside_clear(actor, &x);
@@ -134,24 +90,24 @@ int npc_choose_step_aside(Actor *actor, Actor *other)
         }
     } else {
         if (other->attach)
-            vec3_neg(&scratch0, path_point_position(other->attach));
+            neg_vec3(&scratch0, path_point_position(other->attach));
         else
-            vec3_neg(&scratch0, &other->right);
-        if (vec3_dot(&scratch0, &n) < 0.0f) {
+            neg_vec3(&scratch0, &other->right);
+        if (dot_vec3(&scratch0, &n) < 0.0f) {
             vec3_scale(&scratch2, reach, &t);
-            vec3_add(&scratch1, &p, &scratch2);
-            vec3_copy(&x, &scratch1);
+            add_vec3_each(&scratch1, &p, &scratch2);
+            copy_vec3(&x, &scratch1);
         } else {
             vec3_scale(&scratch2, reach, &t);
-            vec3_sub(&scratch1, &p, &scratch2);
-            vec3_copy(&x, &scratch1);
+            sub_vec3_each(&scratch1, &p, &scratch2);
+            copy_vec3(&x, &scratch1);
         }
         if (npc_step_aside_clear(actor, &x)) {
             found = 1;
         } else {
             vec3_scale(&scratch2, reach, &n);
-            vec3_add(&scratch1, &p, &scratch2);
-            vec3_copy(&x, &scratch1);
+            add_vec3_each(&scratch1, &p, &scratch2);
+            copy_vec3(&x, &scratch1);
             {
                 int clear = npc_step_aside_clear(actor, &x);
 
@@ -163,7 +119,7 @@ int npc_choose_step_aside(Actor *actor, Actor *other)
         }
     }
     if (found) {
-        vec3_copy(&((Npc *)actor)->move_target, &x);
+        copy_vec3(&((Npc *)actor)->move_target, &x);
         ((Npc *)actor)->step_radius = actor->bounding_radius * 0.25f;
     }
     return found;

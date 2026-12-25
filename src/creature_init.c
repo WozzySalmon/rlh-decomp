@@ -1,6 +1,6 @@
 /* creature_init 0x11e230: byte for byte the original's (match_check.py: MATCH, 2026-11-23).
  * The kind's own +0x168 data block is built once into s1 and every field past it is read off that base (verified),
- * the spot's vector is copied word by word via v3_copy in each arm, the switch's case bodies are in the original's
+ * the spot's vector is copied word by word via copy_vec3 in each arm, the switch's case bodies are in the original's
  * order, and creature_vermin_value is the three words at 0x2b4778. The abs uses the game's fpu_abs helper
  * (verified).
  * A creature starts up. By its template type word (+0x174) it picks its first-update function and sets
@@ -11,13 +11,6 @@
 #include "system.h"
 #include "gameplay.h"
 #include "spline.h"
-
-static __inline__ void v3_copy(RwV3d *d, RwV3d *s)
-{
-    d->x = s->x;
-    d->y = s->y;
-    d->z = s->z;
-}
 
 void creature_init(Creature *creature)
 {
@@ -92,9 +85,9 @@ void creature_init(Creature *creature)
         RwV3d point;
 
         if (actor->attach)
-            v3_copy(&point, (RwV3d *)((char *)path_point_position(actor->attach) + 0x10));
+            copy_vec3(&point, (RwV3d *)((char *)path_point_position(actor->attach) + 0x10));
         else
-            v3_copy(&point, &actor->up);
+            copy_vec3(&point, &actor->up);
         if (fpu_abs(point.y) < 0.1f)
             creature->flags |= 0x20000;
         else if (point.y < 0.0f)

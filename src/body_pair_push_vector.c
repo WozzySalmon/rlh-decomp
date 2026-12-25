@@ -16,16 +16,6 @@
 
 #define SMALLER(a, b) ((a) < (b) ? (a) : (b))
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 /* Points of the floor plan (x and z); the original keeps each in a 16-byte slot of its own. */
 static __inline__ void flat_of(XzPoint *o, RwV3d *v)
 {

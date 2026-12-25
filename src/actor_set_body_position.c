@@ -5,31 +5,6 @@
  * (position plus half its height along its up axis) (inferred). */
 #include "path.h"
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = k * v->x;
-    dst->y = k * v->y;
-    dst->z = k * v->z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
 void actor_set_body_position(Actor *actor, RwV3d *to)
 {
     RwV3d *pos = &actor->pos;
@@ -50,7 +25,7 @@ void actor_set_body_position(Actor *actor, RwV3d *to)
         copy_vec3(&axis, &((RwMatrix *)path_point_position(actor->attach))->up);
     else
         copy_vec3(&axis, &actor->up);
-    scale_vec3(&offset, &axis, half);
+    times_vec3_each(&offset, &axis, half);
     add_vec3(&mid, p, &offset);
     d[1] = world_section_at_fn(&mid, d[1]);
 }

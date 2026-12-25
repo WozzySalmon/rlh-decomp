@@ -16,43 +16,13 @@
 /* the grid being rebuilt */
 #define GRID (water_grids + grid)
 
-static __inline__ void vector_copy(RwV3d *o, RwV3d *v)
-{
-    o->x = v->x;
-    o->y = v->y;
-    o->z = v->z;
-}
-
-static __inline__ void vector_accumulate(RwV3d *o, RwV3d *v)
-{
-    o->x += v->x;
-    o->y += v->y;
-    o->z += v->z;
-}
-
-static __inline__ void vector_subtract(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
-
-static __inline__ RwV3d *actor_place(Actor *actor)
-{
-    return actor->attach ? actor_target_position(actor->attach) : &actor->pos;
-}
-
 /* a copy of one of the mesh's points or normals */
 static __inline__ void vector_fetch(RwV3d *o, RwV3d *v)
 {
     RwV3d t;
 
-    vector_copy(&t, v);
-    vector_copy(o, &t);
+    copy_vec3(&t, v);
+    copy_vec3(o, &t);
 }
 
 /* the normal made a unit vector on VU0, into *normal and *o; the eye and the point are loaded and not used */
@@ -105,7 +75,7 @@ void water_surface_rebuild(int grid_index, void *model)
     int i;
 
     grid_index--;
-    vector_copy(&eye, (RwV3d *)&game_camera);
+    copy_vec3(&eye, (RwV3d *)&game_camera);
     face.x = 0.0f;
     face.y = 0.0f;
     face.z = 0.0f;
@@ -114,12 +84,12 @@ void water_surface_rebuild(int grid_index, void *model)
     if (!water_grids[grid_index].used)
         return;
     grid = grid_index;
-    vector_copy(&up, &GRID->normal);
+    copy_vec3(&up, &GRID->normal);
     if (GRID->shape != 1) {
-        vector_subtract(&pa, actor_place(GRID->owner), &GRID->normal);
-        vector_copy(&eye, &pa);
+        sub_vec3(&pa, actor_place(GRID->owner), &GRID->normal);
+        copy_vec3(&eye, &pa);
     } else {
-        vector_copy(&eye, actor_place(GRID->owner));
+        copy_vec3(&eye, actor_place(GRID->owner));
     }
 
     geometry = *(RpGeometry **)((char *)model_first_atomic(model) + 0x18);
@@ -158,9 +128,9 @@ void water_surface_rebuild(int grid_index, void *model)
                 face.y = -face.y;
                 face.z = -face.z;
             }
-            vector_accumulate(&normals[a], &face);
-            vector_accumulate(&normals[b], &face);
-            vector_accumulate(&normals[c], &face);
+            inc_vec3(&normals[a], &face);
+            inc_vec3(&normals[b], &face);
+            inc_vec3(&normals[c], &face);
         }
     } else {
         for (i = 0; i < GRID->triangles; i++) {
@@ -180,9 +150,9 @@ void water_surface_rebuild(int grid_index, void *model)
             face.x = ab_v * ac_h - ac_v * ab_h;
             face.y = ab_h * ac_u - ac_h * ab_u;
             face.z = ab_u * ac_v - ac_u * ab_v;
-            vector_accumulate(&normals[a], &face);
-            vector_accumulate(&normals[b], &face);
-            vector_accumulate(&normals[c], &face);
+            inc_vec3(&normals[a], &face);
+            inc_vec3(&normals[b], &face);
+            inc_vec3(&normals[c], &face);
         }
     }
 
@@ -193,7 +163,7 @@ void water_surface_rebuild(int grid_index, void *model)
             volatile RwV3d normal;
             RwV3d *point = &points[i];
 
-            vector_copy(&pc, point);
+            copy_vec3(&pc, point);
             normal.x = normals[i].x;
             normal.y = normals[i].y;
             normal.z = normals[i].z;

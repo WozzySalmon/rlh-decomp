@@ -15,16 +15,6 @@ OWN(0x410580, int spark_particle_next);
 #include "maths.h"
 #include "system.h"
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 /* Stores a point through a copy of it (a macro, as RenderWare's vertex setters are: its do-while shows in the code). */
 #define SET_POINT(o, p) \
     do { \

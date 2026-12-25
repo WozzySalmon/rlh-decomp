@@ -8,40 +8,6 @@
 #include "path.h"
 #include "maths.h"
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = k * v->x;
-    dst->y = k * v->y;
-    dst->z = k * v->z;
-}
-
-/* o = v x k, worked out in a vector of its own. */
-static __inline__ void set_scaled(RwV3d *o, RwV3d *v, float k)
-{
-    RwV3d p;
-
-    scale_vec3(&p, v, k);
-    copy_vec3(o, &p);
-}
-
 void actor_step_toward_point(Actor *actor, RwV3d *point, float speed)
 {
     RwV3d d;

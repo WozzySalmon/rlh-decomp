@@ -1,6 +1,6 @@
 /* creature_jump_land 0x116a10: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the VU0
  * scratch block is a u_long128 local filled through a float pointer). The vector copies are component by component
- * (v3_set, and x of forward stored off the actor); the unit-vector scratch is a u_long128 filled and read back
+ * (copy_vec3, and x of forward stored off the actor); the unit-vector scratch is a u_long128 filled and read back
  * through a float pointer, which the VU0 asm leaves in v0; the dead branch is the if arm; and flags and flags2 are
  * tested as one 64-bit word through a union view (it keeps the order with the 32-bit clear without a barrier).
  * Ends a creature's jump. Puts it at the
@@ -22,14 +22,6 @@ typedef union FlagsView {
     unsigned int w;
     unsigned long long q;
 } FlagsView;
-
-/* d = *s, one component at a time (the original's copies of a vector are lwc1/swc1 pairs, not a struct move). */
-static __inline__ void v3_set(RwV3d *d, RwV3d *s)
-{
-    d->x = s->x;
-    d->y = s->y;
-    d->z = s->z;
-}
 
 /* The unit vector of *v on VU0, on a copy in an aligned u_long128 scratch slot reached through a float pointer,
  * and back (as camera_vu0_normalize, but a float array would fold every store onto sp; the 128-bit local keeps the
@@ -81,7 +73,7 @@ void creature_jump_land(Creature *creature)
     actor->anim->rate = 1.0f;
     actor->flags |= 0x2000000;
     pos.y = rec->floor_y;
-    v3_set(&actor->pos, &pos);
+    copy_vec3(&actor->pos, &pos);
     if (actor->attach) {
         fwd = &actor->forward;
         p = (RwV3d *)((char *)path_point_position(actor->attach) + 0x20);
@@ -93,8 +85,8 @@ void creature_jump_land(Creature *creature)
     dir.y = 0.0f;
     unit_vector(&dir);
     matrix_from_direction(&m, &dir);
-    v3_set(&actor->right, &m.right);
-    v3_set(&actor->up, &m.up);
+    copy_vec3(&actor->right, &m.right);
+    copy_vec3(&actor->up, &m.up);
     actor->forward.x = m.at.x;
     fwd->y = m.at.y;
     fwd->z = m.at.z;

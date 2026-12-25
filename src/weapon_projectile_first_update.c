@@ -17,35 +17,6 @@
 /* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
 OWN(0x40f8d4, unsigned int ammo_last_tint);
 
-
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = k * v->x;
-    dst->y = k * v->y;
-    dst->z = k * v->z;
-}
-
 /* o = a - b, worked out in a vector of its own. */
 static __inline__ void set_sub(RwV3d *o, RwV3d *a, RwV3d *b)
 {
@@ -53,11 +24,6 @@ static __inline__ void set_sub(RwV3d *o, RwV3d *a, RwV3d *b)
 
     sub_vec3(&r, a, b);
     copy_vec3(o, &r);
-}
-
-static __inline__ float dot_vec3(RwV3d *a, RwV3d *b)
-{
-    return a->x * b->x + a->y * b->y + a->z * b->z;
 }
 
 /* o = the point k back along the actor's heading from `from`. */
@@ -70,7 +36,7 @@ static __inline__ void point_behind(RwV3d *o, RwV3d *from, Actor *a, float k)
         copy_vec3(&f, &((RwMatrix *)path_point_position(a->attach))->at);
     else
         copy_vec3(&f, &a->forward);
-    scale_vec3(&d, &f, k);
+    times_vec3_each(&d, &f, k);
     sub_vec3(o, from, &d);
 }
 

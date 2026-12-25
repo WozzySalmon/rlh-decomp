@@ -10,33 +10,6 @@
 #include "container.h"
 #include "maths.h"
 
-/* The VU0 distance as this file inlines it: the two operand vectors copied through a pointer, so the stores
- * base off the first vector's address and b's fields are read back for the second copy, the root's bits
- * through v0, and the operands' addresses in registers (verified against the original's words). */
-static __inline__ float container_distance(RwV3d *a, RwV3d *b)
-{
-    u_long128 va, vb;
-    float *pa;
-    float r;
-
-    pa = (float *)&va;
-    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
-    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"((float *)&vb) : "memory");
-    return r;
-}
-
 void container_update(Actor *actor)
 {
     ContainerData *d = CONTAINER_DATA(actor);
@@ -71,7 +44,7 @@ void container_update(Actor *actor)
         a.x = p->x; a.y = p->y; a.z = p->z;
         q = receiver->attach ? actor_target_position(receiver->attach) : &receiver->pos;
         b.x = q->x; b.y = q->y; b.z = q->z;
-        near = container_distance(&a, &b) <= d->range;
+        near = vec3_distance_inline(&a, &b) <= d->range;
     }
     if (near == d->near_told)
         return;

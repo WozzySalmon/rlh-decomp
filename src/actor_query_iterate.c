@@ -13,35 +13,9 @@
 
 typedef struct { float f; } FloatWord; /* a one-member wrapper: cc1 gives no uninitialized warning for it */
 
-/* nudge: inline vector helpers keep the component load/store order and stack reloads. */
-static __inline__ void vec3_copy(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void vec3_sub(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x, y = a->y - b->y, z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
 static __inline__ void vec3_scale(RwV3d *dst, float s, RwV3d *src)
 {
     float x = s * src->x, y = s * src->y, z = s * src->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void vec3_add(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x, y = a->y + b->y, z = a->z + b->z;
 
     dst->x = x;
     dst->y = y;
@@ -110,25 +84,25 @@ Actor *actor_query_iterate(ActorQuery *query)
     if (use_cone) {
         Actor *viewer = query->viewer;
 
-        /* nudge: duplicating vec3_copy in both arms merges the shared tail into v0 as in the original. */
+        /* nudge: duplicating copy_vec3 in both arms merges the shared tail into v0 as in the original. */
         if (viewer->attach != 0)
-            vec3_copy(&t, (RwV3d *)((char *)path_point_position(viewer->attach) + 0x20));
+            copy_vec3(&t, (RwV3d *)((char *)path_point_position(viewer->attach) + 0x20));
         else
-            vec3_copy(&t, &viewer->forward);
-        vec3_copy(&axis, &t);
+            copy_vec3(&t, &viewer->forward);
+        copy_vec3(&axis, &t);
         if (query->options & 1)
             axis.y = 0.0f;
         {
             RwV3d *pt = &t;
 
-            vec3_copy(pt, &axis);
+            copy_vec3(pt, &axis);
             normalize_vu0(pt);
-            vec3_copy(&axis, pt);
+            copy_vec3(&axis, pt);
         }
         cos_limit.f = cos_table[(int)(query->cone * 0.5f * 2048.0f / 360.0f) & TURN_MASK];
         vec3_scale(&offset, query->radius, &axis);
-        vec3_add(&t, &query->centre, &offset);
-        vec3_copy(&endp, &t);
+        add_vec3(&t, &query->centre, &offset);
+        copy_vec3(&endp, &t);
     }
     a = query->current;
     if (a != 0) {
@@ -151,14 +125,14 @@ Actor *actor_query_iterate(ActorQuery *query)
                 } else {
                     p = &a->pos;
                 }
-                vec3_copy(&t, p);
+                copy_vec3(&t, p);
                 if (options & 1)
                     t.y = query->centre.y;
                 {
                     RwV3d *ph = &hit;
 
-                    vec3_sub(&offset, &t, &query->centre);
-                    vec3_copy(ph, &offset);
+                    sub_vec3(&offset, &t, &query->centre);
+                    copy_vec3(ph, &offset);
                     dist = vu0_length(ph);
                 }
                 if (!(query->radius < dist)) {

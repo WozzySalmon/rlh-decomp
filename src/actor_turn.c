@@ -16,39 +16,6 @@
 /* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
 OWN(0x40f7b8, int player_fine_move_enabled);
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = k * v->x;
-    dst->y = k * v->y;
-    dst->z = k * v->z;
-}
-
-/* o = the forward axis of the actor's matrix, or of what it is attached to. */
-static __inline__ void actor_forward(RwV3d *o, Actor *a)
-{
-    if (a->attach)
-        copy_vec3(o, &((RwMatrix *)path_point_position(a->attach))->at);
-    else
-        copy_vec3(o, &a->forward);
-}
-
 /* The size of a number, worked out as a double (verified: the soft-float calls). */
 static __inline__ double size_of(double d)
 {
@@ -65,7 +32,7 @@ static __inline__ double size_of(double d)
         if (!(size_of((V).x) < 1e-6 && size_of((V).y) < 1e-6 && size_of((V).z) < 1e-6)) { \
             PaddedVec r; \
  \
-            scale_vec3(&r.v, &(V), 1.0f / vu0_sqrt((V).x * (V).x + (V).y * (V).y + (V).z * (V).z)); \
+            times_vec3_each(&r.v, &(V), 1.0f / vu0_sqrt((V).x * (V).x + (V).y * (V).y + (V).z * (V).z)); \
             copy_vec3(&(V), &r.v); \
         } \
     }
@@ -76,7 +43,7 @@ static __inline__ void normalize_nonzero(RwV3d *v)
     if (v->x != 0.0f || v->y != 0.0f || v->z != 0.0f) {
         PaddedVec r;
 
-        scale_vec3(&r.v, v, 1.0f / vu0_sqrt(v->x * v->x + v->y * v->y + v->z * v->z));
+        times_vec3_each(&r.v, v, 1.0f / vu0_sqrt(v->x * v->x + v->y * v->y + v->z * v->z));
         copy_vec3(v, &r.v);
     }
 }

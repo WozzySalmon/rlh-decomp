@@ -11,14 +11,6 @@
 #include "npc.h"
 #include "attach.h"
 
-
-/* The point an actor's position is read from; a fresh local at every use, as the original's per-block
- * registers show. */
-static __inline__ RwV3d *actor_point(Actor *a)
-{
-    return a->attach ? actor_target_position(a->attach) : &a->pos;
-}
-
 int actor_close_in_on_target(Actor *actor, Actor *target, float radius, int mode, float reach)
 {
     RwV3d a, b;                 /* the two points of the reach test; then the target's last step and the point ahead of it */
@@ -29,19 +21,19 @@ int actor_close_in_on_target(Actor *actor, Actor *target, float radius, int mode
 
     if ((double)reach > 1e-6) {
         {
-            RwV3d *p = actor_point(target);
+            RwV3d *p = actor_place(target);
             a.x = p->x; a.y = p->y; a.z = p->z;
         }
         {
-            RwV3d *q = actor_point(actor);
+            RwV3d *q = actor_place(actor);
             b.x = q->x; b.y = q->y; b.z = q->z;
         }
         VU0_DISTANCE_T8(vu0_dist, t, a, b);
         if (vu0_dist < reach)
-            return actor_back_away_step(actor, actor_point(target), reach);
+            return actor_back_away_step(actor, actor_place(target), reach);
     }
     {
-        RwV3d *p = actor_point(target);
+        RwV3d *p = actor_place(target);
         RwV3d *last = &target->last_pos;
 
         px = p->x;
@@ -55,23 +47,23 @@ int actor_close_in_on_target(Actor *actor, Actor *target, float radius, int mode
         a.z = pz - lz;
     }
     if (mode != 2 || vec3_normalize(&a) == 0.0f) {
-        RwV3d *p = actor_point(target);
+        RwV3d *p = actor_place(target);
         mt = &ACTOR_MOVE_TARGET(actor);
         mt->x = p->x;
         mt->y = p->y;
         mt->z = p->z;
     } else {
-        RwV3d *here = actor_point(actor);
+        RwV3d *here = actor_place(actor);
         RwV3d *p;
         float lead;
         float px, py, pz;
 
-        p = actor_point(target);
+        p = actor_place(target);
         lead = vec3_distance(here, p) * 0.25f;
         a.x *= lead;
         a.y *= lead;
         a.z *= lead;
-        p = actor_point(target);
+        p = actor_place(target);
         px = p->x;
         py = p->y;
         pz = p->z;

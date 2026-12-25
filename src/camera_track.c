@@ -63,87 +63,9 @@ OWN(0x411178, unsigned int camera_lockon_update);
 /* The way the lock-on camera looks along, kept between updates. */
 #define LOCKON_DIRECTION ((RwV3d *)lockon_move_vector)
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *a, float k)
-{
-    float x = k * a->x;
-    float y = k * a->y;
-    float z = k * a->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void neg_vec3(RwV3d *dst, RwV3d *a)
-{
-    dst->x = -a->x;
-    dst->y = -a->y;
-    dst->z = -a->z;
-}
-
-static __inline__ float dot_vec3(RwV3d *a, RwV3d *b)
-{
-    return a->x * b->x + a->y * b->y + a->z * b->z;
-}
-
-static __inline__ void cross_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->y * b->z - a->z * b->y;
-    float y = a->z * b->x - a->x * b->z;
-    float z = a->x * b->y - a->y * b->x;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
 #define SUBJECT_POS(a)  ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
 /* the rows of an actor's matrix (right, up, forward, position), or of its path point's */
 #define SUBJECT_ROWS(a) ((a)->attach ? (RwMatrix *)path_point_position((a)->attach) : (RwMatrix *)&(a)->right)
-
-/* a += b, one part at a time. */
-static __inline__ void add_to_vec3(RwV3d *a, RwV3d *b)
-{
-    a->x += b->x;
-    a->y += b->y;
-    a->z += b->z;
-}
 
 static __inline__ int same_vec3(RwV3d *a, RwV3d *b)
 {
@@ -172,34 +94,6 @@ static __inline__ void level_offset(RwV3d *o, RwV3d *p, Actor *from)
     o->y = 0.0f;
 }
 
-/* o = the up or the forward axis of the actor's matrix, or of its path point's. */
-static __inline__ void actor_up(RwV3d *o, Actor *a)
-{
-    if (a->attach)
-        copy_vec3(o, &((RwMatrix *)path_point_position(a->attach))->up);
-    else
-        copy_vec3(o, &a->up);
-}
-
-static __inline__ void actor_forward(RwV3d *o, Actor *a)
-{
-    if (a->attach)
-        copy_vec3(o, &((RwMatrix *)path_point_position(a->attach))->at);
-    else
-        copy_vec3(o, &a->forward);
-}
-
-/* The distance between two points, each copied first. */
-static __inline__ float point_distance(RwV3d *p, RwV3d *q)
-{
-    PaddedVec a;
-    PaddedVec b;
-
-    copy_vec3(&a.v, p);
-    copy_vec3(&b.v, q);
-    return vec3_distance_inline(&a.v, &b.v);
-}
-
 /* The inverse of a rotation matrix with a position: the three rows transposed, the position turned into the new
  * frame and negated (verified). */
 static __inline__ void matrix_invert_rotation(RwMatrix *m)
@@ -219,12 +113,12 @@ static __inline__ void matrix_invert_rotation(RwMatrix *m)
         PaddedVec by_y;
         PaddedVec by_z;
 
-        scale_vec3(&by_x.v, &row_x.v, m->pos.x);
-        scale_vec3(&by_y.v, &row_y.v, m->pos.y);
+        times_vec3(&by_x.v, &row_x.v, m->pos.x);
+        times_vec3(&by_y.v, &row_y.v, m->pos.y);
         add_vec3(&part.v, &by_x.v, &by_y.v);
-        scale_vec3(&by_z.v, &row_z.v, m->pos.z);
+        times_vec3(&by_z.v, &row_z.v, m->pos.z);
         add_vec3(&sum.v, &part.v, &by_z.v);
-        neg_vec3(&moved.v, &sum.v);
+        neg_vec3_each(&moved.v, &sum.v);
     }
     copy_vec3(&m->right, &row_x.v);
     copy_vec3(&m->up, &row_y.v);
@@ -319,9 +213,9 @@ void camera_track(CameraActor *camera)
                     PaddedVec forward;
 
                     actor_up(&up.v, subject);
-                    scale_vec3(&high.v, &up.v, 1.7f);
+                    times_vec3(&high.v, &up.v, 1.7f);
                     actor_forward(&forward.v, subject);
-                    scale_vec3(&ahead.v, &forward.v, 0.4f);
+                    times_vec3(&ahead.v, &forward.v, 0.4f);
                     add_vec3(&lift.v, &high.v, &ahead.v);
                 }
                 add_vec3(&place.v, &place.v, &lift.v);
@@ -333,8 +227,8 @@ void camera_track(CameraActor *camera)
                 PaddedVec back;
 
                 m = *(AlignedMatrix *)SUBJECT_ROWS(subject);
-                neg_vec3(&m.m.right, &m.m.right);
-                neg_vec3(&back.v, &m.m.at);
+                neg_vec3_each(&m.m.right, &m.m.right);
+                neg_vec3_each(&back.v, &m.m.at);
                 copy_vec3(&m.m.at, &back.v);
                 camera_apply(camera, 0, &m.m, 0);
             }
@@ -357,7 +251,7 @@ void camera_track(CameraActor *camera)
                 PaddedVec forward;
 
                 actor_forward(&forward.v, subject);
-                neg_vec3(&back.v, &forward.v);
+                neg_vec3_each(&back.v, &forward.v);
                 add_vec3(&game_camera.eye, &game_camera.eye, &back.v);
                 camera_cut_pending = 0;
             }
@@ -387,7 +281,7 @@ void camera_track(CameraActor *camera)
                         PaddedVec forward;
 
                         actor_forward(&forward.v, subject);
-                        neg_vec3(&a.v, &forward.v);
+                        neg_vec3_each(&a.v, &forward.v);
                         a.v.y = 0.0f;
                     }
                     angle_a = acosf(d.v.x * a.v.x + d.v.y * a.v.y + d.v.z * a.v.z);
@@ -501,7 +395,7 @@ void camera_track(CameraActor *camera)
                         PaddedVec look_at;
 
                         set_vec3(&eye.v, d.v.x * w->distance, w->eye_height, d.v.z * w->distance);
-                        add_to_vec3(&eye.v, SUBJECT_POS(subject));
+                        inc_vec3(&eye.v, SUBJECT_POS(subject));
                         copy_vec3(&wanted.v, &eye.v);
                         copy_vec3(&look_at.v, SUBJECT_POS(subject));
                         look_at.v.y += w->look_height;
@@ -602,7 +496,7 @@ void camera_track(CameraActor *camera)
                             copy_vec3(&aim.v, &to_target.v);
                         }
                     }
-                    add_to_vec3(&aim.v, SUBJECT_POS(self));
+                    inc_vec3(&aim.v, SUBJECT_POS(self));
                 } else {
                     copy_vec3(&aim.v, &target.v);
                 }
@@ -717,7 +611,7 @@ void camera_track(CameraActor *camera)
                             copy_vec3(&aim.v, &to_target.v);
                         }
                     }
-                    add_to_vec3(&aim.v, SUBJECT_POS(self));
+                    inc_vec3(&aim.v, SUBJECT_POS(self));
                 } else {
                     copy_vec3(&aim.v, &target.v);
                 }
@@ -841,7 +735,7 @@ void camera_track(CameraActor *camera)
                         {
                             PaddedVec step;
 
-                            scale_vec3(&step.v, &side.v, turned.v.x * 0.5f);
+                            times_vec3(&step.v, &side.v, turned.v.x * 0.5f);
                             add_vec3(&eye.v, &eye.v, &step.v);
                         }
                         copy_vec3(&at.v, &eye.v);
@@ -857,8 +751,8 @@ void camera_track(CameraActor *camera)
                             PaddedVec step;
                             PaddedVec back;
 
-                            neg_vec3(&back.v, LOCKON_DIRECTION);
-                            scale_vec3(&step.v, &back.v, distance);
+                            neg_vec3_each(&back.v, LOCKON_DIRECTION);
+                            times_vec3(&step.v, &back.v, distance);
                             add_vec3(&eye.v, &eye.v, &step.v);
                         }
                         eye.v.y += lift;
@@ -926,8 +820,8 @@ void camera_track(CameraActor *camera)
                         PaddedVec step;
                         PaddedVec back;
 
-                        neg_vec3(&back.v, LOCKON_DIRECTION);
-                        scale_vec3(&step.v, &back.v, 2.75f);
+                        neg_vec3_each(&back.v, LOCKON_DIRECTION);
+                        times_vec3(&step.v, &back.v, 2.75f);
                         add_vec3(&eye.v, &eye.v, &step.v);
                     }
                     eye.v.y += lift;
@@ -1024,7 +918,7 @@ void camera_track(CameraActor *camera)
                 PaddedVec forward;
 
                 actor_forward(&forward.v, subject);
-                scale_vec3(&offset.v, &forward.v, scale);
+                times_vec3(&offset.v, &forward.v, scale);
             }
             if (actor_joint_world_position(subject, w->joint, &look.v)) {
                 add_vec3(&look.v, &look.v, &offset.v);
@@ -1032,7 +926,7 @@ void camera_track(CameraActor *camera)
                 look.v.x = offset.v.x;
                 look.v.z = offset.v.z;
                 look.v.y = 1.7f;
-                add_to_vec3(&look.v, SUBJECT_POS(subject));
+                inc_vec3(&look.v, SUBJECT_POS(subject));
             }
             look.v.y += w->joint_offset_y;
             look.v.x += w->joint_offset_x;

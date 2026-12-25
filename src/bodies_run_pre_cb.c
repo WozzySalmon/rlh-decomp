@@ -5,15 +5,6 @@
 #include "collision.h"
 #include "pool.h"
 
-/* The pool's inlined iterator (verified: the original keeps the pool and the cursor in one stack record, and
- * computes the last index (count - 1) before scaling it). */
-static __inline__ int body_iter_more(Pool *pool, Body **cursor)
-{
-    int last = pool->next - 1;
-
-    return cursor <= (Body **)POOL_ITEMS(pool) + last;
-}
-
 void bodies_run_pre_cb(void)
 {
     struct { Pool *pool; Body **cursor; } it;

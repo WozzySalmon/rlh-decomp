@@ -20,34 +20,6 @@
 #include "system.h"
 #include "cone.h"
 
-/* The VU0 distance as this file inlines it (as npc_distance_at_least): the two points in two 16-byte blocks,
- * u_long128 locals (maths.h) filled through a float pointer to the first, the second point at pa[4]. GCC can't
- * fold that pointer onto sp, so the stores go through it and the caller's copies are read back from their stack
- * slots, as in the original. */
-static __inline__ float creature_distance(RwV3d *a, RwV3d *b)
-{
-    u_long128 va, vb;
-    float *pa;
-    float r;
-
-    pa = (float *)&va;
-    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
-    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"((float *)&vb) : "memory");
-    return r;
-}
-
 /* The creature's data block (actor + 0x168), which is where the original reads its fields from
  * (verified: the disassembly's addiu s1,actor,360 and the offsets off it): the template model at
  * +0x00, the attack record at +0x5c, the state-command float at +0x68, the held weapon at +0x74,
@@ -135,7 +107,7 @@ int creature_melee_hit(Creature *creature)
             actor_closest_body_points((Actor *)creature, &a, target, &b);
             u.pt.x = a.x; u.pt.y = a.y; u.pt.z = a.z;
             vb.x = b.x; vb.y = b.y; vb.z = b.z;
-            if (creature_distance(&u.pt, &vb) < reach
+            if (vec3_distance_inline(&u.pt, &vb) < reach
                 && actor_in_view_cone((Actor *)creature, target, 100.0f, 0)) {
                 float factor = creature_damage_factor(CREATURE_AT(0x00, int));
                 float damage = (float)ATTACK[6];

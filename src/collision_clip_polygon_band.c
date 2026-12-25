@@ -7,35 +7,6 @@
  * the count to *out_count (kept up to date) and returns it (verified). */
 #include "collision.h"
 
-static __inline__ void vector_copy(RwV3d *o, RwV3d *v)
-{
-    o->x = v->x;
-    o->y = v->y;
-    o->z = v->z;
-}
-
-static __inline__ void vector_subtract(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
-
-static __inline__ void vector_add(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
-
 /* 0 below the band, 1 in it, 2 above */
 static __inline__ int band_side(float y, float low, float high)
 {
@@ -52,8 +23,8 @@ static __inline__ int band_side(float y, float low, float high)
     step.x = t * (edge)->x; \
     step.y = t * (edge)->y; \
     step.z = t * (edge)->z; \
-    vector_add(&at, &step, (from)); \
-    vector_copy((o), &at)
+    add_vec3(&at, &step, (from)); \
+    copy_vec3((o), &at)
 
 int collision_clip_polygon_band(PaddedV3 *vertices, int count, PaddedV3 *out, int *out_count, float low, float high)
 {
@@ -72,8 +43,8 @@ int collision_clip_polygon_band(PaddedV3 *vertices, int count, PaddedV3 *out, in
     *out_count = 0;
     for (i = 0; i < count; i++) {
         to = &vertices[i];
-        vector_subtract(&at, &to->v, &from->v);
-        vector_copy(&edge, &at);
+        sub_vec3(&at, &to->v, &from->v);
+        copy_vec3(&edge, &at);
         if (to->v.y < low) {
             side = 0;
             if (from_side == 1) {
@@ -97,7 +68,7 @@ int collision_clip_polygon_band(PaddedV3 *vertices, int count, PaddedV3 *out, in
             } else if (from_side == 2) {
                 EDGE_CROSS(&out[(*out_count)++].v, &from->v, &edge, high);
             }
-            vector_copy(&out[(*out_count)++].v, &to->v);
+            copy_vec3(&out[(*out_count)++].v, &to->v);
         }
         from_side = side;
         from = to;

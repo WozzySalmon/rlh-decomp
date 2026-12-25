@@ -16,9 +16,6 @@
 #include "system.h"
 #include "maths.h"
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } PaddedVec;
-
 /* The weapon data block at actor +0x168, only the words this function reads. */
 typedef struct LockData {
     int model;                   /* +0x00 as weapon.h's Weapon at this offset (verified: offsets) */
@@ -84,53 +81,6 @@ typedef struct LockData {
     Actor *last_hit;             /* +0xf0 (+0x258) */
 } LockData;
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = k * v->x;
-    dst->y = k * v->y;
-    dst->z = k * v->z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void neg_vec3(RwV3d *dst, RwV3d *src)
-{
-    float x = -src->x;
-    float y = -src->y;
-    float z = -src->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-/* The distance between two points, each copied first. */
-static __inline__ float point_distance(RwV3d *p, RwV3d *q)
-{
-    RwV3d a;
-    RwV3d b;
-
-    copy_vec3(&a, p);
-    copy_vec3(&b, q);
-    return vec3_distance_inline(&a, &b);
-}
-
 void weapon_lock_on(Weapon *weapon, Actor *hit, int alt, RwV3d *point, int a4)
 {
     Actor *actor = &weapon->actor;
@@ -157,7 +107,7 @@ void weapon_lock_on(Weapon *weapon, Actor *hit, int alt, RwV3d *point, int a4)
                     copy_vec3(&f.v, &((RwMatrix *)path_point_position(actor->attach))->at);
                 else
                     copy_vec3(&f.v, &actor->forward);
-                scale_vec3(&d.v, &f.v, range);
+                times_vec3_each(&d.v, &f.v, range);
                 add_vec3(&end.v, from, &d.v);
                 copy_vec3(&p.v, &end.v);
             }

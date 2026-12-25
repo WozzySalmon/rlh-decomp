@@ -19,17 +19,6 @@ typedef struct ItemModelView {
     RwV3d size;
 } ItemModelView;
 
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
 void item_init(Actor *actor)
 {
     ItemBlock *item = (ItemBlock *)ACTOR_DATA(actor);

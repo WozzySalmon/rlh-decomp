@@ -8,15 +8,6 @@
 #include "anim_hierarchy_types.h"
 #include "renderware.h"
 
-/* A position copied member by member through a pointer (inferred: the original's stores are x off the actor, y
- * and z off a pointer to it, as actor_create_body's and attach_release's copies are). */
-static __inline__ void pos_copy(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 void anim_root_sample(AnimState *anim)
 {
     RwMatrix m;
@@ -32,5 +23,5 @@ void anim_root_sample(AnimState *anim)
     }
     frame = anim->root_frame;
     RwMatrixMultiply(&m, frame + 0x10, *(char **)(frame + 4) + 0x10);
-    pos_copy(&anim->root_pos, &m.pos);
+    copy_vec3(&anim->root_pos, &m.pos);
 }

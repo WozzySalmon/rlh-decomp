@@ -8,13 +8,6 @@
 #include "actor_update.h"
 #include "burst.h"
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 void actor_aim_at_target(Actor *actor, Actor *target, int upper)
 {
     RwV3d dir, from, to, joint;

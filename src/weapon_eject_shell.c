@@ -28,7 +28,6 @@
 #include "rand.h"
 #include "actor.h"
 
-
 #define TICK 0.03333333507180214f   /* 1/30 */
 
 /* The weapon's data block at actor +0x168, the words this function reads
@@ -106,14 +105,6 @@ typedef struct ShellFrame {
     char pad_7c[0x04];          /* +0x7c the vector's unused fourth word */
 } ShellFrame;
 
-/* *d = *s, member by member (a struct assignment would use ldl/ldr). */
-static __inline__ void v3copy(RwV3d *d, RwV3d *s)
-{
-    d->x = s->x;
-    d->y = s->y;
-    d->z = s->z;
-}
-
 /* *d = -*s: the three loads first, then the negations and the stores, as
  * the original's code has them. */
 static __inline__ void v3neg_copy(RwV3d *d, RwV3d *s)
@@ -177,7 +168,7 @@ void weapon_eject_shell(Weapon *weapon)
     L.t.velocity_z = (L.neg_right.z + rand_float_range(-0.5f, 0.5f)) * 0.5f * TICK;
     L.t.word8 = 0;
     L.t.spin = rand_float_range(-15.0f, 15.0f);
-    v3copy(&L.probe, &L.pos);
+    copy_vec3(&L.probe, &L.pos);
     L.t.floor_height = collision_floor_height_below(&L.probe, 0, 10.0f);
     L.t.bounces = -1;
     L.t.section = -1;

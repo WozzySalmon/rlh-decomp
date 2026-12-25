@@ -13,53 +13,6 @@
 #include "maths.h"
 #include "system.h"
 
-
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = v->x * k;
-    dst->y = v->y * k;
-    dst->z = v->z * k;
-}
-
 void ammo_move_straight(Actor *a)
 {
     AmmoRecord *r = &((Ammo *)a)->r;
@@ -81,7 +34,7 @@ void ammo_move_straight(Actor *a)
         ammo_steer_to_target(&next.v, a);
         copy_vec3(&vel.v, &next.v);
     } else {
-        scale_vec3(&vel.v, &vel.v, 1.0f / 30.0f);
+        scale_vec3_each(&vel.v, &vel.v, 1.0f / 30.0f);
     }
     flown = AMMO_DISTANCE_FLOWN(r);
     AMMO_DISTANCE_FLOWN(r) = flown + r->speed * (1.0f / 30.0f);
@@ -109,7 +62,7 @@ void ammo_move_straight(Actor *a)
                 PaddedVec back;
 
                 r->life_frames = 0;
-                scale_vec3(&back.v, &vel.v, 0.01f);
+                scale_vec3_each(&back.v, &vel.v, 0.01f);
                 r->velocity.x = normal.v.x;
                 r->velocity.y = normal.v.y;
                 r->velocity.z = normal.v.z;
@@ -134,7 +87,7 @@ void ammo_move_straight(Actor *a)
                 {
                     PaddedVec step;
 
-                    scale_vec3(&step.v, &bounce.v, 1.0f / 30.0f);
+                    scale_vec3_each(&step.v, &bounce.v, 1.0f / 30.0f);
                     add_vec3(&point.v, &point.v, &step.v);
                 }
                 AMMO_DISTANCE_FLOWN(r) = r->speed * (1.0f / 30.0f);

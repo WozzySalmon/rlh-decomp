@@ -21,15 +21,6 @@ typedef struct {
     RwMatrix matrix;
 } AlignedMatrix;
 
-/* Three floats into a vector: the original computes all three first and stores
- * them after (the loads are batched, then the negations, as its code shows). */
-static __inline__ void set3(RwV3d *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
 /* The original's own global, reached gp-relative. */
 OWN(0x410440, int girder_next_slot);
 
@@ -47,10 +38,10 @@ void girder_start_fall(Actor *actor)
      * the else arm through a base it builds for two of the three loads. */
     if (actor->attach) {
         p = path_point_position(actor->attach);
-        set3(&neg, -p->x, -p->y, -p->z);
+        set_vec3(&neg, -p->x, -p->y, -p->z);
     } else {
         v = &actor->right;
-        set3(&neg, -v->x, -v->y, -v->z);
+        set_vec3(&neg, -v->x, -v->y, -v->z);
     }
     /* The original scales through pos (its three stores land in pos's slot)
      * and copies them to the record through a base it builds (x folded). */

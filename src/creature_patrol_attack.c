@@ -20,67 +20,6 @@
 
 #define TICK 0.033333335f
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void neg_vec3(RwV3d *dst, RwV3d *src)
-{
-    float x = -src->x;
-    float y = -src->y;
-    float z = -src->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-/* The distance between two points, each copied first. */
-static __inline__ float point_distance(RwV3d *p, RwV3d *q)
-{
-    RwV3d a;
-    RwV3d b;
-
-    copy_vec3(&a, p);
-    copy_vec3(&b, q);
-    return vec3_distance_inline(&a, &b);
-}
-
-/* o = the direction to the actor's left: its right row (or that of what it is attached to) turned round. */
-static __inline__ void actor_left(RwV3d *o, Actor *a)
-{
-    if (a->attach)
-        neg_vec3(o, (RwV3d *)path_point_position(a->attach));
-    else
-        neg_vec3(o, &a->right);
-}
-
-/* o = the forward axis of the actor's matrix, or of what it is attached to. */
-static __inline__ void actor_forward(RwV3d *o, Actor *a)
-{
-    if (a->attach)
-        copy_vec3(o, &((RwMatrix *)path_point_position(a->attach))->at);
-    else
-        copy_vec3(o, &a->forward);
-}
-
 /* The creature's data block at actor +0x168, only the words this function reads. */
 typedef struct PatrolData {
     int template_model;          /* +0x00 (+0x168) Creature.template_model */

@@ -29,9 +29,6 @@
 #define SHADOW_STRETCH 3.0f      /* how far the box reaches along the last look direction (verified: the 0x4040 constant) */
 #define SHADOW_FULL 135.0f       /* the full strength (verified: the 0x4307 constant) */
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
 /* The words this reads of the shadowed actor's data block (actor +0x168). */
 typedef struct ShadowedData {
     char unknown_00[4];          /* +0x00 not read here (verified) */
@@ -46,46 +43,6 @@ typedef struct ShadowedData {
 
 #define SMALLER(a, b) ((a) < (b) ? (a) : (b))
 #define LARGER(a, b) ((a) > (b) ? (a) : (b))
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    float x = v->x * k;
-    float y = v->y * k;
-    float z = v->z * k;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
 
 /* Whole-vector steps (macros: each one's do-while shows in the code's order). */
 #define ADD_VECTORS(o, a, b) \

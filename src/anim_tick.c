@@ -8,17 +8,10 @@ OWN(0x410114, int sound_track_count);
 
 #define VOLUME_EVENT 613   /* clip_event_sound's id argument (meaning open) */
 
-static __inline__ void v3assign(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 /* nudge: the flags word's bit-field view (sound.h) gives the original's bit-0 copy, as in actor_sound_stop */
 static __inline__ void track_copy(SoundTrack *dst, SoundTrack *last)
 {
-    v3assign(&dst->pos, &last->pos);
+    copy_vec3(&dst->pos, &last->pos);
     dst->record = last->record;
     dst->owner = last->owner;
     dst->sound = last->sound;
@@ -59,7 +52,7 @@ void anim_tick(void)
                         last = &sound_tracks[sound_track_count];
                         dst = &sound_tracks[i + 1];
                         prev = &sound_tracks[j];
-                        v3assign(&dst->pos, &last->pos);
+                        copy_vec3(&dst->pos, &last->pos);
                         prev[1].record = last->record;
                         prev[1].owner = last->owner;
                         dst->sound = last->sound;

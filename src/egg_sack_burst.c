@@ -19,9 +19,6 @@
 #include "sound.h"
 #include "system.h"
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
 /* The sack's data block at actor +0x168, only the words this function reads. */
 typedef struct SackData {
     char unknown_00[0x14];       /* +0x00 words this function does not read (verified: no use found) */
@@ -47,60 +44,6 @@ typedef struct HatchData {
     int section;                 /* +0x04 (+0x16c) Creature.section */
     unsigned int life_flags;     /* +0x08 */
 } HatchData;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = v->x * k;
-    dst->y = v->y * k;
-    dst->z = v->z * k;
-}
-
-/* The distance between two points, each copied first. */
-static __inline__ float point_distance(RwV3d *p, RwV3d *q)
-{
-    RwV3d a;
-    RwV3d b;
-
-    copy_vec3(&a, p);
-    copy_vec3(&b, q);
-    return vec3_distance_inline(&a, &b);
-}
 
 /* Sets bits in the hatchling's flags. Stored as a pointer: the original keeps this store apart from the word stores
  * round it (verified order; a plain word store or a bit field gives another order). */
@@ -212,7 +155,7 @@ void egg_sack_burst(Actor *actor)
                 ahead.v.y = 0.0f;
                 ahead.v.z = player.v.z - centre.v.z;
                 vec3_normalize_inline(&ahead.v);
-                scale_vec3(&ahead.v, &ahead.v, 1.5f);
+                scale_vec3_each(&ahead.v, &ahead.v, 1.5f);
                 side.v.x = -ahead.v.z;
                 side.v.y = 0.0f;
                 side.v.z = ahead.v.x;

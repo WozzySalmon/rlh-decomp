@@ -19,52 +19,6 @@
 OWN(0x40f774, PlayerAimSwitch player_aim_flag_774);
 OWN(0x40f778, int pad_analog_mode);
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void neg_vec3(RwV3d *dst, RwV3d *src)
-{
-    float x = -src->x;
-    float y = -src->y;
-    float z = -src->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = v->x * k;
-    dst->y = v->y * k;
-    dst->z = v->z * k;
-}
-
 /* The player's data block at actor +0x168, only the word this function reads. */
 typedef struct LockonData {
     char unknown_00[0xa0];       /* +0x00..+0x9f Player's words before armed; not read here (verified) */
@@ -110,10 +64,10 @@ static __inline__ void invert_turn(RwMatrix *m)
     set_vec3(&r.v, m->right.x, m->up.x, m->at.x);
     set_vec3(&u.v, m->right.y, m->up.y, m->at.y);
     set_vec3(&a.v, m->right.z, m->up.z, m->at.z);
-    scale_vec3(&px.v, &r.v, 0.0f);
-    scale_vec3(&py.v, &u.v, 0.0f);
+    scale_vec3_each(&px.v, &r.v, 0.0f);
+    scale_vec3_each(&py.v, &u.v, 0.0f);
     add_vec3(&part.v, &px.v, &py.v);
-    scale_vec3(&pz.v, &a.v, 0.0f);
+    scale_vec3_each(&pz.v, &a.v, 0.0f);
     add_vec3(&sum.v, &part.v, &pz.v);
     neg_vec3(&pos.v, &sum.v);
     copy_vec3(&m->right, &r.v);
@@ -235,7 +189,7 @@ int player_lockon_move(Player *p, int flags)
                     RwV3d *here = p->actor.attach ? actor_target_position(p->actor.attach) : &p->actor.pos;
                     PaddedVec step;
 
-                    scale_vec3(&step.v, &heading.v, 0.10000001f);
+                    scale_vec3_each(&step.v, &heading.v, 0.10000001f);
                     add_vec3(&place.v, here, &step.v);
                 }
                 actor_set_body_position(&p->actor, &place.v);

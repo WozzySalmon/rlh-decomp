@@ -30,44 +30,6 @@
 #include "maths.h"
 #include "inventory.h"
 
-
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = k * v->x;
-    dst->y = k * v->y;
-    dst->z = k * v->z;
-}
-
-/* o = the forward axis of the actor's matrix, or of what it is attached to. */
-static __inline__ void actor_forward(RwV3d *o, Actor *a)
-{
-    if (a->attach)
-        copy_vec3(o, &((RwMatrix *)path_point_position(a->attach))->at);
-    else
-        copy_vec3(o, &a->forward);
-}
-
 /* The weapon's data block at actor +0x168, only the words this function reads (weapon.h's Weapon has the same fields). */
 typedef struct WeaponData {
     int model;                   /* +0x00 as weapon.h's Weapon at this offset (verified: offsets) */
@@ -246,7 +208,7 @@ int weapon_message(Weapon *w, Actor *sender, int message, int data, void *reply)
                                     {
                                         PaddedVec step;
 
-                                        scale_vec3(&step.v, &dir.v, range);
+                                        times_vec3_each(&step.v, &dir.v, range);
                                         add_vec3(&far.v, &from.v, &step.v);
                                     }
                                     spread = range / 50.0f;

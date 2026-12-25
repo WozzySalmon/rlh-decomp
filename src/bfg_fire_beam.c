@@ -8,13 +8,6 @@
 #include "gameplay.h"
 #include "attach.h"
 
-static __inline__ void copy_vec(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 void bfg_fire_beam(Actor *actor)
 {
     BfgData *d = BFG(actor);
@@ -32,11 +25,11 @@ void bfg_fire_beam(Actor *actor)
             src = (BfgAlignedMatrix *)&actor->right;
         matrix = *src;
         beam = d->beam;
-        copy_vec(&beam->right, &matrix.matrix.right);
-        copy_vec(&beam->up, &matrix.matrix.up);
-        copy_vec(&beam->forward, &matrix.matrix.at);
+        copy_vec3(&beam->right, &matrix.matrix.right);
+        copy_vec3(&beam->up, &matrix.matrix.up);
+        copy_vec3(&beam->forward, &matrix.matrix.at);
         beam->flags |= ACTOR_MOVED;
-        copy_vec(&beam->pos, &pos);
+        copy_vec3(&beam->pos, &pos);
         actor_send_message(beam, actor, MSG_START, 0, 0);
         ACTOR_STATE(actor) = 2;
     }

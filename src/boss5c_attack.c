@@ -29,52 +29,14 @@
 #include "body.h"
 #include "maths.h"
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } PaddedVec;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    dst->x = a->x - b->x;
-    dst->y = a->y - b->y;
-    dst->z = a->z - b->z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = k * v->x;
-    dst->y = k * v->y;
-    dst->z = k * v->z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    dst->x = a->x + b->x;
-    dst->y = a->y + b->y;
-    dst->z = a->z + b->z;
-}
-
-static __inline__ void neg_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = -src->x;
-    dst->y = -src->y;
-    dst->z = -src->z;
-}
-
 /* o = v x k + w, worked out in a vector of its own. */
 static __inline__ void set_scale_add(RwV3d *o, RwV3d *v, float k, RwV3d *w)
 {
     RwV3d r;
     RwV3d p;
 
-    scale_vec3(&p, v, k);
-    add_vec3(&r, &p, w);
+    times_vec3_each(&p, v, k);
+    add_vec3_each(&r, &p, w);
     copy_vec3(o, &r);
 }
 
@@ -83,8 +45,8 @@ static __inline__ void point_along(RwV3d *o, RwV3d *p, RwV3d *v, float k)
 {
     RwV3d d;
 
-    scale_vec3(&d, v, k);
-    add_vec3(o, p, &d);
+    times_vec3_each(&d, v, k);
+    add_vec3_each(o, p, &d);
 }
 
 /* o = p - v x k. */
@@ -92,8 +54,8 @@ static __inline__ void back_along(RwV3d *o, RwV3d *p, RwV3d *v, float k)
 {
     RwV3d d;
 
-    scale_vec3(&d, v, k);
-    sub_vec3(o, p, &d);
+    times_vec3_each(&d, v, k);
+    sub_vec3_each(o, p, &d);
 }
 
 /* o += v x k. */
@@ -101,8 +63,8 @@ static __inline__ void add_scaled(RwV3d *o, RwV3d *v, float k)
 {
     RwV3d p;
 
-    scale_vec3(&p, v, k);
-    add_vec3(o, o, &p);
+    times_vec3_each(&p, v, k);
+    add_vec3_each(o, o, &p);
 }
 
 /* v = -v, worked out in a vector of its own. */
@@ -110,19 +72,8 @@ static __inline__ void turn_back(RwV3d *v)
 {
     RwV3d r;
 
-    neg_vec3(&r, v);
+    neg_vec3_each(&r, v);
     copy_vec3(v, &r);
-}
-
-/* The distance between two points, each copied first. */
-static __inline__ float point_distance(RwV3d *p, RwV3d *q)
-{
-    RwV3d a;
-    RwV3d b;
-
-    copy_vec3(&a, p);
-    copy_vec3(&b, q);
-    return vec3_distance_inline(&a, &b);
 }
 
 void boss5c_attack(Creature *creature)

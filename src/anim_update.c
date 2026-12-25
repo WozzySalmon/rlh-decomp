@@ -8,53 +8,6 @@
 #include "anim.h"
 #include "renderware.h"
 
-static __inline__ void vector_copy(RwV3d *o, RwV3d *v)
-{
-    o->x = v->x;
-    o->y = v->y;
-    o->z = v->z;
-}
-
-static __inline__ void vector_scale(RwV3d *o, RwV3d *v, float s)
-{
-    float x = v->x * s;
-    float y = v->y * s;
-    float z = v->z * s;
-
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
-
-static __inline__ void vector_add(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
-
-static __inline__ void vector_subtract(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
-
-static __inline__ void vector_reset(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    o->x = a->x - b->x;
-    o->y = a->y - b->y;
-    o->z = a->z - b->z;
-}
-
 static __inline__ void vector_times(RwV3d *o, float s, RwV3d *v)
 {
     float x = s * v->x;
@@ -75,13 +28,13 @@ static __inline__ void frame_move(RwV3d *o, RwMatrix *m, RwV3d *delta, RwV3d *to
     RwV3d dy;
     RwV3d dz;
 
-    vector_subtract(delta, to, from);
+    sub_vec3(delta, to, from);
     vector_times(&dx, delta->x, &m->right);
     vector_times(&dy, delta->y, &m->up);
-    vector_add(&xy, &dx, &dy);
+    add_vec3(&xy, &dx, &dy);
     vector_times(&dz, delta->z, &m->at);
-    vector_add(&turned, &xy, &dz);
-    vector_copy(o, &turned);
+    add_vec3(&turned, &xy, &dz);
+    copy_vec3(o, &turned);
 }
 
 void anim_update(AnimState *anim, RwV3d *moved, unsigned char *report)
@@ -111,11 +64,11 @@ void anim_update(AnimState *anim, RwV3d *moved, unsigned char *report)
         anim->mode &= ~ANIM_BOUND;
         rw_frameanim_update_clump(clump, dt);
         if (anim->root_frame) {
-            vector_copy(moved, &anim->root_pos);
+            copy_vec3(moved, &anim->root_pos);
             anim_root_sample(anim);
             frame_move(&turned, (RwMatrix *)model_records[anim->group].frame, &delta, &anim->root_pos, moved);
-            vector_copy(&move, &turned);
-            vector_copy(moved, &move);
+            copy_vec3(&move, &turned);
+            copy_vec3(moved, &move);
             *report |= 1;
         }
     }
@@ -154,14 +107,14 @@ void anim_update(AnimState *anim, RwV3d *moved, unsigned char *report)
                 if (dt != 0.0f) {
                 float scale = group->scale * anim->root_scale;
 
-                vector_copy(moved, &anim->root_pos);
+                copy_vec3(moved, &anim->root_pos);
                 anim_root_sample(anim);
                 frame_move(&turned, (RwMatrix *)model_records[anim->group].frame, &delta, &anim->root_pos, moved);
-                vector_copy(&move, &turned);
-                vector_scale(moved, &move, scale);
+                copy_vec3(&move, &turned);
+                scale_vec3(moved, &move, scale);
                 *report |= 1;
                 } else {
-                    vector_reset(&anim->root_pos, &anim->root_pos, &anim->root_pos);
+                    sub_vec3_each(&anim->root_pos, &anim->root_pos, &anim->root_pos);
                 }
             }
         }

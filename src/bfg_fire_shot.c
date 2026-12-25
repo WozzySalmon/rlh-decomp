@@ -10,13 +10,6 @@
 #include "attach.h"
 #include "weapon.h"
 
-static __inline__ void copy_vec(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 void bfg_fire_shot(Actor *actor)
 {
     BfgData *d = BFG(actor);
@@ -49,11 +42,11 @@ void bfg_fire_shot(Actor *actor)
             src = (BfgAlignedMatrix *)&actor->right;
         matrix = *src;
         gun = d->shot_gun;
-        copy_vec(&gun->right, &matrix.matrix.right);
-        copy_vec(&gun->up, &matrix.matrix.up);
-        copy_vec(&gun->forward, &matrix.matrix.at);
+        copy_vec3(&gun->right, &matrix.matrix.right);
+        copy_vec3(&gun->up, &matrix.matrix.up);
+        copy_vec3(&gun->forward, &matrix.matrix.at);
         gun->flags |= ACTOR_MOVED;
-        copy_vec(&gun->pos, &pos);
+        copy_vec3(&gun->pos, &pos);
         bfg_stop_effects(actor);
         weapon_hitscan((Weapon *)d->shot_gun, &pos, &direction, controlled_actor, (int)&bfg_shot_record);
         actor_start_clip(actor, 54, 2);

@@ -30,11 +30,6 @@ static __inline__ void xz_from_row(XzPoint *xz, float *row)
     xz->x = x;
 }
 
-static __inline__ void vec_to_vec(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x; dst->y = src->y; dst->z = src->z;
-}
-
 void *collision_world_triangle_walls(void *intersection, void *sector, void *triangle, float distance, void *data)
 {
     WorldTriangle *tri = triangle;
@@ -99,7 +94,7 @@ void *collision_world_triangle_walls(void *intersection, void *sector, void *tri
         last.x = tri->normal.x;
         last.y = tri->normal.y;
         last.z = tri->normal.z;
-        vec_to_vec(&q->hit, &last);
+        copy_vec3(&q->hit, &last);
     }
     return triangle;
 }

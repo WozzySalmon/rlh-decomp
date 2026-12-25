@@ -6,21 +6,14 @@
  * returns the record to the pool. */
 #include "attach.h"
 
-static __inline__ void copy_axis(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 void attach_release(Actor *parent, Actor *child)
 {
     Attach *attach = child->attach;
     RwMatrix *m = (RwMatrix *)path_point_position(attach);
 
-    copy_axis(&child->right, &m->right);
-    copy_axis(&child->up, &m->up);
-    copy_axis(&child->forward, &m->at);
+    copy_vec3(&child->right, &m->right);
+    copy_vec3(&child->up, &m->up);
+    copy_vec3(&child->forward, &m->at);
     actor_list_unlink((ActorList *)&parent->child_count, child);
     attach = child->attach;
     child->attach = 0;

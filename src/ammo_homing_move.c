@@ -22,9 +22,6 @@
 
 OWN(0x40f8cc, float homing_closest_distance);   /* the least distance to the target seen so far by phases 2 and 3; phase 1 resets it to 1e37 (verified) */
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
 /* The homing target's data block, only the words this function reads: a ring to fly round. */
 typedef struct RingData {
     char unknown_00[0x14];       /* +0x00 the head of the ring actor's record; the homing code does not read it
@@ -35,58 +32,6 @@ typedef struct RingData {
     float high;                  /* +0x20 */
 } RingData;
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = k * v->x;
-    dst->y = k * v->y;
-    dst->z = k * v->z;
-}
-
-/* o = v x k, worked out in a vector of its own. */
-static __inline__ void set_scaled(RwV3d *o, RwV3d *v, float k)
-{
-    RwV3d p;
-
-    scale_vec3(&p, v, k);
-    copy_vec3(o, &p);
-}
-
 static __inline__ void div_vec3(RwV3d *v, float k)
 {
     float x = v->x / k;
@@ -96,17 +41,6 @@ static __inline__ void div_vec3(RwV3d *v, float k)
     v->x = x;
     v->y = y;
     v->z = z;
-}
-
-/* The distance between two points, each copied first. */
-static __inline__ float point_distance(RwV3d *p, RwV3d *q)
-{
-    RwV3d a;
-    RwV3d b;
-
-    copy_vec3(&a, p);
-    copy_vec3(&b, q);
-    return vec3_distance_inline(&a, &b);
 }
 
 RwV3d *ammo_homing_move(RwV3d *out, Actor *ammo)
@@ -130,7 +64,7 @@ RwV3d *ammo_homing_move(RwV3d *out, Actor *ammo)
         {
             PaddedVec p;
 
-            scale_vec3(&p.v, &fwd.v, 10.0f);
+            times_vec3_each(&p.v, &fwd.v, 10.0f);
             add_vec3(&dir.v, &p.v, &d.v);
         }
         vec3_normalize_inline(&dir.v);
@@ -152,7 +86,7 @@ RwV3d *ammo_homing_move(RwV3d *out, Actor *ammo)
         copy_vec3(&centre.v, r->homing_target->attach ? actor_target_position(r->homing_target->attach) : &r->homing_target->pos);
         centre.v.y += (ring->high + ring->low) * 0.5f;
         k = r->speed * (1.0f / 30.0f);
-        scale_vec3(&step.v, &fwd.v, k);
+        times_vec3_each(&step.v, &fwd.v, k);
         {
             PaddedVec ahead;
 
@@ -177,7 +111,7 @@ RwV3d *ammo_homing_move(RwV3d *out, Actor *ammo)
                 {
                     PaddedVec p;
 
-                    scale_vec3(&p.v, &fwd.v, 20.0f);
+                    times_vec3_each(&p.v, &fwd.v, 20.0f);
                     add_vec3(&dir.v, &p.v, &way.v);
                 }
                 dir.v.y = 0.0f;

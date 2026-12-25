@@ -12,20 +12,6 @@
 #include "weapon.h"
 #include "camera_actor.h"
 
-static __inline__ void copy_vec(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void set_vec(RwV3d *p, float x, float y, float z)
-{
-    p->x = x;
-    p->y = y;
-    p->z = z;
-}
-
 /* v must be 16-byte aligned with 16 bytes of room (lqc2 / sqc2 move all four words). */
 static __inline__ void unit_vector(RwV3d *v)
 {
@@ -56,10 +42,10 @@ void bfg_fire_dart(Actor *actor)
     if (!(d->charge < 1.0f / (float)d->darts_per_charge)) {
         bfg_bone_position(&pos, actor, 2);
         if (actor->attach)
-            copy_vec(&direction, &((RwMatrix *)path_point_position(actor->attach))->at);
+            copy_vec3(&direction, &((RwMatrix *)path_point_position(actor->attach))->at);
         else
-            copy_vec(&direction, &actor->forward);
-        set_vec(&up, 0.0f, 1.0f, 0.0f);
+            copy_vec3(&direction, &actor->forward);
+        set_vec3(&up, 0.0f, 1.0f, 0.0f);
         direction.y = 0.0f;
         v = &unit;
         {
@@ -82,11 +68,11 @@ void bfg_fire_dart(Actor *actor)
 
         actor_matrix_look_along(&matrix, &direction, &up);
         gun = d->dart_gun;
-        copy_vec(&gun->right, &matrix.right);
+        copy_vec3(&gun->right, &matrix.right);
         gun->flags |= ACTOR_MOVED;
-        copy_vec(&gun->up, &matrix.up);
-        copy_vec(&gun->forward, &matrix.at);
-        copy_vec(&gun->pos, &pos);
+        copy_vec3(&gun->up, &matrix.up);
+        copy_vec3(&gun->forward, &matrix.at);
+        copy_vec3(&gun->pos, &pos);
         }
         cost = 1.0f / (float)d->darts_per_charge;
         d->charge = d->charge - cost;

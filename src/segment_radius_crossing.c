@@ -11,20 +11,6 @@
 #include "spline.h"
 #include "maths.h"
 
-/* out = p - q, all three differences computed before any is stored (the
- * original's schedule has them so: verified). */
-static __inline__ void v3_sub(RwV3d *out, RwV3d *p, RwV3d *q)
-{
-    float tx, ty, tz;
-
-    tx = p->x - q->x;
-    ty = p->y - q->y;
-    tz = p->z - q->z;
-    out->x = tx;
-    out->y = ty;
-    out->z = tz;
-}
-
 /* p . q, the first two terms added before the third (the original's order:
  * verified). */
 static __inline__ float v3_dot(RwV3d *p, RwV3d *q)
@@ -40,11 +26,11 @@ int segment_radius_crossing(SplineWalker *w, float *share)
      * verified), and a separate root gave 3 words off. */
     float length2, c, half_b, disc, t_far, t_near;
 
-    v3_sub(&d, &w->control[2].pos, &w->control[1].pos);
+    sub_vec3(&d, &w->control[2].pos, &w->control[1].pos);
     length2 = v3_dot(&d, &d);
     if (length2 < 0.0001f)
         return 0;
-    v3_sub(&e, &w->control[1].pos, &w->target);
+    sub_vec3(&e, &w->control[1].pos, &w->target);
     c = v3_dot(&e, &e) - w->radius * w->radius;
     half_b = v3_dot(&e, &d);
     disc = half_b * half_b - length2 * c;

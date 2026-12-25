@@ -7,13 +7,6 @@
  * (verified). */
 #include "actor.h"
 
-static __inline__ void v3_copy(RwV3d *d, RwV3d *s)
-{
-    d->x = s->x;
-    d->y = s->y;
-    d->z = s->z;
-}
-
 void actor_size_from_model(Actor *actor)
 {
     AnimState *anim = actor->anim;
@@ -23,8 +16,8 @@ void actor_size_from_model(Actor *actor)
         RwV3d *size = (RwV3d *)&actor->box_size_x;
         RwV3d *centre = (RwV3d *)&actor->box_centre_x;
 
-        v3_copy(size, &model_boxes[group].size);
-        v3_copy(centre, &model_boxes[group].centre);
+        copy_vec3(size, &model_boxes[group].size);
+        copy_vec3(centre, &model_boxes[group].centre);
         if ((double)actor->model_scale > 0.000001) {
             float ratio = actor->model_scale / model_boxes[actor->anim->group].scale;
 

@@ -9,29 +9,6 @@
 #include "attach.h"
 #include "rand.h"
 
-static __inline__ void v3copy(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x; dst->y = src->y; dst->z = src->z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = v->x * k;
-    dst->y = v->y * k;
-    dst->z = v->z * k;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
 int creature_ambush_pose(Creature *creature, Actor *point)
 {
     Actor *self = (Actor *)creature;
@@ -74,15 +51,15 @@ int creature_ambush_pose(Creature *creature, Actor *point)
         creature->state = CREATURE_STATE_AMBUSH;
 
     if (d->spot) {
-        v3copy(&creature->move_target, d->spot);
+        copy_vec3(&creature->move_target, d->spot);
         return;
     }
     p = self->attach ? actor_target_position(self->attach) : &self->pos;
     if (self->attach)
-        v3copy(&fwd, &((RwMatrix *)path_point_position(self->attach))->at);
+        copy_vec3(&fwd, &((RwMatrix *)path_point_position(self->attach))->at);
     else
-        v3copy(&fwd, &self->forward);
-    scale_vec3(&off, &fwd, 5.0f);
+        copy_vec3(&fwd, &self->forward);
+    scale_vec3_each(&off, &fwd, 5.0f);
     sub_vec3(&res, p, &off);
-    v3copy(&creature->move_target, &res);
+    copy_vec3(&creature->move_target, &res);
 }

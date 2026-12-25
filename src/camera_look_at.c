@@ -4,13 +4,6 @@
  * up axis, transposed; then the eye offset is rebuilt. */
 #include "camera.h"
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 void camera_look_at(Camera *camera, RwV3d *target)
 {
     RwMatrix m;

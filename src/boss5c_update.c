@@ -35,37 +35,6 @@ OWN(0x41114c, float boss5c_glow_timer);      /* boss.h names it */
 OWN(0x411150, float boss5c_pause_timer);     /* boss.h names it */
 OWN(0x411154, int boss5c_last_state);        /* boss.h names it */
 
-/* The VU0 distance as this file inlines it (verified: the words are the original's): two u_long128 blocks
- * reached through one float pointer for the stores and a second pointer for the VU0 load, so the operands'
- * element-wise copies in the frame are read back out of their slots, the first store frame-relative and the rest
- * based off the vector's address (4(v0), 16(v0), 20(v0), 24(v0)); the root's bits come back through v0. */
-static __inline__ float boss5c_distance(RwV3d *a, RwV3d *b)
-{
-    u_long128 va, vb;
-    float *pa;
-    float *pb;
-    float r;
-
-    pa = (float *)&va;
-    pb = (float *)&vb;
-    pa[0] = a->x;
-    pa[1] = a->y; pa[2] = a->z;
-    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"(pb) : "memory");
-    return r;
-}
-
 int boss5c_update(Creature *creature, int stage)
 {
     Actor *self = (Actor *)creature;
@@ -152,7 +121,7 @@ int boss5c_update(Creature *creature, int stage)
             if (boss5c_hits >= 3) {
                 arg_a.x = player_pos.x; arg_a.y = player_pos.y; arg_a.z = player_pos.z;
                 arg_b.x = boss_pos.x; arg_b.y = boss_pos.y; arg_b.z = boss_pos.z;
-                if (7.5f < boss5c_distance(&arg_a, &arg_b)) {
+                if (7.5f < vec3_distance_inline(&arg_a, &arg_b)) {
                     block[60] = 0;
                     break;
                 }

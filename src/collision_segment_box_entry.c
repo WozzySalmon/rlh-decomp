@@ -19,26 +19,12 @@
 /* p between a and b, with a little slack */
 #define IN_SPAN(p, a, b) ((p) >= MIN(a, b) - 0.05f && (p) <= MAX(a, b) + 0.05f)
 
-static __inline__ void vector_copy(RwV3d *o, RwV3d *v)
-{
-    o->x = v->x;
-    o->y = v->y;
-    o->z = v->z;
-}
-
-static __inline__ void vector_subtract(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    o->x = a->x - b->x;
-    o->y = a->y - b->y;
-    o->z = a->z - b->z;
-}
-
 static __inline__ RwV3d vector_negated(RwV3d *v)
 {
     RwV3d r;
     RwV3d t;
 
-    vector_copy(&t, v);
+    copy_vec3(&t, v);
     r.x = -t.x;
     r.y = -t.y;
     r.z = -t.z;
@@ -191,9 +177,9 @@ float collision_segment_box_entry(Actor *box, RwV3d *from, RwV3d *to, RwV3d *hit
         float share;
 
         memset(found, 0, sizeof(found));
-        vector_copy(&start, from);
-        vector_subtract(&way_, to, from);
-        vector_copy(&way, &way_);
+        copy_vec3(&start, from);
+        sub_vec3_each(&way_, to, from);
+        copy_vec3(&way, &way_);
         TEST_FACE(0)
         TEST_FACE(1)
         TEST_FACE(2)
@@ -208,7 +194,7 @@ float collision_segment_box_entry(Actor *box, RwV3d *from, RwV3d *to, RwV3d *hit
         }
         point = start;
         ADD_SCALED(point, way, best);
-        vector_copy(hit, &point);
+        copy_vec3(hit, &point);
         return best;
     }
 }

@@ -15,9 +15,6 @@
 #include "body.h"
 #include "maths.h"
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
 /* The creature's data block (actor +0x168), copied whole for each smaller one; the words this function changes. */
 typedef struct SpawnData {
     int words_00[5];             /* +0x00 declaration words 0 to 4, only copied to the split copies (verified:
@@ -37,53 +34,6 @@ typedef struct SpawnData {
     int words_e8[6];             /* +0xe8 (+0x250) the creature's words, only copied to the split copies (verified: this file) */
 } SpawnData;
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void neg_vec3(RwV3d *dst, RwV3d *src)
-{
-    float x = -src->x;
-    float y = -src->y;
-    float z = -src->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = k * v->x;
-    dst->y = k * v->y;
-    dst->z = k * v->z;
-}
-
 /* The creature's back axis (its row, or its attachment's) turned round. */
 static __inline__ void turned_back(RwV3d *o, Creature *c)
 {
@@ -100,7 +50,7 @@ static __inline__ void point_out(RwV3d *o, RwV3d *from, Creature *c, float k)
     RwV3d f;
 
     turned_back(&f, c);
-    scale_vec3(&d, &f, k);
+    times_vec3_each(&d, &f, k);
     add_vec3(o, from, &d);
 }
 
@@ -124,7 +74,7 @@ void creature_death_spawn(Creature *creature)
         PaddedVec f;
 
         turned_back(&f.v, creature);
-        scale_vec3(&to.v, &f.v, step);
+        times_vec3_each(&to.v, &f.v, step);
         sub_vec3(&pos.v, place, &to.v);
     }
     pos.v.y += 1.0f;
@@ -137,7 +87,7 @@ void creature_death_spawn(Creature *creature)
         PaddedVec f;
 
         turned_back(&f.v, creature);
-        scale_vec3(&d.v, &f.v, radius);
+        times_vec3_each(&d.v, &f.v, radius);
         sub_vec3(&to.v, from, &d.v);
     }
     {
@@ -173,7 +123,7 @@ void creature_death_spawn(Creature *creature)
                     PaddedVec f;
 
                     turned_back(&f.v, creature);
-                    scale_vec3(&d.v, &f.v, step);
+                    times_vec3_each(&d.v, &f.v, step);
                     add_vec3(&r.v, place, &d.v);
                     copy_vec3(&pos.v, &r.v);
                 }

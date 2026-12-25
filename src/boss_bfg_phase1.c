@@ -135,17 +135,6 @@ static __inline__ RwV3d *position_of(Actor *a)
 #define POSITION_OF(a) position_of(a)
 #define COPY_POS(off, a) { RwV3d *q_; if ((a)->attach) q_ = actor_target_position((a)->attach); else q_ = &(a)->pos; V(off)->x = q_->x; V(off)->y = q_->y; V(off)->z = q_->z; }
 
-static __inline__ void neg_vec3(RwV3d *dst, RwV3d *src)
-{
-    float x = -src->x;
-    float y = -src->y;
-    float z = -src->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
 int boss_bfg_phase1(Creature *creature)
 {
     Actor *self = (Actor *)creature;

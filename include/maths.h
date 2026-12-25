@@ -125,6 +125,129 @@ static __inline__ void vec3_from_floats(RwV3d *to, float *from)
     to->z = from[2];
 }
 
+/* A vector as the original keeps one on the stack or in an actor: 16 bytes, the last word unused (inferred: the frames'
+ * slots, the actor's fields). */
+typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
+
+/* The game's small inline vector helpers. There are two of several, since the original has both and they compile
+ * differently: one works out all three parts and then stores them, the other (_each) stores each as it goes; `scale' has
+ * the factor second, `times' first. */
+static __inline__ void copy_vec3(RwV3d *to, RwV3d *from)
+{
+    to->x = from->x;
+    to->y = from->y;
+    to->z = from->z;
+}
+
+static __inline__ void set_vec3(RwV3d *o, float x, float y, float z)
+{
+    o->x = x;
+    o->y = y;
+    o->z = z;
+}
+
+static __inline__ void add_vec3(RwV3d *o, RwV3d *a, RwV3d *b)
+{
+    float x = a->x + b->x;
+    float y = a->y + b->y;
+    float z = a->z + b->z;
+
+    o->x = x;
+    o->y = y;
+    o->z = z;
+}
+
+static __inline__ void sub_vec3(RwV3d *o, RwV3d *a, RwV3d *b)
+{
+    float x = a->x - b->x;
+    float y = a->y - b->y;
+    float z = a->z - b->z;
+
+    o->x = x;
+    o->y = y;
+    o->z = z;
+}
+
+static __inline__ void neg_vec3(RwV3d *o, RwV3d *v)
+{
+    float x = -v->x;
+    float y = -v->y;
+    float z = -v->z;
+
+    o->x = x;
+    o->y = y;
+    o->z = z;
+}
+
+static __inline__ void scale_vec3(RwV3d *o, RwV3d *v, float s)
+{
+    float x = v->x * s;
+    float y = v->y * s;
+    float z = v->z * s;
+
+    o->x = x;
+    o->y = y;
+    o->z = z;
+}
+
+static __inline__ void times_vec3(RwV3d *o, RwV3d *v, float s)
+{
+    float x = s * v->x;
+    float y = s * v->y;
+    float z = s * v->z;
+
+    o->x = x;
+    o->y = y;
+    o->z = z;
+}
+
+static __inline__ void add_vec3_each(RwV3d *o, RwV3d *a, RwV3d *b)
+{
+    o->x = a->x + b->x;
+    o->y = a->y + b->y;
+    o->z = a->z + b->z;
+}
+
+static __inline__ void sub_vec3_each(RwV3d *o, RwV3d *a, RwV3d *b)
+{
+    o->x = a->x - b->x;
+    o->y = a->y - b->y;
+    o->z = a->z - b->z;
+}
+
+static __inline__ void neg_vec3_each(RwV3d *o, RwV3d *v)
+{
+    o->x = -v->x;
+    o->y = -v->y;
+    o->z = -v->z;
+}
+
+static __inline__ void scale_vec3_each(RwV3d *o, RwV3d *v, float s)
+{
+    o->x = v->x * s;
+    o->y = v->y * s;
+    o->z = v->z * s;
+}
+
+static __inline__ void times_vec3_each(RwV3d *o, RwV3d *v, float s)
+{
+    o->x = s * v->x;
+    o->y = s * v->y;
+    o->z = s * v->z;
+}
+
+static __inline__ void inc_vec3(RwV3d *o, RwV3d *v)
+{
+    o->x += v->x;
+    o->y += v->y;
+    o->z += v->z;
+}
+
+static __inline__ float dot_vec3(RwV3d *a, RwV3d *b)
+{
+    return a->x * b->x + a->y * b->y + a->z * b->z;
+}
+
 /* The game's own inline vector helpers on VU0: the vector goes through a 16-byte scratch buffer in the helper, which
  * is VOLATILE. That the original's is (inferred, 2026-12-23) rests on this: called in place of a hand-placed buffer,
  * they kept the match in 17 of the 18 functions tried (the 18th, creature_target_valid, needs v0 named as clobbered
@@ -296,5 +419,86 @@ void vu0_vif0_reset_and_load_defaults(void);   /* 0x278bf0 (inferred) */
 void matrix_rotate_x(RwMatrix *out, RwMatrix *in, float angle);   /* 0x1b8e70: matrix_turn_x with the angle in radians (verified) */
 void matrix_rotate_y(RwMatrix *out, RwMatrix *in, float angle);   /* 0x1b8ff8: matrix_turn_y with the angle in radians (verified) */
 void matrix_scale(RwMatrix *out, RwMatrix *in, float factor);     /* 0x1b93c8: the 3x3 part scaled by factor, the rest copied (verified) */
+
+/* The distance between two points, each copied first. */
+static __inline__ float point_distance(RwV3d *p, RwV3d *q)
+{
+    RwV3d a;
+    RwV3d b;
+
+    copy_vec3(&a, p);
+    copy_vec3(&b, q);
+    return vec3_distance_inline(&a, &b);
+}
+
+/* o = a x b, in the two forms. */
+static __inline__ void cross_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
+{
+    float x = a->y * b->z - a->z * b->y;
+    float y = a->z * b->x - a->x * b->z;
+    float z = a->x * b->y - a->y * b->x;
+
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+static __inline__ void cross_vec3_each(RwV3d *out, RwV3d *a, RwV3d *b)
+{
+    out->x = a->y * b->z - a->z * b->y;
+    out->y = a->z * b->x - a->x * b->z;
+    out->z = a->x * b->y - a->y * b->x;
+}
+
+/* The length of a vector. */
+static __inline__ float length_vec3(RwV3d *v)
+{
+    return vu0_sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
+}
+
+/* o = v x k, worked out in a vector of its own. */
+static __inline__ void set_scaled(RwV3d *o, RwV3d *v, float k)
+{
+    RwV3d p;
+
+    times_vec3_each(&p, v, k);
+    copy_vec3(o, &p);
+}
+
+/* o = v turned by m: x times the right row of m plus y times its up row plus z times its at row. */
+static __inline__ void rotate_vec3(RwV3d *o, RwV3d *v, RwMatrix *m)
+{
+    RwV3d sum2, sum1, a, b, c;
+
+    times_vec3(&a, &m->right, v->x);
+    times_vec3(&b, &m->up, v->y);
+    add_vec3(&sum1, &a, &b);
+    times_vec3(&c, &m->at, v->z);
+    add_vec3(&sum2, &sum1, &c);
+    copy_vec3(o, &sum2);
+}
+
+/* o = v turned by m, plus the position of m. */
+static __inline__ void transform_vec3(RwV3d *o, RwV3d *v, RwMatrix *m)
+{
+    RwV3d sum3, sum2, sum1, a, b, c;
+
+    times_vec3(&a, &m->right, v->x);
+    times_vec3(&b, &m->up, v->y);
+    add_vec3(&sum1, &a, &b);
+    times_vec3(&c, &m->at, v->z);
+    add_vec3(&sum2, &sum1, &c);
+    add_vec3(&sum3, &sum2, &m->pos);
+    copy_vec3(o, &sum3);
+}
+
+/* r = the rows of a through b: three turned rows and the moved position row. */
+static __inline__ void compose_matrix(RwMatrix *r, RwMatrix *a, RwMatrix *b)
+{
+    { rotate_vec3(&r->right, &a->right, b); }
+    { rotate_vec3(&r->up, &a->up, b); }
+    { rotate_vec3(&r->at, &a->at, b); }
+    { transform_vec3(&r->pos, &a->pos, b); }
+}
 
 #endif

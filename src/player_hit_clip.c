@@ -11,13 +11,6 @@
 OWN(0x40f728, int player_down_clips[2]);   /* player.h names it */
 OWN(0x40f750, int player_down_flag);       /* player.h names it */
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 int player_hit_clip(Player *p, Actor *from, int *side_out, int *flag)
 {
     RwV3d a, b;

@@ -55,4 +55,37 @@ static __inline__ void attach_transform(RwV3d *out, RwV3d *c, RwMatrix *p, int p
     }
 }
 
+/* o = the way the actor faces: its own forward row, or that of the joint it hangs on. */
+static __inline__ void actor_forward(RwV3d *o, Actor *a)
+{
+    if (a->attach)
+        copy_vec3(o, &((RwMatrix *)path_point_position(a->attach))->at);
+    else
+        copy_vec3(o, &a->forward);
+}
+
+/* o = the direction to the actor's left: its right row (or that of what it is attached to) turned round. */
+static __inline__ void actor_left(RwV3d *o, Actor *a)
+{
+    if (a->attach)
+        neg_vec3(o, (RwV3d *)path_point_position(a->attach));
+    else
+        neg_vec3(o, &a->right);
+}
+
+/* o = the actor's up row, or that of the joint it hangs on. */
+static __inline__ void actor_up(RwV3d *o, Actor *a)
+{
+    if (a->attach)
+        copy_vec3(o, &((RwMatrix *)path_point_position(a->attach))->up);
+    else
+        copy_vec3(o, &a->up);
+}
+
+/* Where the actor is: its own position, or that of the joint it hangs on. */
+static __inline__ RwV3d *actor_place(Actor *a)
+{
+    return a->attach ? actor_target_position(a->attach) : &a->pos;
+}
+
 #endif

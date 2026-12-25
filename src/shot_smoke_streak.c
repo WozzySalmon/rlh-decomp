@@ -15,78 +15,6 @@
 /* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
 OWN(0x4107a4, int smoke_streak_next);
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void neg_vec3(RwV3d *dst, RwV3d *v)
-{
-    float x = -v->x;
-    float y = -v->y;
-    float z = -v->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    float x = v->x * k;
-    float y = v->y * k;
-    float z = v->z * k;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void times_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    float x = k * v->x;
-    float y = k * v->y;
-    float z = k * v->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void grow_vec3(RwV3d *dst, RwV3d *v)
-{
-    dst->x += v->x;
-    dst->y += v->y;
-    dst->z += v->z;
-}
-
 /* A vertex keeps its colour blue first. */
 #define SET_COLOUR(dst, src) \
     do { \
@@ -258,7 +186,7 @@ void shot_smoke_streak(RwV3d *position, RwV3d *direction, unsigned char *colour,
         velocity = s->velocity;
         times_vec3(&work.v, drift, step);
         for (i = 0; i < 6; i++)
-            grow_vec3(&velocity[i].v, &work.v);
+            inc_vec3(&velocity[i].v, &work.v);
     }
     smoke_streak_next = smoke_streak_next > 0x5e ? 0x10 : smoke_streak_next + 1;
 }

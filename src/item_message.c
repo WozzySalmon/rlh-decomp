@@ -21,41 +21,6 @@ static inline unsigned int holder_of(void *attach)
     return a[4];
 }
 
-/* The VU0 distance as this file inlines it (as npc_distance_at_least): the two points in two 16-byte blocks,
- * u_long128 locals (maths.h) filled through a float pointer to the first, the second point at pa[4]. GCC can't
- * fold that pointer onto sp, so the stores go through it and the caller's copies are read back from their stack
- * slots, as in the original. */
-static __inline__ float item_distance(RwV3d *a, RwV3d *b)
-{
-    u_long128 va, vb;
-    float *pa;
-    float r;
-
-    pa = (float *)&va;
-    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
-    pa[4] = b->x; pa[5] = b->y; pa[6] = b->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa), "r"((float *)&vb) : "memory");
-    return r;
-}
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 int item_message(Actor *actor, Actor *sender, int message, int data, void *reply)
 {
     float *v = (float *)data;
@@ -73,7 +38,7 @@ int item_message(Actor *actor, Actor *sender, int message, int data, void *reply
         theirs.x = q->x;
         theirs.y = q->y;
         theirs.z = q->z;
-        if (item_distance(&mine, &theirs) <= 1.5f && actor_in_view_cone(sender, actor, 90.0f, 0))
+        if (vec3_distance_inline(&mine, &theirs) <= 1.5f && actor_in_view_cone(sender, actor, 90.0f, 0))
             actor_send_message(sender, actor, MSG_PICK_UP, 0, 0);
         return 1;
     }

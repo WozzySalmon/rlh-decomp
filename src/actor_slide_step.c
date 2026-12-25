@@ -4,16 +4,6 @@
  * attached) to its per-update velocity (+0xf0). */
 #include "npc.h"
 
-/* The velocity update: three adds through two vector pointers. Written as a file-local inline taking pointers
- * (inferred: with the components read back through the struct in the caller, this compiler forwards them and
- * drops the third product's reload the original has). */
-static __inline__ void slide_add(RwV3d *v, RwV3d *d)
-{
-    v->x += d->x;
-    v->y += d->y;
-    v->z += d->z;
-}
-
 void actor_slide_step(Actor *actor, float step)
 {
     RwV3d d, dir;
@@ -43,5 +33,5 @@ void actor_slide_step(Actor *actor, float step)
     d.x = step * dir.x;
     d.y = step * dir.y;
     d.z = step * dir.z;
-    slide_add(&actor->velocity, &d);
+    inc_vec3(&actor->velocity, &d);
 }

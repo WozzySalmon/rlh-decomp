@@ -6,23 +6,6 @@
 #include "collision.h"
 #include "maths.h"
 
-/* nudge: inline vector helpers keep the component load/store order and stack reloads. */
-static __inline__ void vec3_copy(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void vec3_sub(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x, y = a->y - b->y, z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
 static __inline__ void vec3_cross(RwV3d *dst, RwV3d *a, RwV3d *b)
 {
     float x = a->y * b->z - b->y * a->z;
@@ -32,20 +15,6 @@ static __inline__ void vec3_cross(RwV3d *dst, RwV3d *a, RwV3d *b)
     dst->x = x;
     dst->y = y;
     dst->z = z;
-}
-
-static __inline__ void vec3_neg(RwV3d *dst, RwV3d *a)
-{
-    float x = -a->x, y = -a->y, z = -a->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ float vec3_dot(RwV3d *a, RwV3d *b)
-{
-    return a->x * b->x + a->y * b->y + a->z * b->z;
 }
 
 void *collision_sphere_triangle_cb(void *intersection, void *sector, void *triangle, float distance, void *data)
@@ -79,41 +48,41 @@ again:
     e1 = &f.edge_normal[1].v;
     e2 = &f.edge_normal[2].v;
 
-    vec3_copy(&dir, a);
-    vec3_copy(&f.corner[0].v, &dir);
-    vec3_copy(&dir, b);
-    vec3_copy(&f.corner[1].v, &dir);
-    vec3_copy(&dir, c);
-    vec3_copy(&f.corner[2].v, &dir);
+    copy_vec3(&dir, a);
+    copy_vec3(&f.corner[0].v, &dir);
+    copy_vec3(&dir, b);
+    copy_vec3(&f.corner[1].v, &dir);
+    copy_vec3(&dir, c);
+    copy_vec3(&f.corner[2].v, &dir);
 
-    vec3_sub(&ca, &f.corner[0].v, p2);
-    vec3_sub(&ab, p1, &f.corner[0].v);
-    vec3_sub(&bc, p2, p1);
+    sub_vec3(&ca, &f.corner[0].v, p2);
+    sub_vec3(&ab, p1, &f.corner[0].v);
+    sub_vec3(&bc, p2, p1);
 
     vec3_cross(&tmp, &ca, &ab);
-    vec3_copy(pn, &tmp);
+    copy_vec3(pn, &tmp);
 
-    len = vu0_sqrt(vec3_dot(pn, pn));
+    len = vu0_sqrt(dot_vec3(pn, pn));
     inv = 1.0f / len;
     pn->x = pn->x * inv;
     pn->y = pn->y * inv;
     pn->z = pn->z * inv;
 
     vec3_cross(&tmp, pn, &ca);
-    vec3_copy(e0, &tmp);
+    copy_vec3(e0, &tmp);
 
-    if (vec3_dot(e0, &ab) < 0.0f) {
-        vec3_neg(&tmp, pn);
-        vec3_copy(pn, &tmp);
-        vec3_neg(&tmp, e0);
-        vec3_copy(e0, &tmp);
+    if (dot_vec3(e0, &ab) < 0.0f) {
+        neg_vec3(&tmp, pn);
+        copy_vec3(pn, &tmp);
+        neg_vec3(&tmp, e0);
+        copy_vec3(e0, &tmp);
     }
 
     vec3_cross(&tmp, pn, &ab);
-    vec3_copy(e1, &tmp);
+    copy_vec3(e1, &tmp);
 
     vec3_cross(&tmp, pn, &bc);
-    vec3_copy(e2, &tmp);
+    copy_vec3(e2, &tmp);
 
     if (collision_triangle_sphere_test(&f, push, &dir, &t) == 1) {
         ca.x = t * dir.x;

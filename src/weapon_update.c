@@ -31,31 +31,6 @@ struct WeaponUpdateLocals {
     int answer, hit_actor;
 };
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void scale_vec3(RwV3d *out, RwV3d *v, float k)
-{
-    out->x = v->x * k;
-    out->y = v->y * k;
-    out->z = v->z * k;
-}
-
-static __inline__ void add_vec3(RwV3d *out, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    out->x = x;
-    out->y = y;
-    out->z = z;
-}
-
 void weapon_update(Weapon *weapon)
 {
     Actor *actor = (Actor *)weapon;
@@ -118,7 +93,7 @@ void weapon_update(Weapon *weapon)
                 } else {
                     copy_vec3(&L.forward, &actor->forward);
                 }
-                scale_vec3(&L.scaled, &L.forward, 60.0f);
+                scale_vec3_each(&L.scaled, &L.forward, 60.0f);
                 add_vec3(&L.area.pos, muzzle, &L.scaled);
                 copy_vec3(&L.area.up, &L.area.pos);
                 if (attach)

@@ -23,15 +23,6 @@
  * reach it through the owning actor, and GCC reads the fields off d's base (verified: this file matches). */
 #define F(field) FIRE_##field(DATA_OWNER(Actor, d))
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } PaddedVec;
-
-/* the point an attached actor is drawn at, else its own position */
-static __inline__ RwV3d *position_of(Actor *a)
-{
-    return a->attach ? actor_target_position(a->attach) : &a->pos;
-}
-
 /* The timed fire's end of life: the burn time runs down (or starts again at the duration when the fire was just lit) and the flags become 9 while any is left, else 0. */
 static __inline__ void fire_burn_down(char *d)
 {
@@ -49,45 +40,13 @@ static __inline__ void fire_burn_down(char *d)
     }
 }
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = k * v->x;
-    dst->y = k * v->y;
-    dst->z = k * v->z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    dst->x = a->x + b->x;
-    dst->y = a->y + b->y;
-    dst->z = a->z + b->z;
-}
-
 /* o = p + v x k. */
 static __inline__ void point_along(RwV3d *o, RwV3d *p, RwV3d *v, float k)
 {
     RwV3d d;
 
-    scale_vec3(&d, v, k);
-    add_vec3(o, p, &d);
-}
-
-/* The distance between two points, each copied first. */
-static __inline__ float point_distance(RwV3d *p, RwV3d *q)
-{
-    RwV3d a;
-    RwV3d b;
-
-    copy_vec3(&a, p);
-    copy_vec3(&b, q);
-    return vec3_distance_inline(&a, &b);
+    times_vec3_each(&d, v, k);
+    add_vec3_each(o, p, &d);
 }
 
 void fire_update(Actor *actor)
@@ -127,7 +86,7 @@ void fire_update(Actor *actor)
             PaddedVec dir;
             PaddedVec ahead;
 
-            copy_vec3(&pos.v, position_of(actor));
+            copy_vec3(&pos.v, actor_place(actor));
             if (actor->attach)
                 copy_vec3(&dir.v, &((RwMatrix *)path_point_position(actor->attach))->at);
             else
@@ -154,7 +113,7 @@ void fire_update(Actor *actor)
             float alarm;
             Actor *near;
 
-            copy_vec3(&centre.v, position_of(actor));
+            copy_vec3(&centre.v, actor_place(actor));
             actor_query_init_ret(&query, (int)actor, &centre.v, F(ALARM_RADIUS), 0.0f);
             actor_query_set_filter(&query, 4);
             alarm = F(ALARM_RADIUS);
@@ -175,7 +134,7 @@ void fire_update(Actor *actor)
                 copy_vec3(&centre.v, &F(REGION_CENTRE));
                 radius = F(REGION_RADIUS);
             } else {
-                copy_vec3(&centre.v, position_of(actor));
+                copy_vec3(&centre.v, actor_place(actor));
                 radius = F(HEAT_RADIUS);
             }
             actor_query_init_ret(&query, (int)actor, &centre.v, radius, 0.0f);
@@ -193,7 +152,7 @@ void fire_update(Actor *actor)
                 PaddedVec target;
                 int hit;
 
-                copy_vec3(&target.v, position_of(other));
+                copy_vec3(&target.v, actor_place(other));
                 if (F(REGION)) {
                     hit = region_contains_point(&target.v, other->height + other->height, F(REGION));
                 } else {

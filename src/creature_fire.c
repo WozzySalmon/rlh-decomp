@@ -22,26 +22,12 @@
 #define WEAPON (*(Weapon **)(d + 0x74))
 #define GUN_AT(off, type) (*(type *)(w + (off)))
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    dst->x = a->x - b->x;
-    dst->y = a->y - b->y;
-    dst->z = a->z - b->z;
-}
-
 /* o = b - a, worked out in a vector of its own. */
 static __inline__ void direction_to(RwV3d *o, RwV3d *a, RwV3d *b)
 {
     RwV3d d;
 
-    sub_vec3(&d, b, a);
+    sub_vec3_each(&d, b, a);
     copy_vec3(o, &d);
 }
 

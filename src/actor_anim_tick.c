@@ -10,57 +10,17 @@
 #include "player.h"
 #include "anim.h"
 
-
 #define FOLLOW_TARGET(a) ACTOR_FIELD(a, Actor *, 0x27c)   /* actor it follows/circles (inferred from use here) */
 #define FOLLOW_POINT(a)  ACTOR_FIELD(a, RwV3d, 0x280)     /* the point it circles when no target (inferred) */
 #define ACTOR2_CIRCLE    0x40000000   /* root motion is a move round the follow point (inferred) */
 #define ACTOR2_MOVE_LEN  0x00400000   /* root motion is a length that scales the velocity (inferred) */
 #define ACTOR2_ADD_MOVE  0x00800000   /* add root motion to velocity instead of setting it (verified use) */
 
-static __inline__ void v3_copy(RwV3d *o, RwV3d *v)
-{
-    o->x = v->x;
-    o->y = v->y;
-    o->z = v->z;
-}
-
-static __inline__ void v3_sub(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    o->x = a->x - b->x;
-    o->y = a->y - b->y;
-    o->z = a->z - b->z;
-}
-
-static __inline__ void v3_add(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    o->x = a->x + b->x;
-    o->y = a->y + b->y;
-    o->z = a->z + b->z;
-}
-
-static __inline__ void v3_scale(RwV3d *o, RwV3d *v, float k)
-{
-    float x = k * v->x;
-    float y = k * v->y;
-    float z = k * v->z;
-
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
-
 static __inline__ void v3_zero(RwV3d *o)
 {
     o->x = 0.0f;
     o->y = 0.0f;
     o->z = 0.0f;
-}
-
-static __inline__ void v3_mul(RwV3d *o, RwV3d *v, float k)
-{
-    o->x = v->x * k;
-    o->y = v->y * k;
-    o->z = v->z * k;
 }
 
 /* length on VU0 (vmul, vaddy, vaddz, vsqrt) of a 16-byte aligned vector (verified) */
@@ -107,16 +67,16 @@ void actor_anim_tick(Actor *actor)
             int idx;
 
             p = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
-            v3_copy(&a, p);
+            copy_vec3(&a, p);
             if (FOLLOW_TARGET(actor) != 0) {
                 Actor *t = FOLLOW_TARGET(actor);
 
                 p = t->attach ? actor_target_position(t->attach) : &t->pos;
-                v3_copy(&b, p);
+                copy_vec3(&b, p);
             } else {
-                v3_copy(&b, &FOLLOW_POINT(actor));
+                copy_vec3(&b, &FOLLOW_POINT(actor));
             }
-            v3_sub(&d, &a, &b);
+            sub_vec3_each(&d, &a, &b);
             r = vu0_sqrt(d.x * d.x + d.z * d.z);
             ang = atan2f(d.z, d.x);
             ang = ang + moved.x / r;
@@ -126,37 +86,37 @@ void actor_anim_tick(Actor *actor)
             idx = (int)(ang * 2048.0f / 6.2831855f) & TURN_MASK;
             d.x = dist * cos_table[idx];
             d.z = dist * sin_table[idx];
-            v3_add(&np, &b, &d);
-            v3_sub(&v, &np, &a);
-            v3_copy(&actor->velocity, &v);
+            add_vec3_each(&np, &b, &d);
+            sub_vec3_each(&v, &np, &a);
+            copy_vec3(&actor->velocity, &v);
         } else if (actor->flags2 & ACTOR2_MOVE_LEN) {
             float len;
 
             {
                 RwV3d *t = &a;
 
-                v3_copy(t, &moved);
+                copy_vec3(t, &moved);
                 len = vu0_length(t);
             }
             actor->flags2 &= ~ACTOR2_MOVE_LEN;
-            v3_mul(&actor->velocity, &actor->velocity, len);
+            scale_vec3_each(&actor->velocity, &actor->velocity, len);
         } else {
             RwV3d sum2, sum1, px, py, pz;
             RwMatrix *m = actor->attach
                 ? (RwMatrix *)path_point_position(actor->attach)
                 : (RwMatrix *)&actor->right;
 
-            v3_scale(&px, &m->right, moved.x);
-            v3_scale(&py, &m->up, moved.y);
-            v3_add(&sum1, &px, &py);
-            v3_scale(&pz, &m->at, moved.z);
-            v3_add(&sum2, &sum1, &pz);
-            v3_copy(&a, &sum2);
+            times_vec3(&px, &m->right, moved.x);
+            times_vec3(&py, &m->up, moved.y);
+            add_vec3_each(&sum1, &px, &py);
+            times_vec3(&pz, &m->at, moved.z);
+            add_vec3_each(&sum2, &sum1, &pz);
+            copy_vec3(&a, &sum2);
             if (actor->flags2 & ACTOR2_ADD_MOVE) {
                 actor->flags2 &= ~ACTOR2_ADD_MOVE;
-                v3_add(&actor->velocity, &actor->velocity, &a);
+                add_vec3_each(&actor->velocity, &actor->velocity, &a);
             } else {
-                v3_copy(&actor->velocity, &a);
+                copy_vec3(&actor->velocity, &a);
             }
         }
     } else if (report & 2) {

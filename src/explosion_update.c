@@ -14,54 +14,7 @@
 #include "actor.h"
 #include "maths.h"
 
-
 #define DT 0.033333335f      /* 0x3d088889: one update (1/30 s) */
-
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = k * v->x;
-    dst->y = k * v->y;
-    dst->z = k * v->z;
-}
 
 /* The colour change per second that takes the explosion's final alpha to 0 in `left` seconds; red, green and blue stay. */
 static __inline__ Vec4f fade_rates(ExplosionData *e, float left)
@@ -190,7 +143,7 @@ void explosion_update(Actor *actor)
                         RwV3d *base = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
                         PaddedVec step;
 
-                        scale_vec3(&step.v, &velocity.v, e->time + offset);
+                        times_vec3_each(&step.v, &velocity.v, e->time + offset);
                         add_vec3(&position.v, base, &step.v);
                     }
                     position.v.x += rand_bell() * 0.01f;

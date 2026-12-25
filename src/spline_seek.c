@@ -47,48 +47,6 @@ typedef struct SplinePointRecord {
 } SplinePointRecord;
 #define POINT(w, i) (&((SplinePointRecord *)(w)->spline->points)[i])
 
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *a, float k)
-{
-    float x = a->x * k;
-    float y = a->y * k;
-    float z = a->z * k;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
 /* spline_load_looped 0x1d6e78 (no export entry, as above). The four control points of a segment of a looped spline: p1
  * and p2 are the segment's two points. The outer two, p0 and p3, are the neighbouring points (round the loop) where the
  * point is joined, else half the step from p1 to p2 further out (verified from the words). */

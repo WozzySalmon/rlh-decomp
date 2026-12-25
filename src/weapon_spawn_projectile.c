@@ -18,9 +18,6 @@
 #include "bolt.h"
 #include "maths.h"
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
 /* Three of the words are enumerations (inferred: the original reads and stores them past stores of plain ints, which
  * the compiler does only for another type). */
 typedef enum HitKind { HIT_NONE = 0, HIT_LAST = 0x7fffffff } HitKind;
@@ -103,49 +100,6 @@ static __inline__ Actor *holder_of(Actor *a)
     return a->owner;
 }
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = v->x * k;
-    dst->y = v->y * k;
-    dst->z = v->z * k;
-}
-
 Actor *weapon_spawn_projectile(Weapon *weapon, Actor *target, RwV3d *position, RwV3d *dir, AmmoRecord *tmpl)
 {
     ShotData *data = (ShotData *)ACTOR_DATA(&weapon->actor);
@@ -195,7 +149,7 @@ Actor *weapon_spawn_projectile(Weapon *weapon, Actor *target, RwV3d *position, R
             PaddedVec d;
 
             sub_vec3(&d.v, &muzzle.v, &from.v);
-            scale_vec3(&step.v, &d.v, 1.1f);
+            scale_vec3_each(&step.v, &d.v, 1.1f);
             add_vec3(&to.v, &from.v, &step.v);
         }
         met = weapon_trace(shooter, &from.v, &to.v, &hit_actor, &actor_point.v, &point.v, 0, 0);

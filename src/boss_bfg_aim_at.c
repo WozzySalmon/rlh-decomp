@@ -9,13 +9,6 @@
 #include "attach.h"
 #include "ammo.h"
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 RwV3d *boss_bfg_aim_at(RwV3d *out, Creature *boss, RwV3d *from, RwV3d *to, float y)
 {
     RwV3d p1, p2, t1, t2, d1, d2;

@@ -15,38 +15,6 @@
 #include "attach.h"
 #include "collision.h"
 
-static __inline__ void v3_copy(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void v3_neg(RwV3d *dst, RwV3d *src)
-{
-    float x = -src->x;
-    float y = -src->y;
-    float z = -src->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void v3_add(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    dst->x = a->x + b->x;
-    dst->y = a->y + b->y;
-    dst->z = a->z + b->z;
-}
-
-static __inline__ void v3_sub(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    dst->x = a->x - b->x;
-    dst->y = a->y - b->y;
-    dst->z = a->z - b->z;
-}
-
 void iris_door_init(Actor *actor)
 {
     DoorData *d = DOOR_DATA(actor);
@@ -67,15 +35,15 @@ void iris_door_init(Actor *actor)
             break;
     }
     if (actor->attach)
-        v3_copy(&up, &((RwMatrix *)path_point_position(actor->attach))->up);
+        copy_vec3(&up, &((RwMatrix *)path_point_position(actor->attach))->up);
     else
-        v3_copy(&up, &actor->up);
+        copy_vec3(&up, &actor->up);
     if (!((iris_door_deforms + slot)->contact_off = __builtin_fabsf(up.x) > 0.1f)) {
-        v3_copy(&p, actor->attach ? actor_target_position(actor->attach) : &actor->pos);
-        v3_copy(&q, &p);
+        copy_vec3(&p, actor->attach ? actor_target_position(actor->attach) : &actor->pos);
+        copy_vec3(&q, &p);
         p.y = collision_floor_height_below(&q, 0, 10.0f) + d->iris_height * 0.5f;
         actor->flags |= 0x2000000;
-        v3_copy(&actor->pos, &p);
+        copy_vec3(&actor->pos, &p);
     }
     deform = &iris_door_deforms[slot];
     deform->radius = d->iris_width * 0.5f;
@@ -97,13 +65,13 @@ void iris_door_init(Actor *actor)
         centre.z = v->z;
         centre.y += actor->height * 0.5f;
         if (actor->attach)
-            v3_neg(&off, &((RwMatrix *)path_point_position(actor->attach))->right);
+            neg_vec3(&off, &((RwMatrix *)path_point_position(actor->attach))->right);
         else
-            v3_neg(&off, &actor->right);
-        v3_copy(&p, &off);
-        v3_add(&q, &centre, &p);
+            neg_vec3(&off, &actor->right);
+        copy_vec3(&p, &off);
+        add_vec3_each(&q, &centre, &p);
         d->world_section_ahead = world_section_at_fn(&q, -1);
-        v3_sub(&q, &centre, &p);
+        sub_vec3_each(&q, &centre, &p);
         d->world_section_behind = world_section_at_fn(&q, -1);
     }
     if (words[7] != 255 && d->world_section_ahead != d->world_section_behind)

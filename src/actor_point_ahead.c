@@ -9,20 +9,6 @@
 #include "path.h"
 #include "camera_actor.h"
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = k * v->x;
-    dst->y = k * v->y;
-    dst->z = k * v->z;
-}
-
 void actor_point_ahead(RwV3d *out, Actor *actor, float distance)
 {
     RwV3d point;
@@ -35,7 +21,7 @@ void actor_point_ahead(RwV3d *out, Actor *actor, float distance)
         copy_vec3(&forward, &((RwMatrix *)path_point_position(actor->attach))->at);
     else
         copy_vec3(&forward, &actor->forward);
-    scale_vec3(&offset, &forward, distance);
+    times_vec3_each(&offset, &forward, distance);
     position = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
     x = offset.x + position->x;
     y = offset.y + position->y;

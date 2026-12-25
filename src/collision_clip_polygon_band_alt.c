@@ -7,35 +7,6 @@
  * within 1e-5 squared) or 2 (a segment a-b) (verified from the disassembly). */
 #include "collision.h"
 
-static __inline__ void vector_copy(RwV3d *o, RwV3d *v)
-{
-    o->x = v->x;
-    o->y = v->y;
-    o->z = v->z;
-}
-
-static __inline__ void vector_subtract(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
-
-static __inline__ void vector_add(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
-
 /* 0 below the band, 1 in it, 2 above */
 static __inline__ int band_side(float y, float low, float high)
 {
@@ -52,8 +23,8 @@ static __inline__ int band_side(float y, float low, float high)
     step.x = t * (edge)->x; \
     step.y = t * (edge)->y; \
     step.z = t * (edge)->z; \
-    vector_add(&at, &step, (from)); \
-    vector_copy((o), &at)
+    add_vec3(&at, &step, (from)); \
+    copy_vec3((o), &at)
 
 static __inline__ void vector_all(RwV3d *o, RwV3d *v)
 {
@@ -64,11 +35,6 @@ static __inline__ void vector_all(RwV3d *o, RwV3d *v)
     o->x = x;
     o->y = y;
     o->z = z;
-}
-
-static __inline__ float vector_dot(RwV3d *a, RwV3d *b)
-{
-    return a->x * b->x + a->y * b->y + a->z * b->z;
 }
 
 static __inline__ void flatten(PaddedV3 *v, int i)
@@ -105,8 +71,8 @@ int collision_clip_polygon_band_alt(PaddedV3 *vertices, int count, float low, fl
     for (i = 0; i < count; i++) {
         to = &vertices[i];
         points = 0;
-        vector_subtract(&at, &to->v, &from->v);
-        vector_copy(&edge, &at);
+        sub_vec3(&at, &to->v, &from->v);
+        copy_vec3(&edge, &at);
         if (to->v.y < low) {
             side = 0;
             if (from_side == 1) {
@@ -130,7 +96,7 @@ int collision_clip_polygon_band_alt(PaddedV3 *vertices, int count, float low, fl
             } else if (from_side == 2) {
                 EDGE_CROSS(&out[points++].v, &from->v, &edge, high);
             }
-            vector_copy(&out[points++].v, &to->v);
+            copy_vec3(&out[points++].v, &to->v);
         }
         while (points > 0) {
             points--;
@@ -140,18 +106,18 @@ int collision_clip_polygon_band_alt(PaddedV3 *vertices, int count, float low, fl
                 found = 1;
             } else if (found == 1) {
                 vector_all(b, &out[points].v);
-                vector_subtract(&at, b, a);
-                vector_copy(&along, &at);
-                t = vector_dot(&along, &along);
+                sub_vec3(&at, b, a);
+                copy_vec3(&along, &at);
+                t = dot_vec3(&along, &along);
                 if (t > 1e-05f)
                     found = 2;
             } else {
-                vector_subtract(&at, &out[points].v, a);
-                if (vector_dot(&at, &along) < 0.0f) {
+                sub_vec3(&at, &out[points].v, a);
+                if (dot_vec3(&at, &along) < 0.0f) {
                     vector_all(a, &out[points].v);
                 } else {
-                    vector_subtract(&step, &out[points].v, b);
-                    if (vector_dot(&step, &along) > 0.0f)
+                    sub_vec3(&step, &out[points].v, b);
+                    if (dot_vec3(&step, &along) > 0.0f)
                         vector_all(b, &out[points].v);
                 }
             }

@@ -8,13 +8,6 @@
 #include "camera_actor.h"
 #include "chase.h"
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 int actor_face_point_full(Actor *actor, RwMatrix *out, RwV3d *dir)
 {
     RwV3d up;

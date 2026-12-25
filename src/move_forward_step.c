@@ -5,13 +5,6 @@
  * declared before dir: the original's frame has them in that order. */
 #include "npc.h"
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 static __inline__ void vec_scale(RwV3d *dst, const RwV3d *src, float s)
 {
     dst->x = s * src->x;

@@ -14,13 +14,6 @@ typedef struct Slot16 { float f[4]; } Slot16;
 #define VEC(off) ((RwV3d *)((char *)F + (off)))
 #define BY(off)  ((unsigned char *)F + (off))
 
-static __inline__ void v3_copy(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 void shrapnel_update(Actor *actor)
 {
     Slot16 F[11];
@@ -150,10 +143,10 @@ void shrapnel_update(Actor *actor)
             d->time_left = 0.0f;
         }
     }
-    v3_copy(&actor->pos, VEC(64));
+    copy_vec3(&actor->pos, VEC(64));
     actor->flags |= 0x2000000;
     if (d->linked) {
-        v3_copy(&d->linked->pos, VEC(64));
+        copy_vec3(&d->linked->pos, VEC(64));
         d->linked->flags |= 0x2000000;
     }
 }

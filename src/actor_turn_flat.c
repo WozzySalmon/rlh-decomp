@@ -12,14 +12,6 @@
 #include "camera_actor.h"
 #include "chase.h"
 
-/* *dst = *src, member by member (a struct assignment would use ldl/ldr). */
-static __inline__ void v3copy(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 int actor_turn_flat(Actor *actor, RwV3d *point, int away, float step)
 {
     RwV3d pos;
@@ -32,7 +24,7 @@ int actor_turn_flat(Actor *actor, RwV3d *point, int away, float step)
         RwMatrix out;
         int reached;
 
-        v3copy(&pos, &actor->pos);
+        copy_vec3(&pos, &actor->pos);
         D.x = point->x - pos.x;
         D.y = 0.0f;
         D.z = point->z - pos.z;
@@ -54,9 +46,9 @@ int actor_turn_flat(Actor *actor, RwV3d *point, int away, float step)
         D.y = pa[1];
         D.z = pa[2];
         if (actor->attach)
-            v3copy(&F, &((RwMatrix *)path_point_position(actor->attach))->at);
+            copy_vec3(&F, &((RwMatrix *)path_point_position(actor->attach))->at);
         else
-            v3copy(&F, &actor->forward);
+            copy_vec3(&F, &actor->forward);
         F.y = 0.0f;
         if (away) {
             dir.x = -D.x;
@@ -104,9 +96,9 @@ int actor_turn_flat(Actor *actor, RwV3d *point, int away, float step)
             upu->y = 1.0f;
             up.z = 0.0f;
             if (actor_face_direction(&out, &dir, upu)) {
-                v3copy(&actor->right, &out.right);
-                v3copy(&actor->up, &out.up);
-                v3copy(&actor->forward, &out.at);
+                copy_vec3(&actor->right, &out.right);
+                copy_vec3(&actor->up, &out.up);
+                copy_vec3(&actor->forward, &out.at);
                 return reached;
             }
         }

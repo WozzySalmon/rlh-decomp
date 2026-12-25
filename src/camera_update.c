@@ -23,13 +23,6 @@ OWN(0x40f610, CameraActor *camera_queued_current);
 OWN(0x40f614, CameraActor *camera_queued_release);
 OWN(0x40f618, int camera_swap_pending);
 
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 void camera_update(CameraActor *camera)
 {
     RwV3d d, q, r, f;

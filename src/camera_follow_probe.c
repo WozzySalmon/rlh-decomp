@@ -12,64 +12,6 @@
 #include "renderware.h"
 #include "maths.h"
 
-
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
-static __inline__ void sub_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x - b->x;
-    float y = a->y - b->y;
-    float z = a->z - b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = k * v->x;
-    dst->y = k * v->y;
-    dst->z = k * v->z;
-}
-
-/* The distance between two points, each copied first. */
-static __inline__ float point_distance(RwV3d *p, RwV3d *q)
-{
-    RwV3d a;
-    RwV3d b;
-
-    copy_vec3(&a, p);
-    copy_vec3(&b, q);
-    return vec3_distance_inline(&a, &b);
-}
-
 int camera_follow_probe(RwV3d *look, RwV3d *eye, RwV3d *out, RwV3d *no_minimum)
 {
     RwV2d window = *(RwV2d *)&((RwCamera *)game_view)->view_window_x;
@@ -156,7 +98,7 @@ int camera_follow_probe(RwV3d *look, RwV3d *eye, RwV3d *out, RwV3d *no_minimum)
             {
                 PaddedVec step;
 
-                scale_vec3(&step.v, &dir.v, reach < least ? least : reach);
+                times_vec3_each(&step.v, &dir.v, reach < least ? least : reach);
                 add_vec3(&at.v, look, &step.v);
             }
             copy_vec3(out, &at.v);

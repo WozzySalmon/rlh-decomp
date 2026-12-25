@@ -23,34 +23,6 @@ OWN(0x410288, int body_walls_ready);
 #define PUSH_STEP 0.75f        /* x the radius (verified) */
 #define SLIDE_UPDATES 10
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
-static __inline__ void add_vec3(RwV3d *dst, RwV3d *a, RwV3d *b)
-{
-    float x = a->x + b->x;
-    float y = a->y + b->y;
-    float z = a->z + b->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
 /* A point of the floor plan (x and z), kept as a vector is: 16 bytes. */
 typedef struct { RwV2d v; float unused[2]; } __attribute__((aligned(16))) PaddedV2;
 
@@ -101,26 +73,6 @@ static __inline__ void scale_vec2k(RwV2d *o, RwV2d *v, float k)
 
 /* A circle on the floor plan, as collision_push_out_of_walls takes it (collision.h: XzCircle). */
 typedef struct { RwV2d centre; float radius; } __attribute__((aligned(16))) Circle;
-
-/* The distance between two points, each copied first. */
-static __inline__ float point_distance(RwV3d *p, RwV3d *q)
-{
-    RwV3d a;
-    RwV3d b;
-
-    copy_vec3(&a, p);
-    copy_vec3(&b, q);
-    return vec3_distance_inline(&a, &b);
-}
-
-/* o = the up axis of the actor's matrix, or of what it is attached to. */
-static __inline__ void actor_up(RwV3d *o, Actor *a)
-{
-    if (a->attach)
-        copy_vec3(o, &path_point_position(a->attach)->up);
-    else
-        copy_vec3(o, &a->up);
-}
 
 /* The actor's two flag words (+0x08 and +0x0c) as the bits this function tests together (verified: one 64-bit load). */
 typedef struct {

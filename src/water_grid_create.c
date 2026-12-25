@@ -29,13 +29,6 @@ OWN(0x410928, WaterColour water_default_colour);   /* the colour of a layer give
 #define GRID (water_grids + slot)
 #define LAYER (GRID->layers + i)
 
-static __inline__ void vector_copy(RwV3d *o, RwV3d *v)
-{
-    o->x = v->x;
-    o->y = v->y;
-    o->z = v->z;
-}
-
 static __inline__ int clamp_side(int v)
 {
     if (v < 2)
@@ -157,9 +150,9 @@ int water_grid_create(int shape, RwV3d *a, RwV3d *b, RwV3d *c, int columns, int 
     GRID->amplitude_limit = amplitude_limit;
     GRID->rows = nrows;
     GRID->columns = cols;
-    vector_copy(&GRID->corner_a, a);
-    vector_copy(&GRID->corner_b, b);
-    vector_copy(&GRID->corner_c, c);
+    copy_vec3(&GRID->corner_a, a);
+    copy_vec3(&GRID->corner_b, b);
+    copy_vec3(&GRID->corner_c, c);
 
     for (i = 0; i < layer_count; i++) {
         mem_layer_push(9, 0);
@@ -201,10 +194,10 @@ int water_grid_create(int shape, RwV3d *a, RwV3d *b, RwV3d *c, int columns, int 
     }
 
     if (shape != 1) {
-        vector_copy(&GRID->normal, &n);
+        copy_vec3(&GRID->normal, &n);
         GRID->offset = offset;
     } else {
-        vector_copy(&GRID->normal, a);
+        copy_vec3(&GRID->normal, a);
         GRID->offset = b->x;
     }
     {

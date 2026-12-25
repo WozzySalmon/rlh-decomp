@@ -15,9 +15,6 @@
 #include "rand.h"
 #include "maths.h"
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
-
 /* The creature's data block at actor +0x168, only the words this function reads. */
 typedef struct DeathData {
     int template_model;          /* +0x00 (+0x168) Creature.template_model */
@@ -62,20 +59,6 @@ typedef struct DeathData {
     int enable_flag;             /* +0xa0 (+0x208) Creature.enable_flag */
     float damage_scale;          /* +0xa4 (+0x20c) */
 } DeathData;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
 
 void creature_death_blast(Creature *creature)
 {

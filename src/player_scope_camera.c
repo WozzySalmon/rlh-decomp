@@ -39,37 +39,6 @@ OWN(0x4111e8, float missile_floor_step);     /* the change between them (inferre
 
 #define MD(type, off) (*(type *)(md + (off)))   /* a field of the missile's data block at +0x168 */
 
-/* A vector as the original keeps one: 16 bytes, the last word unused (inferred: the frame's slots, the actor's fields). */
-typedef struct { RwV3d v; float unused; } PaddedVec;
-
-static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
-static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
-{
-    dst->x = k * v->x;
-    dst->y = k * v->y;
-    dst->z = k * v->z;
-}
-
-static __inline__ void neg_vec3(RwV3d *dst, RwV3d *src)
-{
-    dst->x = -src->x;
-    dst->y = -src->y;
-    dst->z = -src->z;
-}
-
 int player_scope_camera(float fov, int zoom, int buttons)
 {
     Actor *missile = (Actor *)zoom;
@@ -151,7 +120,7 @@ int player_scope_camera(float fov, int zoom, int buttons)
         matrix_identity(&m);
         matrix_rotate_y(&m, &scope_base_view, turn * 0.017453292f);
         copy_vec3(&at.v, &m.at);
-        neg_vec3(&right.v, &m.right);
+        neg_vec3_each(&right.v, &m.right);
         player_orient_to_direction(missile, &at.v, &right.v);
         set_vec3(&old.v, MD(float, 112), MD(float, 116), MD(float, 120));
         {
@@ -161,13 +130,13 @@ int player_scope_camera(float fov, int zoom, int buttons)
                 copy_vec3(&p.v, &((RwMatrix *)path_point_position(missile->attach))->at);
             else
                 copy_vec3(&p.v, &missile->forward);
-            scale_vec3(&vel.v, &p.v, speed);
+            times_vec3_each(&vel.v, &p.v, speed);
         }
         MD(float, 112) = vel.v.x;
         MD(float, 116) = 0.0f;
         MD(float, 120) = vel.v.z;
-        neg_vec3(&m.right, &m.right);
-        neg_vec3(&p.v, &m.at);
+        neg_vec3_each(&m.right, &m.right);
+        neg_vec3_each(&p.v, &m.at);
         copy_vec3(&m.at, &p.v);
         copy_vec3(&p.v, missile->attach ? actor_target_position(missile->attach) : &missile->pos);
         missile_floor_prev = missile_floor;
