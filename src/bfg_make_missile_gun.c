@@ -52,12 +52,12 @@ void bfg_make_missile_gun(Actor *actor)
     dmg = d->missile_damage;
     bfg_missile_record.model = PROJECTILE_MODEL_MISSILE;
     bfg_missile_record.type = PROJECTILE_MISSILE;
-    bfg_missile_record.word_01 = -1;
+    bfg_missile_record.word_01 = PROJECTILE_WORD_01_NONE;
     bfg_missile_record.damage = dmg;
     bfg_missile_record.blast_inner = d->missile_radius * 0.25f;
-    bfg_missile_record.hit_type = 4;
+    bfg_missile_record.hit_type = HIT_TYPE_4;
     bfg_missile_record.damage2 = 1;
-    bfg_missile_record.hit_type2 = 12;
+    bfg_missile_record.hit_type2 = HIT_TYPE_12;
     bfg_missile_record.falloff = 15;
     bfg_missile_record.word_32 = -1;
     bfg_missile_record.speed = d->missile_speed;

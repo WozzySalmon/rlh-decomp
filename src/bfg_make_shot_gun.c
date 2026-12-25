@@ -54,12 +54,12 @@ void bfg_make_shot_gun(Actor *actor)
     bfg_shot_record.word_31 = 0.0f;
     bfg_shot_record.type = PROJECTILE_SHOT;
     bfg_shot_record.damage = d->shot_damage;
-    bfg_shot_record.word_01 = -1;
-    bfg_shot_record.hit_type = 11;
+    bfg_shot_record.word_01 = PROJECTILE_WORD_01_NONE;
+    bfg_shot_record.hit_type = HIT_TYPE_11;
     bfg_shot_record.lifetime = (int)(d->dart_range / d->dart_speed * 30.0f + 0.5f);
     bfg_shot_record.falloff = 0;
     bfg_shot_record.damage2 = 1;
-    bfg_shot_record.hit_type2 = 12;
+    bfg_shot_record.hit_type2 = HIT_TYPE_12;
     bfg_shot_record.word_32 = -1;
     bfg_shot_record.effect = 389;
     bfg_shot_record.flags = 0x20008309;

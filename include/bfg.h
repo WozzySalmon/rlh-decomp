@@ -117,7 +117,7 @@ typedef struct BfgGunCreate {
     char unknown_bc[0x44];
 } BfgGunCreate;                  /* 0x100 bytes */
 
-/* The two numbers below are enums, each a type of its own (verified: the three gun makers' store orders depend on it;
+/* The numbers below are enums, each a type of its own (verified: the three gun makers' store orders depend on it;
  * the names are ours). */
 typedef enum ProjectileModel {
     PROJECTILE_MODEL_NONE = 0,
@@ -128,19 +128,28 @@ typedef enum ProjectileType {
     PROJECTILE_SHOT = 131,
     PROJECTILE_DART = 133
 } ProjectileType;
+typedef enum ProjectileWord01 {   /* its role is open: every record written has -1 */
+    PROJECTILE_WORD_01_NONE = -1
+} ProjectileWord01;
+typedef enum HitType {            /* the type a hit is reported with (inferred); named by number, the meanings are open */
+    HIT_TYPE_1 = 1,               /* the dart */
+    HIT_TYPE_4 = 4,               /* the missile */
+    HIT_TYPE_11 = 11,             /* the shot */
+    HIT_TYPE_12 = 12              /* every record's second hit */
+} HitType;
 
 /* A projectile record the BFG hands weapon_hitscan, 52 words; the three are filled by the gun makers (the port's
  * weapon-rules-2.md "Projectile records"). Only the words they write are named. */
 typedef struct BfgProjectileRecord {
     ProjectileModel model;       /* +0x00 (verified) */
-    int word_01;                 /* +0x04 -1 (verified) */
+    ProjectileWord01 word_01;    /* +0x04 -1 (verified; role open) */
     char unknown_08[0x04];
     ProjectileType type;         /* +0x0c the projectile type: 133 dart, 129 missile, 131 shot (verified) */
     char unknown_10[0x0c];
     int damage;                  /* +0x1c (verified) */
-    int hit_type;                /* +0x20 (inferred) */
+    HitType hit_type;            /* +0x20 (inferred) */
     int damage2;                 /* +0x24 (inferred) */
-    int hit_type2;               /* +0x28 (inferred) */
+    HitType hit_type2;           /* +0x28 (inferred) */
     float blast_radius;          /* +0x2c (inferred) */
     float blast_inner;           /* +0x30 (inferred) */
     int falloff;                 /* +0x34 (inferred) */
