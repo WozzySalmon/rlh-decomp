@@ -3,11 +3,11 @@
  * (OWN: gp-relative). The word's meaning is open. */
 #include "screen.h"
 
-OWN(0x40fd04, int screen05_toggle);
+OWN(0x40fd04, int subtitles_on);
 
 void screen05_enter(void)
 {
-    int value = screen05_toggle ^ 1;    /* a named local keeps the word load (lw); without it GCC narrows it to lbu */
+    int value = subtitles_on ^ 1;    /* a named local keeps the word load (lw); without it GCC narrows it to lbu */
 
     menu_block.bytes[5] = value;
 }

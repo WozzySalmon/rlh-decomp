@@ -7,6 +7,7 @@ instruction is NO MATCH; a constant table's trailing zero element is compared; a
 (SN's ps2eeas) has the game's delay-slot rule.
 Needs the toolchain (`compilers/`) and Wine.
 """
+import multiprocessing
 import os
 import re
 import sys
@@ -51,7 +52,7 @@ class Declarations(unittest.TestCase):
                 sc.header_addresses(d)
 
     def test_own_addresses(self):
-        self.assertEqual(sc.own_addresses(SCREEN05), {"screen05_toggle": 0x40fd04})
+        self.assertEqual(sc.own_addresses(SCREEN05), {"subtitles_on": 0x40fd04})
 
 
 class DataItems(unittest.TestCase):
@@ -83,7 +84,7 @@ class Verdicts(unittest.TestCase):
 
     def test_changed_instruction(self):
         with tempfile.TemporaryDirectory() as work:
-            ok, lines = mc.check((variant("screen05_toggle ^ 1", "screen05_toggle ^ 2", work), False))
+            ok, lines = mc.check((variant("subtitles_on ^ 1", "subtitles_on ^ 2", work), False))
         self.assertFalse(ok)
         self.assertIn("NO MATCH", lines[0])
 
@@ -107,6 +108,17 @@ class Verdicts(unittest.TestCase):
         self.assertIn("which is already named", lines[0])
 
 
+def matches(job):
+    """Whether the file matches, built as its line says or (as_c) as plain C; run in a worker process of its own."""
+    path, as_c = job
+    if as_c:
+        os.environ["RLH_AS_C"] = "1"
+    try:
+        return mc.check((path, False))[0]
+    finally:
+        os.environ.pop("RLH_AS_C", None)
+
+
 class BuiltAsCxx(unittest.TestCase):
     """rlh.h's BUILT_AS_CXX is only for a function that matches as C++ and doesn't as C (the owner, 2026-12-23)."""
     def test_each_one_needs_it(self):
@@ -117,14 +129,13 @@ class BuiltAsCxx(unittest.TestCase):
                 if re.search(r"^#define BUILT_AS_CXX\b", f.read(), re.M):
                     marked.append(os.path.join(src, name))
         self.assertTrue(marked)
-        for path in marked:
+        with multiprocessing.Pool(8) as pool:
+            as_cxx = pool.map(matches, [(path, False) for path in marked], chunksize=1)
+            as_c = pool.map(matches, [(path, True) for path in marked], chunksize=1)
+        for path, cxx, c in zip(marked, as_cxx, as_c):
             with self.subTest(os.path.basename(path)):
-                self.assertTrue(mc.check((path, False))[0], "matches as C++")
-                os.environ["RLH_AS_C"] = "1"
-                try:
-                    self.assertFalse(mc.check((path, False))[0], "matches as C too: take the line out")
-                finally:
-                    del os.environ["RLH_AS_C"]
+                self.assertTrue(cxx, "matches as C++")
+                self.assertFalse(c, "matches as C too: take the line out")
 
 
 class Assembler(unittest.TestCase):
