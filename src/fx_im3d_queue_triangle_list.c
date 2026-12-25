@@ -1,18 +1,11 @@
-/* fx_im3d_queue_triangle_list 0x189ea0: NO MATCH (match_check.py, 2026-11-19: 12 words differ, ours 134 words,
- * original 134; replays: gate.py swap SAME). Appends a BSP polygon list's triangles to the immediate-mode queue at
+/* fx_im3d_queue_triangle_list 0x189ea0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, written
+ * plainly as C++, where the temporaries of sibling blocks share stack slots).
+ * Appends a BSP polygon list's triangles to the immediate-mode queue at
  * 0x331610, one 0x24-byte vertex per corner with the corner's colour modulated by its polygon's material tint;
  * flushes the queue first whenever the material changes and once 197 vertices are queued (inferred from the words;
- * the roles from the port's note).
- *
- * All the instructions are the original's except three stack offsets: the original keeps the call's result
- * bytes at sp+32 and the two argument copies at sp+48 and sp+64; ours has the copies at sp+32 and sp+48 and the
- * result at sp+64 (open: what in the original holds sp+32 while the copies are placed and frees it before the call;
- * a returning inline wrapper, const/pure, argument expressions, sibling blocks and inline vertex helpers do not).
- * What gave the rest (verified by match_check):
- * - the colour bytes through a pointer to out->colour, inside a do { } while (0) block (a macro in the original,
- *   inferred): the original's out+12 induction register and its loop order (the permuter found the block);
- * - the vectors as (RwV3d){...} values: the original's float-by-float copy through a stack temporary;
- * - the colours passed through two locals of an inner block. */
+ * the roles from the port's note). The colour's bytes are copied inside a do { } while (0), a macro in the original
+ * (inferred): it gives the original's out + 12 register and loop order. */
+#define BUILT_AS_CXX
 #include "bsp.h"
 #include "renderware.h"
 
@@ -34,13 +27,23 @@ void fx_im3d_queue_triangle_list(BspPolygon *polygon)
         tint = polygon->material->colour;
         for (i = 0; i < 3; i++) {
             vertex = &polygon->vertices[i];
+            shaded = colour_modulate_rgba(*(RwRGBA *)vertex->colour, tint);
             {
-                RwRGBA corner = *(RwRGBA *)vertex->colour;
-                RwRGBA base = tint;
-                shaded = colour_modulate_rgba(corner, base);
+                RwV3d v;
+
+                v.x = vertex->position.x;
+                v.y = vertex->position.y;
+                v.z = vertex->position.z;
+                out->position = v;
             }
-            out->position = (RwV3d){ vertex->position.x, vertex->position.y, vertex->position.z };
-            out->normal = (RwV3d){ vertex->normal.x, vertex->normal.y, vertex->normal.z };
+            {
+                RwV3d v;
+
+                v.x = vertex->normal.x;
+                v.y = vertex->normal.y;
+                v.z = vertex->normal.z;
+                out->normal = v;
+            }
             do {
                 c = out->colour;
                 c[0] = shaded.red;
