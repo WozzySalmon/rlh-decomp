@@ -244,7 +244,6 @@ void camera_track(CameraActor *camera)
     int cls;
     PaddedVec look;    /* what the camera looks at */
     PaddedVec point;   /* a point of the camera's spline */
-    RwV3d *p;
 
     camera_focus_reset_done = 0;
     if (scope_camera_restored && !player_aim_flag_730) {
