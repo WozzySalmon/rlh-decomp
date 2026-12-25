@@ -575,6 +575,16 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
   - sound_update (3 in nearstart/), water_ripple_step (8 instructions, all about `settled`: the original keeps a 1 in s0 over the first memset, stores it, then
     `movn`s it to 0 when force_rebuild; ours folds to one `sltiu`), broken_door_dent (330: only the first arm of the rows' loop, and the registers after it),
     goal_fire (3: the plain text; one `addiu` sits elsewhere).
+- **3 more, 2026-12-24, 2659 proven, 36 left to match** (19 to 1354 words): model_group_load (1354 words to 0), sound_update (363 to 0),
+  spawn_copy_dead. The lessons are the last section of `brief.md`'s; the aligned comparison (`variants/dsw.py`, `dif.py`) and the random search over a
+  hole in a file (`variants/rgen.py`) found the last two. Count aligned, not by position: one extra word shifts everything after it.
+  - script_run_actions (2319 words): 102 of its 103 actions exact in nearstart/. One statement is left, `journal_goals[n / 16] |= 1 << ...`, the same in
+    goal_fire. What GCC saw there is known (a loop that never goes round, dead branches), what was written isn't: both match with such loops
+    (goal_fire.c in nearstart/), which is a trick, so neither is in src/.
+  - bolt_spawn (4, or one register written plainly): matches with two dead null checks on the list's address and an address-taken local (found by the
+    search), no natural text does; not kept.
+  - automap_material_whiten: 10 to 2 (two float stores stand the other way round).
+  - spawn_copy, actor_send_message, movie_threads_start, creature_chase_check (3 aligned: a `nop`'s place and a branch-likely): next for the search.
 - **The owner's decisions, 2026-12-23:** a function that matches only as C++ may be built so (`BUILT_AS_CXX`,
   `include/rlh.h`). The `volatile` buffer in `maths.h`'s inline VU0 helpers counts as plain C, since the evidence beside
   it says it was written: put to the owner, who didn't object.
