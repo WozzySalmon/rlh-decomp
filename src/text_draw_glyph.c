@@ -1,14 +1,12 @@
-/* text_draw_glyph 0x1b1178: UNCHECKED (match_check.py: NO MATCH, 10 words differ, ours 315 words, original 315; in
- * the 15-bit pixel's green and blue the two loads and the `andi` / `srl` after them come in another order, and
- * green's two products are added the other way round to get that near).
- * Draws one character into the target raster with alpha blending and advances the pen: a space just advances
- * the pen x by 8. Otherwise the glyph (character - 33) of the current font is copied from the font texture
+/* text_draw_glyph 0x1b1178: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since each channel is a
+ * clamping macro with the blend written out twice).
+ * Draws one character into the target raster with alpha blending and advances the pen: a space just advances the pen
+ * x by 8. Otherwise the glyph (character - 33) of the current font is copied from the font texture
  * (bitmap_slots[25], the texture table at 0x3c1060; RwRasterLock'ed for reading) into the target (locked for
- * writing) at the pen position: for each pixel of the glyph's width x height, the source pixel's alpha / 255
- * blends its colour with the destination's, per channel, clamped, on a 15-bit (format 0x100, 2 bytes) or
- * 24/32-bit (0x600 / 0x500, 3 or 4 bytes) target; a pixel of alpha 0 is skipped. Then the pen x advances by
- * text_code_advance and both rasters are unlocked. Verified from the words; the 15-bit pixel is 1:5:5:5 with
- * the top bit set on write. */
+ * writing) at the pen position: for each pixel of the glyph's width x height, the source pixel's alpha / 255 blends
+ * its colour with the destination's, per channel, clamped, on a 15-bit (format 0x100, 2 bytes) or 24/32-bit (0x600 /
+ * 0x500, 3 or 4 bytes) target; a pixel of alpha 0 is skipped. Then the pen x advances by text_code_advance and both
+ * rasters are unlocked. Verified from the words; the 15-bit pixel is 1:5:5:5 with the top bit set on write. */
 
 #include "text.h"
 #include "renderware.h"
@@ -17,6 +15,9 @@
 
 OWN(0x410408, Font *font_table);
 OWN(0x410410, unsigned char font_current);
+
+/* A blended channel as a whole number, at most `max`. A macro of the original's (inferred: the blend is written out twice). */
+#define CHANNEL(blend, max) ((blend) < max##.0f ? (int)(blend) : max)
 
 void text_draw_glyph(char c, void *raster)
 {
@@ -62,8 +63,7 @@ void text_draw_glyph(char c, void *raster)
     origin_y = (int)(glyph->v0 * h);
     for (y = 0; y < glyph->height; y++) {
         for (x = 0; x < glyph->width; x++) {
-            float alpha, inverse, v, max, third;
-            unsigned char last;
+            float alpha, inverse;
 
             s = source_pixels + ((origin_y + y) * source_stride + (origin_x + x) * 4);
             d = dest_pixels + ((text_pen_y + y) * dest_stride + (text_pen_x + x) * bytes);
@@ -76,30 +76,15 @@ void text_draw_glyph(char c, void *raster)
                 unsigned short *pixel = (unsigned short *)d;
                 int word;
 
-                v = (s[0] >> 3) * alpha + ((*pixel & 0x7c00) >> 10) * inverse;
-                out[0] = v < 31.0f ? (int)v : 31;
-                max = 31.0f;
-                DEBUG_STUB();
-                v = ((*pixel & 0x3e0) >> 5) * inverse + (s[1] >> 3) * alpha;
-                out[1] = v < max ? (int)v : 31;
-                max = 31.0f;
-                DEBUG_STUB();
-                third = (s[2] >> 3) * alpha + (*pixel & 0x1f) * inverse;
-                out[2] = last = third < max ? (int)third : 31;
-                word = (((out[0] << 10) & 0x7c00) + 0x8000U) | ((out[1] << 5) & 0x3e0) | (last & 0x1f);
+                out[0] = CHANNEL((s[0] >> 3) * alpha + ((*pixel & 0x7c00) >> 10) * inverse, 31);
+                out[1] = CHANNEL((s[1] >> 3) * alpha + ((*pixel & 0x3e0) >> 5) * inverse, 31);
+                out[2] = CHANNEL((s[2] >> 3) * alpha + (*pixel & 0x1f) * inverse, 31);
+                word = (((out[0] << 10) & 0x7c00) + 0x8000U) | ((out[1] << 5) & 0x3e0) | (out[2] & 0x1f);
                 *pixel = word;
             } else {
-                do {
-                    v = s[0] * alpha + d[0] * inverse;
-                    out[0] = v < 255.0f ? (int)v : 255;
-                    max = 255.0f;
-                    DEBUG_STUB();
-                    v = s[1] * alpha + d[1] * inverse;
-                    out[1] = v < max ? (int)v : 255;
-                    max = 255.0f;
-                } while (0);
-                third = s[2] * alpha + d[2] * inverse;
-                out[2] = last = third < max ? (int)third : 255;
+                out[0] = CHANNEL(s[0] * alpha + d[0] * inverse, 255);
+                out[1] = CHANNEL(s[1] * alpha + d[1] * inverse, 255);
+                out[2] = CHANNEL(s[2] * alpha + d[2] * inverse, 255);
                 d[0] = out[0];
                 d[1] = out[1];
                 d[2] = out[2];
