@@ -4,12 +4,17 @@
 #include "rlh.h"
 #include "maths.h"
 
+/* A model group's number. An enumeration (verified, 2026-12-24: weapon_lob_for_creature and actor_build_model_instance
+ * match only with AnimState's `group` as a type of its own, and every other file that uses it or Actor.model still
+ * matches; the original's names for the values are gone). */
+typedef enum ModelGroupId { MODEL_GROUP_NONE, MODEL_GROUP_LAST = 0x7fffffff } ModelGroupId;
+
 /* The animation record, actor +0xd0: 0x80 bytes, made on the actor's
  * first model change (the port's docs/research/animation-rules.md). Two
  * layers: the lower (whole body) and the upper (spine up, the clips
  * 0x110-0x12c). */
 typedef struct AnimState {
-    int group;                   /* +0x00 model group (verified) */
+    ModelGroupId group;          /* +0x00 model group (verified) */
     void *clump;                 /* +0x04 the model's clump; 0 none (inferred: anim_update) */
     void *instance;              /* +0x08 the model instance; 0 none (inferred: anim_clip_bind) */
     void *interp;                /* +0x0c the interpolator used without an instance (inferred) */

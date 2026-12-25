@@ -69,7 +69,7 @@ typedef struct Actor {
     void (*free_hook)(struct Actor *);   /* +0xc8 a kind's hook, run by actor_free first; copied from the kind record's +0x28 (verified) */
     void (*destroy)(struct Actor *);     /* +0xcc a kind's teardown hook: npc_init stores npc_delete_with_weapon here for some types (verified store; use inferred) */
     AnimState *anim;             /* +0xd0 animation record (verified) */
-    int model;                   /* +0xd4 model group, 0 draws nothing (verified) */
+    ModelGroupId model;          /* +0xd4 model group, 0 draws nothing (verified) */
     char unknown_d8[0x08];
     RwV3d last_pos;              /* +0xe0 position a light last moved to / compared against (light_update; verified use, role inferred) */
     char unknown_ec[0x04];
