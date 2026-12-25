@@ -1,15 +1,16 @@
-/* broken_door_dent 0x1e7a80: UNCHECKED (match_check.py: NO MATCH, 330 words differ, ours 506 words, original 504;
- * since the vertices' indices are worked out inside each arm (47 instructions, aligned); the rows' loop recomputes
- * the far face's address of the two side columns from one index, and the 3 x 3 dent's registers follow from it).
- * Dents the broken door's mesh (verified: disassembly; roles inferred). The mesh is two faces of 117 vertices
- * (a grid 9 wide, 13 high; the second face 117 vertices on). Picks a column (2..5) and a row (2..9) that differ from
- * the last ones used, locks the geometry (flags 6) and pushes the z of the 3 x 3 vertices around that cell by
- * depth (centre), 3/4 depth (the four neighbours) and 1/2 depth (the diagonals), on both faces. It then shifts
- * the y of the other vertices of the cell's columns' rows by depth/10 (the cell's column) and depth/15 (the
- * columns either side), down above the cell's row and up below it, and the x of the columns by the same amounts
- * along the row (the "after the cell" test compares the column index with row + 1: as the original does). Then the
- * normals are rebuilt as iris_door_deform does, but with the z edge components times 3 and the first face's
- * normals subtracted, the second's added; each is normalised on VU0. */
+/* broken_door_dent 0x1e7a80: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the column is
+ * picked in the variable that later counts the triangles and vertices, the far face's cell is worked out twice in
+ * the rows' first arm, and the VU0 normalize names only the vector as written).
+ * Dents the broken door's mesh (verified: disassembly; roles inferred). The mesh is two faces of 117 vertices (a
+ * grid 9 wide, 13 high; the second face 117 vertices on). Picks a column (2..5) and a row (2..9) that differ from
+ * the last ones used, locks the geometry (flags 6) and pushes the z of the 3 x 3 vertices around that cell by depth
+ * (centre), 3/4 depth (the four neighbours) and 1/2 depth (the diagonals), on both faces. It then shifts the y of
+ * the other vertices of the cell's columns' rows by depth/10 (the cell's column) and depth/15 (the columns either
+ * side), down above the cell's row and up below it, and the x of the columns by the same amounts along the row (the
+ * "after the cell" test compares the column index with row + 1: as the original does). Then the normals are rebuilt
+ * as iris_door_deform does, but with the z edge components times 3 and the first face's normals subtracted, the
+ * second's added; each is normalised on VU0. */
+#define BUILT_AS_CXX
 #include "broken_door.h"
 #include "model.h"
 #include "camera_actor.h"
@@ -20,11 +21,13 @@
 OWN(0x41093c, int broken_door_last_column);
 OWN(0x410940, int broken_door_last_row);
 
-/* The unit vector of *v on VU0 (as camera_vu0_normalize, but in place: v must be 16-byte aligned with 16 bytes of room). */
+/* The unit vector of *v on VU0 (as camera_vu0_normalize, but in place: v must be 16-byte aligned with 16 bytes of room).
+ * It names what it writes, v alone: the original keeps the normals' and the actor's addresses in registers over it
+ * (verified). */
 static inline void unit_vector(RwV3d *v)
 {
     __asm__ __volatile__(
-        "lqc2 $vf5, 0(%0)\n\t"
+        "lqc2 $vf5, 0(%3)\n\t"
         "vmul.xyz $vf4, $vf5, $vf5\n\t"
         "vaddy.x $vf4, $vf4, $vf4\n\t"
         "vaddz.x $vf4, $vf4, $vf4\n\t"
@@ -32,8 +35,8 @@ static inline void unit_vector(RwV3d *v)
         "vwaitq\n\t"
         "vmulq.xyz $vf5, $vf5, Q\n\t"
         "vnop\n\t"
-        "sqc2 $vf5, 0(%0)\n\t"
-        : : "r"(v) : "memory");
+        "sqc2 $vf5, 0(%3)\n\t"
+        : "=m"(v->x), "=m"(v->y), "=m"(v->z) : "r"(v), "m"(v->x), "m"(v->y), "m"(v->z));
 }
 
 void broken_door_dent(Actor *actor, float depth)
@@ -48,12 +51,13 @@ void broken_door_dent(Actor *actor, float depth)
     int column;
     int row;
     int i;
-    int n;
+    int n;       /* the column picked, then a counter */
 
     do {
-        column = rand_int_range(2, 6);
-    } while (column == broken_door_last_column);
-    broken_door_last_column = column;
+        n = rand_int_range(2, 6);
+    } while (n == broken_door_last_column);
+    broken_door_last_column = n;
+    column = n;
     do {
         row = rand_int_range(2, 10);
     } while (row == broken_door_last_row);
@@ -62,7 +66,7 @@ void broken_door_dent(Actor *actor, float depth)
                       &triangle_count, (void **)&triangles, 0, 0, 1);
     RpGeometryLock(geometry, 6);
     {
-        int j = row * 9 + column;
+        int j = column + row * 9;
         int k = j + 117;
 
         vertices[j].z += depth;
@@ -86,43 +90,27 @@ void broken_door_dent(Actor *actor, float depth)
     }
     for (i = 0; i < 13; i++) {
         if (i <= row - 1) {
-            {
-                int k = i * 9 + column;
+            int j = i * 9 + column;
+            int k = j + 117;
+            RwV3d *far = &vertices[k];
+            int m = (i + 13) * 9 + column;   /* k's cell, worked out again (verified: a register of its own) */
 
-                vertices[k].y -= depth / 10.0f;
-                vertices[k + 117].y -= depth / 10.0f;
-            }
-            {
-                int k = i * 9 + column - 1;
-
-                vertices[k].y -= depth / 15.0f;
-                vertices[k + 117].y -= depth / 15.0f;
-            }
-            {
-                int k = i * 9 + column + 1;
-
-                vertices[k].y -= depth / 15.0f;
-                vertices[k + 117].y -= depth / 15.0f;
-            }
+            vertices[j].y -= depth / 10.0f;
+            far->y -= depth / 10.0f;
+            vertices[j - 1].y -= depth / 15.0f;
+            vertices[m - 1].y -= depth / 15.0f;
+            vertices[j + 1].y -= depth / 15.0f;
+            vertices[m + 1].y -= depth / 15.0f;
         } else if (i >= row + 1) {
-            {
-                int k = i * 9 + column;
+            int j = i * 9 + column;
+            int k = j + 117;
 
-                vertices[k].y += depth / 10.0f;
-                vertices[k + 117].y += depth / 10.0f;
-            }
-            {
-                int k = i * 9 + column - 1;
-
-                vertices[k].y += depth / 15.0f;
-                vertices[k + 117].y += depth / 15.0f;
-            }
-            {
-                int k = i * 9 + column + 1;
-
-                vertices[k].y += depth / 15.0f;
-                vertices[k + 117].y += depth / 15.0f;
-            }
+            vertices[j].y += depth / 10.0f;
+            vertices[k].y += depth / 10.0f;
+            vertices[j - 1].y += depth / 15.0f;
+            vertices[k - 1].y += depth / 15.0f;
+            vertices[j + 1].y += depth / 15.0f;
+            vertices[k + 1].y += depth / 15.0f;
         }
     }
     for (i = 0; i < 9; i++) {
