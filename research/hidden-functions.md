@@ -27,7 +27,7 @@ holder up to the routine's start; the dead words stay "not compared" (2026-11-18
 | 0x149ec0 | ammo_defaults_117 and 18 more (one per projectile type, to ammo_defaults_112 at 0x14a540) | 422 | weapon_message | src/weapon_message.c | replays | C, MATCH (all 19, compared at their own addresses; ammo_defaults, their switch, now MATCH too) |
 | 0x1501b0 | matanim_slot_construct | 7 | matanim_stream_read_bytes | src/matanim_stream_read_bytes.c | match | C, MATCH |
 | 0x1501d0 | matanim_slot_destruct | 12 | matanim_stream_read_bytes | src/matanim_stream_read_bytes.c | match | C, MATCH |
-| 0x157e98 | pad_state_snapshot_copy | 61 | pad_state_snapshot_save | src/pad_state_snapshot_save.c | match | no C (an attempt is 14 words off, the load order only: see below) |
+| 0x157e98 | pad_state_snapshot_copy | 61 | pad_state_snapshot_save | src/pad_state_snapshot_save.c | match | C, MATCH (2026-12-25) |
 | 0x15a2b0 | rw_file_flush_stub | 2 | rw_file_eof | src/rw_file_eof.c | match | C, MATCH (7353f16d) |
 | 0x15a608 | sound_rpc_done | 2 | sound_rpc_init | src/sound_rpc_init.c | match | C, MATCH |
 | 0x160968 | sound_handle_get_param | 62 | sound_handle_set_param | src/sound_handle_set_param.c | match | C, MATCH (nothing calls it) |
@@ -76,8 +76,8 @@ holder up to the routine's start; the dead words stay "not compared" (2026-11-18
 | 0x1d2b38 | anim_compressed_key_stream_size | 4 | anim_compressed_key_mul_recip | src/anim_compressed_key_mul_recip.c | match | C, MATCH |
 | 0x1d3168 | model_name_plugin_construct | 6 | anim_compress_keys | src/anim_compress_keys.c | match | C, MATCH |
 | 0x1d6e30 | spline_load_two_points | 18 | spline_seek | src/spline_seek.c | match | C, MATCH |
-| 0x1d6e78 | spline_load_looped | 141 | spline_seek | src/spline_seek.c | match | no C (an attempt is 4 words short: see below) |
-| 0x1d70b0 | spline_load_open | 117 | spline_seek | src/spline_seek.c | match | no C (the same pattern as spline_load_looped) |
+| 0x1d6e78 | spline_load_looped | 141 | spline_seek | src/spline_seek.c | match | C, MATCH (2026-12-25) |
+| 0x1d70b0 | spline_load_open | 117 | spline_seek | src/spline_seek.c | match | C, MATCH (2026-12-25) |
 | 0x1d9370 | stream_source_callback | 4 | stream_read_range_finish | src/stream_read_range_finish.c | match | C, MATCH |
 | 0x1e0b60 | texture_reference_clamp | 7 | texture_dictionary_load | src/texture_dictionary_load.c | match | C, MATCH |
 | 0x1e87f0 | light_find_ambient_cb | 6 | light_current_colour | src/light_current_colour.c | match | C, MATCH |
@@ -85,84 +85,14 @@ holder up to the routine's start; the dead words stay "not compared" (2026-11-18
 | 0x1e8e50 | clump_find_any_cb | 4 | section_remove_lights | src/section_remove_lights.c | match | C, MATCH |
 | 0x1ea0d8 | level_data_read_done | 2 | level_static_init_empty_array32 | src/level_static_init_empty_array32.c | match | C, MATCH (7353f16d) |
 
-## spline_load_looped and spline_load_open: where they stand (2026-11-18)
+## The three written on 2026-12-25
 
-Both build the segment's four control points. p1 and p2 are the spline's points `segment` and the next one (the
-points are 0x20 bytes, position first). p0 and p3 are the neighbouring points when the point's word at +0x10 is
-set, and otherwise are extrapolated by half the p1-to-p2 step (`r = p1 - (p2 - p1) * 0.5` before,
-`r = p2 + (p2 - p1) * 0.5` after) through three stack temporaries (verified from the words).
+The attempts of 2026-11-18 used Sony's compiler, not the game's. With the right one:
 
-The closest attempt (below) gets every word's shape, both branch orders and the re-read of `spline->points`
-after the first half. It is 137 words to the original's 141, and also differs in register choice. What it lacks:
-after storing the result's x into its temporary, the original reads p1.y and p1.z (p2.y and p2.z in the second
-half) from memory again. Ours keeps them in registers. So, in the original, the stores into the result
-temporary (but not those into the other two) may change p1 as far as the compiler knows (inferred). None of
-these changed it: assigning p1 and p2 twice, reaching the result through a pointer assigned twice, reading the
-control points directly, or moving the arithmetic into inline helpers with their own temporaries. It is not kept
-in `src/`, because a non-matching routine there would turn spline_seek (its holder, MATCH) into NO MATCH.
-spline_load_open has the same pattern.
-
-```c
-typedef struct SplinePointRec {
-    RwV3d pos;
-    float pad_0c;
-    int joined;                  /* +0x10 nonzero: the neighbouring point is the outer control point (role inferred) */
-    char unknown_14[0x0c];
-} SplinePointRec;
-
-static __inline void v3_copy(RwV3d *dst, RwV3d *src) { dst->x = src->x; dst->y = src->y; dst->z = src->z; }
-static __inline void v3_sub(RwV3d *out, RwV3d *a, RwV3d *b) { out->x = a->x - b->x; out->y = a->y - b->y; out->z = a->z - b->z; }
-static __inline void v3_add(RwV3d *out, RwV3d *a, RwV3d *b) { out->x = a->x + b->x; out->y = a->y + b->y; out->z = a->z + b->z; }
-static __inline void v3_scale(RwV3d *out, RwV3d *a, float s) { out->x = a->x * s; out->y = a->y * s; out->z = a->z * s; }
-
-void spline_load_looped(SplineWalker *w)
-{
-    int i = w->segment;
-    int n = w->segments;
-    int next;
-    RwV3d *p1 = &w->control[1].pos;
-    RwV3d *p2 = &w->control[2].pos;
-    SplinePointRec *p;
-    RwV3d r, h, d;
-
-    p = (SplinePointRec *)w->spline->points + i;
-    v3_copy(p1, &p->pos);
-    next = (i + 1) % n;
-    v3_copy(p2, &((SplinePointRec *)w->spline->points + next)->pos);
-    if (!p->joined) {
-        v3_sub(&d, p2, p1);
-        v3_scale(&h, &d, 0.5f);
-        v3_sub(&r, p1, &h);
-        v3_copy(&w->control[0].pos, &r);
-    } else if (i == 0) {
-        v3_copy(&w->control[0].pos, &((SplinePointRec *)w->spline->points + n - 1)->pos);
-    } else {
-        v3_copy(&w->control[0].pos, &(p - 1)->pos);
-    }
-    p = (SplinePointRec *)w->spline->points + next;
-    if (!p->joined) {
-        v3_sub(&d, p2, p1);
-        v3_scale(&h, &d, 0.5f);
-        v3_add(&r, p2, &h);
-        v3_copy(&w->control[3].pos, &r);
-    } else if (next == n - 1) {
-        v3_copy(&w->control[3].pos, &((SplinePointRec *)w->spline->points)->pos);
-    } else {
-        v3_copy(&w->control[3].pos, &(p + 1)->pos);
-    }
-}
-```
-
-## pad_state_snapshot_copy: where it stands (2026-11-18)
-
-It copies 21 words of port 0's record into `pad_saved`: `[0..3]` = buttons, buttons_up, pressed, released
-(+0x100..+0x10c), `[4..19]` = the 16 analog words (+0x118..+0x154), `[20]` = the word at +0x18c (verified from the
-words). The closest attempt writes the 21 assignments through the `PadPortsView` word view (or named fields
-through a `PadPort` pointer: the same result) in the order `[0], [2], [3], [1], [4]..[19], [20]`. It gets every
-word except the order of the first 17 loads, which is 14 words off: the original loads +0x134 first and +0x130
-last, and loads the +0x138..+0x148 group after the +0x118..+0x12c one, where ours loads +0x138..+0x144 early.
-None of eight other assignment orders came closer. Not kept in `src/`, because it would turn its holder
-(pad_state_snapshot_save, MATCH) into NO MATCH.
+- **spline_load_looped, spline_load_open** (spline_seek.c): vector helpers that work out all three parts before storing them,
+  each result in a 16-byte slot, the control points and `w->spline->points[i]` written out at every use, not kept in pointers.
+- **pad_state_snapshot_copy** (pad_state_snapshot_save.c): the saved button words are an enumeration, the live ones plain
+  ints, so the compiler never takes one for the other.
 
 ## The memory-card directory scan at 0x1a1648: left for the big-model run (2026-11-18)
 

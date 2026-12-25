@@ -18,13 +18,25 @@ typedef struct PadRecord {
 } PadRecord;
 extern PadRecord pad_actuators[2] AT(0x3501c0);   /* one actuator record per port (verified) */
 extern int pad_state AT_ABS(0x34ff1c);   /* the pad's mode; 4 and 7 take actuator commands (inferred role) */
-extern int pad_saved[21] AT(0x2db7d0);   /* what pad_state_snapshot_save keeps (verified) */
+/* A set of pad buttons. An enumeration of its own (inferred: the original's order of loads fits only if the saved button
+ * words are of another type than the live ones). */
+typedef enum PadButtonSet { PAD_BUTTON_SET_NONE = 0, PAD_BUTTON_SET_ALL = 0xffff } PadButtonSet;
+/* What pad_state_snapshot_save keeps of port 0 (verified: pad_state_snapshot_copy; the names are PadPort's). */
+typedef struct PadSnapshot {
+    PadButtonSet buttons;        /* +0x00 */
+    PadButtonSet buttons_up;     /* +0x04 */
+    PadButtonSet pressed;        /* +0x08 */
+    PadButtonSet released;       /* +0x0c */
+    int analog[16];              /* +0x10 */
+    int unknown_50;              /* +0x50 PadPort's unknown_18c (open) */
+} PadSnapshot;
+extern PadSnapshot pad_saved AT(0x2db7d0);
 int scePadSetActDirect(int port, int slot, unsigned char *data);   /* Sony's */
 void pad_set_small_motor_actuator(PadRecord *pad, int level);     /* 0x157cb0 */
 void pad_set_large_motor_actuator(PadRecord *pad, int level);     /* 0x157cf0 */
 void pad_update_ports(void);                                       /* 0x1ab9c8 */
 void pad_state_snapshot_save(void);                                /* 0x157e78 */
-void pad_state_snapshot_copy(void) AT(0x157e98);                    /* the snapshot's copy half; unnamed in the export (inside 0x157e78's range), no file defines it */
+void pad_state_snapshot_copy(void) AT_FN(0x157e98);                 /* the snapshot's copy half; unnamed in the export (inside 0x157e78's range), written in pad_state_snapshot_save.c */
 
 /* One pad port's state: 0x200 bytes each from 0x34fdc0 (stride verified:
  * every routine shifts the port by 9). Only the words these routines touch
@@ -53,7 +65,9 @@ typedef struct PadPort {
     unsigned char act_align[6];  /* +0x183 the six alignment bytes scePadSetActAlign sends: 0, 1, then four
                                     0xff (verified: the stores and the call); the 0 and the 1 are the small and
                                     the large motor (inferred: libpad's alignment data) */
-    char unknown_189[0x0b];
+    char unknown_189[3];
+    int unknown_18c;             /* +0x18c kept by pad_state_snapshot_copy (verified; role open) */
+    char unknown_190[4];
     int status_hold;        /* +0x194 frames to keep returning the old status (verified) */
     int extra[4];                /* +0x198..+0x1a4 zeroed by pad_clear_analog_state (verified; roles open) */
     int small_on;                /* +0x1a8 small motor steady flag (verified) */
@@ -93,8 +107,6 @@ typedef struct PadPortWide {
     float right_stick[2];        /* +0x1a0 x, +0x1a4 y */
 } PadPortWide;
 #define PAD_PORT0_WIDE ((PadPortWide *)pad_ports)
-/* pad_ports as plain words (pad_state_snapshot_save copies words of port 0; verified). Read through a pointer to this view, not through a second name for the address: the built bytes depend on it. */
-typedef union PadPortsView { PadPort port[2]; int words[0x100]; } PadPortsView;
 
 /* The one-shot large-motor cue rumble_set_level leaves for the pad manager (0x3504c0, 8 bytes per port; verified). */
 typedef struct RumbleCue {
