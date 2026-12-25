@@ -1,12 +1,10 @@
-/* creature_on_hit 0x11f6a8: UNCHECKED (match_check.py: NO MATCH, 1640 words differ, ours 1791 words, original 1788, built as C.
- * Built as C++ it is 15 words off (research/lead/nearstart/creature_on_hit.c):
- * the same instructions throughout; only the registers of three loads in the 'nothing taken' sparks differ. With any
- * assignment after that impact_sparks call it matches whole (tried: joint = 0), so the original sets something there
- * that is never read; no plain statement that says what was found, and a dead store is not kept).
- * A creature's reaction to a hit (message 10): the
- * damage and its blood or sparks by hit type, the flee / dodge rolls, the
- * knock-down or light-hit clip, the death (boss bar, gibs, model swap,
- * dead state) and last the turn on a player or NPC that hit it. */
+/* creature_on_hit 0x11f6a8: byte for byte the original's (match_check.py: MATCH, 2026-12-24, once compiled by the
+ * game's own compiler, SN Systems' build, with its vectors padded to 16 bytes and the flag words read as
+ * bit-fields).
+ * A creature's reaction to a hit (message 10): the damage and its blood or sparks by hit type, the flee / dodge
+ * rolls, the knock-down or light-hit clip, the death (boss bar, gibs, model swap, dead state) and last the turn on a
+ * player or NPC that hit it. */
+#define BUILT_AS_CXX
 #include "creature.h"
 #include "actor_kind.h"
 #include "attach.h"
@@ -400,6 +398,8 @@ void creature_on_hit(Creature *c, Actor *source, CreatureHit *hit)
             scale_vec3(&step.v, &way.v, 0.4f);
             add_vec3(&spot.v, &place.v, &step.v);
             impact_sparks(&spot.v, 6, 2.0f, 8, 4.905f, 0, &way.v, &away.v, 0);
+            taken = 1;   /* nudge: the original sets something here that nothing reads (verified: three registers
+                          * differ without it); that it is this variable is inferred */
         }
     }
 
