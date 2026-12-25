@@ -640,6 +640,14 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
   (`pad_input.h`, `PadPortWide`), `Creature.link` is its AI record (`AiRecord`; `CreatureLink` is gone), `screen05_toggle` is
   `subtitles_on`, `BLEND_FUNCTION` is `GS_TEX1_FILTER`, `shell_kind` is `projectile_type`, `ActiveSound` is 24 bytes.
   Conventions: `include/rlh.h`, top. Scripts: `research/lead/naming/`. Function names stay the export's.
+- **The compiler tricks: 34 down to 18 (2026-12-25), with none lost.** 16 match in plain C, or with a variable's own true type.
+  The 18 left each keep one `volatile` that is probably the original's own; whether they count as plain C is the owner's to
+  say. How, and what the compiler does: `research/lead/cleanup/README.md`.
+- **Tidied the same day, every file's code unchanged:** about 600 copies of small vector helpers are one each in `maths.h`
+  (`attach.h`, `body.h`), 60 of `PaddedVec` too; 11 files' own VU0 distance, which wrote past the end of a variable, is
+  `maths.h`'s; 12 variables with two or three names have one (`next_serial`, `text_clip`, `pad_sticks` ...); comments about
+  pins and tricks that are gone are rewritten. Left: 41 lesser helpers in two to five files, 32 small structures written more than once,
+  about 200 "nudge" notes (each tried: the code needs them).
 - **`build/` was deleted, with the lead's notes in it.** They are recovered from think's older copy and live in
   `research/lead/` now, in git (its `README.md` says what was not recovered). `build/` on pi was refilled with what
   think had; `build/pads/` and `build/permuter/` are gone (the pads are made again when needed).

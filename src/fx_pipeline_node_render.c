@@ -14,7 +14,8 @@
  *  - the blend registers: set when the instance asks for it (+0x40), put back when they were set, else padding;
  *  - the texture, when it isn't the one already set, and a reference to the mesh's own packet.
  * Counted as forced for its volatile scratch quad, but that is probably the original's own, as overlay_node_render's
- * (inferred: the original leaves an empty slot after a jump, which GCC does only before a volatile store). */
+ * (inferred: the original leaves an empty slot after a jump, which GCC does for a store to the stack only when it is
+ * volatile). */
 #include "renderware.h"
 #include "model_instance.h"
 #include "overlay.h"

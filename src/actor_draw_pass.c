@@ -13,7 +13,7 @@
  * capture. The order, the states and the offsets are the words' (verified); the flag roles are inferred from the two
  * uses here.
  * Counted as forced for its one volatile local, but that is the original's own (inferred: the 4 it stores is never read,
- * and it leaves a branch's slot empty beside the store, which GCC does only for a volatile one). Marked so,
+ * and it leaves a branch's slot empty beside the store, which GCC does only for a volatile one there). Marked so,
  * 2026-12-24. */
 #include "actor.h"
 #include "actor_kind.h"

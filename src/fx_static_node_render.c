@@ -16,7 +16,8 @@
  *  - the blend registers: set when the instance has a material (+0x40), put back when they were set, else padding;
  *  - the texture, when it isn't the one already set, and a reference to the mesh's own packet.
  * Counted as forced for its volatile scratch quad, but that is probably the original's own (inferred: the original
- * leaves an empty slot after a jump, which GCC does only before a volatile store). Marked so, 2026-12-24. */
+ * leaves an empty slot after a jump, which GCC does for a store to the stack only when it is volatile). Marked so,
+ * 2026-12-24. */
 #include "fx_static.h"
 #include "renderware.h"
 #include "model_instance.h"

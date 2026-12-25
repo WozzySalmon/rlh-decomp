@@ -8,8 +8,9 @@
  *   original file (inferred).
  * - The flip bits as unsigned int bit-fields of an 8-aligned Particle (effect.h): the original's 64-bit ld at +0x50.
  * - The two raster words written through a volatile pointer: a volatile access between an instruction and a branch
- *   stops GCC filling the branch's delay slot from before it, and the original's slot there is a nop. Why the
- *   original's access is volatile is open (the packet memory may be declared volatile in the original).
+ * stops GCC filling the branch's delay slot from before it, and the original's slot there is a nop. It is the stores
+ * that must be volatile, not the reads (verified: each tried alone), so the packet memory was probably declared so in
+ * the original (inferred).
  * - The packet words built in do { } while (0) blocks, as RenderWare's own macros are (MACRO_START/MACRO_STOP;
  *   inferred): GCC aligns the first label inside a loop to 8 bytes, which gives the original's nop before the return.
  * - The halves of each quadword in variables of the enclosing block, the low half set first. */
