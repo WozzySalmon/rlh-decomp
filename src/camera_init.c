@@ -7,9 +7,7 @@
  * disabled), then to 1 for class 0x44 'D' whatever it was (the original's skip over the state = 0 store does not
  * skip the class test), and when the state is 1 sets itself up (camera_setup). Always: word 44 takes word 1, no
  * scene camera is in force or released, and a blend is finished at once (verified: the stores, the branches and
- * calls; roles inferred). The $f1 pins, the memory barrier after the forward vector's y and z and the aligned copy's
- * pointer tied to the asm's scratch register are what the forced match needed; the x and y copies are now ordered in
- * plain C. */
+ * calls; roles inferred). */
 #include "camera_actor.h"
 #include "camera_blend.h"
 #include "system.h"

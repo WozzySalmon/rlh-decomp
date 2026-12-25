@@ -1,5 +1,4 @@
 /* player_weapon_grip_fallback 0x138218: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
- * 2026-11-20: this was a forced match; the owner's rule removed its 15 register pins and 15 empty asms.
  * Sets a weapon actor's matrix and position from a grip record when it has
  * no joint to follow: the turn from `rotation` (degrees about x, y, z), then the model's hand frame (held_frames)
  * inverted, as npc_hold_item builds it. The weapon's position becomes `position`; flags bit 0x2000000 (moved) is

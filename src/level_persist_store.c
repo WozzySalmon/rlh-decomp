@@ -1,6 +1,5 @@
 /* level_persist_store 0x1ccbc8: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C:
- * the level row is read inline and the true-arm assignments are ordered with the data pointer from the base; the
- * register pins and the empty asm it had are no longer needed).
+ * the level row is read inline and the true-arm assignments are ordered with the data pointer from the base).
  * Leaving level `state` for `next_state`. When the row's two neighbours (row +0x10 and +0x14) name the level
  * requested (the levels this one keeps its data for; role inferred), the level's actor data is stored in its
  * persistence slot (the slot already holding `state`, else the first empty one) by persist_data_size mode 21, the

@@ -433,7 +433,7 @@ void creature_update(Actor *actor)
     case CREATURE_STATE_HEAL:
         if (c->health == c->armor->max_health) {
             creature_set_state(c, CREATURE_STATE_IDLE);
-            if (data->ai == (AiRecord *)&creature_default_ai_record)
+            if (data->ai == &creature_default_ai_record)
                 data->ai = creature_ai_record(c->type, c->anim->group);
         }
         break;

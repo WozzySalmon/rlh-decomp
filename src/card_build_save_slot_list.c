@@ -13,18 +13,6 @@
 OWN(0x40fed0, int card_list_count);   /* screen39_input.c */
 OWN(0x40fed4, int card_list_limit);   /* screen40_input.c */
 
-static __inline__ CardObject *card_get3(void)
-{
-    if (!card_object) {
-        CardObject *co = card_create();
-        CardVtable *vt;
-        card_object = co;
-        vt = co->vtable;
-        vt->init.fn((char *)co + vt->init.adjust);
-    }
-    return card_object;
-}
-
 void card_build_save_slot_list(void)
 {
     char name[39];
@@ -41,17 +29,17 @@ void card_build_save_slot_list(void)
     for (k = 0; k < 39; k++)
         empty[k] = text[k];
     nameptr = name;
-    card_get3();
+    card_get();
     card_list_count = card_object->vtable->count.fn((char *)card_object + card_object->vtable->count.adjust, 0);
-    card_get3();
+    card_get();
     status = card_get_status_result(card_object, 0);
-    card_get3();
+    card_get();
     entry = (CardSaveEntry *)((char *)card_object->vtable + (int)&((CardVtable *)0)->save_clusters);
     card_list_limit = status / ((int (*)(void *))entry->fn)((char *)card_object + entry->adjust);
     if (card_list_count > 0)
-        card_scan(card_get3());
+        card_scan(card_get());
     for (i = 0; i < card_list_count; i++) {
-        card_get3();
+        card_get();
         entry = (CardSaveEntry *)((char *)card_object->vtable + (int)&((CardVtable *)0)->name_copy);
         ((int (*)(void *, char *, int, int, int))entry->fn)((char *)card_object + entry->adjust, nameptr, 39, i, 0);
         char *to = card_list_text[i];

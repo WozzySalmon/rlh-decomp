@@ -1,7 +1,6 @@
 /* effect_ptr_from_handle 0x17cbc0: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C:
  * the
- * generation is read at the top and the two generation tests are one ||; it was a forced match before, with an empty
- * asm before the return).
+ * generation is read at the top and the two generation tests are one ||).
  * The effect record a handle names, or 0 when the index is out of range or the generation is stale or zero. */
 #include "effect.h"
 

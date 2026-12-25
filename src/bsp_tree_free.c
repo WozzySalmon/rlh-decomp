@@ -1,7 +1,7 @@
 /* bsp_tree_free 0x186d20: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C: the
  * node joins the free list through a pointer to its link, as in bsp_polygon_free, which keeps the link store first;
  * the 1.0 is a local set before the polygon loop (decomp-permuter's change of 2026-11-13,
- * research/permuter/tries/bsp_tree_free.c); it was a forced match before, with an empty asm between the stores).
+ * research/permuter/tries/bsp_tree_free.c)).
  * Frees a polygon tree node: each child subtree in turn (the front link, then the one at
  * +0x18), then the polygons hanging on the node's plane, one by one through bsp_polygon_free, then the node itself:
  * it becomes the free list's head through its +0x18 link (which was its second child link) and the node count, a

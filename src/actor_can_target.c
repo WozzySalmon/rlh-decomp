@@ -1,11 +1,10 @@
 /* actor_can_target 0x195cd8: byte for byte the original's (match_check.py: MATCH, 2026-11-21, in plain C: the VU0
  * distance is written out with maths.h's VU0_DISTANCE_T8 on an aligned float[8] among the locals, every write in
- * bounds; before, it wrote the second point past the end of a 16-byte block).
- * The forced match's notes: the kind record's
+ * bounds).
+ * What it needs: the kind record's
  * base is built once (ACTOR_DATA) before the model test, the position pointers are ternaries (which is where the
- * original's jump over the else block and its duplicated load come from), the actor's flags2 is shifted as an int
- * in three steps, and the VU0 distance is the file's own inline with two u_long128 blocks filled through a float
- * pointer.
+ * original's jump over the else block and its duplicated load come from), and the actor's flags2 is shifted as an int
+ * in three steps.
  * Whether `self` can target `target` within
  * max_distance: the target has a model, one of the sections it is in is
  * needed or drawn, it passes the optional flag tests, is alive and is not

@@ -34,18 +34,6 @@
 #include "save.h"
 #include "input.h"
 
-/* card_get's body written out: the header's inline loads the vtable and the init entry the other way round. */
-static __inline__ CardObject *card_get_or_create(void)
-{
-    if (!card_object) {
-        CardVtable *vt;
-        card_object = card_create();
-        vt = card_object->vtable;
-        vt->init.fn((char *)card_object + vt->init.adjust);
-    }
-    return card_object;
-}
-
 int game_init(void)
 {
     int capture[3];
@@ -129,8 +117,8 @@ int game_init(void)
     level_requested = 74;
     movie_table_init();
     if (level_requested != 74)
-        card_startup_check(card_get_or_create());
-    card_settings_load(card_get_or_create(), -1);
+        card_startup_check(card_get());
+    card_settings_load(card_get(), -1);
     inventory_clear();
     persist_reset();
     subtitles_on = 0;

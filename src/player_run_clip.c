@@ -1,6 +1,5 @@
 /* player_run_clip 0x138ee8: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C: the
- * weapon is read through the player data base (+0x168) and both tests are one if (armed && raised) return 0x35;
- * it was a forced match before, with the returned clip pinned to $2).
+ * weapon is read through the player data base (+0x168) and both tests are one if (armed && raised) return 0x35).
  * The run clip: 0x2a, or 0x35 holding a weapon
  * whose raised flag is set. */
 #include "player.h"

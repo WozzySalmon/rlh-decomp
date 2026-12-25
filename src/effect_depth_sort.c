@@ -14,8 +14,7 @@
  * into a local before the texture's used bit is set (2026-11-21: since that bit is a one-bit field, its store
  * would otherwise make GCC read res[2] again).
  * The original keeps the counter at $t3, so its every exit leaves $t3 = count (0 on the empty entry); the draw's
- * sprintf later spills that $t3 into a packet pad word (swap_check, 2026-11-12: build/pass2/eds1). The file had a
- * pin for it; without the pin it still matches (clean-up pass, 2026-11-16), so $t3 is the same. */
+ * sprintf later spills that $t3 into a packet pad word (swap_check, 2026-11-12: build/pass2/eds1). */
 #include "effect.h"
 
 #define EFFECT_FLAG(e) (*(unsigned long *)&(e)->section & (1UL << 48))

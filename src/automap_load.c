@@ -1,7 +1,5 @@
 /* automap_load 0x166558: byte for byte the original's (match_check.py: MATCH, 2026-11-22 ).
- * The forced match's notes: an empty asm
- * uses the 1 once more (nudge: s1 for the 1, s2 for the table address) and the two resets are separate locals
- * (reload, restore), so both zero stores stay.
+ * What it needs: the two resets are separate locals (reload, restore), so both zero stores stay.
  * Loads the automap when the level has a first floor model (interface group 522's
  * clump): for a new level, or loading a save in mode 1 or 2, sets the scale to 0.002, no floors, pan 0, loads the floors'
  * geometry, restores the saved state for game_state, saves the vertex colours and builds the grid and the rooms; for a save

@@ -1,5 +1,5 @@
-/* anim_reticle_pose 0x1c1278: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C; the
- * three register pins it had are no longer needed: the a1 arm is written if (!(closed <= zero)) {...} else
+/* anim_reticle_pose 0x1c1278: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C: the a1 arm
+ * is written if (!(closed <= zero)) {...} else
  * time = zero, which gives the original's branch kinds, with closed >= 1 choosing the duration and closed x
  * duration otherwise).
  * Poses a menu model's animation (the hud reticle's) at a time set from `closed` and refreshes the

@@ -541,7 +541,7 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
             SEND(0x55, args[3]);
             break;
         case 32:
-            script_toggle_34212c[0] = (args[2] == 0);
+            game_camera.near_actors_solid = (args[2] == 0);
             break;
         case 34:
             NEED_ACTOR(3);

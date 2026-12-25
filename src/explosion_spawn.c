@@ -1,8 +1,6 @@
 /* explosion_spawn 0x1d6870: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since
  * shot_smoke_streak's pointer parameters come before its floats: with the floats first, ours set the colour pointer
- * in the call's delay slot where the original sets it before the call, 2 words off). 2026-11-20: was a forced
- * match, its register pin dropped by the owner's rule of 2026-11-19. The
- * forced match's notes: the colour pointer is pinned to $6 so the growth copy lands in the call's delay slot.
+ * in the call's delay slot where the original sets it before the call, 2 words off).
  * Makes an explosion actor (kind 0x3d) at `pos` from a record on its own stack (colours, drift vectors, the actor and joint it follows), then starts the particles for its type: 0 a big blast (puff cloud, smoke, a flash actor), 1 and 2 a puff cloud, 3 a smoke streak and a small cloud, 4 debris along v3, 5 a particle burst. Returns the actor.
  * The record is followed on the stack by a matrix and a vector that actor_init copies along with it (256 bytes); the locals keep the original's order so those bytes are the same.
  * The record's zeroing and the two packed colour words are written in the original's order too: other orders give the same values but other instructions.

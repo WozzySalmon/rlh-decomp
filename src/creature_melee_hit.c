@@ -1,8 +1,6 @@
-/* creature_melee_hit 0x119b80: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C: the
- * VU0 blocks are u_long128 locals filled through a float pointer, as in npc_distance_at_least, and the VU0 asm
- * leaves $2 off its clobbers).
- * The forced match's
- * notes: the creature's data block at +0x168 is read from its base (ACTOR_DATA), the reach is tested before the
+/* creature_melee_hit 0x119b80: byte for byte the original's (match_check.py: MATCH, 2026-11-20, with maths.h's
+ * vec3_distance_inline).
+ * What it needs: the creature's data block at +0x168 is read from its base (ACTOR_DATA), the reach is tested before the
  * strike test's two arms, the clip comparison is kept as a value (xor, sltiu 1, beqz) and the message's words are
  * built from the record's damage first.
  * The creature's melee attack step (CREATURE_STATE_ATTACK),

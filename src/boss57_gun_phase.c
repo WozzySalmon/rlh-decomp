@@ -1,9 +1,9 @@
 /* boss57_gun_phase 0x109040: byte for byte the original's (match_check.py: MATCH, 2026-11-21, in plain C: the VU0
  * distance is written out with maths.h's VU0_DISTANCE_T8 on an aligned float[8] among the locals, every write in
- * bounds; before, it wrote the second point past the end of a 16-byte block).
- * The forced match's notes: the switch's bodies in the
- * original's order (13 last, 15 repeating its two lines), the data block's base in a local, the VU0 distance as a
- * file-local inline over two u_long128 blocks, the original's locals reused across the cases (far_point is case
+ * bounds).
+ * What it needs: the switch's bodies in the
+ * original's order (13 last, 15 repeating its two lines), the data block's base in a local, the original's locals
+ * reused across the cases (far_point is case
  * 11's dead copy and case 12's muzzle position, a is case 18's first vector, its second far point and case 12's
  * direction), two position pointers (the original keeps them in v0 and v1) and down left uninitialised (the
  * original has no store to it before the call).

@@ -4,7 +4,7 @@
  * glyph by glyph, from text up to end; first moves the pen's x by the mode (0 to the anchor, 1 ending at
  * it, 2 centred on it, 3 to the clip's left, 4 centred in the clip, 5 ending at the clip's right).
  * The original builds the clip edges' address (lui, then the load), as a read through the text_clip record does;
- * text_clip_left and text_clip_right alone compile gp-relative (verified by the match). */
+ * text_clip.left and text_clip.right alone compile gp-relative (verified by the match). */
 #include "text.h"
 
 

@@ -4,8 +4,7 @@
  * tests (0, at least 1 and under 2, 2), message 0x5a, the attacked-by query for kinds 7, 6 and 5, a flags test and
  * an animation clip test. The roles of the numbers are inferred, the logic verified.
  *
- * The 2026-11-20 removal of the forced match left a register swap. Plain C now assigns the switch value to result
- * as it is read, so result takes v1 and the answer a takes v0, where the old register pin put them. Case 6 jumps to
+ * The switch value goes into result as it is read, so result takes v1 and the answer a takes v0. Case 6 jumps to
  * case 8's `result = a`, and both fall into the shared answer store. The gotos and labels stay for the
  * original's block order. The flags and flags2 test reads the adjacent words as one 64-bit word. */
 #include "actor_update.h"

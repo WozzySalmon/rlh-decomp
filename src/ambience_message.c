@@ -1,8 +1,5 @@
-/* ambience_message 0x128780: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C: the VU0
- * blocks are u_long128 locals filled through a float pointer, as in npc_distance_at_least, and the VU0 asm leaves
- * $2 off its clobbers).
- * The forced match's notes: an
- * empty-asm liveness nudge makes reorg annul the two guard branch delay slots.
+/* ambience_message 0x128780: byte for byte the original's (match_check.py: MATCH, 2026-11-20, with maths.h's
+ * vec3_distance_inline).
  * Messages 1 and 2 switch an ambience volume on
  * and off; a room-wide one (radius 0, no target) sets or restores the room
  * ambient. Message 0xc asks what this volume gives the sender: when the

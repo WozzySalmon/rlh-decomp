@@ -1,9 +1,9 @@
 /* actor_back_away_step 0x199808: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the facing x and
- * the query's y are one variable, qy (found by a scan that merges a pinned variable into another of its type)).
- * The forced match's notes: the fuse pointer copy
+ * the query's y are one variable, qy (found by a merge scan)).
+ * What it needs: the fuse pointer copy
  * written as an attach if/else per row (GCC cross-jumps the arms into one shared store block, so each arm loads
- * the row's x by its own base), the p1 components and the query sums in named float locals, the y+1.0 after the
- * query sums, and the row's x chain pinned to $f1.
+ * the row's x by its own base), the p1 components and the query sums in named float locals, and the y+1.0 after the
+ * query sums.
  * When the actor is at least `distance` from the point (at its own height) it is done (the port's note: it
  * returns true then). Otherwise turns it toward the point (the call passes away = 0), raises its speed
  * ramp, and, for type 31 (inferred), looks along its facing for something behind it (a wall line test,

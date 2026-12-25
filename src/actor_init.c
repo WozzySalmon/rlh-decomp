@@ -5,11 +5,12 @@
  * data+0x0c), serial, hooks, armour copy, health, animation record, model, child list, the kind's init hook and a
  * body for animated kinds with flags 0xf0000000 (verified). */
 #include "rlh.h"
-OWN(0x410108, int actor_next_serial);
+OWN(0x410108, int next_serial);
 #include "actor_create.h"
 #include "explosion.h"
 #include "gameplay.h"
 #include "save.h"
+#include "system.h"
 
 Actor *actor_init(Actor *actor, RwV3d *pos, RwMatrix *matrix, void *data, int kind, int type)
 {
@@ -55,7 +56,7 @@ Actor *actor_init(Actor *actor, RwV3d *pos, RwMatrix *matrix, void *data, int ki
 
         actor->kind_record = r;
         actor->type = type;
-        actor->serial = actor_next_serial++;
+        actor->serial = next_serial++;
         actor->decl_index = -1;
         actor->pre_update = 0;
         actor->update = r->update;

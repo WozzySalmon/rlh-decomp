@@ -18,7 +18,7 @@ OWN(0x410428, int text_held_scheme);
 OWN(0x41042c, int text_held_active);
 OWN(0x410408, Font *font_table);
 OWN(0x410410, unsigned char font_current);
-OWN(0x410400, short text_clip_saved_top);
+OWN(0x410400, TextClipState text_clip_saved);
 OWN(0x410418, TextColour text_current_colour);
 
 void text_layout_lines(char c, int advance, float scale)
@@ -80,8 +80,8 @@ void text_layout_lines(char c, int advance, float scale)
         else
             text_pen.x = (unsigned short)text_pen.x + (int)(text_code_advance(code) * scale);
     }
-    if (y < text_clip_saved_top) {
-        over = text_clip_saved_top - y;
+    if (y < text_clip_saved.top) {
+        over = text_clip_saved.top - y;
         step = (v1 - v0) / (y2 - y);
         v0 += over * step;
     }
@@ -100,14 +100,14 @@ void text_layout_lines(char c, int advance, float scale)
         step = (u1 - u0) / (x2 - x);
         u1 -= over * step;
     }
-    if (y <= text_clip_saved_top)
-        y = text_clip_saved_top;
-    if (y2 >= (&text_clip_saved)->bottom)
-        y2 = (&text_clip_saved)->bottom;
-    if (x <= (&text_clip_saved)->left)
-        x = (&text_clip_saved)->left;
-    if (x2 >= (&text_clip_saved)->right)
-        x2 = (&text_clip_saved)->right;
+    if (y <= text_clip_saved.top)
+        y = text_clip_saved.top;
+    if (y2 >= text_clip_saved.bottom)
+        y2 = text_clip_saved.bottom;
+    if (x <= text_clip_saved.left)
+        x = text_clip_saved.left;
+    if (x2 >= text_clip_saved.right)
+        x2 = text_clip_saved.right;
     if (y < y2 && x < x2) {
         if (text_held_active) {
             TextColour colour;

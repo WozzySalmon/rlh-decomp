@@ -83,14 +83,6 @@ typedef struct AutomapFloor {
     struct AutomapSection *section;   /* +0x1d8 the floor's saved record: legend +0x0c, labels +0x10, locks +0x14 (verified) */
 } AutomapFloor;
 
-extern AutomapFloor automap_floors[] AT(0x2e03c0);
-extern float automap_scale AT(0x2e1834);          /* 0.002 (verified) */
-extern int automap_room_id AT(0x2e1838);          /* the room the player is in; 0 none (verified) */
-extern float automap_pan_x AT(0x2e183c);          /* world units (verified) */
-extern float automap_pan_y AT(0x2e1840);
-extern int automap_opened AT_ABS(0x2e1844);           /* set by automap_open (verified) */
-extern int automap_floor_index AT_ABS(0x2e184c);      /* the floor in view (verified) */
-extern AutomapFloor *automap_floor AT(0x2e1850);  /* &automap_floors[automap_floor_index] (verified) */
 
 /* Lists (the saved records): a count and a head node; a node holds a data
  * pointer and the next node (verified: automap_persist_save). */
@@ -178,19 +170,18 @@ typedef struct AutomapMaterial {
     void *callback;              /* +0x08 RpMaterial's pipeline or callback word; unused here (inferred: renderware.h) */
     AutomapSurface surface;      /* +0x0c (verified) */
 } AutomapMaterial;
-/* The floors and the automap's globals that follow them, as the original's code reaches them: one object from 0x2e03c0
- * (the functions of batch 10 address them as offsets from one `lui`; the same bytes as automap_floors, automap_scale ...
- * automap_floor above, which stay for the older files). Offsets verified from the disassembly. */
+/* The floors and the automap's words that follow them, one object from 0x2e03c0 (verified: its functions address them as
+ * offsets from one `lui`; the offsets are from the disassembly). */
 typedef struct AutomapFloorTable {
     AutomapFloor floors[11];     /* +0x0000 */
-    float scale;                 /* +0x1474 = automap_scale */
-    int room_id;                 /* +0x1478 = automap_room_id */
-    float pan_x;                 /* +0x147c = automap_pan_x */
-    float pan_y;                 /* +0x1480 = automap_pan_y */
-    int opened;                  /* +0x1484 = automap_opened */
+    float scale;                 /* +0x1474 world units to screen: 0.002 (verified) */
+    int room_id;                 /* +0x1478 the room the player is in; 0 none (verified) */
+    float pan_x;                 /* +0x147c what the view is centred on, in world units (verified) */
+    float pan_y;                 /* +0x1480 */
+    int opened;                  /* +0x1484 set by automap_open (verified) */
     int floor_count;             /* +0x1488 floors loaded (verified) */
-    int floor_index;             /* +0x148c = automap_floor_index */
-    AutomapFloor *floor;         /* +0x1490 = automap_floor */
+    int floor_index;             /* +0x148c the floor in view (verified) */
+    AutomapFloor *floor;         /* +0x1490 &floors[floor_index] (verified) */
 } AutomapFloorTable;
 extern AutomapFloorTable automap_floor_table AT(0x2e03c0);
 extern char automap_render_init_packet[] AT(0x2b1c00);   /* the fixed DMA packet automap_init_render_state sends (open: contents) */

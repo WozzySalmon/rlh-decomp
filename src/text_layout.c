@@ -14,7 +14,7 @@
 #include "text.h"
 #include "system.h"
 
-OWN(0x4103f8, short text_clip_top);         /* text.h names it */
+OWN(0x4103f8, TextClipState text_clip);         /* text.h names it */
 OWN(0x410408, Font *font_table);            /* text.h names it */
 OWN(0x410410, unsigned char font_current);  /* text.h names it */
 
@@ -26,8 +26,8 @@ char *text_layout(char *text, int a1, int mode, int a3, void *raster, float scal
 
     width = 0;
     if (a1 != 0) {
-        text_pen.x = text_clip_left;
-        text_pen.y = text_clip_top;
+        text_pen.x = text_clip.left;
+        text_pen.y = text_clip.top;
     }
     pen = text_pen;
     if (a3 == 0) {
@@ -52,13 +52,13 @@ char *text_layout(char *text, int a1, int mode, int a3, void *raster, float scal
             TextPen arg;
             text_draw_run(text, next, raster, width, mode, arg = *(TextPen *)&pen, scale);
         }
-        text_pen.x = text_clip_left;
+        text_pen.x = text_clip.left;
         {
             int y = (unsigned short)text_pen.y + (int)((float)(font_table[font_current].line_height + 1) * scale);
 
             text_pen.y = y;
             text = next;
-            if (text_clip_bottom < (short)y)
+            if (text_clip.bottom < (short)y)
                 return text;
         }
     }

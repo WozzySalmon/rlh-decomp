@@ -175,8 +175,6 @@ typedef struct WeaponEnableRow {
                                   * (verified use: player_try_fire's string_lookup) */
 } WeaponEnableRow;
 extern WeaponEnableRow weapon_enabled[WEAPON_TYPE_COUNT] AT(0x2b8850);
-/* The talk record at 0x2b8940 as the lip-sync state (talk_active is its first word; verified: messages 0x3c, 0x43, 0x82). */
-extern LipSync talk_lip AT(0x2b8940);
 extern float talk_scale AT(0x2b8958);           /* the record's +0x18: the line's jaw scale (verified) */
 extern Actor *talk_owner AT(0x40f75c);          /* the actor now talking with the player; message 0x49 asks to talk, 0x4a ends (verified use; role inferred) */
 extern Actor *talk_next AT(0x40f760);           /* the actor waiting to talk (verified use; role inferred) */

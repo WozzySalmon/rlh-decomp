@@ -36,7 +36,7 @@ void sound_update(void)
     unsigned int state;
 
     if ((sound_system.flags >> 3) & 1)
-        sound_listener_cb(sound_listener_cb_arg, &sound_listener_position);
+        sound_listener_cb(sound_listener_cb_arg, &sound_listener.eye);
     if ((sound_system.flags >> 5) & 1)
         sound_master_fade_step();
     v = sound_voice_list;

@@ -3,9 +3,7 @@
  * C++).
  * The player's message handler. A dead player (no hit points) answers only messages 0x70 and up and 0x73. Each case
  * sets his state, fields or answers (data = the message's block, reply = where an answer goes); the cases are noted
- * by message number. Unlisted messages return 0, handled ones 1. 2026-11-20: its six register pins and an empty asm
- * dropped by the owner's rule of 2026-11-19; match_check.py: NO MATCH, 958 words differ (936 with them);
- * swap_check.py SAME without them. */
+ * by message number. Unlisted messages return 0, handled ones 1. */
 #define BUILT_AS_CXX
 #include "player.h"
 #include "actor_kind.h"

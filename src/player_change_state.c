@@ -1,7 +1,6 @@
 /* player_change_state 0x139250: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since
  * player_start_clip_unless_playing is declared void, as it is: v0 stays free for the state constant stored in the
- * shared epilogue). The forced
- * match's notes: the posed arm's two paths end in one p->state = 0 store, which
+ * shared epilogue). What it needs: the posed arm's two paths end in one p->state = 0 store, which
  * reorg copies into the mismatch branch's delay slot; written as two stores, the branch at +0x2d8 targets the
  * other one, 1 word different.
  * Runs a state command on the player (the script and cutscene controller's way in). command->state picks the case,

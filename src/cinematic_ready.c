@@ -1,5 +1,5 @@
 /* cinematic_ready 0x1d0968: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C: one
- * && chain of the six tests; it was a forced match before, with a register pin and two empty asms).
+ * && chain of the six tests).
  * 1 only in cinematic mode 1 with the letterbox fully in, no fade, no chase-camera frame
  * and no struggle running. */
 #include "screenfx.h"

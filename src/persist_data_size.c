@@ -13,7 +13,7 @@ int persist_data_size(char *buffer, int size, int mode)
 {
     char *p = buffer;
 
-    p += serialize_u32(&voice_owner_counter, p, mode);
+    p += serialize_u32(&next_serial, p, mode);
     p += trigger_flags_serialize(mode, (unsigned char *)p);
     p += actors_serialize(mode, p);
     p += path_actions_serialize(mode, p);

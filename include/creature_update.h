@@ -65,7 +65,6 @@ int actor_move_direct(Actor *actor, RwV3d *point, float speed);   /* 0x199ab8 (a
 int creature_gun_ready(Creature *creature);                /* 0x122ec8 */
 void creature_play_alert_clip(Creature *creature, int clip);   /* 0x117290 */
 void creature_queued_shake(Creature *creature);            /* 0x115ab0 */
-extern AiRecord creature_default_ai_record AT(0x2b3d70);   /* the AI record a creature has before it is first updated (verified: creature_update compares with it) */
 extern AttackRow creature_pod_attacks[] AT(0x2b5580);      /* attack table of the 0x40 AI flag's hunt (inferred) */
 
 #endif

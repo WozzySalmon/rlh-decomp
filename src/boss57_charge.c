@@ -1,8 +1,7 @@
 /* boss57_charge 0x107de0: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the VU0
  * distance is written out at its call with maths.h's VU0_DISTANCE_T8 on an aligned float[8] among the locals).
- * The forced match's notes: the VU0 distance is a file-
- * local inline over one pinned float[8] (as scriptent_update_common), the two points are copied once more into
- * locals before it, the player's height is set before the message call, mode = 0 is set after the idle call, and
+ * What it needs: the two points are copied once more into locals before the distance, the player's height is set before
+ * the message call, mode = 0 is set after the idle call, and
  * the walk/run test is written as !(range * 1.2f < distance).
  * Boss 0x57 closes on the player. Asks the player
  * its state (message 0x39); the distance on the ground plane is compared

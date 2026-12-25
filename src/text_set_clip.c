@@ -5,15 +5,15 @@
 #include "text.h"
 #include "system.h"
 
-OWN(0x4103f8, short text_clip_top);
-OWN(0x410400, short text_clip_saved_top);
+OWN(0x4103f8, TextClipState text_clip);
+OWN(0x410400, TextClipState text_clip_saved);
 
 void text_set_clip(int top, int left, int bottom, int right)
 {
-    text_clip_top = top;
-    text_clip_left = (short)((float)(short)left * 0.8f);
-    text_clip_bottom = bottom;
-    text_clip_right = (short)((float)(short)right * 0.8f);
+    text_clip.top = top;
+    text_clip.left = (short)((float)(short)left * 0.8f);
+    text_clip.bottom = bottom;
+    text_clip.right = (short)((float)(short)right * 0.8f);
     DEBUG_STUB();
-    *(TextClipState *)&text_clip_saved_top = *(TextClipState *)&text_clip_top;
+    text_clip_saved = text_clip;
 }

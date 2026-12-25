@@ -1,7 +1,7 @@
 /* collision_world_triangle_walls 0x1a2ea8: byte for byte the original's (match_check.py: MATCH, 2026-11-20, one
  * variable holds two values, as in the original (found by a merge scan)).
- * The forced match's notes: the corner fill is
- * plain field stores (load/store pairs, not batched loads) with one float temporary pinned to $f1, q->flag is read
+ * What it needs: the corner fill is
+ * plain field stores (load/store pairs, not batched loads), q->flag is read
  * into a local before it, the last-row clip read is indexed off poly, and the xz copy loads both components before
  * storing them.
  * The sweep's triangle callback (collision_sweep_world's query in `data`). A vertical triangle (|normal.y| <

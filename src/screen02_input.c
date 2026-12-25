@@ -1,8 +1,7 @@
 /* screen02_input 0x170020: byte for byte the original's (match_check.py: MATCH, 2026-11-22 ).
  * The fade amount starts as 0.0f (it is always set before it is read).
- * The forced match's notes: the row helpers were inlined
- * with the original's row ++/-- shape, each pad and switch case built its own menu-block pointer, and the fade
- * amount and dispatch tests were pinned to the original's registers.
+ * What it needs: the row helpers were inlined
+ * with the original's row ++/-- shape, and each pad and switch case built its own menu-block pointer.
  * The options list's input. In a level (game_state nonzero) it holds sub-mode 2. D-pad
  * up/down/left/right (0x1000, 0x4000, 0x8000, 0x2000) move the row cursor (rows 0-5 as two columns of three, 6 on
  * its own; sound 0x158); before level 0xb rows 0 and 2 are skipped to row 1. 0x810 closes the list (resume sound,

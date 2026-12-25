@@ -88,7 +88,7 @@ extern int camera_free_look_state AT(0x40f654);
 extern int pad_analog_mode AT(0x40f778);
 /* Mapped pad buttons (the shoulder pair: bits 0 and 1 together, or bit 2
  * in analog mode; verified from camera_free_look) at 0x34fec0. The
- * left stick beside them is pad_input.h's pad_stick_left. */
+ * left stick beside them is pad_input.h's pad_sticks. */
 extern unsigned int pad_buttons AT(0x34fec0);
 
 void camera_setup(CameraActor *camera);              /* 0x110630 */

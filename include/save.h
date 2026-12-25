@@ -37,7 +37,6 @@ char *save_buffer(int *size, int flags);                    /* 0x1cccf8: returns
 char *save_named_buffer(int unused, char *name, int *size, int flags);   /* 0x1ccd80 */
 int save_game_to_memory(int unused, int mode);              /* 0x1ccdc0 */
 
-extern int voice_owner_counter AT(0x410108);   /* running voice-over id; the first word of the persistent stream (inferred: sound-camera-rules.md) */
 extern int save_load_mode AT(0x4105b4);        /* set by save_set_load_mode: 1 = a fresh start on arrival (verified: script-rules.md) */
 extern int save_section_flag AT(0x4105b8);     /* the flag the next level sets on entry (verified: script-rules.md) */
 extern int checkpoint_size AT(0x4105b0);       /* bytes in the RAM checkpoint image, 0 until one is taken (verified) */

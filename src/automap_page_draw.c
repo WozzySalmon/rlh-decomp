@@ -1,6 +1,4 @@
 /* automap_page_draw 0x16a858: byte for byte the original's (match_check.py: MATCH, 2026-11-22 ).
- * The forced match's notes: three v0 pins
- * and an empty asm rebuild the pen address in the branch delay slot.
  * The automap page: its models and labels (all bright), dithering back on, the UI camera
  * ended, then the map itself (screen22_draw) (verified from the disassembly). */
 #include "ui_draw.h"

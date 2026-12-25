@@ -1,9 +1,7 @@
 /* effect_start 0x17c480: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the handle's zero is
- * written as an always-false test, which keeps the original's s1 for the handle without a pin).
- * The forced match's
- * notes: the found code sits inside the search loop (so its test and the handle return follow it), and the
- * actor's data block is one local (addiu t2,actor,360) and the follow slot one pointer. That version pinned the
- * actor to s2; the plain-C spelling below keeps s2 for the actor and s1 for the handle without a pin.
+ * written as an always-false test, which keeps the original's s1 for the handle).
+ * What it needs: the found code sits inside the search loop (so its test and the handle return follow it), and the
+ * actor's data block is one local (addiu t2,actor,360) and the follow slot one pointer.
  * Starts the effect with this id (the level's effect table, 0x3c-byte records: name at +0, id at +8) on an actor:
  * made with the actor's section; then either follows the actor (a free slot in the follow table at 0x41e640; none
  * free: the effect is stopped, 0) or is placed once at the actor's matrix (or a joint's, or the attachment's), its

@@ -456,9 +456,9 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
             c->anim->root_scale = 1.0f;
         } else {
             if (own->ai->info->flags & 2)
-                own->ai = (AiRecord *)&creature_ai_alt_b;
+                own->ai = &creature_ai_alt_b;
             else
-                own->ai = (AiRecord *)&creature_ai_alt_a;
+                own->ai = &creature_ai_alt_a;
             c->anim->root_scale = 0.0f;
         }
         break;
@@ -473,7 +473,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
     }
     case 0x56:
         if (data)
-            own->ai = (AiRecord *)&creature_ai_alt_c;
+            own->ai = &creature_default_ai_record;
         else
             own->ai = creature_ai_record(c->type, c->anim->group);
         break;

@@ -1,6 +1,6 @@
 /* actor_spawn_message 0x103cb0: byte for byte the original's (match_check.py: MATCH, 2026-11-21, the do/while
  * block around the 0x29 store gives data s1 and the actor s2 without a pin or an empty asm).
- * The forced match's notes: the 0x72 and
+ * What it needs: the 0x72 and
  * 0x78 arms share one `*data` store after their tests, the loop tests are `((flags ^ 1) & 1)`, and the one-statement
  * block around the 0x29 store puts the data pointer in s1.
  * Messages: 0x29 runs a spawn and answers its result; 0x12 releases the spawned actors (the controlled one and

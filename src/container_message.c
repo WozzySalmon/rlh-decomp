@@ -1,7 +1,6 @@
-/* container_message 0x100f08: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C: the VU0
- * blocks are u_long128 locals filled through a float pointer, as in npc_distance_at_least, and the VU0 asm leaves
- * $2 off its clobbers).
- * The forced match's notes: the flattened point copies are the distance's operands
+/* container_message 0x100f08: byte for byte the original's (match_check.py: MATCH, 2026-11-20, with maths.h's
+ * vec3_distance_inline).
+ * What it needs: the flattened point copies are the distance's operands
  * (so its fill reads the copies' slots) and the 0x91 branch's reply and return are one local.
  * Message 0x2c (use) opens it when the sender is the right type, it is closed (state 0
  * or 3), the player is idle, the sender is within range (flat) and at the right height, and looking toward it

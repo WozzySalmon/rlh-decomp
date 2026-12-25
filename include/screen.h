@@ -19,8 +19,6 @@ struct RpAtomic;
 extern unsigned int pad_pressed AT_ABS(0x34fec8);   /* the export names it; AT keeps the compiler from loading it in a branch delay slot */
 /* The game's update counter: one per 30 Hz update while the sub-mode is 0
  * or -1 (verified: frame_draw_world note). */
-/* Three analog axes the main menu reads for its idle clock (inferred). */
-extern float pad_sticks[3] AT(0x34ff58);
 extern unsigned int update_counter AT(0x410454);
 /* 0 play, 2 a menu is up and the game is paused (verified: frontend-rules.md). */
 extern int game_sub_mode AT(0x41045c);
@@ -184,7 +182,7 @@ void keypad_open(struct Actor *target, int code);   /* 0x16a390: passes its argu
 /* The main menu's and the continue screen's draw state (verified addresses; roles inferred). */
 extern unsigned char menu_label_colour[4] AT_ABS(0x40fc18);   /* the main menu labels' colour; its alpha byte is rewritten for each label */
 extern unsigned char continue_colour[4] AT_ABS(0x40fc10);     /* the continue screen's text colour (alpha rewritten) */
-extern int continue_message_id AT(0x40fc88);              /* the continue screen's message (a string_lookup id into continue_messages); 0 none */
+extern int continue_message_id AT(0x40fc88);              /* the continue screen's message (a string_lookup id into continue_messages); 0 none: game_over_set's reason */
 extern char *continue_messages[] AT(0x3bdbe0);             /* the offset table string_lookup reads it from (open) */
 void screen32_draw(void);                      /* 0x1695a0: the main menu's draw */
 void screen35_draw(void);                      /* 0x169290: the continue screen's draw */
@@ -266,7 +264,6 @@ typedef struct ScreenEntry {
 } ScreenEntry;
 extern ScreenEntry *screen_table[] AT(0x30fa80);
 extern int game_over_flag AT(0x40fc84);              /* set by game_over_set (verified) */
-extern int game_over_reason AT(0x40fc88);            /* game_over_set's 2nd argument (verified; role open) */
 extern int game_over_frames AT(0x40fc8c);            /* game_over_set's 3rd argument (verified; role open) */
 extern int screen_cinematic AT(0x40fc78);            /* screen_set_cinematic's value; nothing reads it (frontend-rules.md) */
 extern int menu_request AT(0x40fc58);                /* the in-game menu was asked for (verified: ingame_menu_poll) */

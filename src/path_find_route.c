@@ -2,7 +2,6 @@
  * distances are written out where they are used on one aligned float[8] among the locals: the direct one with
  * maths.h's VU0_DISTANCE_T8, the walk's through a pointer to the array set before the loop (its first store through
  * the array, the rest through the pointer, the second block's address made in the loop); 57 words differed before).
- * 2026-11-20: was a forced match, its two register pins dropped by the owner's rule of 2026-11-19.
  * Finds the next node to head for on a route
  * from `from` to `to` over the path graph, depth first with `from`'s
  * flag bit 0 marking visited. A neighbour qualifies if unvisited, in

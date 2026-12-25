@@ -33,6 +33,7 @@
 #include "weapon.h"
 #include "world.h"
 #include "collision.h"
+#include "pad_input.h"
 
 /* the original reaches these gp-relative: this file's own data (OWN) */
 OWN(0x40f5d8, int camera_focus_reset_done);

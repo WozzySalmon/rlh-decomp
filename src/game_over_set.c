@@ -11,7 +11,7 @@ OWN(0x40fc8c, int game_over_frames);
 
 void game_over_set(int flag, int reason, int frames)
 {
-    continue_message_id = reason; /* same word as game_over_reason in screen.h; the file's own name for it is the one the header gives the OWN */
+    continue_message_id = reason;
     game_over_frames = frames;
     game_over_flag = flag;
     if (flag)

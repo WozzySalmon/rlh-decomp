@@ -59,8 +59,6 @@ extern char *render_camera AT_ABS(0x3dd000);
 extern int camera_frustum_offset AT(0x410fa4);
 /* The draw flags every instance starts from (a byte; verified use, role open). */
 extern unsigned char instance_base_draw_flags AT(0x410fd4);
-/* Nonzero: atomic_apply_world_lights does nothing (verified use, role inferred). */
-extern int atomic_lights_off AT(0x40f990);
 
 void **rwsky_mesh_instance_cache_ensure_size(void *base, int size);   /* 0x22ae40: the export's name; returns the cache slot at base (verified use: model_instance_setup reads its first word) */
 int model_instance_setup(ModelInstance *instance, RwMatrix **matrix_out);   /* 0x152278 */

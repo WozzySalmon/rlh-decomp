@@ -1,8 +1,7 @@
 /* anim_upper_start 0x19c170: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the clip test is if
  * (clip) {body} else {upper_playing = 0} (that polarity gives the beql with the store in its delay slot),
  * anim->interp is assigned after the two opening statements (which puts mtc1 zero,$f20 first), and the 0x40 test
- * is in v1 since RtAnimInterpolatorSetAnimLoopCallBack returns the interpolator (anim_hierarchy_types.h; in plain
- * C since 2026-11-20, a register pin to v1 before)).
+ * is in v1 since RtAnimInterpolatorSetAnimLoopCallBack returns the interpolator (anim_hierarchy_types.h)).
  * Binds the upper layer's clip (+0x50) to the model's hierarchy record (making the record's upper interpolator,
  * rec[3], on first use), sets the start time (the loop frame when upper_mode has 0x40), marks it playing and
  * stores the frame counter (the start time in frames). Without a record clip it just stops the layer. */

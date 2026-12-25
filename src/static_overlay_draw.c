@@ -1,5 +1,5 @@
 /* static_overlay_draw 0x1839e8: byte for byte the original's (match_check.py: MATCH, 2026-11-22 ).
- * The forced match's notes: the overlay globals are this
+ * What it needs: the overlay globals are this
  * file's OWN, the identity matrix is two store chains kept above the render-state gets by an empty asm, the stash
  * fields are the pipeline call's, and the work sits in a do/while whose exit aligns the epilogue (the nop).
  * Draws the static overlay: stores its arguments (two 8-byte vectors, two ints and the float x 128.1 as an int)

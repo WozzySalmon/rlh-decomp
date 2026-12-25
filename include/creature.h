@@ -707,7 +707,7 @@ extern int boss_stage AT(0x411188);   /* the boss fight's stage, set by creature
 /* Stand-in AI rows message 0x54 / 0x56 point Creature.ai at (creature_message; contents open). */
 extern AiRecord creature_ai_alt_a AT(0x2b3d40);
 extern AiRecord creature_ai_alt_b AT(0x2b3d50);
-extern AiRecord creature_ai_alt_c AT(0x2b3d70);
+extern AiRecord creature_default_ai_record AT(0x2b3d70);   /* also the one a creature has before it is first updated (verified: creature_update compares with it) */
 /* An ambush point (kind 0x38): its data from +0x168 (creature_ambush_pose, creature_go_to_ambush). */
 typedef struct AmbushPointData {
     char unknown_00[0x14];       /* +0x00 declaration words 0 to 4; no function reads them (verified: no use found) */

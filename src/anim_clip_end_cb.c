@@ -1,6 +1,5 @@
 /* anim_clip_end_cb 0x19c360: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C: the
- * root-frame test's load comes out in $3 once rw_frameanim_start_named is called as the int function it is (it was
- * called through a cast to a void function, and the test pinned to $3)).
+ * root-frame test's load comes out in $3 once rw_frameanim_start_named is called as the int function it is).
  * The end-of-clip callback of a frame animation. With no animation record it restarts the named track at `time`;
  * otherwise it sets the bound flag, and either stops the lower layer (mode 2) or restarts the track from the
  * clip's loop frame, then re-samples the root and updates the clump by one frame step of the rate. Returns its

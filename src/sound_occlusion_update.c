@@ -33,7 +33,7 @@ void sound_occlusion_update(SoundVoice *v)
         count = v->update_count;
         if ((count % ss->occlusion_interval) == 0) {
             gain = 0.0f;
-            if (sound_occlusion_test(&sound_listener_position, &v->position, &gain)) {
+            if (sound_occlusion_test(&sound_listener.eye, &v->position, &gain)) {
                 if (v->state != 4) {
                     *((long long *) (&v->bits_88)) |= 0x200;
                     v->occlusion_gain = gain;

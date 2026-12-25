@@ -1,6 +1,6 @@
 /* creature_choose_attack 0x116368: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the
  * VU0 distance is written out at its call with maths.h's VU0_DISTANCE_T8 on an aligned float[8] among the locals).
- * The forced match's notes: the pick
+ * What it needs: the pick
  * result is kept as the record pointer through the shared pick call, the cache store uses the raw pick value, the
  * damage block evaluates the scale conversion before reading the record and reads the record into the conversion
  * call's delay slot, and the two post-pick gotos keep the drop block's store and record clear in the original's

@@ -94,4 +94,8 @@ int atoi(const char *text);   /* 0x289ae8 */
 char *strtok(char *text, const char *delimiters);   /* 0x28f840: libc */
 double atof(const char *text);   /* 0x289ac8: libc */
 void _cleanup(void);   /* 0x28a110: libc's stdio cleanup (inferred: called by the exit routine before game_exit) */
+
+/* The next serial number, one counter for all: a new actor's (actor_init), a queued track's sound (actor_play_sound) and
+ * a voice line's (voice_over_play) take it and add one; the persistent save stream keeps it first (verified). */
+extern int next_serial AT(0x410108);
 #endif

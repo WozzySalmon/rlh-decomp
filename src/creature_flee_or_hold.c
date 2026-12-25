@@ -1,9 +1,8 @@
 /* creature_flee_or_hold 0x119310: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the close-in
  * call's result goes into tmp, the local the VU0 distance's bits also use (found by the permuter)).
- * The forced match's notes: the distance's two aligned
- * copies are one 32-byte array filled through one pointer, the kind data base is built once (ACTOR_DATA), here and
- * there use separate pointer locals, and a compiler nudge pins the first copy pointer and the VU0 result register
- * to v0.
+ * What it needs: the distance's two aligned
+ * copies are one 32-byte array filled through one pointer, the kind data base is built once (ACTOR_DATA), and here and
+ * there use separate pointer locals.
  * The behaviour of a creature that keeps
  * its distance from a target. Looks for a target (any direction, within
  * 999.9, flag 1); with none it takes CREATURE_STATE_IDLE. If the AI record's flags
@@ -27,8 +26,7 @@ void creature_flee_or_hold(Creature *creature)
     float answer, range, distance;
     float v[8] __attribute__((aligned(16)));
     /* The VU0 block is written out here because the original's copies are 32 bytes from one base (pa), which the
-     * shared vu0_distance helpers can't give. The original fills the copies through v0 and reads the result into
-     * v0 (it pinned pa and tmp there until 2026-11-20). */
+     * shared vu0_distance helpers can't give. */
     float *pa;
     int tmp;
     float *pb;

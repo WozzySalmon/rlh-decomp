@@ -2,8 +2,7 @@
  * Fires the beam (mode 0) once the charge is 1.0 or more: clears the overcharge, copies the BFG's matrix (the attach
  * point's when attached) and the position of model frame 2 into the beam Prop (data +0x9c), marks it moved, sends it
  * message 1 and enters state 2 (verified: disassembly; roles inferred). The 2 of the last state store is in $2, as
- * in the original, now that actor_send_message is declared void as the game has it (the register pin this needed
- * while it was declared int is gone). */
+ * in the original, now that actor_send_message is declared void as the game has it . */
 #include "bfg.h"
 #include "gameplay.h"
 #include "attach.h"

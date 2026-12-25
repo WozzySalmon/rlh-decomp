@@ -17,7 +17,7 @@ float player_stick_magnitude(void)
     if (player_run_disabled)
         return 0.0f;
     p = &pad_ports[0];
-    x = *(float *)&p->extra[3];   /* the left stick's y and x, +0x1a4 and +0x1a0 (pad_input.h's pad_stick_left) */
+    x = *(float *)&p->extra[3];   /* the left stick's y and x, +0x1a4 and +0x1a0 (pad_input.h's pad_sticks) */
     y = *(float *)&p->extra[2];
     r = vu0_sqrt(x * x + y * y);
     if (1.0f < r)

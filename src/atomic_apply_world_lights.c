@@ -6,6 +6,7 @@
 #include "model_instance.h"
 #include "light.h"
 #include "renderware.h"
+#include "shadow.h"
 
 void atomic_apply_world_lights(int unused0, RpAtomic *atomic, int unused2)
 {
@@ -17,7 +18,7 @@ void atomic_apply_world_lights(int unused0, RpAtomic *atomic, int unused2)
     float scale;
     float inverse_scale;
 
-    if (atomic_lights_off)
+    if (shadow_drawing)
         return;
     geometry = atomic->geometry;
     ltm = RwFrameGetLTM(atomic->frame);

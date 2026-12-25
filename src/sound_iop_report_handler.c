@@ -1,8 +1,7 @@
 /* sound_iop_report_handler 0x15b038: byte for byte the original's (match_check.py: MATCH, 2026-11-20, one variable
  * holds two values, as in the original (found by a merge scan)).
- * The forced match's notes: r1308's version
- * (pointer-type store, register pins) plus the voice-stream block declaring the channel-byte pointer before the
- * base, which puts the base's high half in a0 as the original has it.
+ * What it needs: the voice-stream block declares the channel-byte pointer before the base, which puts the base's high
+ * half in a0 as the original has it.
  * Handles one report from the IOP sound driver (verified: the words; every name and role open). The buffer (sound_rpc_receive) is read as words, each at its byte offset:
  * [0] the number of channel reports n; then 5 words per report; then, at k = 5n, a serial in word k + 1. The serial is stored in
  * sound_frame_serial; if it is the one last seen the function returns at once. Otherwise: channel states of 1 go to 0 and voice->stream

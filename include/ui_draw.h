@@ -87,8 +87,7 @@ extern MenuPageText menu_quick_slot_texts[] AT(0x2ef040);
 /* Models of the front end the draws pick out (clump pointers, verified). */
 #define MODEL_CLUMP(index) (model_records[index].clump)
 
-/* The weapons page's quick slots: each slot's weapon, negative when empty, and the label shown for an empty one (inferred). */
-extern int quick_slot_weapons[3] AT(0x2b8b40);
+/* The weapons page's quick slots: the label shown for an empty one (inferred; the weapons are weapon.h's weapon_class_slots). */
 extern char *quick_slot_empty_labels[3] AT(0x2ef700);
 
 void screen22_draw(void);                              /* 0x1667c0: the automap's map */

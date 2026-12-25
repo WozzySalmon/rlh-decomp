@@ -8,22 +8,15 @@
  * words; roles inferred). The cache lookup is the family's goto form: each arm loads the offset into `base` and then
  * adds the structure's address (`lw a0,sym` / `addu a0,...`), which is the original's shape, and the else arm's
  * `goto` makes cc1 lay the atomic arm out after the early `return 0`, jumping back to the jal as the original does
- * (verified: the words from +0x44 to +0x74 are the original's). The forced match's nudges (dropped 2026-11-20), none
- * of which wrote an instruction: an empty memory-clobber asm after the cache store keeps the store ahead of the mesh
- * count load (the original's order); `mask` is a local pinned to $7 and set to -2 before the change test, which puts
- * the original's `addiu a3,zero,-2` in that test's delay slot and drops the `lui` copy reorg otherwise puts there;
- * `do { ... } while (0)` around the scale computation, around the change `if`, around the draw-type-3 arm, and an
+ * (verified: the words from +0x44 to +0x74 are the original's). What it needs: `do { ... } while (0)` around the scale
+ * computation, around the change `if`, around the draw-type-3 arm, and an
  * empty `do { } while (0)` after the change `if` give the original's four .p2align 3 nops (+0xd4, +0x164, +0x1dc,
  * +0x30c); the change region needs two of those loops for its two pads, and the draw-type-3 arm's loop also gives
  * the original's second `li v1,3` in front of the shared store. `hflags` is the draw chain's own local for the mesh
  * word (the original keeps it in v1; sharing one variable with the change block's `flags` puts the chain in a1 and
  * shifts all of it). `sa`/`sb` in the scale block, declared and read in that order, give the original's `lwc1
- * $f1,16(v0)` / `lwc1 $f0,12(v0)`. r1804 (from overlay_node_instance's retry, which shares these words): a fence
- * after the first RwRenderStateSet gives the prologue's save order; an `off` local pinned to $4 in each cache arm
- * gives the two addu operand orders; named float locals sx/sy/sz/sr give the frustum loop's sphere registers;
- * `atomic` copied into a separate `ap` sets a0 above the visible store, so the store fills the jal's delay slot.
- * r1813: a memory fence right after `visible_out = &visible` makes that copy a dependency of the fence, so sched2
- * puts `move s0,sp` before `li v0,2` and the a0 copy of `atomic`, as the original has them. */
+ * $f1,16(v0)` / `lwc1 $f0,12(v0)`. Named float locals sx/sy/sz/sr give the frustum loop's sphere registers;
+ * `atomic` copied into a separate `ap` sets a0 above the visible store, so the store fills the jal's delay slot. */
 #include "overlay.h"
 #include "renderware.h"
 #include "door.h"

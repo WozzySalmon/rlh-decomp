@@ -4,7 +4,7 @@
 
 AutomapRoom *automap_find_room_by_id(int id)
 {
-    AutomapFloor *floor = automap_floor;
+    AutomapFloor *floor = automap_floor_table.floor;
     int i;
 
     for (i = 0; i < floor->room_count; i++)

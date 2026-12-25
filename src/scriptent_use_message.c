@@ -1,7 +1,7 @@
 /* scriptent_use_message 0x102460: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C: the
  * VU0 blocks are u_long128 locals filled through a float pointer, as in npc_distance_at_least, and the VU0 asm
  * leaves $2 off its clobbers).
- * The forced match's notes: the 0x12
+ * What it needs: the 0x12
  * arm as a positive if with braces (not a negative early return), which keeps it a block of its own and drops a0
  * from reorg's live set at the shared return 1, so the cone branch's slot takes a0 = actor as the original does.
  * The "use" entity's message handler.

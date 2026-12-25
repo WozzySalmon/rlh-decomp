@@ -58,7 +58,6 @@ extern JournalView journal_view AT(0x30fc88);
 extern int journal_goals[2] AT(0x40ffc0);           /* the goals, two bits each (goal n: bits 2n and 2n+1; verified: goal_fire), 30 goals; 8 bytes: the original reaches it as a global of 8 bytes or less (verified: journal_reset, screen12_cb7). journal_serialize saves the 30 words from here (verified), past its end (open: what the other 28 are) */
 extern int journal_stick_fresh AT(0x40ffb4);        /* 1: the stick may step the list now (verified use) */
 extern int journal_stick_frames AT(0x40ffb8);       /* updates the stick has been held since the last step; a step repeats at 5 (verified) */
-extern int journal_stick_y AT(0x34fedc);            /* the right stick's vertical axis, signed (inferred from the port's notes) */
 extern char *journal_titles[] AT(0x3bcd70);          /* the offset table string_lookup reads entry titles from (verified use) */
 
 extern char journal_email_block[100] AT(0x30fc20);   /* cleared by journal_clear; role open */

@@ -78,7 +78,7 @@ extern int sector_receiver_plugin_offset AT(0x4110b0);   /* added to a world sec
 extern void *shadow_pipeline AT(0x40f9a4);         /* the projected shadow's pipeline (inferred) */
 extern RwMatrix shadow_blend_matrix AT(0x4132c0);  /* identity, rebuilt by every shadow_blend_projected (verified) */
 extern int shadow_initialised AT(0x40f984);        /* shadow_draw_all made its targets (inferred) */
-extern int shadow_drawing AT(0x40f990);            /* 1 while shadow_draw_all runs (inferred) */
+extern int shadow_drawing AT(0x40f990);            /* 1 while shadow_draw_all runs; atomic_apply_world_lights does nothing then (verified) */
 extern int shadow_count_reset AT(0x40f98c);        /* shadow_draw_all clears it at its start (open) */
 extern unsigned int shadow_clear_colour[3] AT(0x40f980);   /* 12 bytes the silhouette pass clears the camera with (open) */
 extern unsigned char shadow_border_vertices[] AT(0x413150);   /* the five-vertex border template (inferred: shadow_im2d_vertices_init) */

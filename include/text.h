@@ -63,23 +63,14 @@ void text_from_fb_x(short x, short y);                        /* 0x1b10b0 (the e
 char *text_layout(char *text, int a1, int mode, int a3, void *raster, float scale);   /* 0x1b2078 (arguments from matanim_text_draw; open). The scale is last: EABI gives it f12 in any position, but the order of the argument moves before a call shows it (verified 2026-11-09: five screens matched only through a float-last cast) */
 
 /* ---- the text drawing state and routines (batch 11 of the matching run) ---- */
-extern short text_clip_left AT(0x4103fa);      /* the clip rectangle's left edge, set by text_set_clip (0.8 of its x argument, in pixels; verified from text_set_clip's stores) */
-extern short text_clip_right AT(0x4103fe);     /* the clip rectangle's right edge (verified: text_set_clip) */
-/* The rest of the clip's two 8-byte records, each {top, left, bottom, right} shorts. The original reaches a
- * record's first short gp-relative (its own) and its other words from built addresses (verified: the access
- * forms in text_set_clip 0x1b10f0 and text_layout_lines 0x1b1668), so each word is declared on its own. */
-extern short text_clip_top AT(0x4103f8);           /* the record's top edge, a framebuffer y: text_set_clip's first argument, stored raw; text_layout sets the pen's y to it (verified) */
-extern short text_clip_bottom AT(0x4103fc);        /* the record's bottom edge: the y past which text_layout stops drawing, text_set_clip's third argument (verified) */
-extern short text_clip_saved_top AT(0x410400);     /* the copy text_set_clip keeps: its top edge (verified) */
-extern short text_clip_saved_left AT(0x410402);    /* the copy's left edge (verified) */
-extern short text_clip_saved_bottom AT(0x410404);  /* the copy's bottom edge (verified) */
-extern short text_clip_saved_right AT(0x410406);   /* the copy's right edge (verified) */
-typedef struct TextClipState { short top, left, bottom, right; } TextClipState;  /* one 8-byte clip record (inferred from the 8-byte copy) */
-extern TextClipState text_clip_saved AT(0x410400);  /* the four text_clip_saved_ edges above as one record (a second name for the same
- * 8 bytes, as automap_floor_table over automap_floors): text_layout_lines reads top as its own gp data and the other
- * three through the record (verified: its MATCH, r1644) */
-extern TextClipState text_clip AT(0x4103f8);  /* the live clip rectangle's four edges above as one record (a second name, as
- * text_clip_saved): text_draw_run and text_align_width read left and right through it (verified: their MATCH) */
+typedef struct TextClipState {
+    short top;                   /* +0x00 a framebuffer y: text_set_clip's first argument, stored raw; text_layout starts the pen there (verified) */
+    short left;                  /* +0x02 0.8 of text_set_clip's x, in pixels (verified) */
+    short bottom;                /* +0x04 the y past which text_layout stops drawing (verified) */
+    short right;                 /* +0x06 (verified) */
+} TextClipState;
+extern TextClipState text_clip AT(0x4103f8);         /* the clip rectangle text is drawn in, set by text_set_clip (verified) */
+extern TextClipState text_clip_saved AT(0x410400);   /* the copy text_set_clip keeps (verified) */
 extern TextPos text_pen AT(0x410438);         /* where the next glyph is drawn, set by text_from_fb_x (verified). One record, not two
                                                * shorts (inferred: its y, a small record's second field, is never moved into a
                                                * branch's delay slot, which the compiler does with a small variable of its own) */

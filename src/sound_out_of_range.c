@@ -55,7 +55,7 @@ int sound_out_of_range(SoundVoice *voice)
     float volume = 0.0f;
 
     if (voice) {
-        SoundVec listener = sound_vec(sound_listener_position.x, sound_listener_position.y, sound_listener_position.z, 0.0f);
+        SoundVec listener = sound_vec(sound_listener.eye.x, sound_listener.eye.y, sound_listener.eye.z, 0.0f);
         {
             SoundVec position = sound_vec(voice->position.x, voice->position.y, voice->position.z, 0.0f);
             {

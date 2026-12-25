@@ -7,7 +7,7 @@
 #include "text.h"
 
 /* The original reads the clip's edges from a built address (lui + lh, and no load in a branch delay slot), not
- * gp-relative as text.h's text_clip_left / text_clip_right compile: reading them through the 8-byte text_clip
+ * gp-relative as text.h's text_clip.left / text_clip.right compile: reading them through the 8-byte text_clip
  * record gives the original's words (verified by the match). */
 
 int text_align_width(TextPos pos, int mode)

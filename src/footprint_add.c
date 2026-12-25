@@ -11,8 +11,8 @@
  * The quad's axes are the foot matrix's right row: its x (+0) and z (+8) words, the x read once and the z read
  * once (verified: lwc1 0(sp) and lwc1 8(sp); the print runs along (right.z, -right.x) and (right.x, right.z)).
  * $f5, $f6, $f23 and $f26 are the original's registers for rz, rx, z0 and back, and $f0/$f1 its temporaries
- * for the products rx*back and rz*back (verified from the words); the file once pinned all six, and since the
- * permuter's copies it matches without the pins (clean-up pass, 2026-11-16). The first print's x and z are read through copies of pos.x and pos.z that x1 shares (the permuter's finding). */
+ * for the products rx*back and rz*back (verified from the words). The first print's x and z are read through copies of
+ * pos.x and pos.z that x1 shares (the permuter's finding). */
 #include "footprint.h"
 #include "actor_kind.h"
 #include "attach.h"

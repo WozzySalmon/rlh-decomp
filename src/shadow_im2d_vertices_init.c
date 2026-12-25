@@ -1,5 +1,5 @@
 /* shadow_im2d_vertices_init 0x153438: byte for byte the original's (match_check.py: MATCH, 2026-11-22 ).
- * The forced match's notes: an empty memory-clobber asm at the loop's end
+ * What it needs: an empty memory-clobber asm at the loop's end
  * keeps the counter's decrement after the stores (nudge).
  * Builds the shadow pipeline, then fills the five-vertex border template (64 bytes each): colour floats at
  * +0x20..+0x28 = 255.0, +0x2c and +0x00 and +0x04 = 0; then the corner coordinates 63.0 at vertex 1 +0, vertex 2

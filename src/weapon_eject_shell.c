@@ -1,10 +1,10 @@
 /* weapon_eject_shell 0x147d60: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the upward speed
  * is also assigned to fx in the same statement (found by the permuter)).
- * The forced match's notes: the weapon's data block is
+ * What it needs: the weapon's data block is
  * one base (ACTOR_DATA) for every field it reads and mode_flags is read again at each test, the forward row's x is
  * copied in each attach arm and the right row is negated through a helper that keeps its three loads apart from
  * the negations and the stores (so the second arm's y store is the shared tail), the model id is an if/else of two
- * stores, the shell's position is written through one base pointer, and the forward x's copy is pinned to $f1.
+ * stores, and the shell's position is written through one base pointer.
  * A shot throws a spent shell casing. At the
  * weapon's ejection frame (model frame 9 when mode_flags is negative, then
  * frame 3) it makes a kind 0x1b actor with a random velocity (mostly along

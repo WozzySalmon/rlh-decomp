@@ -55,8 +55,6 @@ struct RpAtomic *actor_atomic_preinstance_cb(struct RpAtomic *atomic);     /* 0x
 Actor *actor_init(Actor *actor, RwV3d *pos, RwMatrix *matrix, void *data, int kind, int type);
 /* The kind records, one pointer a kind (0x2b7710; verified: actor_init). */
 extern ActorKindRecord *actor_kinds[] AT(0x2b7710);
-/* The serial the next actor gets (gp-0x6e68; verified: actor_init stores and increments it). */
-extern int actor_next_serial AT(0x410108);
 
 void body_ground_probe(Body *body);                          /* 0x1a6a58 */
 void collision_prop_bounds(Body *body);                      /* 0x1a7260 (signature open) */

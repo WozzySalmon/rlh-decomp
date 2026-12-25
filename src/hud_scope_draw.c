@@ -1,7 +1,6 @@
 /* hud_scope_draw 0x170ed8: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the target's
  * position is an if/else like the from position: with the default set first, the aim block loaded its target into
- * v1 where the original has v0, 3 words off). 2026-11-20: was a forced match, its three register pins and two
- * identity asm statements dropped by the owner's rule of 2026-11-19. Writing the from position as an if/else, so
+ * v1 where the original has v0, 3 words off). Writing the from position as an if/else, so
  * the aim block's join has two entries, keeps GCC's cse from carrying the earlier base across the jump there.
  * draws the sniper-scope HUD. The first time it files the scope model's atomics (hud_scope_models_draw); then it
  * draws

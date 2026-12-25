@@ -40,17 +40,17 @@ void text_draw_aligned(char *text, void *raster, int mode)
         text_pen.x = (unsigned short)(text_pen.x - width / 2);
         break;
     case 3:
-        text_pen.x = (unsigned short)((TextClipState *)&text_clip)->left;
+        text_pen.x = (unsigned short)text_clip.left;
         break;
     case 4:
-        text_pen.x = (unsigned short)(text_clip_left + (text_clip_right - text_clip_left - width) / 2);
+        text_pen.x = (unsigned short)(text_clip.left + (text_clip.right - text_clip.left - width) / 2);
         break;
     case 5:
-        text_pen.x = (unsigned short)(text_clip_right - width);
+        text_pen.x = (unsigned short)(text_clip.right - width);
         break;
     }
     pen = text_pen.x;
-    while (*text && (tested = text_pen.x) < text_clip_right) {
+    while (*text && (tested = text_pen.x) < text_clip.right) {
         if (raster)
             text_draw_glyph(*text, raster);
         else

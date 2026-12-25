@@ -1,8 +1,7 @@
 /* collision_circle_oriented_rect_push 0x1aaaf8: byte for byte the original's (match_check.py: MATCH, 2026-11-20,
  * in
  * plain C: the 16-aligned XzPoint locals give its frame and slots, and the work and its return 1 sit inside an
- * `if (... == 1)` with return 0 after it, which keeps the addiu v0,zero,1 last; it was a forced match before, with
- * an early return 0 and two empty asms).
+ * `if (... == 1)` with return 0 after it, which keeps the addiu v0,zero,1 last).
  * collision_circle_rect_push for a rectangle turned to the axes
  * (axis_x, axis_z, unit vectors in x/z): moves the circle into the rectangle's frame (rectangle centred at 0),
  * runs the test, and turns the push direction back to world axes. Returns 1 on overlap (verified). */

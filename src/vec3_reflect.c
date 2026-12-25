@@ -1,6 +1,6 @@
 /* vec3_reflect 0x1b96e8: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C: the two
  * 16-byte-spaced temporaries, the doubled components in the final sums, and it returns out (maths.h), which is the
- * v0 copy of the output pointer; it was a forced match before, with an empty asm keeping that copy as a dead one).
+ * v0 copy of the output pointer).
  * out = n + 2 v (-n . v): v's mirror about n.
  * The result is built in two 12-byte steps, kept 16 bytes apart on the stack. Returns out (inferred from the
  * v0 copy; no caller reads it). */

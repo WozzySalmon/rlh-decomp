@@ -1,7 +1,6 @@
 /* boss57_slam_shake 0x108138: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the
  * distance and the camera's squared flat distance are one variable, d, and the squared distance is the result of a
  * small inline whose locals reuse the frame's slots; 15 words differed before).
- * 2026-11-20: was a forced match, its pins dropped by the owner's rule of 2026-11-19.
  * Boss 0x57's ground slam at `slam`. If
  * `target_pos` is within `radius` of it (3D), the controlled actor takes a
  * hit (message 10: damage + 0.5 truncated, type 12, joint 0) from the boss.

@@ -1,7 +1,4 @@
 /* creature_attach_weapon 0x11d310: byte for byte the original's (match_check.py: MATCH, 2026-11-22 ).
- * The old forced match's notes (2026-11-20, all gone now): empty tied asm raised the hand, 1.0 and a0 producers,
- * the non-volatile tied fp2 copy put a2 after a3, and volatile frame copies with memory-input ties set the
- * negations among the copies.
  * Holds `weapon` in the creature's hand (attach mode `mode` is the joint) (inferred: roles; verified: the
  * arithmetic). With a weapon: asks creature_weapon_offset for its offset and rotation, builds its matrix from the
  * rotation turned by the inverse of the hand frame of its model (held_frames: the 3x3 transposed, with the

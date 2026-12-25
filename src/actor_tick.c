@@ -1,6 +1,5 @@
 /* actor_tick 0x18e0f0: byte for byte the original's (match_check.py: MATCH, 2026-11-20, since the tint branch
- * stores the new amount before clamping it, into a limit local and a result local; in plain C: the veto flag's
- * register pin is no longer needed with actor_send_message declared void, as the game has it).
+ * stores the new amount before clamping it, into a limit local and a result local).
  * One update of an actor: message 0x7b may veto it,
  * then the timers, the kind's hooks and update function, the animation,
  * the move, message 0x43 for characters, its attached children and the

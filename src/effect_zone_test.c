@@ -1,7 +1,7 @@
 /* effect_zone_test 0x17c700: byte for byte the original's (match_check.py: MATCH, 2026-11-21, in plain C: the VU0
  * distance is written out with maths.h's VU0_DISTANCE_T8 on an aligned float[8] among the locals, every write in
  * bounds; before, it wrote the second point past the end of a 16-byte block).
- * The forced match's notes: the verdict is one local
+ * What it needs: the verdict is one local
  * set to 0 before each test group and to 1 at the end, so every failure is a plain jump to the one epilogue, and
  * region_contains_point is called with the original's argument order through a cast so its a0 copy precedes the
  * height's move to f12.

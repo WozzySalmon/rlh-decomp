@@ -1,6 +1,6 @@
 /* voice_over_play 0x155b70: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since its flags are
  * written as bitfield stores into a 64-bit unit at +0x10, each branch has its own call so GCC's cross-jumping
- * merges only the tail, and sound_serial++ is passed straight in).
+ * merges only the tail, and next_serial++ is passed straight in).
  * Starts voice-over `id` (sound 6000 + id, group
  * 0x1f), stopping the one playing. With a position it plays there; with an
  * actor (and no position) it plays on the actor, owned by the actor's
@@ -42,14 +42,14 @@ int voice_over_play(int id, RwV3d *position, Actor *actor)
     if (position != 0) {
         f->flag_1 = 1;
         f->flags_11_12 = 1;
-        voice_over_handle = sound_play_descriptor(&d, 0, position, sound_serial++);
+        voice_over_handle = sound_play_descriptor(&d, 0, position, next_serial++);
     } else if (actor != 0) {
         f->flag_1 = 1;
         f->flag_0 = 1;
         f->flags_11_12 = 1;
         voice_over_handle = sound_play_descriptor(&d, (int)actor, 0, actor->serial);
     } else {
-        voice_over_handle = sound_play_descriptor(&d, 0, 0, sound_serial++);
+        voice_over_handle = sound_play_descriptor(&d, 0, 0, next_serial++);
     }
     if (voice_over_handle != 0)
         sound_duck_apply(d.group);

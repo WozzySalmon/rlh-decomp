@@ -1,7 +1,6 @@
 /* ring_fx_update 0x1d19e8: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C: an index
  * loop up over the four slots with the mask bit shifted at its end, each slot passed as &ring_fx_slots[i]; GCC
- * makes the slot pointer and the count-down itself; it was a forced match before, a count-down loop with an empty
- * compiler barrier before the call).
+ * makes the slot pointer and the count-down itself).
  * Advances each active ring-effect slot (mask bit set) by one step (verified). */
 #include "screenfx.h"
 

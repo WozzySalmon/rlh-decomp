@@ -21,8 +21,6 @@ extern int camera_refocus AT(0x410154);            /* raised by camera_focus_res
 extern int camera_hold_pending AT(0x410158);       /* camera_focus_reset's argument: nonzero keeps frame 0 (role inferred) */
 extern float stick_copy[2] AT(0x410140);           /* the pad's stick x and y read as floats by camera_focus_reset (verified; role inferred) */
 
-extern int pad_stick_x AT(0x34fee0);               /* the mapped stick's x, a signed integer; /128 for the chase run's steer (verified) */
-extern int pad_stick_y AT(0x34fee4);               /* the next word, copied beside it by camera_focus_reset (verified; role inferred) */
 #define PAD_CHASE_RIGHT 0x8000                     /* raw pad bits player_chase_run reads from pad_buttons when the stick is centred (verified) */
 #define PAD_CHASE_LEFT  0x2000
 

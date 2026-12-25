@@ -1,7 +1,7 @@
 /* vec3_transform_many 0x1b94e8: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C: the
  * three outputs built in accumulators column by column (the original's interleaved schedule), a signed `int n =
  * count` (the original's addiu v1,zero,-1 loop end), and the loop's locals declared and loaded in the order below,
- * which gives the original's float registers; it was a forced match before, with two locals pinned to $f3 and $f8).
+ * which gives the original's float registers).
  * Count vectors (16 bytes apart) rotated by
  * the matrix's rows (no position): out = x right + y up + z at.
  * The three outputs are built in accumulators, one column at a time (all the

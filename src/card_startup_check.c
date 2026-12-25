@@ -6,11 +6,9 @@
  * (a tail call). Each use of the card object makes it first if it does not exist yet (card_get's body, written out at each use so the
  * object is re-read after each one; verified from the words, the roles are inferred).
  *
- * Two source details are what the match needs (both verified by match_check):
- * - the "create it if missing" bodies are written out as plain ifs, not as a `do { } while (0)` macro: the do-while makes this
- *   compiler 8-align the join labels after them, and the original has no nop there;
- * - the vtable pointer is pinned to $3 in each of the four bodies. Nothing else gives the original's register: it loads the vtable
- *   into v1 and the init function into v0 (ours otherwise puts them in v0 and v1), and the pin writes no instruction. */
+ * What the match needs (verified by match_check): the "create it if missing" bodies are written out as plain ifs, not
+ * as a `do { } while (0)` macro: the do-while makes this
+ * compiler 8-align the join labels after them, and the original has no nop there. */
 #include "card.h"
 #include "card_menu.h"
 

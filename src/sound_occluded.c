@@ -15,7 +15,7 @@ int sound_occluded(SoundVoice *v)
 
     if (v != 0 && ((sound_system.flags >> 8) & 1)) {
         gain = 0.0f;
-        return sound_occlusion_test(&sound_listener_position, &v->position, &gain);
+        return sound_occlusion_test(&sound_listener.eye, &v->position, &gain);
     }
     return 0;
 }

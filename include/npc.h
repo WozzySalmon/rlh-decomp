@@ -244,18 +244,6 @@ typedef struct HeldFrame {
 } HeldFrame;
 extern HeldFrame held_frames[] AT(0x365140);
 
-/* The same table seen from its record start (0xc0 bytes each from 0x3650c0, indexed by the actor's model group at +0xd4): the hold matrix
- * is at +0x80 (held_frames[model] = this + 0x80), and a word at +0x54 says whether a joint's world matrix is used as is
- * (verified: actor_spawn_gib_burst; the rest open). */
-typedef struct ModelHoldRecord {
-    char unknown_00[0x54];       /* +0x00..+0x53 ModelRecord's name, box and clump words (anim.h); not read through
-                                  * this view (verified) */
-    int joint_is_world;          /* +0x54 nonzero: a joint of this model gives its world matrix (RwFrameGetLTM) as is, else its local position goes through the hold matrix (verified use; role inferred) */
-    char unknown_58[0x28];       /* +0x58..+0x7f ModelRecord's words up to its matrix (anim.h); not read through this
-                                  * view (verified) */
-    RwMatrix hold;               /* +0x80 the hold matrix (rows right, up, at, position; verified use) */
-} ModelHoldRecord;
-extern ModelHoldRecord model_hold_records[] AT(0x3650c0);
 
 #include "fine_move.h"
 

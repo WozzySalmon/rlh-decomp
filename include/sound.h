@@ -63,8 +63,6 @@ int world_surface_under_segment(RwV3d *from, RwV3d *to);  /* 0x1b7180 */   /* lo
 void clip_event_sound(int sound, int id, float volume);   /* volume scaled (f12, verified) */
 int sound_slot_count(int slot);
 void sound_duck_release(int slot);
-/* The next serial of a queued track; actor_play_sound stamps SoundTrack.sound with it (verified). */
-extern int sound_serial AT(0x410108);
 int sound_descriptor_priority(void *track);          /* 0x155fe8: the channel group of a track (inferred) */
 void sound_duck_apply(int slot);                      /* 0x156008: ducks the group's other sounds from a track's start (inferred) */
 /* 0x155e28: stops the sounds of `owner` (a track serial) whose category is
@@ -221,7 +219,6 @@ typedef struct SoundSystem {
     int iop_status;              /* +0x6c sound_check_iop_error_state's last result (verified: sound_iop_sync_step) */
 } SoundSystem;
 extern SoundSystem sound_system AT_ABS(0x521198);
-extern int sound_iop_status AT(0x521204);   /* the same word as sound_system.iop_status (+0x6c), as the original reads it on its own (verified: 0x15f620) */
 extern SoundVoice *sound_voices AT(0x40fb28);        /* sound_voice_count of them (verified) */
 
 /* A stream (0x38 bytes). Its first 0x20 bytes are the channel status record that
@@ -519,15 +516,14 @@ void sound_wait_for_sync_flag(void);                      /* 0x15e838 */
 void sndcmd_fx_on(int voice);                             /* 0x15b728: effects on for a voice */
 /* The occlusion tester sound_register_occlusion_test stored (level_sound_occluded): listener, source, result gain. */
 extern int (*sound_occlusion_test)(RwV3d *listener, RwV3d *source, float *gain) AT(0x40fb04);
-extern RwV3d sound_listener_position AT(0x41cff0);
-extern SoundListener sound_listener AT(0x41cff0);        /* the same place seen as the listener's whole matrix (verified: sound_positional_falloff) */
+extern SoundListener sound_listener AT(0x41cff0);        /* the listener: its eye is the point sounds are heard from (verified: sound_positional_falloff, sound_out_of_range) */
 /* The game's listener hooks (gp-relative; sound_register_listener_callbacks and sound_set_listener_camera store them): */
 extern void (*sound_user_position_cb)(int user, RwV3d *out) AT(0x40fafc);   /* the position of a voice's user object (inferred) */
 extern long (*sound_user_present_cb)(int user) AT(0x40fb00);                  /* nonzero while the user object exists (inferred) */
 extern void *sound_stream_source AT(0x40fb08);                                 /* set by sound_set_stream_source (role open) */
 extern void (*sound_free_hook)(void *memory) AT(0x40fb10);                    /* inferred: the free hook (sound_register_allocator) */
 extern void (*sound_error_callback)(void) AT(0x40fb14);                       /* sound_register_error_callback (role open) */
-extern void (*sound_listener_cb)(int arg, RwV3d *listener) AT(0x40fb20);    /* called each update with sound_listener_position (inferred) */
+extern void (*sound_listener_cb)(int arg, RwV3d *listener) AT(0x40fb20);    /* called each update with the listener's eye (inferred) */
 extern int sound_listener_cb_arg AT(0x40fb24);       /* the point sounds are heard from (inferred) */
 extern unsigned short sound_pan_speed AT(0x40fb44);       /* the most a voice's pan moves in one update (verified: sound_pan_step) */
 extern unsigned int sound_frame_serial AT(0x40faa4);      /* sound_iop_sync_step acks when it differs from the last sent (inferred) */

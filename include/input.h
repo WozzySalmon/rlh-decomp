@@ -99,7 +99,7 @@ typedef char pad_port_size_check[sizeof(PadPort) == 0x200 ? 1 : -1];
 extern PadPort pad_ports[2] AT(0x34fdc0);
 /* Port 0's record as the code that reads its words 64 bits at a time sees it (verified: their ld's). camera_free_look
  * reads the buttons word at +0x100 as 32 bits (lw) in analog mode and as 64 bits (ld) otherwise, and the left stick
- * at +0x1a0 / +0x1a4 as floats (PadPort's extra[2] and extra[3]; pad_input.h's pad_stick_left names the same
+ * at +0x1a0 / +0x1a4 as floats (PadPort's extra[2] and extra[3]; pad_input.h's pad_sticks names the same
  * address); read as fields of this view, its one high part of 0x34fdc0 is kept for all four reads. The screen
  * input handlers (screen02/04/05/06_input) read the pressed word at +0x108 as 64 bits. */
 typedef struct PadPortWide {
