@@ -707,8 +707,18 @@ Check these first; each was rediscovered in many batches:
   and each takes 4 bytes of stack. A frame that is right rules it out.
 - Compare with the real addresses filled in (`variants/rel.py`, `sbf.py NAME FILE`): unresolved ones look like differences.
 - `variants/fs.py` scores by the compiler's text alone (0.1 s for the biggest function): random searches become possible.
-- Open: `journal_goals[n / 16] |= 1 << ...` in goal_fire, script_run_actions (cases 54, 55) and the read in
-  goal_list_draw: `research/lead/nearstart/script_run_actions.c` says what was tried.
+- **A local set twice (`int none = 0; ... none = -1;`) is never moved out of a loop**, and the first cse pass doesn't fold
+  it where a label stands between; a local whose address goes to an inline helper (`set_state(v, &state, 4)`) isn't folded
+  either: a copy (`move a2,s2`) where ours loads the constant again (`li a2,4`) shows one. Both together: sound_update.
+- **A loop whose test GCC only finds false in its global pass** (a local 0 tested after a label) splits the code while loads
+  are being moved early, and is gone afterwards: what is computed before it stays before, and nothing crosses it. A dead
+  branch there that writes a pointer (or an `int`) holds back the early load of every pointer (or `int`) in memory.
+- `variants/rgen.py` searches at random what stands in a hole of a file (statements, dead branches, wrappers), scored with
+  `fs.py`, and `shrink.py` then strips the answer to what it needs: 0.1 s a try, minutes for a match. Give it only blocks
+  that keep the meaning (it finds writes through a null pointer otherwise), and read what it needed as a hint about the
+  original, not as its text.
+- Open: `journal_goals[n / 16] |= 1 << ...` in goal_fire and script_run_actions, and the read in goal_list_draw:
+  `research/lead/nearstart/script_run_actions.c` says what is known.
 
 ## The differences from pass 2's brief
 

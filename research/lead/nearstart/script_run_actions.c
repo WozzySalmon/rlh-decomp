@@ -1,12 +1,11 @@
-/* script_run_actions 0x1c8ab8: a near match, not in src/ (2026-12-24): 100 of its 103 actions' code is word for word the
- * original's, its start and end too. Left: actions 54 and 55 (22 words), and the end of 56, which only follows 54.
- * What is wrong there: `journal_goals[n / 16] |= 1 << ...`. In the original nothing that comes after the statement is moved
- * up into it (55: the flag's store, too, waits until the address and the mask are worked out), as if it stood in a loop of
- * its own that GCC deleted late. goal_fire's "completed" arm has the same trace (3 words), and goal_list_draw's
- * registers (9 words) go wrong at the same n / 16: one cause for all three is likely (inferred), and it isn't found:
- * tried, without a match: a loop whose test is a constant (`do { } while (again)`), which gives 54 but for one load;
- * empty debug macros before and after; `% 32` in the shift (right registers, but a bigger stack frame);
- * lw/or/sw written as inline assembly (matches goal_fire, not 54 or 55); arguments by reference; a random search over these.
+/* script_run_actions 0x1c8ab8: a near match, not in src/ (2026-12-24): 102 of its 103 actions' code is word for word the
+ * original's, its start and end too. Left: action 55 (12 words; an alignment nop in 56 follows from its size).
+ * What is wrong there: `journal_goals[n / 16] |= 1 << ...`. What the original's compiler saw is worked out (verified by
+ * matching with it; what the programmers wrote is open): after the address and the mask came the start of a loop whose test
+ * GCC could only work out late (in its global pass), then the store, then code that could have written e0 (a pointer) and
+ * then an int, which was deleted as dead. Written that way action 54 matches (below); 55 comes to 3 words (its flag's store
+ * and the `slt` before it stand after the load) and isn't. goal_fire.c beside this has the same; goal_list_draw's registers
+ * (9 words) go wrong at the same n / 16. No text with only debug macros, prints and a debug flag gives any of them.
  * What made the rest match (verified: the words):
  *  - the action's id is a struct field, its flags have a type of their own (an enum here): this decides which loads
  *    are kept past which stores;
@@ -502,7 +501,26 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
             break;
         }
         case 54:    /* set bit 2n+1 of the pair array (journal_goals) */
-            journal_goals[args[2] / 16] |= 1 << (args[2] * 2 + 1);
+            {   /* matches word for word, but only with these loops that never go round (see above) */
+                int z = 0, k = 0;
+                int *p = 0, *q = 0;
+                int m = 0;
+                int n = args[2];
+
+                p = &journal_goals[n / 16];
+                m = 1 << (n * 2 + 1);
+                while (z)
+                    ;
+                q = p;
+                *q |= m;
+                do {
+                    if (k)
+                        e0 = 0;
+                } while (z);
+                do { } while (z);
+                if (k)
+                    *q = 0;
+            }
             break;
         case 69:
             pad_set_vibration_large(0, 0);
