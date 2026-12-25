@@ -1,8 +1,9 @@
-/* shadow_receivers_instance 0x155080: UNCHECKED (match_check.py: NO MATCH, 7 words differ, ours 161 words, original
- * 161: only the triangle loop's counter and its limit, count / 3, sit in each other's registers, t5 and t4. GCC hands
- * those out by uses / length: the counter's 27/49 beats the limit's 12/40, and the original's order would need the
- * counter's length doubled, which GCC does when the `i = 0` keeps its note as a constant).
- * Instance callback of the projected shadow's pipeline. */
+/* shadow_receivers_instance 0x155080: MATCH (match_check.py).
+ * Instance callback of the projected shadow's pipeline.
+ * nudge: one variable, arg, holds the second argument of the raster call and of both packet calls (0, -8, 0). The loop's
+ * first test then compares with that zero and not with i's own, which keeps the limit and the counter in the original's
+ * registers (verified in the compiler's dumps; that the original had such a variable is inferred. Found by GPT-6.3
+ * Astra, 2026-12-25). */
 #include "shadow.h"
 
 typedef unsigned int u128 __attribute__((mode(TI)));
@@ -18,8 +19,10 @@ int shadow_receivers_instance(ShadowInstance *instance)
     ShadowInstanceCount *counts = data->counts;
     float *out = instance->vertices;
     unsigned int i;
+    int arg;
 
-    rw_sky2_texcache_select_raster(shadow_state.target_c, 0);
+    arg = 0;
+    rw_sky2_texcache_select_raster(shadow_state.target_c, arg);
     for (i = 0; i < counts->count / 3; i++) {
         *out++ = shadow_triangles[i].position[0];
         *out++ = shadow_triangles[i].position[1];
@@ -31,7 +34,8 @@ int shadow_receivers_instance(ShadowInstance *instance)
         *out++ = shadow_triangles[i].position[7];
         *out++ = shadow_triangles[i].position[8];
     }
-    rwsky_dma_open_packet(0x88000501, -8);
+    arg = -8;
+    rwsky_dma_open_packet(0x88000501, arg);
     if (dma_cursor) {
         unsigned long lo, hi;
         u128 w;
@@ -54,7 +58,8 @@ int shadow_receivers_instance(ShadowInstance *instance)
             up[3] = at[3];
         PUSH_QUAD(&shadow_upload);
         ADDTOPKT(0ULL, 0xf0000000ULL);
-        rwsky_dma_open_packet(1, 0);
+        arg = 0;
+        rwsky_dma_open_packet(1, arg);
     }
     return 1;
 }
