@@ -1,20 +1,16 @@
-/* model_group_load 0x1bec18: UNCHECKED (match_check.py: NO MATCH, 1354 words differ, ours 1906 words, original
- * 1910; every group branch and the shared tail now begin at the original's own offsets (the g == 0x7c arm keeps
- * its own copy of the tail, TAIL below, with its matrix in a0, as the original does) and the function is 1908 of
- * the original's 1910 words; left: the axis names in that arm sit one register later than the original's (a1/a3/t0
- * against a2/a3/t0), one addiu v0,zero,192 of the group stride is missing, and the rigid inverse's schedule
- * differs; 2026-11-20: its five register pins dropped by the owner's rule of 2026-11-19 (1333 words off with
- * them)).
+/* model_group_load 0x1bec18: byte for byte the original's (match_check.py: MATCH, 2026-12-24, the axis matrix built
+ * by an inline function of three axis names, called in each group test, with its vectors in the function and set by
+ * small helpers; the compiler merges the copies' ends by itself).
  * Loads one model group of the level (verified from the words; the port's match-log.md has the same account). The
  * record's word 0 is the model's path, word 2 the group number, words 10..12 a vector copied into the group record
  * (+0x68), word 9 the scale handed to model_group_measure. A group whose clump slot is full returns at once (the first
  * model loaded stays). The path goes through the path hook (a null pointer in the image: open) and is opened from the
  * level file's memory chunk when one is given, else from the disc. The clump is read inside render layer 9, the
  * group's record is filled (name from the path's file name without directory or extension, at most 19 characters;
- * animation callbacks; morph targets; hierarchy), then the axis matrix at record +0x80 is built from three of the
- * two-character axis names ("+r" ...) that depend on the group (the three names are read as an axis vector each; the
- * third is negated into the right row, the position row is zero) and inverted as a rigid transform (transposed
- * rotation, the position row -(p R)); then the box is measured (model_group_measure), the scale stored, three words
+ * animation callbacks; morph targets; hierarchy), then the axis matrix at record +0x80 is built by set_axes from three
+ * axis names ("+r" ...) that depend on the group, and inverted; the original has that code once per group test, and the
+ * compiler merged the ends (verified; an inline function of the original's: inferred, its vectors come out only so). Then
+ * the box is measured (model_group_measure), the scale stored, three words
  * copied, the stream closed, the layer's size stored, the loaded count raised, and a per-group scale (2, 4, 5 or 1,
  * by a 49-entry jump table) passed to the atomics callback 0x1bebc8 (verified words; the callback's role is open). */
 #include "level_data.h"
@@ -33,112 +29,128 @@ typedef struct AxisMatrix {
     RwV3d pos;   float pad3;
 } AxisMatrix;
 
-/* The axis vector of a two-character name into V (R is the scratch the negation goes through): the letter picks r = (0,0,1),
- * b = (0,1,0), g = (-1,0,0) (any other letter leaves V as it was), a leading '-' negates (inferred from the words). */
+/* A vector as the original keeps one: 16 bytes, the last word unused (the frame's slots). */
+typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec;
+
+/* Group g's axis matrix. */
+#define AXES_OF(g) ((AxisMatrix *)model_groups[g].frame)
+
+static __inline__ void set_vec(RwV3d *out, float x, float y, float z)
+{
+    out->x = x;
+    out->y = y;
+    out->z = z;
+}
+
+static __inline__ void copy_vec(RwV3d *out, RwV3d *in)
+{
+    out->x = in->x;
+    out->y = in->y;
+    out->z = in->z;
+}
+
+static __inline__ void negate_vec(RwV3d *out, RwV3d *in)
+{
+    out->x = -in->x;
+    out->y = -in->y;
+    out->z = -in->z;
+}
+
+static __inline__ void add_vec(RwV3d *out, RwV3d *a, RwV3d *b)
+{
+    out->x = a->x + b->x;
+    out->y = a->y + b->y;
+    out->z = a->z + b->z;
+}
+
+static __inline__ void scale_vec(RwV3d *out, RwV3d *in, float k)
+{
+    out->x = k * in->x;
+    out->y = k * in->y;
+    out->z = k * in->z;
+}
+
+/* The unit vector of a two-character axis name into V: the letter picks r = (0,0,1), b = (0,1,0), g = (-1,0,0) (any other
+ * letter leaves V as it was), then a leading '-' negates it, through R (inferred from the words). */
 #define AXIS_LETTER(V, name) \
     if ((name)[1] == 'r') { \
-        V.x = 0.0f; V.z = 1.0f; V.y = 0.0f; \
+        set_vec(&V.v, 0.0f, 0.0f, 1.0f); \
     } else if ((name)[1] == 'b') { \
-        V.x = 0.0f; V.y = 1.0f; V.z = 0.0f; \
+        set_vec(&V.v, 0.0f, 1.0f, 0.0f); \
     } else if ((name)[1] == 'g') { \
-        V.y = 0.0f; V.x = -1.0f; V.z = 0.0f; \
+        set_vec(&V.v, -1.0f, 0.0f, 0.0f); \
     }
-
 #define AXIS_NEG(V, R, name) \
     if ((name)[0] == '-') { \
-        R.x = -V.x; R.y = -V.y; R.z = -V.z; \
-        V.x = R.x; V.y = R.y; V.z = R.z; \
+        negate_vec(&R.v, &V.v); \
+        copy_vec(&V.v, &R.v); \
     }
 
-#define AXIS_PARSE(V, R, name) \
-    { AXIS_LETTER(V, name) AXIS_NEG(V, R, name) }
+/* Inverts a rotation and a position: the rotation transposed, the position row -(p R); the rows' last words 0, 0, 0, 1. */
+static __inline__ void invert_rigid(AxisMatrix *m)
+{
+    PaddedVec c0, c1, c2, n, s2, s1, p0, p1, p2;
 
-/* The three names of a group: the first two become the at and up rows (parsed and signed in the arm), the third
- * (in third) its letter only, its sign and the right row after the chain (verified: the original tests each name's
- * letter three times per branch, its sign only once after the chain). */
-#define AXES(M, A, B, C) \
-    { const char *sa = A; const char *sb = B; third = C; \
-      ROW(M, at, sa) \
-      ROW(M, up, sb) \
-      AXIS_LETTER(w, third) }
+    set_vec(&c0.v, m->right.x, m->up.x, m->at.x);
+    set_vec(&c1.v, m->right.y, m->up.y, m->at.y);
+    set_vec(&c2.v, m->right.z, m->up.z, m->at.z);
+    scale_vec(&p0.v, &c0.v, m->pos.x);
+    scale_vec(&p1.v, &c1.v, m->pos.y);
+    add_vec(&s1.v, &p0.v, &p1.v);
+    scale_vec(&p2.v, &c2.v, m->pos.z);
+    add_vec(&s2.v, &s1.v, &p2.v);
+    negate_vec(&n.v, &s2.v);
+    copy_vec(&m->right, &c0.v);
+    copy_vec(&m->up, &c1.v);
+    copy_vec(&m->at, &c2.v);
+    copy_vec(&m->pos, &n.v);
+    m->pad0 = 0.0f;
+    m->pad1 = 0.0f;
+    m->pad2 = 0.0f;
+    m->pad3 = 1.0f;
+}
 
-/* The same, with the third name's pointer in a variable of its own (the g == 0x7c arm keeps it in t0, as the
- * original does, so that arm's letter tests and its tail do not merge with the ones the other branches reach). */
-#define AXES3(M, A, B, TV, C) \
-    { const char *sa = A; const char *sb = B; TV = C; \
-      ROW(M, at, sa) \
-      ROW(M, up, sb) \
-      AXIS_LETTER(w, TV) }
+/* A matrix whose rows are three named axes (the third negated into right) at no position, inverted. */
+static __inline__ void set_axes(AxisMatrix *m, const char *at, const char *up, const char *right)
+{
+    PaddedVec t, v, r, w, wr;
 
-/* One row of the matrix from a name. */
-#define ROW(M, row, name) \
-    { AXIS_PARSE(v, r, name) \
-      t.x = v.x; t.y = v.y; t.z = v.z; \
-      { RwV3d *d = &(M)->row; d->x = t.x; d->y = t.y; d->z = t.z; } }
-
-/* The tail of the axis build: the third name's sign, the right row, the position row zeroed, the rigid
- * inverse (transposed rotation, the position row -(p R)) and the frame's pad words. The g == 0x7c arm keeps
- * its own copy, as the original does (its matrix is in a0 there, in a1 after the chain). */
-#define TAIL(M, THIRD) \
-    AXIS_NEG(w, wr, THIRD) \
-    v.x = w.x; v.y = w.y; v.z = w.z; \
-    t.x = -v.x; t.y = -v.y; t.z = -v.z; \
-    M->right.x = t.x; M->right.y = t.y; M->right.z = t.z; \
-    { RwV3d *d; d = &M->pos; d->x = 0.0f; d->y = 0.0f; d->z = 0.0f; } \
- \
-    /* the rigid inverse: transpose the rotation, the position row becomes -(p R) */ \
-    { \
-        RwV3d *d; \
-        c0.x = M->right.x; c0.y = M->up.x; c0.z = M->at.x; \
-        c1.x = M->right.y; c1.y = M->up.y; c1.z = M->at.y; \
-        c2.x = M->right.z; c2.y = M->up.z; c2.z = M->at.z; \
-        p0.x = M->pos.x * c0.x; p0.y = M->pos.x * c0.y; p0.z = M->pos.x * c0.z; \
-        p1.x = M->pos.y * c1.x; p1.y = M->pos.y * c1.y; p1.z = M->pos.y * c1.z; \
-        s1.x = p0.x + p1.x; s1.y = p0.y + p1.y; s1.z = p0.z + p1.z; \
-        p2.x = M->pos.z * c2.x; p2.y = M->pos.z * c2.y; p2.z = M->pos.z * c2.z; \
-        s2.x = s1.x + p2.x; s2.y = s1.y + p2.y; s2.z = s1.z + p2.z; \
-        n.x = -s2.x; n.y = -s2.y; n.z = -s2.z; \
-        d = &M->right; d->x = c0.x; d->y = c0.y; d->z = c0.z; \
-        d = &M->up; d->x = c1.x; d->y = c1.y; d->z = c1.z; \
-        d = &M->at; d->x = c2.x; d->y = c2.y; d->z = c2.z; \
-        d = &M->pos; d->x = n.x; d->y = n.y; d->z = n.z; \
-    } \
-    M->pad3 = 1.0f; \
-    M->pad0 = 0.0f; \
-    M->pad1 = 0.0f; \
-    M->pad2 = 0.0f;
+    AXIS_LETTER(v, at)
+    AXIS_NEG(v, r, at)
+    copy_vec(&t.v, &v.v);
+    copy_vec(&m->at, &t.v);
+    AXIS_LETTER(v, up)
+    AXIS_NEG(v, r, up)
+    copy_vec(&t.v, &v.v);
+    copy_vec(&m->up, &t.v);
+    AXIS_LETTER(w, right)
+    AXIS_NEG(w, wr, right)
+    copy_vec(&v.v, &w.v);
+    negate_vec(&t.v, &v.v);
+    copy_vec(&m->right, &t.v);
+    set_vec(&m->pos, 0.0f, 0.0f, 0.0f);
+    invert_rigid(m);
+}
 
 void model_group_load(LevelRecord *record, int a1, LevelChunk *chunk)
 {
     int g;
-    unsigned int rec_at;  /* pinned: a0 is the original's g x the record's size, the same
-                                             * register its mult writes; here as the address offset */
-    ModelRecord *rec;   /* pinned: the original keeps the record in s4 and the group array's
-                                             * base in s3; the allocator's priority order hands s3 to the record
-                                             * otherwise, and every use of either is then wrong */
+    ModelRecord *rec;
     char path[208];
-    RwV3d t, v, r, w, wr;
-    RwV3d c0, c1, c2, n, s2, s1, p0, p1, p2;
     float scale;
     void *stream;
     unsigned int layer_before;
     void *clump;
     char *p;
     char *base;
-    int len;
+    int len;                     /* the name's length; then counts the vector's words */
     void *frame;
     float rscale;
     float *src;
     float *dst;
-    int i;
-    AxisMatrix *m;       /* pinned: the original keeps the matrix pointer in a1 and the three
-                                             * axis strings behind it in a3/t0/t1; unpinned, the allocator puts the
-                                             * matrix in a3 and the strings one register later (a4/t0/t1/t2) */
-    const char *third;
 
     g = record->word[2];
-    rec_at = g * sizeof(ModelRecord);
-    rec = (ModelRecord *)((char *)model_records + rec_at);
+    rec = &model_records[g];
     if (rec->clump != 0)
         return;
     strcpy(path, (char *)record->word[0]);
@@ -153,23 +165,15 @@ void model_group_load(LevelRecord *record, int a1, LevelChunk *chunk)
     layer_before = mem_layer_push(9, 0);
     RwStreamFindChunk(stream, 16, 0, 0);
     RwImageSetPath("Textures/");
-    clump = RpClumpStreamRead(stream);
+    rec->clump = clump = RpClumpStreamRead(stream);
     rec->start_record = record;
-    rec->clump = clump;
-    if ((unsigned int)(g - 149) < 18U)
+    if (g >= 149 && g <= 166)
         RpMaterialSetTexture(model_first_material(clump), 0);
 
     base = path;
-    p = path;
-    if (*p != 0 && *p != '.') {
-        do {
-            if (*p == '/' || *p == '\\')
-                base = p + 1;
-            p++;
-            if (*p == 0)
-                break;
-        } while (*p != '.');
-    }
+    for (p = path; *p != 0 && *p != '.'; p++)
+        if (*p == '/' || *p == '\\')
+            base = p + 1;
     if (*p == '.')
         len = p - base;
     else
@@ -189,49 +193,28 @@ void model_group_load(LevelRecord *record, int a1, LevelChunk *chunk)
         rec->root_motion = rw_frame_hanim_hierarchy(frame) != 0;
     *(int *)rec->unknown_58 = 0;
 
-    if (g == 0x86 || g == 0x2b4 || g == 0x7f) {
-        m = (AxisMatrix *)model_groups[g].frame;
-        AXES(m, model_axis_pos_r, model_axis_pos_b, model_axis_pos_g)
-    } else if (g == 0x3b) {
-        m = (AxisMatrix *)model_groups[g].frame;
-        AXES(m, model_axis_neg_r, model_axis_neg_b, model_axis_pos_g)
-    } else if (g == 0x4e) {
-        m = (AxisMatrix *)model_groups[g].frame;
-        AXES(m, model_axis_neg_g, model_axis_pos_r, model_axis_pos_b)
-    } else if ((unsigned int)(g - 0x4f) < 2) {
-        m = (AxisMatrix *)model_groups[g].frame;
-        AXES(m, model_axis_pos_b, model_axis_pos_r, model_axis_neg_g)
-    } else if ((unsigned int)(g - 0x2cf) < 3) {
-        m = (AxisMatrix *)model_groups[g].frame;
-        AXES(m, model_axis_pos_b, model_axis_pos_r, model_axis_pos_g)
-    } else if (rec->root_motion != 0) {
-        m = (AxisMatrix *)model_groups[g].frame;
-        AXES(m, model_axis_neg_b, model_axis_pos_r, model_axis_pos_g)
-    } else if (g == 0x66 || g == 0x236 || g == 0x237 || g == 0x6f || g == 0x230 || (unsigned int)(g - 0xa7) < 0x55) {
-        m = (AxisMatrix *)model_groups[g].frame;
-        AXES(m, model_axis_neg_b, model_axis_pos_r, model_axis_pos_g)
-    } else if (g == 0xe || g == 0x52 || g == 0xf || g == 0x41) {
-        m = (AxisMatrix *)model_groups[g].frame;
-        AXES(m, model_axis_neg_r, model_axis_pos_b, model_axis_neg_g)
-    } else if (g == 0x7c) {
-        AxisMatrix *m7;   /* nudge: the original's g == 0x7c arm builds the matrix in a0 and
-                                              * keeps its own copy of the tail below (no merge with the copy the
-                                              * other branches reach) */
-        const char *t7;
-        m7 = (AxisMatrix *)model_groups[g].frame;
-        AXES3(m7, model_axis_pos_b, model_axis_pos_r, t7, model_axis_pos_g)
-        TAIL(m7, t7)
-        goto matrix_done;
-    } else if (g == 0x2c3) {
-        m = (AxisMatrix *)model_groups[g].frame;
-        AXES(m, model_axis_neg_b, model_axis_pos_r, model_axis_pos_g)
-    } else {
-        m = (AxisMatrix *)model_groups[g].frame;
-        AXES(m, model_axis_pos_r, model_axis_pos_b, model_axis_pos_g)
-    }
-
-    TAIL(m, third)
-    matrix_done: ;
+    if (g == 0x86 || g == 0x2b4 || g == 0x7f)
+        set_axes(AXES_OF(g), model_axis_pos_r, model_axis_pos_b, model_axis_pos_g);
+    else if (g == 0x3b)
+        set_axes(AXES_OF(g), model_axis_neg_r, model_axis_neg_b, model_axis_pos_g);
+    else if (g == 0x4e)
+        set_axes(AXES_OF(g), model_axis_neg_g, model_axis_pos_r, model_axis_pos_b);
+    else if (g >= 0x4f && g <= 0x50)
+        set_axes(AXES_OF(g), model_axis_pos_b, model_axis_pos_r, model_axis_neg_g);
+    else if (g >= 0x2cf && g <= 0x2d1)
+        set_axes(AXES_OF(g), model_axis_pos_b, model_axis_pos_r, model_axis_pos_g);
+    else if (rec->root_motion != 0)
+        set_axes(AXES_OF(g), model_axis_neg_b, model_axis_pos_r, model_axis_pos_g);
+    else if (g == 0x66 || g == 0x236 || g == 0x237 || g == 0x6f || g == 0x230 || (g >= 0xa7 && g <= 0xfb))
+        set_axes(AXES_OF(g), model_axis_neg_b, model_axis_pos_r, model_axis_pos_g);
+    else if (g == 0xe || g == 0x52 || g == 0xf || g == 0x41)
+        set_axes(AXES_OF(g), model_axis_neg_r, model_axis_pos_b, model_axis_neg_g);
+    else if (g == 0x7c)
+        set_axes(AXES_OF(g), model_axis_pos_b, model_axis_pos_r, model_axis_pos_g);
+    else if (g == 0x2c3)
+        set_axes(AXES_OF(g), model_axis_neg_b, model_axis_pos_r, model_axis_pos_g);
+    else
+        set_axes(AXES_OF(g), model_axis_pos_r, model_axis_pos_b, model_axis_pos_g);
 
     rscale = *(float *)&record->word[9];
     model_group_measure(rec, stream, rscale);
@@ -240,8 +223,8 @@ void model_group_load(LevelRecord *record, int a1, LevelChunk *chunk)
     rec->scale = rscale;
     dst = (float *)rec->unknown_68;
     src = (float *)&record->word[10];
-    for (i = 2; i >= 0; i--)
-        *dst++ = *src++;
+    for (len = 0; len < 3; len++)
+        dst[len] = src[len];
     RwStreamClose(stream, chunk);
     *(int *)((char *)&rec->load_bytes) = mem_layer_pop(9) - layer_before;
     model_groups_loaded++;
@@ -252,19 +235,14 @@ void model_group_load(LevelRecord *record, int a1, LevelChunk *chunk)
     case 0x4b: case 0x4c: case 0x57: case 0x58:
         scale = 2.0f;
         break;
-    case 0x29: case 0x2a: case 0x2b: case 0x2c: case 0x2d: case 0x2f: case 0x30: case 0x31:
-    case 0x32: case 0x33: case 0x34: case 0x35: case 0x39: case 0x3a: case 0x3b: case 0x3c:
-    case 0x40: case 0x41: case 0x42: case 0x43: case 0x44: case 0x45: case 0x46: case 0x4d:
-    case 0x4e: case 0x4f: case 0x50: case 0x51: case 0x52: case 0x53: case 0x54: case 0x55:
-    case 0x56:
-    default:
-        scale = 1.0f;
+    case 0x36: case 0x37: case 0x38:
+        scale = 4.0f;
         break;
     case 0x2e:
         scale = 5.0f;
         break;
-    case 0x36: case 0x37: case 0x38:
-        scale = 4.0f;
+    default:
+        scale = 1.0f;
         break;
     }
     RpClumpForAllAtomics(clump, model_scale_atomic_cb, &scale);
