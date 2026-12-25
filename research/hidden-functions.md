@@ -1,4 +1,4 @@
-# Functions with no C (found 2026-11-18)
+# Functions the export has no entry for (found 2026-11-18, all written by 2026-12-25)
 
 The writing run counted the functions of the Ghidra export, so "every function has C" (2026-11-13) left out the
 routines the export folds into another function's range. Most are small callbacks the game hands to RenderWare's
@@ -50,7 +50,9 @@ holder up to the routine's start; the dead words stay "not compared" (2026-11-18
 | 0x19b3d8 | anim_upper_blend | 40 | anim_crossfade_apply | src/anim_crossfade_apply.c | match | C, MATCH |
 | 0x19c7c8 | anim_frame_stop_named_cb | 22 | anim_frame_pose_to_keys_cb | src/anim_frame_pose_to_keys_cb.c | match | C, MATCH |
 | 0x1a0720 | aim_trace_distance_cb | 8 | camera_set_shake_enabled | src/camera_set_shake_enabled.c | match | C, MATCH |
-| 0x1a1648 | (unnamed: a CRLHMemCard method) | 372 | card_get_status_flags_cached | src/card_get_status_flags_cached.c | match | no C (left for the owner's big-model run: see below; 2 dead words before it, from 0x1a1640) |
+| 0x1a15c8 | card_base_save_entry_label | 2 | card_get_status_result | src/card_get_status_result.c | match | C, MATCH (2026-12-25) |
+| 0x1a1648 | card_base_list_save_dirs | 372 | card_get_status_flags_cached | src/card_get_status_flags_cached.c | match | C, MATCH (2026-12-25; 2 dead words before it, from 0x1a1640) |
+| 0x1af7f8 | card_save_clusters | 2 | card_list_save_dirs | src/card_list_save_dirs.c | match | C, MATCH (2026-12-25) |
 | 0x1a2958 | cmemcard_type_info | 15 | card_create_and_write_file | src/card_create_and_write_file.c | match | C, MATCH (24 dead words before it, from 0x1a28f8) |
 | 0x1a2ae0 | line_any_hit_cb | 4 | body_radius | src/body_radius.c | match | C, MATCH |
 | 0x1a2b88 | line_steep_hit_cb | 12 | collision_line_hits_world | src/collision_line_hits_world.c | match | C, MATCH |
@@ -94,22 +96,10 @@ The attempts of 2026-11-18 used Sony's compiler, not the game's. With the right 
 - **pad_state_snapshot_copy** (pad_state_snapshot_save.c): the saved button words are an enumeration, the live ones plain
   ints, so the compiler never takes one for the other.
 
-## The memory-card directory scan at 0x1a1648: left for the big-model run (2026-11-18)
+- **card_base_list_save_dirs** (card_get_status_flags_cached.c): the base class's version of card_list_save_dirs, so it was
+  written from that. The count of entries is kept twice, and the "nothing found" case returns the second.
+- **card_base_save_entry_label, card_save_clusters**: two routines of two instructions the first list had missed. The card
+  classes' tables point at them.
 
-No caller: one word of a table at file offset 0x2fa69c points at it (a CRLHMemCard method, inferred). 372 words, a
-2272-byte frame. Arguments: `this` (a0) and the port (a1). What it does (from the words; roles inferred):
-
-- Returns at once unless `card_get_status_flags` has bit 4.
-- Builds two 1024-byte path buffers on the stack from strings at 0x3f9600 and 0x410260, then changes the card's
-  directory (`sceMcChdir`, `sceMcSync`), retrying up to `this`+0x8f0 times.
-- Reads the directory (`sceMcGetDir`, up to 10 entries, into `this`+0x498), retrying the same way.
-- For each entry: copies its name into the port's slot table (`this` + 0x8f4 + port * 320 + entry * 40, +0xc),
-  builds the entry's sub-path, and reads that sub-directory (`sceMcGetDir`, 8 entries).
-  - When there is one, it turns the entry's time (bytes at `this`+0x381..0x386) into BCD, converts it
-    through `scf_clock_jst_to_local`, turns it back, and stores the date, the size word (+0x390) and flag 1 in
-    the slot.
-  - When there is none, it sets flag 3 and copies an 8-byte default name from 0x410278.
-- Returns the slot word (`this` + 0x484 + port * 4).
-
-It is hard to byte-match because the BCD conversion is heavily scheduled (`div`, `mult` and `mult1` interleaved,
-with many values spilled to the stack), and because the retry loops have spin `nop`s.
+**None are left (2026-12-25).** `scripts/uncovered.py` looks at every word of the game's code instead of a list of functions:
+what no C covers is dead words only.

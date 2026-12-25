@@ -631,8 +631,9 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
   it says it was written: put to the owner, who didn't object.
 - **The owner's decision, 2026-12-25:** automap_material_whiten and bolt_spawn stay plain C that is slightly off (2 and 4
   words). The versions that match need a trick (`volatile`, a line that does nothing) and stay in the notes.
-- **Hidden functions with no C yet: 4** (`research/hidden-functions.md`): pad_state_snapshot_copy,
-  spline_load_looped, spline_load_open, and the memory card one at 0x1a1648.
+- **Hidden functions with no C yet: none (2026-12-25).** pad_state_snapshot_copy, spline_load_looped, spline_load_open,
+  card_base_list_save_dirs and two routines of two instructions are written and match (`research/hidden-functions.md`).
+  `scripts/uncovered.py` checks every word of the game's code for a routine without C.
 - **`build/` was deleted, with the lead's notes in it.** They are recovered from think's older copy and live in
   `research/lead/` now, in git (its `README.md` says what was not recovered). `build/` on pi was refilled with what
   think had; `build/pads/` and `build/permuter/` are gone (the pads are made again when needed).

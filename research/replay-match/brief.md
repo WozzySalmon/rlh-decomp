@@ -820,6 +820,11 @@ Six near misses that thousands of automatic tries had not moved fell to these. L
   texture's width). The other way, `x = a - b; x /= c;` gives both steps one register (broken_door_make_panel).
 - **A call's argument held in a variable that is 0 at the time** can be the zero a later test compares with, so another
   variable's own `= 0` keeps its note (shadow_receivers_instance).
+- **Two copies of one value, and which one the last `return` gives back**, decide which lives in a register and which on the
+  stack: the compiler keeps the copy whose last use comes latest (card_base_list_save_dirs: `count = result;`, the loop to
+  `count`, `else return count;`).
+- **All of a block's loads before its stores**: the two sides have types the compiler never takes for each other
+  (pad_state_snapshot_copy: the saved button words are an enumeration).
 - **Zero as a value**: `u128 z = 0;` and `asm("por")` get their registers from different places (fx_mat_bridge).
 - Odd shifted numbers in a loop (0xac0000 and -0x180000) are `172 - i * 24` passed as a `short`: write it plainly.
 
