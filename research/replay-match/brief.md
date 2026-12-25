@@ -753,6 +753,26 @@ Check these first; each was rediscovered in many batches:
   (`-da`'s `.greg` lists both numbers). It says how far off a swap is: one use, or a lifetime of so many instructions.
 - **The original has dead tests and dead assignments**: a check whose failure stores 4 in a local nothing reads stays as a
   store in bsp_insert_polygon and actor_draw_pass; where GCC could drop the store, only the registers show it.
+- **A function full of vectors: write it as the C++ it was** (camera_track, 3485 instructions: from 2262 of ours to MATCH). Every
+  vector is a 16-byte `PaddedVec`, every step a small inline helper on pointers (`add_vec3(&a.v, &b.v, &c.v)`, each part
+  worked out before the first is stored), and every intermediate result has a slot. Read the slots first: list the stack
+  offsets the original uses, part by part. A vector declared later has a higher slot; a slot used again means the first
+  vector's block had ended. So the slots give the blocks.
+- **A field may be an enumeration** (as with `bool`): the compiler then moves its loads and stores past those of ints. The
+  actor's `flags |= ACTOR_MOVED` after a position is right only this way in camera_track (`mark_moved`). As the header's type it
+  isn't settled: tried on every file, 11 C files stop matching, so it is a cast in the one file that shows it.
+- **The order a function's arguments were declared in shows, though floats and ints travel in registers of their own**: the
+  loads of the arguments start out in that order. path_spline_nearest takes `(out, pos, spline, radius, start, tangent)`;
+  with the tangent fourth, two instructions of camera_track stayed swapped, and its own file matched either way. Try the
+  places a float argument can stand in before anything else when two argument loads are swapped.
+- **An inline helper that takes the owner, not the value**: `level_offset(&o, &p, actor)`, which finds the actor's position
+  inside, keeps `&p` in a register over the call; the same helper given the position doesn't.
+- **A call inside another call's arguments** (`toward(&a, (forward(&b, cam), &b), ...)`) sets both addresses up before the first
+  call: C++ functions that return a vector are used so.
+- **A condition's layout tells its text**: tests before a block that they don't lead to come from `if (!a && b) ; else if (a) ...
+  else ...`; `bc1f END; b BODY` from an empty `if` with an `else`.
+- **Differences far away can be the whole function's**: two address registers in class `C` came right by themselves once the
+  other classes were written. Do the big differences everywhere first.
 - The compiler and assembler run under `compilers/wibo` in about 25 ms and 3 ms: a sweep of 5,000 versions takes 10 s, and
   the permuter (`research/permuter/permute.py`) makes 500 tries a second with the real assembler.
 
