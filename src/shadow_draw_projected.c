@@ -34,9 +34,9 @@ typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec
 
 /* The words this reads of the shadowed actor's data block (actor +0x168). */
 typedef struct ShadowedData {
-    char unknown_00[4];
+    char unknown_00[4];          /* +0x00 not read here (verified) */
     int section;                 /* +0x04 the world section it is in, -1 for none */
-    char unknown_08[0x8c];
+    char unknown_08[0x8c];       /* +0x08..+0x93 the kind's data words; not read here (verified) */
     Actor *best_light;           /* +0x94 the best of its lights (actor_select_lights) */
     Actor *second_light;         /* +0x98 the next best */
 } ShadowedData;

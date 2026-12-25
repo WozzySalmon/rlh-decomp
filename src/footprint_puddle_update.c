@@ -75,11 +75,11 @@ void footprint_puddle_update(Actor *puddle)
         if (p != footprint_trails[t].puddle)
             continue;
         trail = &footprint_trails[t];
-        if (!(trail->field_0c > 0.0f))
+        if (!(trail->fade_rate > 0.0f))
             continue;
         alive = 0;
         for (k = 0; k < 32; k++) {
-            trail->age[k] = trail->age[k] - trail->field_0c;
+            trail->age[k] = trail->age[k] - trail->fade_rate;
             if ((double)trail->age[k] < 0.004) {
                 trail->age[k] = 0.0f;
                 SET_RGBA(&((FootprintVertex *)trail->prints)[k * 6 + 0], 0, 0, 0, 0);

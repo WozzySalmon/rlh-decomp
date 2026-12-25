@@ -39,7 +39,8 @@ typedef struct LightNear {
  * data has other fields there (its word 37 at +0x94); the two records only
  * share the offsets (verified: the stores below, and the port's shadow code). */
 typedef struct LightFollow {
-    char unknown_00[0x94];
+    char unknown_00[0x94];       /* +0x00..+0x93 the kind's own words before the two lights; not read through this view
+                                  * (verified) */
     Actor *best;
     Actor *second;
 } LightFollow;

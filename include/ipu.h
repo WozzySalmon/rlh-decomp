@@ -22,8 +22,9 @@ int SignalSema(int sema);           /* 0x295d90 */
 typedef struct IpuStamp {
     long long first;     /* +0x00 -1 when unused (verified) */
     long long second;    /* +0x08 -1 when unused (verified) */
-    int field_10;        /* +0x10 cleared (open) */
-    int field_14;        /* +0x14 cleared (open) */
+    int position;        /* +0x10 where the stamped bytes start, from the ring's buffer start (verified:
+                          * movie_timestamp_push) */
+    int length;          /* +0x14 how many bytes; 0 an empty record (verified: push and trim) */
 } IpuStamp;
 
 /* The bitstream ring record: ipu_ring_init's first argument, MovieMpeg + 0x48 (verified: movie_mpeg_init), 0x60 bytes

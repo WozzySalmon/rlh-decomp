@@ -17,9 +17,12 @@
 /* The player: an Actor, then his data block from +0x168. */
 typedef struct Player {
     Actor actor;
-    char unknown_pad[0x168 - sizeof(Actor)];   /* a negative size here means Actor grew past +0x168 */
+    char actor_size_check[0x168 - sizeof(Actor)];   /* size guard: a negative size here means Actor grew past +0x168 */
     int template_model;          /* +0x168 the model group, given to actor_change_model by player_init (verified; the name is creature.h's) */
-    char unknown_16c[0x10];
+    int world_section;           /* +0x16c the world section he is in (verified: actor_integrate) */
+    unsigned int draw_flags;     /* +0x170 KIND_DATA_ bits (verified: actor_draw) */
+    char unknown_174[0x08];      /* +0x174 the type and spawner words of the common head; nothing reads them for the
+                                  * player */
     int saved_17c;               /* +0x17c saved by player_serialize (open) */
     unsigned int saved_180;      /* +0x180 saved; its low half goes to the stat block's first short on load (verified; meaning open) */
     unsigned int saved_184;      /* +0x184 its low half goes to the stat block's second short (message 0x86; verified use) */
@@ -29,16 +32,18 @@ typedef struct Player {
     unsigned int sight_near;     /* +0x194 message 0x46 stores it in the stat block's +0x14 (verified use; role inferred) */
     unsigned int sight_far;      /* +0x198 message 0x46: stat block +0x1c (verified use; role inferred) */
     unsigned int hit_colour;     /* +0x19c packed 0x00RRGGBB: player_on_hit scales it for the hit sparks' colour (verified use; role inferred) */
-    char unknown_1a0[0x04];
-    float field_1a4;             /* +0x1a4 answered to message 0x74 (verified use; role open) */
-    char unknown_1a8[0x0c];
+    int shadow;                  /* +0x1a0 shadow mode (verified: shadow_register, script_run_actions action 86) */
+    float body_mass;             /* +0x1a4 his body's mass, answered to message 0x74 (verified: player_message,
+                                  * actor_create_body, body_resolve_contact) */
+    char unknown_1a8[0x0c];      /* +0x1a8..+0x1b3 nothing reads them for the player (verified: no use) */
     void *script;                /* +0x1b4 pending script action list, 0 none (verified: player_end_state) */
     int script_count;            /* +0x1b8 actions in the list (verified: script_run_actions argument) */
     int script_cursor;           /* +0x1bc the cursor script_run_actions advances (verified) */
     unsigned int script_flags;   /* +0x1c0 bit 0: run the path node's actions when the list ends (verified use) */
-    char unknown_1c4[0x04];
+    char unknown_1c4[0x04];      /* +0x1c4 nothing reads it for the player (verified: no use; a character keeps its
+                                  * shoot row here) */
     float drain_gauge;           /* +0x1c8 hit type 9 takes damage x 1/30 x 0.01 off it; at 0 or less actor flags2 bit 2 is set (verified use; role open) */
-    char unknown_1cc[0x04];
+    float cooldown;              /* +0x1cc falls 1/600 a tick to 0 (verified: actor_tick_timers) */
     float step_radius;           /* +0x1d0 the radius / speed the path-walk and path-run states pass (path_step_walk, path_step_run; verified use) */
     int weapon_type;             /* +0x1d4 the held weapon's type (verified) */
     Actor *follow_actor;         /* +0x1d8 the actor state command 14 names (alive, radius above 0); 0 none (verified store: player_change_state; use open) */
@@ -50,23 +55,27 @@ typedef struct Player {
     unsigned int wait_flags;     /* +0x1f0 states 0x13 / 0x14: bit 1 stops message 0x89 from ending the wait (verified use; role inferred) */
     int saved_1f4;               /* +0x1f4 saved by player_serialize (open) */
     int last_hit_type;           /* +0x1f8 the type (second word) of the last hit, message 10 (verified: player_on_hit; as Npc.last_damage_type) */
-    char unknown_1fc[0x08];
+    Actor *best_light;           /* +0x1fc the nearest light, which his shadow follows (verified: actor_select_lights) */
+    Actor *second_light;         /* +0x200 the next one (verified) */
     int voice_over;              /* +0x204 the voice-over handle state 0x14 waits on (voice_over_is_playing; verified) */
     int armed;                   /* +0x208 nonzero: armed clips are used (player_clip_armed; inferred meaning) */
     int upper_request;           /* +0x20c upper-body draw (1) / holster (2) request; 3 after a holster (verified) */
-    int field_210;               /* +0x210 cleared when he dies (verified; role open) */
-    char unknown_214[0x10];
+    int choice_args;             /* +0x210 message 0x44's data: the script action waiting for a button choice
+                                  * (PAT_TestSplineController); cleared when he dies (verified: player_message,
+                                  * player_on_hit) */
+    char unknown_214[0x10];      /* +0x214..+0x223 nothing reads them (verified: no use by name or offset) */
     int saved_224;               /* +0x224 saved by player_serialize; armour charges: each hit uses one up while nonzero (verified use: player_on_hit) */
     unsigned int saved_228;      /* +0x228 saved; its low half goes to the stat block's second short on load (verified; meaning open) */
-    char unknown_22c[0x04];
+    char unknown_22c[0x04];      /* +0x22c player_init clears it; nothing reads it (verified) */
     int armour_sound;            /* +0x230 played when a charge absorbs a hit (verified use: player_on_hit; role inferred) */
-    char unknown_234[0x34];
+    char unknown_234[0x34];      /* +0x234..+0x267 nothing reads them for the player (verified: no use by name or
+                                  * offset) */
     unsigned short *stats;       /* +0x268 stat block (NpcStats in npc.h; its first two shorts are written on load; verified) */
     short health;                /* +0x26c hit points; positive = alive (verified: actor_alive, player_fire; same field as Actor.health) */
-    char unknown_26e[0x02];
+    char pad_26e[0x02];          /* +0x26e alignment */
     int state;                   /* +0x270 a PLAYER_* state, the machine's case (player-rules.md; verified) */
     int state_return;            /* +0x274 the state to go back to (verified) */
-    char unknown_278[0x04];
+    Actor *attached_child;       /* +0x278 the actor attach_to_joint hung on him (verified) */
     Actor *target;               /* +0x27c the aim target (verified: sent in message 0x57) */
     /* +0x280 the point the player's walk (state 0x31) and run (0x36) states head for; the four
      * bytes after the point are open (verified use: the word path.h's ACTOR_MOVE_TARGET names,
@@ -307,7 +316,7 @@ extern char *weapon_disabled_texts[] AT(0x3bdc00);   /* the table string_lookup 
  * each case picks a clip and the state to go to (the port's prologue-rules.md A2;
  * verified from the jump table and the cases). */
 typedef struct PlayerCommand {
-    char unknown_00[0x0c];
+    char unknown_00[0x0c];       /* +0x00..+0x0b nothing in player_change_state reads them (verified: no use) */
     int state;                   /* +0x0c the state wanted (verified) */
     int weapon_type;             /* +0x10 PLAYER_CMD_SET_WEAPON and PLAYER_CMD_WEAPON_DRAW: the weapon type; 0 puts it away (verified) */
     int actor_index;             /* +0x14 PLAYER_CMD_FOLLOW_ACTOR: the declared actor index; -1 none (verified) */
@@ -374,9 +383,10 @@ void player_aim_and_fire(Player *p, int flags);   /* 0x13e650: void in its defin
 /* One row of player_grip_table (0x20 bytes, one per weapon type 0x11f-0x131; verified from weapon_grip_table_init and player_weapon_grip_fallback's use). */
 typedef struct GripRow {
     RwV3d angles;                /* +0x00 degrees x, y, z (verified: weapon_grip_table_init's constants; role inferred) */
-    float unknown_0c;            /* +0x0c never written by the constructor (open) */
+    float pad_0c;                /* +0x0c the angles vector's unused fourth word; the constructor never writes it
+                                  * (inferred) */
     RwV3d offset;                /* +0x10 the offset in the hand's frame (inferred) */
-    float unknown_1c;            /* +0x1c never written by the constructor (open) */
+    float pad_1c;                /* +0x1c the offset vector's unused fourth word (inferred) */
 } GripRow;
 void weapon_grip_table_init(void);                /* 0x140850: static constructor of player_grip_table */
 

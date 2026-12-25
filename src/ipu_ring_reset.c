@@ -21,8 +21,8 @@ int ipu_ring_reset(IpuRing *ring)
     ring->stamp_head = 0;
     ring->stamp_tail = 0;
     for (i = 0; i < ring->stamp_count; i++) {
-        ring->stamps[i].field_14 = 0;
-        ring->stamps[i].field_10 = 0;
+        ring->stamps[i].length = 0;
+        ring->stamps[i].position = 0;
         ring->stamps[i].first = -1;
         ring->stamps[i].second = -1;
     }

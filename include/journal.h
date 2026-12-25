@@ -11,7 +11,7 @@ typedef struct JournalNode {
     int value;                   /* +0x00 the 2nd argument of journal_add_entry plus 44: the entry's picture or number (inferred from the port's notes) */
     int id;                      /* +0x04 the title's id in the title table at 0x3bcd70 (verified) */
     short height;                /* +0x08 text_measure_height of the title wrapped to the entry box's width (verified) */
-    char unknown_0a[0x02];
+    char pad_0a[0x02];           /* +0x0a alignment */
     int kind;                    /* +0x0c 0 entry (opens), 1, 2 other kinds (verified use: Cross opens only kind 0) */
     int extra;                   /* +0x10 by kind: kind 0 the body's id (opened as open_entry), kind 1 and 2 other values (verified) */
     struct JournalNode *next;    /* +0x14 (verified) */
@@ -37,9 +37,9 @@ typedef struct JournalView {
     unsigned short entry_scroll_target;  /* +0x0c (verified) */
     unsigned short first_visible;/* +0x0e the first row shown (verified) */
     unsigned short selected;     /* +0x10 the selected row (verified) */
-    char unknown_12[0x02];
-    int unknown_14;              /* +0x14 saved (open) */
-    int unknown_18;              /* +0x18 saved (open) */
+    char pad_12[0x02];           /* +0x12 alignment */
+    int unknown_14;              /* +0x14 saved and restored by journal_serialize; no other code touches it (verified) */
+    int unknown_18;              /* +0x18 saved and restored by journal_serialize; no other code touches it (verified) */
     JournalNode *current;        /* +0x1c the selected entry; 0 none (verified) */
     JournalNode *current_by_chapter[10];   /* +0x20 each chapter's selected entry (verified: journal_set_current) */
     JournalNode *current_email;  /* +0x48 the first email, once there is one (verified: journal_add_email) */
@@ -47,10 +47,11 @@ typedef struct JournalView {
     unsigned short counts[10];   /* +0x50 entries in each chapter's list (verified) */
     JournalNode *lists[10];      /* +0x64 each chapter's first node (verified) */
     JournalNode *email_list;     /* +0x8c first email node (verified: journal_add_email) */
-    char unknown_90[0x24];
+    char unknown_90[0x24];       /* +0x90 nothing touches it but the 192-byte clears (verified: journal_reset,
+                                  * journal_clear) */
     int substate;                /* +0xb4 JOURNAL_LIST, ENTRY or GOALS (verified) */
     int active;                  /* +0xb8 1 while screen 12 is up: screen12_enter sets it, screen12_exit clears it, screen12_draw draws only while it is set (verified); saved */
-    int unknown_bc;              /* +0xbc saved (open) */
+    int unknown_bc;              /* +0xbc saved and restored by journal_serialize; no other code touches it (verified) */
 } JournalView;
 extern JournalView journal_view AT(0x30fc88);
 

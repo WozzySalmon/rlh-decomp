@@ -26,12 +26,13 @@ void actor_spawn_free(Actor *actor);                   /* 0x104140 */
 
 /* The spawn-closest entity. */
 typedef struct SpawnClosestData {
-    char unknown_00[0x14];
+    char unknown_00[0x14];       /* +0x00 declaration words 0 to 4; no function reads them (verified: no use found) */
     int trigger_a;               /* +0x14 must be set (verified) */
     int trigger_b;               /* +0x18 must be set (verified) */
-    char unknown_1c[0x04];
+    char unknown_1c[0x04];       /* +0x1c declaration word 7; not one of the gate's flags (5, 6, 8), nothing reads it
+                                  * (verified: no use found) */
     int trigger_c;               /* +0x20 must be clear (verified) */
-    char unknown_24[0x14];
+    char unknown_24[0x14];       /* +0x24 declaration words 9 to 13; no function reads them (verified: no use found) */
     float period;                /* +0x38 seconds between spawns (inferred) */
     int max_spawns;              /* +0x3c spawns allowed; 0 or less: unlimited (inferred) */
     int pick_random;             /* +0x40 nonzero: spawn_closest_spawn picks a listed actor at random, else one of the two nearest to the player (verified) */
@@ -53,7 +54,7 @@ int spawn_closest_may_spawn(Actor *actor);             /* 0x1041d8 */
 
 /* The timed spawner (spawner_update 0x12d798): once started it spawns the declared actor `count` times, `interval` updates apart. */
 typedef struct TimedSpawnerData {
-    char unknown_00[0x14];
+    char unknown_00[0x14];       /* +0x00 declaration words 0 to 4; no function reads them (verified: no use found) */
     int trigger;                 /* +0x14 starts it when set (verified) */
     float reach;                 /* +0x18 when above 0 it is started while the controlled actor is within this distance (verified) */
     int decl;                    /* +0x1c declaration index of the actor spawned, from decl_table (record size 0x130; verified) */

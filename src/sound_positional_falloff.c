@@ -250,8 +250,8 @@ void sound_positional_falloff(SoundVoice *voice)
                 SET_PAN(voice->pan_target[1], full * right, full);
             } else {
                 SET_PAN(voice->pan_target[1], full * 0.70711f, system->volume_limit);
-                voice->pan_target[0] = voice->param_12 = voice->pan_target[1];
-                voice->param_10 = voice->pan_target[1];
+                voice->pan_target[0] = voice->pan_right = voice->pan_target[1];
+                voice->pan_left = voice->pan_target[1];
             }
             break;
         }

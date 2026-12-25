@@ -6,7 +6,7 @@
 void cct_menu_flags(void)
 {
     cct_row_valid[3] = 1;
-    cct_row_valid[0] = cct_screen.flag_a != 0xff;
+    cct_row_valid[0] = cct_screen.ventilation_flag != 0xff;
     cct_row_valid[1] = cct_screen.actor_decl != -1;
-    cct_row_valid[2] = cct_screen.flag_b != 0xff;
+    cct_row_valid[2] = cct_screen.security_flag != 0xff;
 }

@@ -22,11 +22,13 @@
 #define LIGHT_FLAG_WORLD     0x2    /* word 7 bit 1: a RenderWare light in its world section (verified) */
 
 typedef struct LightData {
-    char unknown_00[0x04];
+    char unknown_00[0x04];       /* +0x00 word 0, the model word of the common block head; nothing reads it for a light
+                                  * (verified: no use) */
     int section;                 /* +0x04 world section the light is in; -1 none yet (verified) */
-    char unknown_08[0x04];
+    char unknown_08[0x04];       /* +0x08 word 2, the draw flags of the common block head; nothing reads it through
+                                  * this view (verified: no use) */
     int type;                    /* +0x0c LIGHT_TYPE_* (verified; same as actor.type) */
-    char unknown_10[0x04];
+    char unknown_10[0x04];       /* +0x10 word 4: nothing reads it (verified: no use) */
     int flag_a;                  /* +0x14 trigger that must be set (verified) */
     int flag_b;                  /* +0x18 second trigger that must be set (verified) */
     unsigned int flags;          /* +0x1c word 7, LIGHT_FLAG_* (verified bit 2) */
@@ -40,12 +42,12 @@ typedef struct LightData {
     int flicker;                 /* +0x3c word 15: nonzero: each phase end repeats the phase only 4 times in 100 by chance (light_animate; verified use, role inferred) */
     float phase_length[4];       /* +0x40 seconds of animation phases 1..4 (light_phase_duration; verified) */
     float phase_time;            /* +0x50 seconds into the current phase (light_phase_intensity; verified use, role inferred) */
-    char unknown_54[0x04];
+    char unknown_54[0x04];       /* +0x54 word 21: nothing in the game's code reads or writes it (verified: no use) */
     int refresh_only_global;     /* +0x58 word 22: when set the world light's colour is refreshed only while light_refresh_flag is (inferred) */
     int one_shot;                /* +0x5c word 23: nonzero: when a phase ends while on, the light plays its off sound, switches itself off and wakes its linked light (light_animate; verified use, role inferred) */
     int link;                    /* +0x60 declaration index of a light that takes over when this ambient goes off; -1 none (verified use, role inferred) */
     int start_effect;            /* +0x64 word 25: nonzero: entering the lit phase starts effect-container effect (light_animate; verified use, role inferred) */
-    char unknown_68[0x10];
+    char unknown_68[0x10];       /* +0x68 words 26 to 29: nothing reads them (verified: no use) */
     int link_id;                 /* +0x78 the id matanim_cmd_link_actor_entry matches a colour entry's link value against (verified use; role inferred) */
     int mono;                    /* +0x7c nonzero: matanim_rgb_update's mode 3 takes the brightest channel for all three (verified use; role inferred) */
     int on_sound;                /* +0x80 word 32: the looping sound started when the lit phase begins (light_animate; verified use, role inferred) */
@@ -54,7 +56,8 @@ typedef struct LightData {
                                   * light, word 37 (+0x94) the fourth (verified use: actor_select_lights reads
                                   * words 34-45 this way) */
     int exclude_word37;          /* +0x94 word 37; 0x30 skips the room-ambient multiply (verified) */
-    char unknown_98[0x10];       /* +0x98 words 38-41 the actor types the light does not light (verified use: actor_select_lights reads words 34-45 this way) */
+    int exclude_types[4];        /* +0x98 words 38 to 41: actor types it does not light, 0 an unused slot (verified:
+                                  * actor_select_lights) */
     int skip_decl[4];            /* +0xa8 words 42-45 the declaration indices the light does not light, -1 an empty slot (verified use: actor_select_lights reads them; weapon_muzzle_fx sets all four to -1) */
     int packed_colour;           /* +0xb8 colour last given to the world light, bytes 0xBBGGRR (verified) */
     void *world_light;           /* +0xbc the RenderWare light; 0 none (verified) */
@@ -63,9 +66,11 @@ typedef struct LightData {
 } LightData;
 
 typedef struct AmbienceData {
-    char unknown_00[0x14];
-    int flag_a;                  /* +0x14 word 5 (verified) */
-    int flag_b;                  /* +0x18 word 6 (verified) */
+    char unknown_00[0x14];       /* +0x00..+0x13 the block's first five words (model, world section, draw flags, type,
+                                  * spawner in the kinds that use them); nothing reads them through this view
+                                  * (verified) */
+    int flag_a;                  /* +0x14 word 5: trigger that must be set (verified) */
+    int flag_b;                  /* +0x18 second trigger that must be set (verified) */
     int flags;                   /* +0x1c word 7: passed to the room ambient (verified) */
     int target;                  /* +0x20 word 8: declaration index of the only actor it lights; -1 any (verified) */
     int colour;                  /* +0x24 word 9 (verified) */

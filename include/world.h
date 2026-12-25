@@ -20,14 +20,14 @@ typedef struct WorldSection {    /* 0xb0 bytes (verified) */
     void *world;                 /* +0x64 the RenderWare world (BSP) when loaded */
     RwV3d box_min, box_max;      /* +0x68 bounding box (order inferred) */
     RwV3d centre;                /* +0x80 */
-    int unknown_8c;              /* +0x8c open */
+    int pad_8c;                  /* +0x8c the fourth word of centre's 16 bytes (inferred) */
     float radius;                /* +0x90 radius x 1.1 */
     unsigned short flags;        /* +0x94 SECTION_*; read as a halfword by collision_trace_ray_surface */
-    unsigned short unknown_96;   /* +0x96 open */
+    unsigned short pad_96;       /* +0x96 pads after the halfword flags (inferred) */
     int loaded;                  /* +0x98 */
     void *pool;                  /* +0x9c its memory pool */
     int build_bytes;             /* +0xa0 the bytes the section's build took: the memory layer's growth across section_build, cleared by section_slot_init (verified use) */
-    char unknown_a4[0x0c];       /* +0xa4 open */
+    char pad_a4[0x0c];           /* +0xa4 pads the slot to 0xb0 bytes (inferred) */
 } WorldSection;
 
 /* The 32 sections, indexed by section number (verified). */

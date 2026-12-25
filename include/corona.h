@@ -12,7 +12,7 @@
 /* A glow position: three floats then a word nothing here reads (verified). */
 typedef struct CoronaPoint {
     float x, y, z;               /* +0x00 copied from the level point set (verified) */
-    int unknown_0c;              /* +0x0c open */
+    int pad_0c;                  /* +0x0c the 16-byte point's unused fourth word (verified: corona_init writes x, y, z) */
 } CoronaPoint;
 
 /* The colour, as the four bytes corona_init packs (verified from the words; order of the channels inferred). */
@@ -40,7 +40,8 @@ typedef struct CoronaRange {
 
 /* The corona actor's data block (actor +0x168; verified offsets, roles inferred from the port's notes). */
 typedef struct CoronaData {
-    char unknown_00[0x18];
+    char unknown_00[0x18];       /* +0x00 script words 0 to 5; no corona code reads them (verified: corona_init,
+                                  * corona_delete) */
     unsigned int colour;         /* +0x18 colour word (script word 6) */
     int alpha;                   /* +0x1c alpha (word 7), clamped in place to 0..255 by corona_init */
     unsigned int point_set;      /* +0x20 index in the level's point-set table, 0-511 (word 8) */

@@ -24,12 +24,12 @@
  * same offsets (verified: every load's offset; cheat_bolt_thrower_mod_chips
  * declares this block view too). */
 typedef struct WeaponStats {
-    char unknown_00[0x2c];
+    char unknown_00[0x2c];       /* +0x00 Weapon's fields (include/weapon.h) +0x168 to +0x193, not used here (verified) */
     int damage;                  /* +0x2c = Weapon.damage */
-    char unknown_30[0x14];
+    char unknown_30[0x14];       /* +0x30 Weapon's fields (include/weapon.h) +0x198 to +0x1ab, not used here (verified) */
     int capacity;                /* +0x44 = Weapon.capacity */
     int burst_limit;             /* +0x48 = Weapon.burst_limit */
-    char unknown_4c[0x40];
+    char unknown_4c[0x40];       /* +0x4c Weapon's fields (include/weapon.h) +0x1b4 to +0x1f3, not used here (verified) */
     int max_damage;              /* +0x8c = Weapon.max_damage */
     int max_capacity;            /* +0x90 = Weapon.max_capacity */
     int max_burst_limit;         /* +0x94 = Weapon.max_burst_limit */

@@ -36,11 +36,11 @@ void creature_message_turn(Creature *creature, int direction)
     velocity->z = *(volatile float *)&zero.z;
     if (direction & 0x10) {
         creature->state = CREATURE_STATE_TURN;
-        turn = ACTOR_ARMOR(creature)->field_10;
+        turn = ACTOR_ARMOR(creature)->turn_rate;
     }
     if (direction & 0x20) {
         creature->state = CREATURE_STATE_TURN_BACK;
-        turn = -ACTOR_ARMOR(creature)->field_10;
+        turn = -ACTOR_ARMOR(creature)->turn_rate;
     }
     if (direction & 8)
         creature->state = CREATURE_STATE_WALK;

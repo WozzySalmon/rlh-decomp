@@ -24,23 +24,27 @@ typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec
 
 /* The sack's data block at actor +0x168, only the words this function reads. */
 typedef struct SackData {
-    char unknown_00[0x14];
+    char unknown_00[0x14];       /* +0x00 words this function does not read (verified: no use found) */
     int burst_effect;            /* +0x14 */
     float burst_radius;          /* +0x18 */
     int burst_damage;            /* +0x1c */
-    char unknown_20[0x30 - 0x20];
+    float scale;                 /* +0x20 (+0x188) EggSack.scale */
+    float gravity;               /* +0x24 (+0x18c) EggSack.gravity */
+    char unknown_28[0x08];       /* +0x28 not read here */
     int hatch_count;             /* +0x30 */
     int hatch_decl;              /* +0x34 */
     int hatch_limit;             /* +0x38 */
-    char unknown_3c[0x44 - 0x3c];
+    char unknown_3c[0x44 - 0x3c];   /* +0x3c words this function does not read (verified: no use found) */
     int sound;                   /* +0x44 */
-    char unknown_48[0x50 - 0x48];
+    char unknown_48[0x04];       /* +0x48 not read here */
+    float fall_speed;            /* +0x4c (+0x1b4) EggSack.fall_speed */
     RwV3d start;                 /* +0x50 */
 } SackData;
 
 /* A hatchling's data block, only the word this function sets. */
 typedef struct HatchData {
-    char unknown_00[0x08];
+    int template_model;          /* +0x00 (+0x168) Creature.template_model */
+    int section;                 /* +0x04 (+0x16c) Creature.section */
     unsigned int life_flags;     /* +0x08 */
 } HatchData;
 

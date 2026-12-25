@@ -15,7 +15,7 @@ OWN(0x40fb24, int sound_listener_cb_arg);
 static __inline__ int voice_stream_ready(SoundVoice *v)
 {
     if (v) {
-        if (sound_streams[v->stream].byte_12)
+        if (sound_streams[v->stream].ready)
             return 1;
         return 0;
     }

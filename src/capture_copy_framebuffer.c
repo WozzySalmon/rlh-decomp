@@ -19,9 +19,9 @@ typedef struct GsXyoffset { u64 OFX : 16, pad16 : 16, OFY : 16, pad48 : 16; } Gs
 
 /* The draw state block (DrawGsState) as Sony's double-buffer record: XYOFFSET of its two buffers (offsets verified). */
 typedef struct GsDrawEnv {
-    char unknown_00[0x80];
+    char unknown_00[0x80];       /* +0x00 the double-buffer block before the first XYOFFSET; not read here (verified) */
     GsXyoffset xyoffset_a;       /* +0x80 */
-    char unknown_88[0x168];
+    char unknown_88[0x168];      /* +0x88 the block between the two XYOFFSETs; not read here (verified) */
     GsXyoffset xyoffset_b;       /* +0x1f0 */
 } GsDrawEnv;
 

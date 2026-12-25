@@ -15,7 +15,7 @@ int actor_move_direct(Actor *actor, RwV3d *point, float distance)
     left = vec3_distance(me, point);
     if (left <= distance)
         return 1;
-    speed = ACTOR_ARMOR(actor)->field_04;
+    speed = ACTOR_ARMOR(actor)->walk_speed;
     actor_step_toward_point(actor, point, speed < left ? speed : left);
     return 0;
 }

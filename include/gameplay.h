@@ -23,12 +23,12 @@ void actor_sound_stop(int handle, float fade);      /* 0x195138 */
 /* The sound actor's data block, which starts at actor +0x168 (the port's
  * notes: sound_actor_init). Offsets here are from that start. */
 typedef struct SoundActorData {
-    char unknown_00[0x14];
+    char unknown_00[0x14];       /* words 0-4: nothing in the game's code reads them (verified: by name) */
     int near_trigger_a;          /* +0x14 sound_actor_active: a trigger that must be set; 255 none (verified) */
     int near_trigger_b;          /* +0x18 a second one; both count only when neither is 255 (verified) */
     int start_trigger;           /* +0x1c set while it plays (verified) */
     int stop_trigger;            /* +0x20 cleared when it starts (verified) */
-    char unknown_24[0x04];
+    char unknown_24[0x04];       /* word 9: nothing in the game's code reads them (verified: by name) */
     float play_arg_b;            /* +0x28 passed to actor_play_sound as f13 (verified); also read by sound_actor_active */
     int play_arg;                /* +0x2c passed as a3 (verified) */
     int region;                  /* +0x30 region id the listener must be inside (region_contains_point); 0 none (verified) */
@@ -37,7 +37,7 @@ typedef struct SoundActorData {
     int sound;                   /* +0x3c the first sound (verified) */
     float play_arg_a;            /* +0x40 passed as f12 (verified) */
     float fade;                  /* +0x44 stop fade (verified) */
-    char unknown_48[0x04];
+    char unknown_48[0x04];       /* word 18: nothing in the game's code reads them (verified: by name) */
     int multi;                   /* +0x4c pick among the slots (verified) */
     float gap_min, gap_max;      /* +0x50 +0x54 the repeat delay range, seconds (verified) */
     int stop_on_repeat;          /* +0x58 stop the second handle before a repeat (verified) */
@@ -58,13 +58,13 @@ int sound_actor_active(Actor *actor);               /* 0x12af58 */
 /* A prop's data block, which starts at actor +0x168. */
 typedef struct PropData {
     int model_now;               /* +0x00 the model group last set by prop_update (verified use; role inferred) */
-    char unknown_04[0x10];
+    char unknown_04[0x10];       /* words 1-4: nothing in the game's code reads them (verified: by name) */
     float message_74_value;      /* +0x14 answered to message 0x74 (inferred) */
-    char unknown_18[0x0c];
+    char unknown_18[0x0c];       /* words 6-8: nothing in the game's code reads them (verified: by name) */
     int clear_body_flag;         /* +0x24 zero: prop_update clears the body's +0x10 (verified; meaning open) */
     int alt_clip;                /* +0x28 nonzero: the active clip is clip_b's, else clip_a's (verified use; meaning inferred) */
     int sway;                    /* +0x2c word 11 nonzero: prop_init registers the prop for vertex sway (verified use) */
-    char unknown_30[0x04];
+    char unknown_30[0x04];       /* word 12: nothing in the game's code reads them (verified: by name) */
     float sway_amplitude;        /* +0x34 word 13 the amplitude world_add_sway gives the sway record (verified use) */
     int active_trigger;          /* +0x38 the trigger that makes the prop act (verified) */
     int spline;                  /* +0x3c nonzero: a camera-spline index the prop travels along (verified use; inferred) */
@@ -80,7 +80,7 @@ typedef struct PropData {
     int beam_second_hit;         /* +0x64 nonzero: a second hit record is sent after the damage (verified use; role open) */
     int beam_second_amount;      /* +0x68 its amount (verified use) */
     int toggle_sound;            /* +0x6c sound id the toggle plays (inferred) */
-    char unknown_70[0x08];
+    char unknown_70[0x08];       /* words 28-29: nothing in the game's code reads them (verified: by name) */
     int beam_end_sound;          /* +0x78 sound played where the beam ends (verified use) */
     int beam_hit_sound;          /* +0x7c first of the two sounds a hit actor is given (verified use) */
     int handle_a;                /* +0x80 sound handle (inferred) */
@@ -131,7 +131,7 @@ extern struct ContainerItem range_receipt[6] AT(0x412610);   /* the receipt rang
  * An entry is 16 bytes. */
 typedef struct NpcClipEntry {
     int clip;                    /* +0x00 (verified) */
-    char unknown_04[0x08];       /* open */
+    char unknown_04[0x08];       /* +0x04 nothing reads it (verified: by name) */
     int flag;                    /* +0x0c nonzero: the clip is not interruptible; zero: an idle variant (verified) */
 } NpcClipEntry;
 typedef struct NpcClipRow {
@@ -165,7 +165,7 @@ int beam_trace_hit(Actor *ignore, RwV3d *from, RwV3d *to, Actor **hit_actor, RwV
 
 /* The shooting range's data block (actor +0x168; shooting_range_update, shooting_range_message). */
 typedef struct ShootingRangeData {
-    char unknown_00[0x14];
+    char unknown_00[0x14];       /* words 0-4: nothing in the game's code reads them (verified: by name) */
     float duration;              /* +0x14 total seconds (inferred) */
     float delay_start_min;       /* +0x18 raise delay range at the start (inferred) */
     float delay_start_max;       /* +0x1c (inferred) */
@@ -174,7 +174,7 @@ typedef struct ShootingRangeData {
     float pass_ratio;            /* +0x28 hit ratio that earns the reward (inferred) */
     int item_type;               /* +0x2c the item range_reward gives (verified use; ContainerItem.type) */
     int item_count;              /* +0x30 how many (verified use; ContainerItem.count) */
-    char unknown_34[0x04];
+    char unknown_34[0x04];       /* word 13: nothing in the game's code reads them (verified: by name) */
     float time_left;             /* +0x38 (inferred) */
     float raise_timer;           /* +0x3c (inferred) */
     int raised;                  /* +0x40 targets raised (inferred) */
@@ -185,10 +185,10 @@ typedef struct ShootingRangeData {
 /* The holo target's data block (actor +0x168; holo_target_update, holo_target_message). */
 typedef struct HoloTargetData {
     int model;                   /* +0x00 the model group holo_target_init gives actor_change_model (verified) */
-    char unknown_04[0x10];
+    char unknown_04[0x10];       /* words 1-4: nothing in the game's code reads them (verified: by name) */
     int hits;                    /* +0x14 hits to lower it (inferred) */
     float time;                  /* +0x18 seconds it stays up (inferred) */
-    char unknown_1c[0x10];
+    char unknown_1c[0x10];       /* words 7-10: nothing in the game's code reads them (verified: by name) */
     int hits_left;               /* +0x2c (inferred) */
     float timer;                 /* +0x30 (inferred) */
 } HoloTargetData;

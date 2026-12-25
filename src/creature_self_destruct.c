@@ -91,20 +91,20 @@ void creature_self_destruct(Creature *creature)
     one = 1.0f;
     tenth = 0.1f;
     sec = ACTOR_WORLD_SECTION(ACTOR_OF(d));
-    F.data.word_14 = 0x131234;
+    F.data.colour = 0x131234;
     cnt255 = 255;
-    F.data.word_18 = cnt255;
-    *(float *)&F.data.word_2c = 0.00166666671f;
+    F.data.alpha = cnt255;
+    *(float *)&F.data.decay = 0.00166666671f;
     cnt99 = 99;
-    F.data.word_1c = zero;
-    F.data.word_20 = tenth;
-    F.data.word_24 = 0;
-    F.data.word_28 = one;
-    F.data.word_30 = one;
+    F.data.print_fade = zero;
+    F.data.step_wetness = tenth;
+    F.data.region = 0;
+    F.data.range = one;
+    F.data.wetness = one;
     /* The section and 99 are set in actor_create's data argument: the original's
      * register allocation keeps them out of a0 and a1 across the call. */
     blast = actor_create(0x19, 99, &F.pos, (RwMatrix *)&F.matrix,
-                         (F.data.section = sec, F.data.word_0c = cnt99, (char *)&F.data), 0, 0);
+                         (F.data.section = sec, F.data.template_type = cnt99, (char *)&F.data), 0, 0);
     fade = (DeadFade *)ACTOR_OF(d)->partner;
     radius = ACTOR_FIELD(creature, float, 0x130);
     at = &F.floor_at;

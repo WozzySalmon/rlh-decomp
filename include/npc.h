@@ -90,15 +90,19 @@
  * are named there). Only the fields these functions read. */
 typedef struct NpcStats {
     unsigned short start_health; /* +0x00 npc_init_stats copies the spawn's value here; NPC_STATE_DOWNED restores it (verified) */
-    unsigned short field_02;     /* +0x02 npc_serialize loads it from the low half of Npc.field_184 (verified; meaning open) */
+    unsigned short armor;        /* +0x02 damage taken off each hit, from the spawn's +0x184 (verified: npc_init_stats;
+                                  * ActorArmor.armor, actor_take_damage) */
     float walk_speed;            /* +0x04 actor_step_walk_clip's speed (verified use) */
     float run_speed;             /* +0x08 actor_step_run_clip's speed (verified use) */
-    char unknown_0c[0x04];
+    float back_speed;            /* +0x0c the backstep speed (verified use: actor_back_away_step, as
+                                  * ActorArmor.back_speed) */
     float turn_rate;             /* +0x10 the turn functions' rate (verified use) */
     unsigned int near_range;     /* +0x14 npc_target_in_range's reach, as a float (inferred) */
-    int field_18;                /* +0x18 npc_init_stats copies the type record's word +0x18 here (verified copy; meaning open) */
+    int alarm_radius;            /* +0x18 copied from the type record's +0x18; creature_alert uses that word of the
+                                  * same record as its alert radius (inferred) */
     unsigned int far_range;      /* +0x1c scaled by the target's answer to message 0x39 (inferred) */
-    float field_20;              /* +0x20 npc_init_stats copies the spawn record's float +0x20 here (verified copy; meaning open) */
+    float view_angle;            /* +0x20 the view cone in degrees, from the spawn's +0x188 (verified use:
+                                  * player_aim_input; ActorArmor.view_angle) */
 } NpcStats;
 
 /* A shot's row (npc_state_shoot): the clip to play, then the two frames that fire (low byte, next byte). */
@@ -109,31 +113,41 @@ typedef struct NpcShootRow {
 
 typedef struct Npc {
     Actor actor;
-    char unknown_pad[0x168 - sizeof(Actor)];   /* a negative size here means Actor grew past +0x168 */
+    char actor_size_check[0x168 - sizeof(Actor)];   /* size guard: a negative size here means Actor grew past +0x168 */
     int model;                   /* +0x168 the model group npc_init gives actor_change_model (verified) */
-    char unknown_16c[0x08];
+    int world_section;           /* +0x16c the world section it is in (verified: actor_create, actor_integrate) */
+    unsigned int draw_flags;     /* +0x170 KIND_DATA_ bits (verified: actor_draw, actor_draw_pass) */
     int kind;                    /* +0x174 20 (0x14): a flag of the first update sets (verified use; meaning open) */
-    char unknown_178[0x04];
-    int field_17c;               /* +0x17c saved by npc_serialize (open) */
-    int field_180;               /* +0x180 saved; its low half goes to the stat block's first short on load (verified; meaning open) */
-    int field_184;               /* +0x184 saved; its low half goes to the stat block's second short (verified; meaning open) */
+    Actor *spawner;              /* +0x178 the spawn that made it, 0 none (verified: spawn_copy) */
+    int spawn_health;            /* +0x17c hit points at spawn, copied to the actor's (verified: npc_init_stats,
+                                  * npc_serialize) */
+    int max_health;              /* +0x180 full health: the stat block's start_health takes its low half; message 0x86
+                                  * changes it (verified: npc_init_stats, npc_message) */
+    int armor_value;             /* +0x184 damage taken off each hit: its low half goes to the stat block's +0x02;
+                                  * message 0x86 changes it (verified: npc_init_stats, npc_message) */
     float sight;                 /* +0x188 copied into the stat block's sight value
                                   * (verified use: npc_init_stats; role inferred) */
     int route_goal;              /* +0x18c path node index it routes to; -1 none (verified: npc_idle) */
     int pending_item;            /* +0x190 declared item index to take; -1 none (verified: npc_update) */
-    int field_194;               /* +0x194 saved; goes to the stat block's near range (verified; meaning open) */
-    int field_198;               /* +0x198 saved; goes to the stat block's far range (verified; meaning open) */
+    int near_range;              /* +0x194 the near range, copied to the stat block; message 0x46 changes it (verified:
+                                  * npc_init_stats, npc_message) */
+    int far_range;               /* +0x198 the sight range, copied to the stat block; message 0x46 changes it
+                                  * (verified: npc_init_stats, npc_message) */
     unsigned int hit_colour;     /* +0x19c packed 0x00RRGGBB: npc_message's hit sparks (verified use; role inferred) */
-    char unknown_1a0[0x04];
+    int shadow;                  /* +0x1a0 shadow mode: 1 or 3 casts one; PAT_SetShadow writes it (verified:
+                                  * shadow_register, script_run_actions) */
     float answer_74;             /* +0x1a4 answered to message 0x74 (verified) */
-    char unknown_1a8[0x0c];
+    char unknown_1a8[0x0c];      /* +0x1a8..+0x1b3 nothing reads them for a character (verified: no use in npc_*.c;
+                                  * creature.h has effect words here) */
     void *script;                /* +0x1b4 script action list; 0 none (verified) */
     int script_count;            /* +0x1b8 (verified: script_run_actions arg) */
     int script_cursor;           /* +0x1bc (verified: passed by address) */
     int script_mask;             /* +0x1c0 (verified) */
     struct NpcShootRow *shoot_row; /* +0x1c4 the current shot's row: clip and the frames it fires on; 0 none (verified use: npc_state_shoot) */
-    float field_1c8;             /* +0x1c8 npc_init sets 1.0 (open) */
-    char unknown_1cc[0x04];
+    float fade_in;               /* +0x1c8 0..1: how faded in it is; npc_init sets 1.0 (verified: actor_tick_timers,
+                                  * ActorFadeData.fade_in) */
+    float cooldown;              /* +0x1cc falls 1/600 a tick to 0 (verified: actor_tick_timers,
+                                  * ActorFadeData.cooldown) */
     float step_radius;           /* +0x1d0 the radius or distance the move states pass (verified use) */
     int held_type;               /* +0x1d4 the held item's type (+0x24), set by npc_hold_item (verified) */
     int variant_hold;            /* +0x1d8 nonzero: no idle variant is rolled (verified use). NPC_CMD_KEEP_DISTANCE stores an actor here, 0 if it has no health, so it is an Actor pointer (verified store; npc_change_state) */
@@ -145,40 +159,50 @@ typedef struct Npc {
     int wait_arg;                /* +0x1f0 set by messages 0x38 and 0x3c; its bit 2 stops message 0x89 (verified use; meaning open) */
     int goal_node;               /* +0x1f4 path node index for path_follow_step (verified use) */
     int last_damage_type;        /* +0x1f8 the type (second word) of the last hit, message 10; message 0x83 compares it (verified) */
-    char unknown_1fc[0x0c];
+    Actor *best_light;           /* +0x1fc the nearest light, which its shadow follows (verified: actor_select_lights) */
+    Actor *second_light;         /* +0x200 the next one (verified: actor_select_lights) */
+    char unknown_204[0x04];      /* +0x204 nothing reads it for a character */
     int update_trigger;          /* +0x208 trigger that must be set for it to update (verified: trigger_get) */
-    int field_20c;               /* +0x20c saved by npc_serialize (open) */
-    int field_210;               /* +0x210 saved (open) */
-    int field_214;               /* +0x214 saved (open) */
-    int field_218;               /* +0x218 nonzero: when NPC_STATE_KNOCKDOWN ends it goes to NPC_STATE_DOWNED (open) */
+    int voice_line_0;            /* +0x20c first of three voice-over lines it says when used; set by message 0x50
+                                  * (AssignVO) (verified: npc_message) */
+    int voice_line_1;            /* +0x210 second voice-over line (verified: npc_message) */
+    int voice_line_2;            /* +0x214 third voice-over line (verified: npc_message) */
+    int recovers;                /* +0x218 nonzero: knocked down it lies, then gets up again; killed by the player it
+                                  * ends the game (verified: npc_update, npc_message) */
     int arm_state;               /* +0x21c nonzero stops it looking for targets; 2 -> 3 around the gun's raise (inferred) */
     int hold_idle;               /* +0x220 nonzero turns idle (4) into 0x21 (open) */
-    char unknown_224[0x04];
+    char unknown_224[0x04];      /* +0x224 nothing reads it for a character (verified: no use) */
     int voice;                   /* +0x228 sound / voice handle; -1 none (verified use) */
-    int field_22c;               /* +0x22c message 0x44 stores its data here; set, a 0 sends state 4 (verified use; meaning open) */
+    int choice_args;             /* +0x22c message 0x44's data: the script action waiting for a button choice
+                                  * (PAT_TestSplineController), 0 to end it (verified: script_run_actions, npc_message) */
     float stuck_timer;           /* +0x230 seconds stuck against a wall (flags2 0x100000) while engaging; counts down by FRAME_TIME otherwise (verified use: npc_engage_armed) */
-    char unknown_234[0x34];
+    char unknown_234[0x34];      /* +0x234..+0x267 nothing reads them for a character (verified: no use by name or
+                                  * offset; creature.h has AI words here) */
     NpcStats *stats;             /* +0x268 (verified: npc_init_stats) */
     short health;                /* +0x26c (verified) */
-    short unknown_26e;
+    short pad_26e;               /* +0x26e alignment after health (verified: no use) */
     int state;                   /* +0x270 the NPC_STATE_* value above (verified: npc_update) */
     int state_return;            /* +0x274 the state a one-shot or wait goes back to (verified) */
-    char unknown_278[0x04];
+    Actor *attached_child;       /* +0x278 the actor attach_to_joint hung on it; actor_detach_from_parent clears it
+                                  * (verified) */
     Actor *target;               /* +0x27c (verified) */
     RwV3d move_target;           /* +0x280 point a move state walks to (verified) */
-    char unknown_28c[0x04];
-    int field_290;               /* +0x290 cleared by npc_engage_armed when it has line of sight (open) */
+    char pad_28c[0x04];          /* +0x28c the vector's unused fourth word */
+    int route_node;              /* +0x290 the path node it is running to (path.h ACTOR_ROUTE_NODE); npc_engage_armed
+                                  * clears it when it has line of sight (verified) */
     int patrol_target;           /* +0x294 index of the node a patrol moves to (verified: path_node_run_actions) */
 } Npc;
 
 /* The line being spoken (0x2b7978): its handle, and who speaks it. */
 typedef struct TalkLine {
     int handle;                  /* +0x00 the voice line's handle; 0 none (verified) */
-    char unknown_04[0x0c];
+    unsigned int step;           /* +0x04 the next lip step (verified: LipSync.step) */
+    unsigned int length;         /* +0x08 the step count (verified: LipSync.length) */
+    int sound_handle;            /* +0x0c the voice line's sound handle (verified: LipSync.handle) */
     Actor *speaker;              /* +0x10 (verified) */
     int active;                  /* +0x14 nonzero while the speaker plays it (verified use) */
     float volume;                /* +0x18 set from a talk message's data (verified use; meaning inferred) */
-    char unknown_1c[0x04];
+    char unknown_1c[0x04];       /* +0x1c nothing reads it; LipSync ends at +0x1c (verified: no use) */
 } TalkLine;
 extern TalkLine talk_line AT(0x2b7978);
 extern int npc_alert_flag AT(0x4111d0);   /* message 0x18 stores its first data word here (verified store; meaning open) */
@@ -194,7 +218,7 @@ extern NpcClipRow npc_armed_clip_table[] AT(0x2b8238);   /* the armed characters
 /* What a state command (npc_change_state's second argument) holds; the
  * rest of it is open. */
 typedef struct NpcCommand {
-    char unknown_00[0x0c];
+    char unknown_00[0x0c];       /* +0x00..+0x0b nothing in npc_change_state reads them (verified: no use) */
     int state;                   /* +0x0c the NPC_CMD_* command wanted (verified) */
     char weapon_type[0x04];      /* +0x10 a word: the weapon type to draw, 0 puts it away (inferred from the
                                   * player's command word at the same offset, which player_change_state reads,
@@ -209,7 +233,8 @@ typedef struct NpcCommand {
  * npc_hold_item). */
 typedef struct HeldFrame {
     RwMatrix matrix;             /* +0x00 (verified use) */
-    char unknown_40[0x80];
+    char unknown_40[0x80];       /* +0x40..+0xbf the rest of the 0xc0-byte stride: the next ModelRecord's first bytes
+                                  * (verified: the table is model_records seen at +0x80) */
 } HeldFrame;
 extern HeldFrame held_frames[] AT(0x365140);
 
@@ -217,9 +242,11 @@ extern HeldFrame held_frames[] AT(0x365140);
  * is at +0x80 (held_frames[model] = this + 0x80), and a word at +0x54 says whether a joint's world matrix is used as is
  * (verified: actor_spawn_gib_burst; the rest open). */
 typedef struct ModelHoldRecord {
-    char unknown_00[0x54];
+    char unknown_00[0x54];       /* +0x00..+0x53 ModelRecord's name, box and clump words (anim.h); not read through
+                                  * this view (verified) */
     int joint_is_world;          /* +0x54 nonzero: a joint of this model gives its world matrix (RwFrameGetLTM) as is, else its local position goes through the hold matrix (verified use; role inferred) */
-    char unknown_58[0x28];
+    char unknown_58[0x28];       /* +0x58..+0x7f ModelRecord's words up to its matrix (anim.h); not read through this
+                                  * view (verified) */
     RwMatrix hold;               /* +0x80 the hold matrix (rows right, up, at, position; verified use) */
 } ModelHoldRecord;
 extern ModelHoldRecord model_hold_records[] AT(0x3650c0);

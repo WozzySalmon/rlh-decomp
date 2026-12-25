@@ -18,7 +18,8 @@ typedef struct MovieAudio {
     int size;            /* +0x48 its size, stream_thread_init's a3 (verified) */
     int read_pos;      /* +0x4c read position in the IOP buffer, advanced modulo size by pump_to_iop (verified) */
     int buffer_offset;   /* +0x50 the playback position movie_audio_stop reads from the SPU, in the buffer (verified) */
-    int field_54;        /* +0x54 cleared by init/close; the ring-full test compares it (open) */
+    int bytes_sent;      /* +0x54 bytes copied to the IOP buffer since init; the buffer is full once it reaches size
+                          * (verified: pump_to_iop, ring_is_full) */
     int control_block;   /* +0x58 the IOP heap 0x800-byte control block (verified) */
 } MovieAudio;
 

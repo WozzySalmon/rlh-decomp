@@ -68,8 +68,8 @@ void camera_free_look(CameraActor *camera, Actor *subject)
     factor = (1.0f < f ? 1.0f : f) < 0.0f ? 0.0f : (!(1.0f < f) ? f : 1.0f);
     if (!(pad_analog_mode ? (PAD_PORT0_WIDE->buttons.word & 4) != 0
                           : (PAD_PORT0_WIDE->buttons.wide & 3) == 3)) {
-        words->word42 = 0.0f;
-        if (words->blend != words->word42)
+        words->blend_time = 0.0f;
+        if (words->blend != words->blend_time)
             words->blend_used = words->blend;
         camera_free_look_state = 0;
         return;
@@ -107,7 +107,7 @@ void camera_free_look(CameraActor *camera, Actor *subject)
     back.z = neg.z + p.z;
     collision_line_test(&p, &back, &back, 0);
     actor_segment_query(0, &p, &back, &back, 108, 1.5f);
-    words->word42 = 0.0f;
+    words->blend_time = 0.0f;
     words->blend_used = 0.12f;
     v3_copy(&camera->actor.pos, &back);
     camera->actor.flags |= ACTOR_MOVED;

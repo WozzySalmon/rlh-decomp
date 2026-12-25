@@ -9,30 +9,37 @@
 
 /* The data the instance cache holds for a mesh (only what is compared). */
 typedef struct MeshInstanceData {
-    char unknown_00[0x28];
+    char res_entry[0x18];        /* +0x00 RenderWare's resource entry header (inferred: LightInstance's entry) */
+    int uses;                    /* +0x18 = PacketBuffer.uses (inferred) */
+    int register_count;          /* +0x1c = PacketBuffer.count (inferred) */
+    char *packet;                /* +0x20 = LightPacketHeader.data (inferred) */
+    int vertex_count;            /* +0x24 = LightPacketHeader.count (inferred) */
     unsigned int packed;         /* +0x28 the packed change word last drawn with (verified use) */
-    char unknown_2c[0x10];
+    char unknown_2c[0x04];
+    int batch_size;              /* +0x30 = LightPacketHeader.batch_size (inferred) */
+    char unknown_34[0x08];
     int instance_a;              /* +0x3c last atomic.instance_a (verified use) */
     int instance_b;              /* +0x40 last atomic.instance_b (verified use) */
 } MeshInstanceData;
 
 typedef struct MeshInstanceCache {
-    char unknown_00[0x04];
+    int count;                   /* +0x00 how many mesh entries the cache holds (inferred: RenderWare's mesh instance
+                                  * cache; set to 1 for the light node's) */
     MeshInstanceData *data;      /* +0x04 0 until built (verified use) */
 } MeshInstanceCache;
 
 /* The record model_instance_setup is given (a0). */
 typedef struct ModelInstance {
-    char unknown_00[0x04];
+    char unknown_00[0x04];       /* +0x00 nothing reads it (verified: by name) */
     char *shared_record;         /* +0x04 the shared mesh / texture record the node renderers read (verified uses; role inferred) */
     RpAtomic *atomic;            /* +0x08 (verified) */
     MeshHeader *mesh;            /* +0x0c the atomic's geometry's mesh header (verified) */
     MeshInstanceCache *cache;    /* +0x10 (verified) */
     unsigned int flags;          /* +0x14 1 cleared; 2, 4, 8 note what changed since the last draw (verified use, roles inferred) */
-    unsigned int packed;         /* +0x18 mesh word6 | (geometry flags & 0x9f) << 16 | morph count << 24 (verified) */
+    unsigned int packed;         /* +0x18 mesh serial_num | (geometry flags & 0x9f) << 16 | morph count << 24 (verified) */
     float scale;                 /* +0x1c atomic scale_a * scale_b when the geometry has several morph targets (verified) */
     int morph_count;             /* +0x20 (verified) */
-    char unknown_24[0x04];
+    char unknown_24[0x04];       /* +0x24 nothing reads it (verified: by name) */
     unsigned char draw_flags;    /* +0x28 (verified use, roles open) */
     unsigned char draw_type;     /* +0x29 1 to 4, from the mesh flags (verified) */
     unsigned char bit6;          /* +0x2a geometry flags bit 6 (verified) */

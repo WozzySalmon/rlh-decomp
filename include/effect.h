@@ -33,7 +33,8 @@ typedef struct Curve {
 
 /* An emitter definition: 0xac bytes (verified: effect_emitter_def_by_index). */
 typedef struct EmitterDef {
-    char unknown_00[0x20];       /* open: the pack's name (inferred) */
+    char name[0x20];             /* +0x00 the emitter's name in the pack; no game code reads it (inferred: the port's
+                                  * mpps.rs reads it, and the disc's packs hold names) */
     float offset[3];             /* +0x20 the emitter's place in the effect's frame (verified: emitter_spawn) */
     Curve velocity;              /* +0x2c the particles' velocity over the run's life (verified: emitter_spawn) */
     float velocity_jitter[3];    /* +0x34..+0x3c each velocity axis jittered this far either way (verified: emitter_spawn) */
@@ -46,7 +47,9 @@ typedef struct EmitterDef {
     Curve lifetime;              /* +0x70 a particle's lifetime (verified: emitter_spawn) */
     Curve start_size;            /* +0x78 a particle's start size (verified: emitter_spawn) */
     Curve spin;                  /* +0x80 a particle's spin, in degrees (verified: emitter_spawn) */
-    char unknown_88[0x20];       /* +0x88 open: mpps_load relocates two key offsets in here, at +0x8c and +0x94, so it holds two more curves (verified: its calls with emitter + 136 and + 144); what they curve is open */
+    Curve unused_scalar_curve;   /* +0x88 relocated by mpps_load as a scalar curve; nothing else reads it (verified) */
+    Curve unused_vector_curve;   /* +0x90 relocated as a vector curve; nothing else reads it (verified) */
+    char unknown_98[0x10];       /* +0x98 nothing in the game's code reads it */
     unsigned int flags;          /* +0xa8 bit 0: particles start on a sphere rather than in the box; bit 1: the emitter starts over when its timer runs out, rather than ending (verified: effect_update, emitter_spawn) */
 } EmitterDef;
 
@@ -56,7 +59,8 @@ void curve_vector(Curve *curve, float t, float *out);        /* 0x17dfe8: out[0.
 
 /* A particle definition: 0x60 bytes (verified: effect_particle_def_by_index). */
 typedef struct ParticleDef {
-    char unknown_00[0x20];       /* open: the pack's name, as the emitter's +0x00 (inferred; nothing reads it) */
+    char name[0x20];             /* +0x00 the particle's name in the pack; no game code reads it (inferred: the port's
+                                  * mpps.rs) */
     float gravity;               /* +0x20 y acceleration is -gravity x 4.9 (verified: particle_step; role inferred) */
     float drag;                  /* +0x24 the drag factor: particle_step loads it into its VU vector's second word (vf1.y), and the size factor (flags bits 3-4) times it scales the velocity (verified use; role inferred from the port's mpps.rs) */
     float frame_rate;            /* +0x28 frames a second, scaled by the particle's age (verified use) */
@@ -79,7 +83,8 @@ typedef struct EmitterRun {
     float timer_b;               /* +0x0c (verified) */
     int zero;                    /* +0x10 cleared at start (verified); role open */
     struct EmitterRun *next;     /* +0x14 next in the instance's list or in the free list (verified) */
-    char unknown_18[0x08];
+    char unknown_18[0x08];       /* +0x18 nothing touches it; the pool's records are 0x20 bytes (verified:
+                                  * effects_init_pools) */
 } EmitterRun;
 
 /* A live particle: only the link is known (verified: effect_stop). */
@@ -122,7 +127,8 @@ typedef struct Particle {
                                   * with flip_v, the packet's fourth position word (particle_upload). U flip: inferred */
     unsigned int flip_v : 1;     /* the same for flag 0x200 (verified). V flip: inferred */
     unsigned int spin_negative : 1;   /* the same for flag 0x80; when set, rotation_scale is negated (verified) */
-    char unknown_58[0x08];       /* open: the record is 0x60 bytes (particle_alloc) */
+    char pad_58[0x08];           /* +0x58 rounds the record to 0x60 bytes; only particle_alloc's clearing writes it
+                                  * (verified) */
 } __attribute__((aligned(8))) Particle;   /* 8-aligned: see +0x54 */
 
 #define EFFECT_PREV_VALID 2      /* flags: prev_pos holds a position (verified: effect_set_matrix) */
@@ -207,16 +213,19 @@ int effect_zone_test(Actor *zone, Actor *player);            /* 0x17c700 */
 /* The effect-zone entity's data, from actor +0x168 (the port's
  * effect_zone.rs: the words are numbered from 0). */
 typedef struct EffectZoneData {
-    char unknown_00[0x04];
+    char unknown_00[0x04];       /* +0x00 word 0; the zone's code does not read it (verified: effect_zone_test,
+                                  * spawn_closest2_*) */
     int section;                 /* +0x04 word 1: saved by spawn_closest2_serialize; also what effect_start reads (actor +0x16c) (verified) */
-    char unknown_08[0x0c];
-    int flag_a;                  /* +0x14 word 5: must be set (255 none; verified) */
-    int flag_b;                  /* +0x18 word 6: must be set (255 none; verified) */
+    char unknown_08[0x0c];       /* +0x08 words 2 to 4; the zone's code does not read them (verified, as +0x00) */
+    int flag_a;                  /* +0x14 word 5: a trigger flag that must be set for the zone to run, 255 none
+                                  * (verified: effect_zone_test) */
+    int flag_b;                  /* +0x18 word 6: the second trigger flag, 255 none; tested only when word 5 is not 255
+                                  * (verified: effect_zone_test) */
     int flag_set;                /* +0x1c word 7: set when the effect starts (verified) */
-    char unknown_20[0x04];
+    char unknown_20[0x04];       /* +0x20 word 8; the zone's code does not read it (verified, as +0x00) */
     int flag_clear;              /* +0x24 word 9: cleared when the effect starts (verified) */
     float distance;              /* +0x28 word 10: the player must be within this; 0 none (verified) */
-    char unknown_2c[0x0c];
+    char unknown_2c[0x0c];       /* +0x2c words 11 to 13; the zone's code does not read them (verified, as +0x00) */
     int effect;                  /* +0x38 word 14: the effect id for effect_start; 0 none (verified) */
     int region;                  /* +0x3c word 15: region the player must be in; 0 none (verified) */
     float scale;                 /* +0x40 word 16 (verified) */
@@ -241,9 +250,18 @@ extern EffectFollow effect_follow[64] AT(0x41e640);
 
 typedef struct EffectRecord {
     char *name;                  /* +0x00 */
-    char unknown_04[0x04];
+    char unknown_04[0x04];       /* +0x04 nothing in the game's code reads it (verified: effect_start, level_world_load
+                                  * use +0x00, +0x08 and +0x0c on) */
     int id;                      /* +0x08 */
-    char unknown_0c[0x30];
+    int pack_offset;             /* +0x0c the level file position of the particle pack, read from the first record; 0
+                                  * none (verified: level_world_load) */
+    int pack_size;               /* +0x10 the pack's bytes (verified) */
+    char unknown_14[0x08];
+    int emitter_pool_count;      /* +0x1c effects_init_pools' emitters (verified) */
+    int instance_pool_count;     /* +0x20 its instances (verified) */
+    char unknown_24[0x10];
+    int particle_pool_count;     /* +0x34 its particles (verified) */
+    char unknown_38[0x04];
 } EffectRecord;
 extern int effect_record_count AT(0x4109e8);
 extern EffectRecord *effect_records AT(0x4109b4);
@@ -277,12 +295,12 @@ extern int raster_gs_offset AT(0x410fa0);
 
 /* What particle_upload fills: the draw lists' count and the output arrays, one entry per particle (offsets verified; roles inferred). */
 typedef struct ParticleCount {
-    char unknown_00[0x04];
+    char unknown_00[0x04];       /* +0x00 nothing reads it; only the count at +0x04 is used (verified: particle_upload) */
     unsigned int count;          /* +0x04 */
 } ParticleCount;
 typedef struct ParticleUpload {
     ParticleCount **header;      /* +0x00 the first word of what it points at is a ParticleCount */
-    char unknown_04[0x04];
+    char unknown_04[0x04];       /* +0x04 nothing in particle_upload reads it (verified) */
     float *positions;            /* +0x08 4 words a particle: x, y, z, and flip_v << 1 | flip_u */
     float *colours;              /* +0x0c 4 floats: the colour curve's x, y, z, then the alpha curve */
     float *shapes;               /* +0x10 4 floats: cos, sin of the rotation, then the size x 0.5 twice */

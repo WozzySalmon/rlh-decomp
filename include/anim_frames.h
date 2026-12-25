@@ -32,18 +32,19 @@ typedef struct LipSync {
     unsigned int step;           /* +0x04 the next step; each level lasts two steps, odd ones averaged with the next (verified) */
     unsigned int length;         /* +0x08 the step count (verified) */
     int handle;                  /* +0x0c the voice line's sound handle (verified) */
-    char unknown_10[0x08];
+    struct Actor *speaker;       /* +0x10 = TalkLine.speaker (verified: same record, npc_message) */
+    int active;                  /* +0x14 = TalkLine.active (verified: npc_update) */
     float scale;                 /* +0x18 the line's jaw scale (verified) */
 } LipSync;
 
 /* The level's lip table (header +0xa8 / +0xac; the port's voice-start.md): 0x3c-byte records. */
 typedef struct LipRecord {
     unsigned char *levels;       /* +0x00 the 4-bit levels (verified: copied to LipSync.levels) */
-    char unknown_04[0x04];
+    char unknown_04[0x04];       /* +0x04 nothing reads it (verified: by name) */
     int line;                    /* +0x08 the voice line id (verified) */
-    char unknown_0c[0x14];
+    char unknown_0c[0x14];       /* +0x0c nothing reads it (verified: by name) */
     unsigned int length;         /* +0x20 the step count; 0 is taken as 99999 (verified) */
-    char unknown_24[0x18];
+    char unknown_24[0x18];       /* +0x24 nothing reads it (verified: by name) */
 } LipRecord;
 extern LipRecord *lip_records AT(0x4109a8);    /* lip_record_count of them (verified) */
 extern int lip_record_count AT(0x4109e0);

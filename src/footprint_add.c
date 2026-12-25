@@ -41,11 +41,11 @@ void footprint_add(Actor *creature, FootprintTrail *trail, int data)
 
     if (trail == 0)
         return;
-    if (trail->field_1bb0 == 0)
+    if (trail->has_effect == 0)
         return;
     if (trail->in_use == 0)
         return;
-    cursor = trail->field_1b9c;
+    cursor = trail->next_print;
     if (data == 0) {
         actor_joint_world_matrix(creature, 1024, &matrix);
         actor_joint_world_position(creature, 1024, &pos);
@@ -101,7 +101,7 @@ void footprint_add(Actor *creature, FootprintTrail *trail, int data)
     footprint_set_quad(&((FootprintVertex *)trail->prints)[n++], quad, u0 + 0.5f, 1.0f, x2, pos.y, z2);
     quad = colour;
     footprint_set_quad(&((FootprintVertex *)trail->prints)[n], quad, u0 + 0.0f, 1.0f, x1, pos.y, z1);
-    trail->field_1b9c = cursor > 30 ? 0 : cursor + 1;
-    if (trail->field_1ba0 < 31)
-        trail->field_1ba0 = trail->field_1ba0 + 1;
+    trail->next_print = cursor > 30 ? 0 : cursor + 1;
+    if (trail->print_count < 31)
+        trail->print_count = trail->print_count + 1;
 }

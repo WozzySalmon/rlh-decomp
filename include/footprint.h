@@ -12,7 +12,8 @@
 typedef struct FootprintVertex {
     RwV3d pos;                   /* +0x00 the vertex position (verified: footprint_set_quad copies x, y, z here) */
     unsigned char r, g, b, a;    /* +0x0c the vertex colour (verified) */
-    char unknown_10[0x0c];       /* open */
+    RwV3d normal;                /* +0x10 the vertex normal of RenderWare's RwIm3DVertex; no code writes it (inferred:
+                                  * the 36-byte layout) */
     float u;                     /* +0x1c a float footprint_set_quad stores; the texture u (verified store, inferred role) */
     float v;                     /* +0x20 the same for the texture v (verified store, inferred role) */
 } FootprintVertex;
@@ -22,7 +23,8 @@ typedef struct FootprintTrail {
     Actor *creature;             /* +0x00 who leaves the prints (verified) */
     Actor *puddle;               /* +0x04 the puddle actor (verified) */
     float step;                  /* +0x08 copied from the puddle data +0x20; the wetness one message uses up (inferred) */
-    float field_0c;              /* +0x0c copied from the puddle data +0x1c (open) */
+    float fade_rate;             /* +0x0c taken off each print's age every update; copied from the puddle data +0x1c
+                                  * (verified: footprint_puddle_update) */
     unsigned char colour_b;      /* +0x10 from puddle data +0x16 (colour, inferred) */
     unsigned char colour_g;      /* +0x11 from puddle data +0x15 */
     unsigned char colour_r;      /* +0x12 from puddle data +0x14 */
@@ -31,12 +33,14 @@ typedef struct FootprintTrail {
     int print_effect_value;      /* +0x18 what that points at (verified) */
     float age[32];               /* +0x1c each print's remaining strength, 1.0 new; footprint_puddle_update takes field_0c off it each update and clears the print below 0.004 (verified) */
     FootprintPrint prints[32];   /* +0x9c the prints' meshes (verified) */
-    int field_1b9c;              /* +0x1b9c cleared when claimed (open) */
-    int field_1ba0;              /* +0x1ba0 cleared when claimed (open) */
+    int next_print;              /* +0x1b9c the slot the next print takes, 0 to 31 (verified: footprint_add) */
+    int print_count;             /* +0x1ba0 prints laid, counted up to 31; cleared when claimed (verified:
+                                  * footprint_add) */
     unsigned int claimed_at;     /* +0x1ba4 the update counter when it was claimed; the oldest is taken first (verified) */
     float wetness;               /* +0x1ba8 what is left of the puddle for this trail (inferred) */
     int in_use;                  /* +0x1bac 1 on the trail just found or claimed, 0 on the others the search passed (verified) */
-    int field_1bb0;              /* +0x1bb0 1 once claimed with an effect, else 0 (open) */
+    int has_effect;              /* +0x1bb0 1 when the trail was claimed with a print effect; footprint_add does
+                                  * nothing when 0 (verified) */
 } FootprintTrail;
 
 #define FOOTPRINT_TRAILS 8

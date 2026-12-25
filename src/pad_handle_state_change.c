@@ -29,7 +29,7 @@ void pad_handle_state_change(int port, int id, int flag)
     pad_clear_connection_state(port);
     p = &pad_ports[port];
     p->mode_id = id;
-    *(int *)p->unknown_160 = flag;
+    *(int *)p->ex_mode_id = flag;
     switch (id) {
     case 4:
         debug_printf("CTRL%d: STANDARD MODE CONTROLLER\n", port);
@@ -42,7 +42,7 @@ void pad_handle_state_change(int port, int id, int flag)
                 debug_printf("CTRL%d: TRYING TO CHANGE TO ANALOG MODE\n", port);
                 errors = 0;
                 p->mode_id = 0;
-                *(int *)p->unknown_160 = 0;
+                *(int *)p->ex_mode_id = 0;
                 do {
                     result = scePadSetMainMode(port, 0, 1, 2);
                     ok = pad_wait_request_done(port);

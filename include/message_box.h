@@ -11,11 +11,13 @@
 typedef struct MessageBox {
     int first;                   /* +0x00 message_box_set's 1st argument (verified) */
     int first_copy;              /* +0x04 the same (verified) */
-    int zero_08;                 /* +0x08 cleared by message_box_set (verified) */
+    int next_page;               /* +0x08 set by screen36_input when Cross is pressed with text left; screen36_draw
+                                  * then moves first to the rest and clears it (verified) */
     int active;                  /* +0x0c 1 while screen 0x24 is up (screen36_enter / exit; verified) */
     RwMatrix matrix;             /* +0x10 the model's matrix (message_box_matrix_init sets it; verified) */
     int second;                  /* +0x50 2nd argument (verified) */
-    int zero_54;                 /* +0x54 cleared by message_box_set (verified) */
+    int zero_54;                 /* +0x54 cleared by message_box_set, set to 1 when Cross closes the box; nothing reads
+                                  * it (verified) */
     int third;                   /* +0x58 3rd argument; screen37_enter starts the screen tint only when it is 0 (verified use; role open) */
     int fourth;                  /* +0x5c 4th argument (verified) */
     int fifth;                   /* +0x60 5th argument (verified) */

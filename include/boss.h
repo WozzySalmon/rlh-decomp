@@ -12,11 +12,13 @@
  * path-node index and the node it resolves to (boss_find_ambush). */
 typedef struct BossAmbushPoint {
     Actor actor;
-    char unknown_168[0x14];
+    char unknown_168[0x14];      /* +0x168 declaration words 0 to 4; no function reads them (verified: no use found) */
     int type;                    /* +0x17c 4: the boss ambush point (verified) */
-    char unknown_180[0x0c];
+    float wait_min;              /* +0x180 AmbushPointData.wait_min */
+    float wait_max;              /* +0x184 AmbushPointData.wait_max */
+    float sight_range;           /* +0x188 AmbushPointData.sight_range */
     int node_index;              /* +0x18c path node index; -1 none (verified) */
-    char unknown_190[0x04];
+    char unknown_190[0x04];      /* +0x190 declaration word 10; no function reads it (verified: no use found) */
     PathNode *node;              /* +0x194 the node, resolved by boss_find_ambush (verified) */
 } BossAmbushPoint;
 

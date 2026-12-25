@@ -145,7 +145,7 @@ int boss58_phase_hide(Creature *creature)
             break;
         case 2:
             value = boss58_phase_value();
-            scale_vec3(&scratch.v, &forward, creature->armor->field_08 * value);
+            scale_vec3(&scratch.v, &forward, creature->armor->run_speed * value);
             add_vec3(&c_pos, &c_pos, &scratch.v);
             copy_vec3(&((Actor *)creature)->last_pos, creature->attach ? actor_target_position(creature->attach) : &creature->pos);
             actor_set_body_position((Actor *)creature, &c_pos);
@@ -160,7 +160,7 @@ int boss58_phase_hide(Creature *creature)
             scale_add(&scratch.v, &forward, 15.0f, &dir);
             vec3_normalize_inline(&scratch.v);
             face_along(creature, facing);
-            add_scaled(&c_pos, &scratch.v, creature->armor->field_08 * 0.8f * value);
+            add_scaled(&c_pos, &scratch.v, creature->armor->run_speed * 0.8f * value);
             copy_vec3(&((Actor *)creature)->last_pos, creature->attach ? actor_target_position(creature->attach) : &creature->pos);
             actor_set_body_position((Actor *)creature, &c_pos);
             creature->flags2 |= 0x40000;

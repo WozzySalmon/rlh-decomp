@@ -6,17 +6,21 @@
 
 typedef struct Camera {
     RwV3d eye;                   /* +0x00 (verified: rlh_trace's camera eye) */
-    char unknown_0c[0x04];
+    char pad_0c[0x04];           /* +0x0c the vector's unused fourth word */
     RwV3d target;                /* +0x10 the point looked at (verified: camera_look_at) */
-    char unknown_1c[0x04];
+    char pad_1c[0x04];           /* +0x1c the vector's unused fourth word */
     int reset_word_20;           /* +0x20 cleared by camera_reset (verified use; role open) */
     int reset_word_24;           /* +0x24 cleared by camera_reset (verified use; role open) */
     int reset_word_28;           /* +0x28 cleared by camera_reset (verified use; role open) */
     float eye_offset_distance;   /* +0x2c how far camera_update_eye_offset pushes the view translation along the view's third column (verified use; role inferred) */
-    float word_30;               /* +0x30 camera_set_word_30 stores it (verified: stored; role open) */
+    float scene_distance;        /* +0x30 the scene camera's distance (its word 12), kept by camera_set_word_30; only
+                                  * view_copy reads it (verified) */
     float fov;                   /* +0x34 the view angle in degrees camera_set_view_window was given (verified: stored there; role inferred) */
-    int word_38;                 /* +0x38 camera_set_word_38 stores it (verified: stored; role open) */
-    char unknown_3c[0x44];
+    int scene_spline;            /* +0x38 the scene camera's spline (its word 11), kept by camera_set_word_38; only
+                                  * view_copy reads it (verified) */
+    char pad_3c[0x04];           /* +0x3c brings +0x40 to a 16-byte boundary; view_copy skips it (verified) */
+    char unknown_40[0x40];       /* +0x40 64 bytes view_copy copies; nothing else reads or writes them (verified: by
+                                  * name) */
     float view[4][4];            /* +0x80 the view's rows (verified: rlh_trace's camera rows) */
     int section;                 /* +0xc0 the world section the camera is in, -1 none (verified: camera_place_at returns it) */
     int debug_draw_enabled;      /* +0xc4 the debug overlay's switch, the word system.h declares AT_ABS(0x342124):
@@ -24,7 +28,7 @@ typedef struct Camera {
                                   * (verified: both stores, and debug_printf's read) */
     int placed;                  /* +0xc8 camera_place_at sets it to 1 (verified: stored; role open) */
     int near_actors_solid;       /* +0xcc nonzero keeps actors near the camera out of the blended draw pass:
-                                  * the script's ChangeCameraTransparentState (action 32) stores (arg0 == 0)
+                                  * the script's ChangeCameraTransparentState (action 32) stores (value == 0)
                                   * here and actor_near_camera gives up while it is set (verified: the store
                                   * at 0x34212c = the camera's +0xcc and its one reader) */
     float shake_amplitude;       /* +0xd0 camera_shake's amplitude (verified: stored; role inferred) */

@@ -9,12 +9,20 @@
 
 typedef struct CctData {
     int model;                   /* +0x00 the model group handed to actor_change_model (verified: cct_init reads the block's first word) */
-    char unknown_04[0x10];
+    char unknown_04[0x10];       /* +0x04 ScriptEntData's words 1 to 4; no function reads them (verified: no use found) */
     int flag_use;                /* +0x14 the entity's use trigger (ScriptEntData.flag_a); cct_setup keeps it, screen13_exit clears that flag (verified) */
-    char unknown_18[0x20];
-    int flag_a;                  /* +0x38 menu row 1's trigger flag (Ventilation; set by message 0xc from payload word 3; inferred role) */
+    int flag_b_use;              /* +0x18 ScriptEntData.flag_b, the second trigger of the use */
+    int output_set;              /* +0x1c ScriptEntData.output_set */
+    int flag_blocked;            /* +0x20 ScriptEntData.flag_blocked */
+    int output_clear;            /* +0x24 ScriptEntData.output_clear */
+    float range;                 /* +0x28 ScriptEntData.range */
+    int needs_use;               /* +0x2c ScriptEntData.needs_use */
+    int user_type;               /* +0x30 ScriptEntData.user_type */
+    unsigned int cone;           /* +0x34 ScriptEntData.cone */
+    int ventilation_flag;        /* +0x38 menu row 1's (Ventilation) trigger flag, set by message 0xc from payload word
+                                  * 3 (inferred role) */
     int actor_decl;              /* +0x3c menu row 2's actor, the robot (payload word 4; inferred role) */
-    int flag_b;                  /* +0x40 menu row 3's trigger flag (Security Field; payload word 5; inferred role) */
+    int security_flag;           /* +0x40 menu row 3's (Security Field) trigger flag, payload word 5 (inferred role) */
     int row_4;                   /* +0x44 payload word 6 (role open) */
     Actor *robot;                /* +0x48 the cached robot actor; cleared by message 0x62 when the sender is it (inferred role) */
 } CctData;
@@ -25,17 +33,17 @@ typedef struct CctData {
  * CCT's data; the four rows are Ventilation, Robot, Security Field, Exit. */
 typedef struct CctScreen {
     Actor *cct;                  /* +0x00 the terminal (verified) */
-    int flag_a;                  /* +0x04 row 0's trigger flag; 0 or 255 none (verified) */
+    int ventilation_flag;        /* +0x04 row 0's (Ventilation) trigger flag; 0 or 255 none (verified) */
     int row_4;                   /* +0x08 CctData.row_4 (role open) */
     int actor_decl;              /* +0x0c row 1's actor declaration; -1 none (verified) */
-    int flag_b;                  /* +0x10 row 2's trigger flag (verified) */
+    int security_flag;           /* +0x10 row 2's (Security Field) trigger flag (verified) */
     unsigned char slot;          /* +0x14 the row picked, 0 to 3; starts at 3, Exit (verified) */
-    char unknown_15[0x03];
+    char pad_15[0x03];           /* +0x15 alignment */
     Actor **robot;               /* +0x18 where the robot actor is cached: &CctData.robot (verified) */
-    char unknown_1c[0x44];
+    char unknown_1c[0x44];       /* +0x1c no function reads or writes it (verified: no use found) */
     int active;                  /* +0x60 1 while the screen is up (screen13_enter / exit; verified) */
     int flag_use;                /* +0x64 CctData.flag_use; cleared on exit (verified) */
-    char unknown_68[0x08];
+    char unknown_68[0x08];       /* +0x68 no function reads or writes it (verified: no use found) */
 } CctScreen;
 extern CctScreen cct_screen AT(0x41ded0);
 extern unsigned char cct_row_valid[4] AT(0x40fc00);   /* each row selectable; Exit always (verified) */

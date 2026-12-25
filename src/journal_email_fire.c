@@ -7,5 +7,5 @@ void journal_email_fire(Actor *actor)
 {
     JournalEmailData *d = (JournalEmailData *)ACTOR_DATA(actor);
 
-    journal_add_email(d->arg0, d->arg1, d->arg2);
+    journal_add_email(d->value, d->id, d->kind0_extra);
 }

@@ -41,25 +41,28 @@ static __inline__ void set_vec3(RwV3d *v, float x, float y, float z)
 
 /* The player's data block at actor +0x168, only the words this function reads. */
 typedef struct HandData {
-    char unknown_00[0x74];
+    char unknown_00[0x74];       /* +0x00..+0x73 Player's words before weapon; not read here (verified) */
     Weapon *weapon;              /* +0x74 (+0x1dc) */
-    char unknown_78[0x28];
+    char unknown_78[0x28];       /* +0x78..+0x9f Player's listener to voice_over; not read here (verified) */
     int armed;                   /* +0xa0 (+0x208) */
     int upper_request;           /* +0xa4 (+0x20c) */
 } HandData;
 
 /* A weapon's data block at actor +0x168, only the words this function reads. */
 typedef struct WeaponData {
-    char unknown_00[0x0c];
+    char unknown_00[0x0c];       /* +0x00..+0x0b Weapon.model and the next two words (weapon.h); not read here
+                                  * (verified) */
     int kind;                    /* +0x0c (+0x174) */
-    char unknown_10[0x0c];
+    char unknown_10[0x0c];       /* +0x10..+0x1b Weapon's +0x178 to pickup_size (weapon.h); not read here (verified) */
     unsigned int mode_flags;     /* +0x1c (+0x184) */
-    char unknown_20[0x04];
+    char unknown_20[0x04];       /* +0x20 Weapon.tint (weapon.h); not read here (verified) */
     int ammo;                    /* +0x24 (+0x18c) */
-    char unknown_28[0x1c];
+    char unknown_28[0x1c];       /* +0x28..+0x43 Weapon.cost to fire_rate (weapon.h); not read here (verified) */
     int capacity;                /* +0x44 (+0x1ac) */
-    char unknown_48[0x74];
-    int field_224;               /* +0xbc (+0x224) */
+    char unknown_48[0x74];       /* +0x48..+0xbb Weapon.burst_limit to alt_creature_hit_sound (weapon.h); not read here (verified) */
+    int recharge_rate;           /* +0xbc (+0x224) rounds a second it recharges by itself; above 0 it cannot be
+                                  * reloaded (verified: player_aim_and_fire; the port's weapon-rules-2.md for the
+                                  * recharge) */
 } WeaponData;
 
 void player_aim_and_fire(Player *p, int flags)
@@ -92,7 +95,7 @@ void player_aim_and_fire(Player *p, int flags)
         if (hand->weapon && actor_is_weapon(hand->weapon)) {
             WeaponData *w = (WeaponData *)ACTOR_DATA(hand->weapon);
 
-            if (!(w->mode_flags & 0x4000) && w->field_224 <= 0) {
+            if (!(w->mode_flags & 0x4000) && w->recharge_rate <= 0) {
                 int kind = w->kind;
                 int slot = kind - WEAPON_FIRST_TYPE;
 

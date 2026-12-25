@@ -15,8 +15,8 @@ int mpeg_timestamp_queue_push(IpuRing *queue, IpuStamp *stamp)
         if (stamp->first >= 0 || stamp->second >= 0) {
             queue->stamps[queue->stamp_tail].first = stamp->first;
             queue->stamps[queue->stamp_tail].second = stamp->second;
-            queue->stamps[queue->stamp_tail].field_10 = stamp->field_10;
-            queue->stamps[queue->stamp_tail].field_14 = stamp->field_14;
+            queue->stamps[queue->stamp_tail].position = stamp->position;
+            queue->stamps[queue->stamp_tail].length = stamp->length;
             queue->stamp_head++;
             queue->stamp_tail = (queue->stamp_tail + 1) % queue->stamp_count;
         }

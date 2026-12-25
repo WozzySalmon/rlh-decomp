@@ -84,7 +84,7 @@ typedef union PacketQuad {
 /* A mesh's own packet and its counts, which an instance's word at +0x30 leads to (offsets verified from the words;
  * roles inferred). */
 typedef struct PacketBuffer {
-    char unknown_00[0x18];
+    char res_entry[0x18];         /* +0x00 RenderWare's resource entry header (inferred) */
     int uses;                     /* +0x18 counted up with interrupts off (verified use) */
     int count;                    /* +0x1c counted up; the buffer is registered when it turns 1 (verified use) */
     unsigned int address;         /* +0x20 the packet's address, in the word that refers to it (verified use) */

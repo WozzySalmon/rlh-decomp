@@ -34,21 +34,21 @@ void screen13_input(void)
             break;
         case 0:
             ui_sound_play(0xc4);
-            if (cct_screen.flag_a != TRIGGER_ALWAYS && cct_screen.flag_a != TRIGGER_NEVER) {
-                if (trigger_get(cct_screen.flag_a) == 0)
-                    trigger_set(cct_screen.flag_a, 1);
+            if (cct_screen.ventilation_flag != TRIGGER_ALWAYS && cct_screen.ventilation_flag != TRIGGER_NEVER) {
+                if (trigger_get(cct_screen.ventilation_flag) == 0)
+                    trigger_set(cct_screen.ventilation_flag, 1);
                 else
-                    trigger_set(cct_screen.flag_a, 0);
+                    trigger_set(cct_screen.ventilation_flag, 0);
                 screen_pop();
             }
             break;
         case 2:
             ui_sound_play(0xc4);
-            if (cct_screen.flag_b != TRIGGER_ALWAYS && cct_screen.flag_b != TRIGGER_NEVER) {
-                if (trigger_get(cct_screen.flag_b) == 0)
-                    trigger_set(cct_screen.flag_b, 1);
+            if (cct_screen.security_flag != TRIGGER_ALWAYS && cct_screen.security_flag != TRIGGER_NEVER) {
+                if (trigger_get(cct_screen.security_flag) == 0)
+                    trigger_set(cct_screen.security_flag, 1);
                 else
-                    trigger_set(cct_screen.flag_b, 0);
+                    trigger_set(cct_screen.security_flag, 0);
                 screen_pop();
             }
             break;

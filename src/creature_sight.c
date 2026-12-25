@@ -68,19 +68,67 @@ static __inline__ void actor_forward(RwV3d *o, Actor *a)
 
 /* The creature's data block at actor +0x168, only the words this function reads. */
 typedef struct SightData {
-    char unknown_00[0x2c];
+    int template_model;          /* +0x00 (+0x168) Creature.template_model */
+    int section;                 /* +0x04 (+0x16c) Creature.section */
+    unsigned int life_flags;     /* +0x08 (+0x170) Creature.life_flags */
+    int template_type;           /* +0x0c (+0x174) Creature.template_type */
+    int spawner;                 /* +0x10 (+0x178) Creature.spawner */
+    int start_health;            /* +0x14 (+0x17c) Creature.spawn_health */
+    unsigned int max_health;     /* +0x18 (+0x180) Creature.max_health */
+    int armor_value;             /* +0x1c (+0x184) Creature.armor_value */
+    float sight;                 /* +0x20 (+0x188) Creature.sight */
+    int route_index;             /* +0x24 (+0x18c) Creature.route_index */
+    int weapon_decl;             /* +0x28 (+0x190) Creature.weapon_decl */
     unsigned int near_range;     /* +0x2c (+0x194) */
     unsigned int far_range;      /* +0x30 (+0x198) times the target's speed */
-    char unknown_34[0x28];
+    unsigned int spray_colour;   /* +0x34 (+0x19c) Creature.spray_colour */
+    int shadow_type;             /* +0x38 (+0x1a0) Creature.shadow_type */
+    float mass;                  /* +0x3c (+0x1a4) Creature.mass */
+    int death_effect;            /* +0x40 (+0x1a8) Creature.death_effect */
+    int burst_effect;            /* +0x44 (+0x1ac) Creature.burst_effect */
+    int swap_model;              /* +0x48 (+0x1b0) Creature.swap_model */
+    void *actions;               /* +0x4c (+0x1b4) Creature.actions */
+    int actions_count;           /* +0x50 (+0x1b8) Creature.actions_count */
+    int actions_cursor;          /* +0x54 (+0x1bc) Creature.actions_cursor */
+    int actions_mask;            /* +0x58 (+0x1c0) Creature.actions_mask */
     AttackRecord *attack;        /* +0x5c (+0x1c4) */
-    char unknown_60[0x14];
+    char unknown_60[0x04];       /* +0x60 not read here */
+    float stun_buildup;          /* +0x64 (+0x1cc) Creature.stun_buildup */
+    float move_range;            /* +0x68 (+0x1d0) Creature.move_range */
+    int weapon_type;             /* +0x6c (+0x1d4) Creature.weapon_type */
+    Actor *watched;              /* +0x70 (+0x1d8) Creature.watched */
     Actor *weapon;               /* +0x74 (+0x1dc) */
-    char unknown_78[0x58];
+    Actor *listener;             /* +0x78 (+0x1e0) Creature.listener */
+    Actor *held_item;            /* +0x7c (+0x1e4) Creature.held_item */
+    float trigger_wait;          /* +0x80 (+0x1e8) Creature.trigger_wait */
+    int hold_trigger;            /* +0x84 (+0x1ec) Creature.hold_trigger */
+    int hold_flags;              /* +0x88 (+0x1f0) Creature.hold_flags */
+    int route_mode;              /* +0x8c (+0x1f4) Creature.route_mode */
+    int last_hit_type;           /* +0x90 (+0x1f8) Creature.last_hit_type */
+    char unknown_94[0x08];       /* +0x94 not read here */
+    int voice_handle;            /* +0x9c (+0x204) Creature.voice_handle */
+    int enable_flag;             /* +0xa0 (+0x208) Creature.enable_flag */
+    float gun_damage_scale;      /* +0xa4 (+0x20c) Creature.gun_damage_scale */
+    int voice_line_0;            /* +0xa8 (+0x210) Creature.voice_line_0 */
+    int voice_line_1;            /* +0xac (+0x214) Creature.voice_line_1 */
+    int voice_line_2;            /* +0xb0 (+0x218) Creature.voice_line_2 */
+    int regen_percent;           /* +0xb4 (+0x21c) Creature.regen_percent */
+    int regen_amount;            /* +0xb8 (+0x220) Creature.regen_amount */
+    int down_duration;           /* +0xbc (+0x224) Creature.down_duration */
+    int down_hit_duration;       /* +0xc0 (+0x228) Creature.down_hit_duration */
+    int always_update;           /* +0xc4 (+0x22c) Creature.always_update */
+    int formation_index;         /* +0xc8 (+0x230) Creature.formation_index */
+    int gibbed;                  /* +0xcc (+0x234) Creature.gibbed */
     unsigned int ai_flags;       /* +0xd0 (+0x238) */
-    char unknown_d4[0x10];
+    int partner;                 /* +0xd4 (+0x23c) Creature.partner */
+    int knockdown_health;        /* +0xd8 (+0x240) Creature.knockdown_health */
+    float down_timer;            /* +0xdc (+0x244) Creature.down_timer */
+    float state_timer;           /* +0xe0 (+0x248) Creature.state_timer */
     AiRecord *ai;                /* +0xe4 (+0x24c) */
     float wait;                  /* +0xe8 (+0x250) */
-    char unknown_ec[0x0c];
+    Actor *ambush_target;        /* +0xec (+0x254) Creature.ambush_target */
+    int phase;                   /* +0xf0 (+0x258) Creature.phase */
+    float lost_sight_timer;      /* +0xf4 (+0x25c) Creature.lost_sight_timer */
     float pause;                 /* +0xf8 (+0x260) */
 } SightData;
 
@@ -112,10 +160,10 @@ int creature_sight(Creature *creature)
         creature->route_node = 0;
         data->ai_flags |= 1;
         if ((creature->flags & 0x40000) && (3.0f < mine.v.y - at.v.y || creature->type != 28)) {
-            float rise = creature->armor->field_08 * 0.25f * 30.0f;
+            float rise = creature->armor->run_speed * 0.25f * 30.0f;
             float speed = jump_speed_for_distance(mine.v.y, at.v.y, rise) * 30.0f;
 
-            if (!actor_close_in_on_target(self, target, speed * creature->armor->field_08, 2, 0.0f))
+            if (!actor_close_in_on_target(self, target, speed * creature->armor->run_speed, 2, 0.0f))
                 return 0;
             if ((double)creature_fully_alert(creature) > 1e-6)
                 actor_start_idle(self);
@@ -159,7 +207,7 @@ int creature_sight(Creature *creature)
             if ((double)creature_alert_level(creature) > 1e-6)
                 actor_start_idle(self);
             {
-                Actor *other = actor_find_target((Actor *)creature, 3, 0, AIINFO_FIELD_14(info), creature->armor->field_20, reach + 2.0f);
+                Actor *other = actor_find_target((Actor *)creature, 3, 0, AIINFO_FIELD_14(info), creature->armor->view_angle, reach + 2.0f);
 
                 if (other && other != creature->target)
                     creature_attack_target(creature, other);
@@ -179,7 +227,7 @@ int creature_sight(Creature *creature)
         } else {
             float margin;
 
-            if ((info->flags & 0x1f) == 2 && data->ai->word_0c != -1) {
+            if ((info->flags & 0x1f) == 2 && data->ai->mode != -1) {
                 margin = 5.0f;
                 if (creature->anim->clip == 43)
                     margin = 6.9f;
@@ -226,7 +274,7 @@ int creature_sight(Creature *creature)
                 actor_forward(&forward.v, self);
                 vec3_normalize_inline(&way.v);
                 if (0.707f < way.v.x * forward.v.x + way.v.y * forward.v.y + way.v.z * forward.v.z) {
-                    actor_step_run_clip(self, creature->armor->field_08, 42);
+                    actor_step_run_clip(self, creature->armor->run_speed, 42);
                     creature->flags2 |= 0x200000;
                     return 0;
                 }
@@ -347,12 +395,12 @@ int creature_sight(Creature *creature)
             AiRecord *ai = data->ai;
 
             if (ATTACK_WORD4(data->attack) >= 0) {
-                if (ai->word_0c > 0 && 5.0f < distance) {
+                if (ai->mode > 0 && 5.0f < distance) {
                     AttackRecord *found = PICK(creature_attacks_ranged);
                     if (found)
                         data->attack = found;
                 }
-            } else if (ai->word_0c > 0 && distance <= 5.0f) {
+            } else if (ai->mode > 0 && distance <= 5.0f) {
                 AttackRecord *found = PICK(creature_attacks_fallback);
                 if (found)
                     data->attack = found;

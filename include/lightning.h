@@ -10,10 +10,11 @@
 typedef struct LightningByte { unsigned char value; char pad[3]; } LightningByte;   /* a word whose low byte is used */
 
 typedef struct LightningData {
-    char unknown_00[0x14];
+    char unknown_00[0x14];       /* +0x00 script words 0 to 4; the lightning code does not read them (verified:
+                                  * lightning_init, lightning_update) */
     int trigger_a;               /* +0x14 (actor +0x17c) trigger flag; it is on while both flags are set (verified) */
     int trigger_b;               /* +0x18 (actor +0x180) second trigger flag (verified) */
-    char unknown_1c[0x1c];
+    char unknown_1c[0x1c];       /* +0x1c words 7 to 13; the lightning code does not read them (verified, as +0x00) */
     LightningByte colour_a[4];   /* +0x38 (actor +0x1a0, words 14-17) core colour: byte 0 of the colour is word 17's (verified) */
     LightningByte colour_b[4];   /* +0x48 (actor +0x1b0, words 18-21) edge colour, same order (verified) */
     float half_width;            /* +0x58 (actor +0x1c0, word 22) bolt half-width (verified) */
@@ -22,12 +23,13 @@ typedef struct LightningData {
     float jitter;                /* +0x64 (actor +0x1cc, word 25) bolt_set_jitter (verified) */
     float life;                  /* +0x68 (actor +0x1d0, word 26) bolt life in updates; passed /30 (verified) */
     float flicker_rate;          /* +0x6c (actor +0x1d4, word 27) added to the phase each update (verified) */
-    char unknown_70[0x04];
+    float segment_updates;       /* +0x70 (word 28) updates the window takes per path segment: window_speed is 1 over
+                                  * it, 1000 when 0 (verified: lightning_init) */
     float damage;                /* +0x74 (actor +0x1dc, word 29) damage per update (verified) */
     int path;                    /* +0x78 (actor +0x1e0, word 30) first path node index, -1 none (verified) */
-    char unknown_7c[0x14];
+    char unknown_7c[0x14];       /* +0x7c words 31 to 35; the lightning code does not read them (verified, as +0x00) */
     int damage_on;               /* +0x90 (actor +0x1f8, word 36) (verified) */
-    char unknown_94[0x04];
+    char unknown_94[0x04];       /* +0x94 word 37; the lightning code does not read it (verified, as +0x00) */
     int sound;                   /* +0x98 (actor +0x200) the loop sound's handle (verified) */
     float window_speed;          /* +0x9c (actor +0x204) added to both window ends each update (verified use; set by lightning_init, open) */
     float phase;                 /* +0xa0 (actor +0x208) flicker phase: a bolt set each time it passes 1 (verified) */

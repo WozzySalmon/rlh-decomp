@@ -24,7 +24,7 @@ void shadow_blend_projected(void)
     stash->matrix = &shadow_blend_matrix;
     stash->vertices = shadow_triangles;
     stash->stride = 12;
-    stash->unknown_0c = 0;
+    stash->flags = 0;
     stash->unknown_34 = 0;
     stash->pipeline = shadow_pipeline;
     stash->primitive = 3;
@@ -38,5 +38,5 @@ void shadow_blend_projected(void)
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
     RwRenderStateSet(rwRENDERSTATESRCBLEND, rwBLENDZERO);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
-    RxPipelineExecute(shadow_pipeline, &stash->unknown_0c, 1);
+    RxPipelineExecute(shadow_pipeline, &stash->flags, 1);
 }

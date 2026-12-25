@@ -123,7 +123,7 @@ static __inline__ int pair_allowed(Actor *a, Actor *b)
         return 0;
     if (!b->body)
         return 0;
-    if (!(a->field_100 & b->class_flags) && !(b->field_100 & a->class_flags))
+    if (!(a->collide_mask & b->class_flags) && !(b->collide_mask & a->class_flags))
         return 0;
     if ((a->flags & 0x100000) && a->owner == b)
         return 0;
@@ -242,13 +242,13 @@ void body_resolve_contact(Body *a, Body *b)
         if (!body_pair_push_vector(a, b, (float *)&way, &depth))
             return;
         if (aa->flags & PUSHABLE_FLAG)
-            a->field_110 = STATIC_MASS;
+            a->mass = STATIC_MASS;
         if (ba->flags & PUSHABLE_FLAG)
-            b->field_110 = STATIC_MASS;
+            b->mass = STATIC_MASS;
         {
             PaddedVec share;
 
-            times_vec3(&share.v, &way.v, 1.0f / (a->field_110 + b->field_110) * depth);
+            times_vec3(&share.v, &way.v, 1.0f / (a->mass + b->mass) * depth);
             if ((aa->flags & CONTACT_ONLY) || (ba->flags & CONTACT_ONLY)) {
                 if (CONTACT_CB(aa))
                     CONTACT_CB(aa)(aa, ba);
@@ -323,7 +323,7 @@ void body_resolve_contact(Body *a, Body *b)
                     } else {
                         /* Only A moved: it alone is put back; a creature next to a flagged mover is pushed along the
                          * floor, away from the other. */
-                        if (aa->kind == KIND_CREATURE && ba->field_110 == 1) {
+                        if (aa->kind == KIND_CREATURE && ba->body_shape == 1) {
                             push_flat(&a->pos, a->step, aa->bounding_radius, &b->pos, b->step, ba->bounding_radius, &way.v);
                             {
                                 PaddedVec part;
@@ -338,7 +338,7 @@ void body_resolve_contact(Body *a, Body *b)
                     }
                 } else {
                     /* A did not move: B is put back, away from A when A's record says so. */
-                    if (ba->kind == KIND_CREATURE && aa->field_110 == 1) {
+                    if (ba->kind == KIND_CREATURE && aa->body_shape == 1) {
                         push_flat(&b->pos, b->step, vu0_sqrt(square - aa->bounding_radius * aa->bounding_radius), &a->pos, a->step,
                                   aa->bounding_radius, &way.v);
                         {
@@ -359,8 +359,8 @@ void body_resolve_contact(Body *a, Body *b)
                 PaddedVec push_a;
                 PaddedVec push_b;
 
-                times_vec3(&push_a.v, &share.v, -b->field_110);
-                times_vec3(&push_b.v, &share.v, a->field_110);
+                times_vec3(&push_a.v, &share.v, -b->mass);
+                times_vec3(&push_b.v, &share.v, a->mass);
                 if (!mov_a) {
                     PaddedVec apart;
             

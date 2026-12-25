@@ -87,7 +87,7 @@ int creature_melee_hit(Creature *creature)
     if (creature->type == 31) {
         RwV3d *p = target->attach ? actor_target_position(target->attach) : &target->pos;
 
-        if (!actor_turn_at_rate((Actor *)creature, p, 0, creature->armor->field_10))
+        if (!actor_turn_at_rate((Actor *)creature, p, 0, creature->armor->turn_rate))
             return 0;
         if (creature->health < ACTOR_FIELD(WEAPON, int, 0x190) * 2)
             creature->state = CREATURE_STATE_IDLE;
@@ -101,7 +101,7 @@ int creature_melee_hit(Creature *creature)
             return 0;
         }
         p = target->attach ? actor_target_position(target->attach) : &target->pos;
-        actor_turn_at_rate((Actor *)creature, p, 0, creature->armor->field_10);
+        actor_turn_at_rate((Actor *)creature, p, 0, creature->armor->turn_rate);
     }
     hit_done = 0;
     strike = ATTACK[1] & 0xff;

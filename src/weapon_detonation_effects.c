@@ -70,7 +70,7 @@ void weapon_detonation_effects(Actor *actor)
     F.data.burn_count = (int)((float)r->w1c / 5.0f * 2.0f + 0.5f);
     F.data.burn_value = 11;
     F.data.lifetime = 1.0f;
-    *(int *)&F.data.unknown_38[0] = 0;
+    F.data.spline = 0;
     F.data.class_mask = 15;
     *(int *)&F.data.ramp_up[0] = 0;
     F.data.duration = 4.0f;

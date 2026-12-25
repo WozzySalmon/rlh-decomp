@@ -15,7 +15,7 @@ typedef struct ShadowTable {   /* shadow_slots and the word after it, as the ori
 #define shadow_table ((ShadowTable *)shadow_slots)
 
 typedef struct ShadowExtra {   /* the record at Actor +0x168; only the shadow word at +0x38 (actor +0x1a0) is read */
-    char unknown_00[0x38];
+    char unknown_00[0x38];       /* +0x00 the kind's data words 0-13; only +0x38 is read (verified) */
     int shadow;                  /* +0x38 (verified) */
 } ShadowExtra;
 

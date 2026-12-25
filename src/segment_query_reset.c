@@ -15,6 +15,6 @@ void segment_query_reset(SegmentQuery *query)
         query->excluded = 0;
         query->current = 0;
     } while (0);
-    query->field_60 = 0;
+    query->skip_type_102 = 0;
     query->ignore = 0;
 }

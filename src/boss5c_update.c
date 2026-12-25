@@ -112,7 +112,7 @@ int boss5c_update(Creature *creature, int stage)
     case 2:
         if (boss5c_timer > 0.0f) {
             boss5c_timer = boss5c_timer - 0.033333335f;
-            actor_turn_at_rate(self, &player_pos, 0, creature->armor->field_10);
+            actor_turn_at_rate(self, &player_pos, 0, creature->armor->turn_rate);
             return 1;
         }
         boss5c_timer = rand_float_range(5.0f, 10.0f);

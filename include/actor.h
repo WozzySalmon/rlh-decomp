@@ -26,7 +26,8 @@ typedef struct ActorList {
 struct ActorKindRecord;
 
 typedef struct Actor {
-    int unknown_00;              /* +0x00 open */
+    int unknown_00;              /* +0x00 nothing in the game's code reads or writes it beyond actor_init's clear of
+                                  * the whole record (verified: no use by name or offset) */
     int turn_mode;               /* +0x04 bit 0: actor_turn_dispatch turns flat (yaw only), else full 3D; actor_turn_at_rate sets 4 if flags & 0x60000, else 1 (verified) */
     unsigned int flags;          /* +0x08 bits 1 and 0xc hide it (verified) */
     unsigned int flags2;         /* +0x0c ACTOR2_* */
@@ -37,10 +38,12 @@ typedef struct Actor {
     int kind;                    /* +0x20 the actor's kind: 5 player, 9 door, 0xc weapon (verified: door_someone_near, merge_item_message) */
     int type;                    /* +0x24 the actor's type / item type, e.g. 0x129 (verified: weapon_update, special_item_message) */
     int serial;                  /* +0x28 changes when the record is reused (scriptent.h); actor_clip_events passes it to sound_track_frame (verified use) */
-    int field_2c;                /* +0x2c -1 for an object that is already an inventory copy: inventory_take copies the actor unless it is -1 (verified branch; role inferred) */
+    int decl_index;              /* +0x2c the index of the level declaration the actor was made from; -1 for one made
+                                  * at run time, and inventory_take copies only an actor that has one (verified:
+                                  * actor_spawn_level_declarations, actor_init) */
     char prev_of_kind[0x04];     /* +0x30 the previous actor of its kind's list: the kind list's link offset (49) puts an actor's previous link at +0x30 and its next at +0x34, next_of_kind (actor_list_push / actor_list_unlink; verified) */
     struct Actor *next_of_kind;  /* +0x34 next actor of the same kind (actor_of_kind_type walks it; verified) */
-    char unknown_38[0x08];       /* +0x38..+0x3f open */
+    char unknown_38[0x08];       /* +0x38..+0x3f nothing reads or writes them by name or offset (verified) */
     /* +0x40 the previous actor in the parent's children list: the children list's link offset (0x41) puts the previous link here and the next at next_child (+0x44); actor_init sets that offset and actor_list_push/unlink walk the pair (verified) */
     struct Actor *prev_child;
     struct Actor *next_child;    /* +0x44 next actor attached to the same parent (actor_release_children; verified) */
@@ -48,20 +51,22 @@ typedef struct Actor {
     int grid_cell;               /* +0x4c the grid cell index (the port's notes on actor_grid_link; inferred) */
     float speed;                 /* +0x50 cleared by player_aim_input when there is no lock target (verified use; role inferred) */
     int fx_mode;                 /* +0x54 set to 2 by weapon_projectile_first_update when flag 0x800 gives its model the material effect (verified store; role inferred) */
-    char unknown_58[0x08];
+    char pad_58[0x08];           /* +0x58 alignment before the matrix at +0x60 (inferred) */
     RwV3d right;                 /* +0x60 first matrix row: player_weapon_attach copies a joint's row here (verified) */
-    char unknown_6c[0x04];
+    char pad_6c[0x04];           /* +0x6c the vector's unused fourth word */
     RwV3d up;                    /* +0x70 second matrix row, the up axis (verified: actor_turn_flat copies the new facing's three rows into +0x60/0x70/0x80; was named body_pos) */
-    char unknown_7c[0x04];
+    char pad_7c[0x04];           /* +0x7c the vector's unused fourth word */
     RwV3d forward;               /* +0x80 forward axis (verified) */
-    char unknown_8c[0x04];
+    char pad_8c[0x04];           /* +0x8c the vector's unused fourth word */
     RwV3d pos;                   /* +0x90 position (verified) */
-    char unknown_9c[0x04];
+    char pad_9c[0x04];           /* +0x9c the vector's unused fourth word */
     struct Actor *owner;         /* +0xa0 the actor it belongs to / reports to (verified as read by weapon_update; role inferred) */
     void *attach;                /* +0xa4 attachment record; 0 when free (verified: animation-rules.md) */
     int children_head;           /* +0xa8 with first_child, the ActorList that attach_create pushes onto (verified; this word open) */
     struct Actor *first_child;   /* +0xac first actor attached to this one (actor_release_children; verified) */
-    char unknown_b0[0x08];
+    struct Actor *last_child;    /* +0xb0 the last attached actor: the ActorList's last word, actor_init clears it
+                                  * (verified) */
+    int child_link_offset;       /* +0xb4 the list's link offset, 0x41 (verified: actor_init) */
     void (*pre_update)(struct Actor *);   /* +0xb8 hook run before update when flags & 0x800000 (actor_tick; verified) */
     void (*update)(struct Actor *);      /* +0xbc the kind's update function; 0 none (actor_tick; verified) */
     int (*message)(struct Actor *, struct Actor *, int, int, void *);   /* +0xc0 the kind's message handler; 0 none (actor_send_message; verified) */
@@ -70,28 +75,34 @@ typedef struct Actor {
     void (*destroy)(struct Actor *);     /* +0xcc a kind's teardown hook: npc_init stores npc_delete_with_weapon here for some types (verified store; use inferred) */
     AnimState *anim;             /* +0xd0 animation record (verified) */
     ModelGroupId model;          /* +0xd4 model group, 0 draws nothing (verified) */
-    char unknown_d8[0x08];
+    char pad_d8[0x08];           /* +0xd8 alignment before the vector at +0xe0 (inferred) */
     RwV3d last_pos;              /* +0xe0 position a light last moved to / compared against (light_update; verified use, role inferred) */
-    char unknown_ec[0x04];
+    char pad_ec[0x04];           /* +0xec the vector's unused fourth word */
     RwV3d velocity;              /* +0xf0 per-update move actor_integrate adds to pos (x 1/30 when flags & 0x40000000); components under 1e-6 are zeroed (verified) */
-    char unknown_fc[0x04];
-    unsigned int field_100;      /* +0x100 bit 0x20: actor_create_body gives the body the wall-collision callback (verified; copied from the kind record's +0x38; role inferred) */
+    char pad_fc[0x04];           /* +0xfc the vector's unused fourth word */
+    unsigned int collide_mask;   /* +0x100 the classes it collides with: body_resolve_contact pairs two actors when
+                                  * this meets the other's class_flags; bit 0x20 also gives the body the wall callback
+                                  * (verified: body_resolve_contact, actor_create_body) */
     unsigned int class_flags;    /* +0x104 class bits: 1 player, 2 NPC, 4 creature, 0x80 vermin (door_someone_near; the port's notes, inferred) */
-    char unknown_108[0x08];
-    int field_110;               /* +0x110 copied from the kind record's +0x40 by actor_create_body (verified; role open) */
-    char unknown_114[0x0c];
-    float box_centre_x;          /* +0x120 the model box's centre x; with field_124 (y) and box_centre_z, copied from the model group's record by actor_size_from_model (verified); y is not scaled */
-    float field_124;             /* +0x124 a float added to the height by examine_update's region test (verified use; role open) */
+    char pad_108[0x08];          /* +0x108 alignment before the bounds block at +0x110 (inferred) */
+    int body_shape;              /* +0x110 the body's shape: 1 an oriented box, else a cylinder (2); copied from the
+                                  * kind record, water_init sets it (verified use: body_resolve_contact,
+                                  * actor_segment_test; values named by the port's collision-research.md) */
+    char pad_114[0x0c];          /* +0x114 alignment before the box centre at +0x120 (inferred) */
+    float box_centre_x;          /* +0x120 the model box's centre x; with box_centre_y (y) and box_centre_z, copied from the model group's record by actor_size_from_model (verified); y is not scaled */
+    float box_centre_y;          /* +0x124 the model box's centre y, copied from the model group by
+                                  * actor_size_from_model; added to heights in region and segment tests (verified:
+                                  * model_instance_bounds, actor_size_from_model) */
     float box_centre_z;          /* +0x128 centre z (verified) */
-    char unknown_12c[0x04];
+    char pad_12c[0x04];          /* +0x12c the box centre vector's unused fourth word (inferred) */
     float bounding_radius;       /* +0x130 half the length of the box size (actor_bounding_radius; verified); path.h's ACTOR_REACH reads it */
-    char unknown_134[0x0c];
+    char pad_134[0x0c];          /* +0x134 alignment before the box size at +0x140 (inferred) */
     float box_size_x;            /* +0x140 the model box's size x; y is `height` below, z box_size_z (actor_size_from_model; verified) */
     float height;                /* +0x144 its height, doubled for region tests (the port's script-rules.md) */
     float box_size_z;            /* +0x148 box size z (verified) */
-    char unknown_14c[0x04];
+    char pad_14c[0x04];          /* +0x14c the box size vector's unused fourth word (inferred) */
     RwV3d wall_point;            /* +0x150 where the wall sweep ended (inferred: body_collide_walls) */
-    char unknown_15c[0x04];
+    char pad_15c[0x04];          /* +0x15c the vector's unused fourth word */
     void *body;                  /* +0x160 collision body; 0 none (verified: actor_change_model) */
     struct ActorKindRecord *kind_record;   /* +0x164 the kind's record; its +0x30 is the serialise hook actor_serialize calls (verified; the rest open) */
     /* +0x168 on: each kind's own record (player.h, npc.h, weapon.h, ...),
@@ -101,7 +112,8 @@ typedef struct Actor {
 
 /* The record Actor.kind_record points at (only the hook is named). */
 typedef struct ActorKindRecord {
-    char unknown_00[0x14];
+    char name[0x14];             /* +0x00 the kind's name, 20 bytes (verified: the port's function-map.md, read from
+                                  * the ELF; no code reads it) */
     int model;                   /* +0x14 copied to Actor.model by actor_init (verified) */
     void (*init)(struct Actor *actor);   /* +0x18 run by actor_init (verified) */
     void (*update)(struct Actor *);   /* +0x1c copied to Actor.update (verified: actor_init) */
@@ -111,10 +123,10 @@ typedef struct ActorKindRecord {
     void (*destroy)(struct Actor *);     /* +0x2c copied to Actor.destroy (verified) */
     int (*serialize)(struct Actor *actor, int mode, char *buffer);   /* +0x30 saves / loads the kind's own data; returns bytes used, 0 none (verified: actor_serialize) */
     unsigned int flags;          /* +0x34 or 2 into Actor.flags; bits 0xf0000000 any: actor_init gives an animated actor a body (verified) */
-    unsigned int field_38;       /* +0x38 copied to Actor.field_100 (verified) */
+    unsigned int collide_mask;   /* +0x38 copied to Actor.collide_mask (verified: actor_init) */
     unsigned int class_flags;    /* +0x3c copied to Actor.class_flags (verified) */
-    int field_40;                /* +0x40 copied to Actor.field_110 (verified) */
-    char unknown_44[0x04];
+    int body_shape;              /* +0x40 copied to Actor.body_shape (verified: actor_create_body) */
+    char unknown_44[0x04];       /* +0x44 nothing in the game's code reads it (verified: no use by name or offset) */
     struct ActorArmor *armor;    /* +0x48 the armour template actor_init copies; 0 none (verified) */
 } ActorKindRecord;
 
@@ -148,20 +160,31 @@ extern KindList kind_lists[] AT(0x33d9e0);
 typedef struct ActorArmor {
     short max_health;            /* +0x00 the health the percentage of message 0x81 is taken of (actor_send_message; verified use, role inferred) */
     short armor;                 /* +0x02 damage taken off each hit (verified: actor_take_damage) */
-    float field_04;             /* +0x04 copied from the type record's +0x04 (creature_apply_type_record; verified, role open) */
-    float field_08;             /* +0x08 from the record's +0x08 (verified, role open) */
-    char unknown_0c[0x04];
-    float field_10;             /* +0x10 from the record's +0x10 (verified, role open) */
-    unsigned int field_14;       /* +0x14 creature_serialize stores Creature.field_194 here; creature_target_valid: the near range (verified use) */
-    int field_18;               /* +0x18 from the record's +0x18 (verified, role open) */
-    unsigned int field_1c;       /* +0x1c creature_serialize stores Creature.field_198 here; creature_target_valid: the sight range (verified use) */
-    float field_20;              /* +0x20 creature_find_attack_target: the search angle in degrees (inferred) */
-    unsigned short field_24;     /* +0x24 from the record's +0x24 (verified, role open) */
-    char unknown_26[0x02];
-    float field_28;              /* +0x28 from the record's +0x28 (verified, role open) */
-    unsigned short field_2c;     /* +0x2c from the record's +0x2c (verified, role open) */
-    char unknown_2e[0x02];
-    float field_30;              /* +0x30 from the record's +0x30 (verified, role open) */
+    float walk_speed;            /* +0x04 the walking step speed, from the type record's +0x04 (verified use:
+                                  * creature_update, actor_move_direct) */
+    float run_speed;             /* +0x08 the running speed, from the record's +0x08 (verified use: creature_update,
+                                  * actor_keep_away) */
+    float back_speed;            /* +0x0c the backstep speed (verified use: actor_back_away_step) */
+    float turn_rate;             /* +0x10 the turn rate, from the record's +0x10 (verified use: actor_turn_at_rate
+                                  * calls) */
+    unsigned int near_range;     /* +0x14 the near range: a target this close is noticed; from the spawn's data
+                                  * (verified use: actor_find_target, creature_serialize) */
+    int alarm_radius;            /* +0x18 the radius creature_alert sends message 20 to its own kind in; from the
+                                  * record's +0x18 (verified: creature_alert) */
+    unsigned int far_range;      /* +0x1c the sight range, scaled by the target's move speed; from the spawn's data
+                                  * (verified use: actor_find_target, creature_serialize) */
+    float view_angle;            /* +0x20 the view cone in degrees actor_find_target searches, from the spawn's +0x188
+                                  * (verified: creature_look_around, creature_sight) */
+    unsigned short reaction_rate_frames;   /* +0x24 past this animation frame a hit reaction plays at rate 1.0 again;
+                                            * from the record's +0x24 (verified: creature_reaction_update) */
+    char pad_26[0x02];           /* +0x26 alignment */
+    float reaction_rate;         /* +0x28 the playback rate of the knock-down hit clip; from the record's +0x28
+                                  * (verified: creature_on_hit) */
+    unsigned short reaction_slide_frames;   /* +0x2c a knock-down slides the creature while the animation frame is
+                                             * below this; from the record's +0x2c (verified: creature_reaction_update) */
+    char pad_2e[0x02];           /* +0x2e alignment */
+    float knockback_scale;       /* +0x30 scales the push a hit gives; from the record's +0x30 (verified:
+                                  * creature_on_hit, creature_message) */
 } ActorArmor;
 
 /* An actor search (actor_query_init ... actor_query_iterate): 0x60 bytes
@@ -170,9 +193,9 @@ typedef struct ActorArmor {
 typedef struct ActorQuery {
     Actor *viewer;               /* +0x00 the actor searching: skipped itself; its forward axis is the cone's axis (verified: iterate) */
     Actor *current;              /* +0x04 the actor last returned; 0 before the first (verified) */
-    char unknown_08[0x08];       /* +0x08 not written by init (open) */
+    char pad_08[0x08];           /* +0x08 alignment before the centre vector; init does not write it (inferred) */
     RwV3d centre;                /* +0x10 search centre (verified) */
-    float unknown_1c;            /* +0x1c open */
+    float pad_1c;                /* +0x1c the centre vector's unused fourth word (inferred) */
     int kind;                    /* +0x20 only actors of this kind, 0 any (actor_query_set_kind; verified) */
     int kind_excluded;           /* +0x24 skip actors of this kind (actor_query_set_field_24; verified) */
     int type;                    /* +0x28 only actors of this type, 0 any (actor_query_set_field_28; verified) */

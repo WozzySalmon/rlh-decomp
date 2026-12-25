@@ -16,7 +16,7 @@ void cts_change_actor_state(Creature *creature, StateCommand *command)
     int clip;
 
     /* the original builds the kind's record once and reads these three Creature fields off it:
-     * watched (+0x70), field_1d0 (+0x68, a float) and field_1e8 (+0x80) */
+     * watched (+0x70), move_range (+0x68, a float) and trigger_wait (+0x80) */
     d = ACTOR_DATA(creature);
 
     switch (command->command) {
@@ -101,7 +101,7 @@ void cts_change_actor_state(Creature *creature, StateCommand *command)
         return;
     case 10:
         actor_disable_gravity(actor);
-        *(float *)(d + 0x80) = (float)command->amount;     /* Creature.field_1e8 */
+        *(float *)(d + 0x80) = (float)command->amount;     /* Creature.trigger_wait */
         actor_start_clip(actor, 0xd0, 0x11);
         creature->state = CREATURE_STATE_WAIT;
         creature->prev_state = CREATURE_STATE_IDLE;

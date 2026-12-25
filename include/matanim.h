@@ -15,32 +15,33 @@ typedef struct MatanimFlip {
     void *texture;               /* +0x00 the texture whose raster is swapped; 0 = free entry */
     void *rasters[16];           /* +0x04 the frames (count of them used) */
     unsigned char count;         /* +0x44 frames */
-    char unknown_45[3];
+    char pad_45[3];              /* +0x45 alignment */
     float period;                /* +0x48 updates per frame (modes 1) or between random flickers (2, 3), converted to an integer */
-    char unknown_4c[4];          /* +0x4c copied with the entry by matanim_flip_add; no code sets it (verified) */
+    char unknown_4c[4];          /* +0x4c copied with the entry by matanim_flip_add; no code sets or reads it
+                                  * (verified) */
     unsigned char state;         /* +0x50 1 cycle, 2 wait for a random flicker, 3 flicker through the frames, 5-8 hold (counts up), 9 reset to frame 0 (inferred names, verified branches) */
     unsigned char index;         /* +0x51 current frame in state 3 */
-    char unknown_52[2];
+    char pad_52[2];              /* +0x52 pads the entry to 0x54 bytes (inferred) */
 } MatanimFlip;
 extern MatanimFlip matanim_flips[MATANIM_SECTIONS][MATANIM_ENTRIES] AT(0x2b8bf0);
 
 /* A UV scroll (0x1c bytes), table 0x2c7400: 16 per section. */
 typedef struct MatanimUv {
     unsigned short mode;         /* +0x00 1 add, 2 subtract, else unused */
-    char unknown_02[2];
+    char pad_02[2];              /* +0x02 alignment */
     float du, dv;                /* +0x04 / +0x08 per-move step */
     float u, v;                  /* +0x0c / +0x10 current offset, kept modulo 8 */
     unsigned short delay_min;    /* +0x14 0: moves every update; else the least wait between moves */
     unsigned short delay_range;  /* +0x16 random extra wait (0 none) */
     unsigned short countdown;    /* +0x18 the next wait; moves when update_counter divides by it (as written) */
-    char unknown_1a[2];
+    char pad_1a[2];              /* +0x1a pads the entry to 0x1c bytes (inferred) */
 } MatanimUv;
 extern MatanimUv matanim_uvs[MATANIM_SECTIONS][MATANIM_ENTRIES] AT(0x2c7400);
 
 /* A colour scroll (0x20 bytes), table 0x2cac00: 16 per section. */
 typedef struct MatanimRgb {
     unsigned short mode;         /* +0x00 1 add, 2 subtract, 3 follow a light's colour */
-    char unknown_02[2];
+    char pad_02[2];              /* +0x02 alignment */
     float r, g, b;               /* +0x04 / +0x08 / +0x0c current colour, kept in 0..1 */
     float dr, dg, db;            /* +0x10 / +0x14 / +0x18 step per update */
     Actor *light;                /* +0x1c mode 3: the light actor (0 none) */
@@ -64,7 +65,7 @@ void matanim_models(void);   /* 0x151240: white ambient, then material animation
  * handlers use are verified; the rest open. */
 typedef struct MatanimSlot {
     unsigned short used;         /* +0x00 0 while the slot is free and 1 once taken (verified: matanim_slot_alloc and the plugin's destructor at 0x1501d0 read and write it as a halfword) */
-    char unknown_02;             /* +0x02 open */
+    char unknown_02;             /* +0x02 nothing reads or writes it (verified: by name) */
     unsigned char flip;          /* +0x03 index of the material's flip / UV entry in its section's tables; 0 none (verified) */
     unsigned char actor;         /* +0x04 index of its colour / actor entry (matanim_rgbs); 0 none (verified) */
     unsigned char option;        /* +0x05 byte set by matanim_cmd_set_slot_option_byte (verified; role open) */
@@ -79,7 +80,8 @@ extern int matanim_stream_offset AT_ABS(0x2c33f8);    /* read offset into the da
 typedef struct MatanimRecord {
     int stream_offset;                                  /* +0x0000 matanim_stream_offset */
     MatanimSlot slots[0x800];                           /* +0x0004 matanim_slots */
-    char unknown_4004[4];                               /* +0x4004 */
+    char unknown_4004[4];                               /* +0x4004 between the slot and UV tables; nothing reads it
+                                                         * (verified) */
     MatanimUv uvs[MATANIM_SECTIONS][MATANIM_ENTRIES];   /* +0x4008 matanim_uvs */
     MatanimRgb rgbs[MATANIM_SECTIONS][MATANIM_ENTRIES]; /* +0x7808 matanim_rgbs */
 } MatanimRecord;
@@ -142,7 +144,7 @@ void matanim_section(int section);                   /* 0x151210 */
 
 /* The level file's record of per-section material-animation data: its pointer at 0x4109c4 points at a record whose array of section data pointers is at +0x10 (verified: matanim_section; the record's rest open). */
 typedef struct LevelMatanim {
-    char unknown_00[0x10];
+    char unknown_00[0x10];       /* +0x00..+0x0f nothing reads them (verified: by name) */
     char *data[32];              /* +0x10 per section: the data matanim_load parses; 0 none (verified) */
 } LevelMatanim;
 extern LevelMatanim *level_matanim AT(0x4109c4);

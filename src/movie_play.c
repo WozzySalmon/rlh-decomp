@@ -18,10 +18,14 @@
 /* The sound status block sound_get_status_block fills (96 bytes; only these fields are read here). */
 typedef struct SoundStatus {
     int flags;               /* +0x00 bit 0x20 selects the larger of the two floats (inferred) */
-    char unknown_04[20];     /* open */
+    int soft_voices_free, soft_voices_active;   /* +0x04 as SoundSystem (verified: the block is sound_system) */
+    unsigned int master_fade_total;   /* +0x0c */
+    int master_fade_left;    /* +0x10 */
+    float master_fade_from;  /* +0x14 */
     float master_a;          /* +0x18 (inferred) */
     float master_b;          /* +0x1c (inferred) */
-    char unknown_20[80];     /* open (the frame says the buffer is at least 112 bytes) */
+    float volume_limit;      /* +0x20 SoundSystem.volume_limit (verified: the block is sound_system) */
+    char unknown_24[0x4c];   /* +0x24 the rest of SoundSystem, not read here */
 } SoundStatus;
 
 int movie_play(const char *name, int mode)

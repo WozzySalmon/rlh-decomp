@@ -55,7 +55,7 @@ int static_overlay_draw(RwV2d *a, RwV2d *b, int c, float alpha, int d)
         stash = rw_im3d_get_stash();
         stash->matrix = &static_overlay_matrix;
         stash->vertices = 0;
-        stash->unknown_0c = 0;
+        stash->flags = 0;
         stash->unknown_34 = 0;
         stash->pipeline = static_overlay_pipeline;
         stash->primitive = 6;
@@ -64,7 +64,7 @@ int static_overlay_draw(RwV2d *a, RwV2d *b, int c, float alpha, int d)
         stash->count_38 = 1;
         stash->index_count = 1;
         rwsky_select_true_tl_clipper(0);
-        RxPipelineExecute(static_overlay_pipeline, &stash->unknown_0c, 1);
+        RxPipelineExecute(static_overlay_pipeline, &stash->flags, 1);
         rwsky_select_true_tl_clipper(tl_clipper);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, saved[0]);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, saved[1]);

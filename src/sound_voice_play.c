@@ -19,6 +19,6 @@ void sound_voice_play(SoundVoice *v)
             sndcmd_stream_key_on(sound_streams[v->stream].channel2);
         return;
     }
-    sndcmd_voice_play((short)v->bits_84, v->voice, v->param_10, v->param_12, v->pitch,
+    sndcmd_voice_play((short)v->bits_84, v->voice, v->pan_left, v->pan_right, v->pitch,
                       ((int)(bits >> 60) & 3) == 2 ? 15 : 5, 8);
 }

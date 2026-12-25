@@ -57,7 +57,7 @@ void ammo_init(Ammo *ammo)
         v3_copy(&fwd, (RwV3d *)((char *)path_point_position(actor->attach) + 0x20));
     else
         v3_copy(&fwd, &actor->forward);
-    r->word6c = 0;
+    r->light = 0;
     ammo_defaults(r);
     if (r->flags & 0x800)
         actor->class_flags |= 0x40;
@@ -130,7 +130,7 @@ void ammo_init(Ammo *ammo)
         r->velocity.z = r->speed * fwd.z;
     }
 
-    r->word1 = -1;
+    r->section = -1;
     r->word2 = 0;
     if (!(r->flags & 0x80)) {
         if (r->range > 0 && 0.0f < r->speed)
@@ -138,6 +138,6 @@ void ammo_init(Ammo *ammo)
         else
             r->life_frames = -1;
     }
-    r->word88 = 0;
+    r->distance_flown = 0;
     item_init(actor);
 }

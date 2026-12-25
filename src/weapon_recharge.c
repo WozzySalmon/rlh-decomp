@@ -16,11 +16,11 @@ void weapon_recharge(void *data)
     int step = update_counter % 30;
 
     if (step > 0) {
-        WEAPON_OF(data)->ammo += (int)((float)step * 0.033333335f * (float)WEAPON_OF(data)->field_224)
-                                 - (int)((float)(step - 1) * 0.033333335f * (float)WEAPON_OF(data)->field_224);
+        WEAPON_OF(data)->ammo += (int)((float)step * 0.033333335f * (float)WEAPON_OF(data)->recharge_rate)
+                                 - (int)((float)(step - 1) * 0.033333335f * (float)WEAPON_OF(data)->recharge_rate);
     } else {
-        WEAPON_OF(data)->ammo += WEAPON_OF(data)->field_224
-                                 - (int)((float)WEAPON_OF(data)->field_224 * 0.96666664f);
+        WEAPON_OF(data)->ammo += WEAPON_OF(data)->recharge_rate
+                                 - (int)((float)WEAPON_OF(data)->recharge_rate * 0.96666664f);
     }
     if (WEAPON_OF(data)->ammo > WEAPON_OF(data)->capacity)
         WEAPON_OF(data)->ammo = WEAPON_OF(data)->capacity;

@@ -4,5 +4,5 @@
 
 int movie_audio_ring_is_full(MovieAudio *m)
 {
-    return !(m->field_54 < m->size);
+    return !(m->bytes_sent < m->size);
 }

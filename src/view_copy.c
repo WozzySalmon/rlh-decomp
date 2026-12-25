@@ -28,13 +28,13 @@ Camera *view_copy(Camera *dst, Camera *src)
     dst->eye.z = src->eye.z;
     WORD(dst, 0x28) = WORD(src, 0x28);
     dst->target.x = src->target.x;
-    dst->word_38 = src->word_38;
+    dst->scene_spline = src->scene_spline;
     st = &src->target;
     dt = &dst->target;
     dt->y = st->y;
     dt->z = st->z;
     dst->eye_offset_distance = src->eye_offset_distance;
-    dst->word_30 = src->word_30;
+    dst->scene_distance = src->scene_distance;
     dst->fov = src->fov;
     BLK(dst, 0x40) = BLK(src, 0x40);
     BLK(dst, 0x48) = BLK(src, 0x48);

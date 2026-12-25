@@ -8,11 +8,11 @@
 #include "system.h"
 
 typedef struct MoviePlayerData {
-    char unknown_00[0x14];
+    char unknown_00[0x14];       /* words 0-4: movie_player_fire does not read them (verified) */
     int played;                  /* +0x14 zero until the movie has been started (then 255) (verified use) */
-    int unknown_18;
+    int unknown_18;              /* word 6: movie_player_fire does not read them (verified) */
     int finish_trigger;          /* +0x1c passed to movie_finish_trigger when the movie is not played (verified) */
-    char unknown_20[0x18];
+    char unknown_20[0x18];       /* words 8-13: movie_player_fire does not read them (verified) */
     int movie;                   /* +0x38 index into movie_names (verified) */
     int trigger;                 /* +0x3c trigger set at once (verified) */
 } MoviePlayerData;

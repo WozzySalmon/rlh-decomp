@@ -22,15 +22,15 @@ int creature_look_around(Creature *creature)
     int clip;
 
     D(unsigned int, 0xd0) = 0;              /* ai_flags */
-    saved.saved_sight = creature->armor->field_1c;
-    saved.saved_near = creature->armor->field_14;
+    saved.saved_sight = creature->armor->far_range;
+    saved.saved_near = creature->armor->near_range;
     creature->route_goal = 0;
-    creature->armor->field_1c = 4;
-    creature->armor->field_14 = 8;
+    creature->armor->far_range = 4;
+    creature->armor->near_range = 8;
     /* nudge: the word at actor+0x14 is read through a pointer type so its load gets a pointer's alias set; written
      * as an int load it shares the armour stores' set and sched1 hoists those in front of it (3 words out). */
     flag = (int)ACTOR_FIELD(D(CreatureLink *, 0xe4)->actor, void *, 0x14);
-    found = actor_find_target((Actor *)creature, 3, 0, flag, creature->armor->field_20, 999.9f);
+    found = actor_find_target((Actor *)creature, 3, 0, flag, creature->armor->view_angle, 999.9f);
     if (found) {
         p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
         q = found->attach ? actor_target_position(found->attach) : &found->pos;
@@ -49,7 +49,7 @@ int creature_look_around(Creature *creature)
                 actor_start_clip((Actor *)creature, fidget, 18);
         }
     }
-    creature->armor->field_1c = saved.saved_sight;
-    creature->armor->field_14 = saved.saved_near;
+    creature->armor->far_range = saved.saved_sight;
+    creature->armor->near_range = saved.saved_near;
     return 0;
 }

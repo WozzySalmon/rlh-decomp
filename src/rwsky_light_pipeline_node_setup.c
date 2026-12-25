@@ -32,7 +32,7 @@ int rwsky_light_pipeline_node_setup(ModelInstance *instance, RwMatrix **matrix_o
     light_mesh_header.mesh.count = 1;
     light_mesh_header.mesh.total_indices = *(int *)((char *)atomic + 0x2c);
     instance->mesh = &light_mesh_header.mesh;
-    light_mesh_header.mesh.word6 = 0;
+    light_mesh_header.mesh.serial_num = 0;
     light_mesh_header.mesh.record_offset = 0;
     /* the format byte of the atomic's mesh, out of the library's plugin block in the engine instance (0x3dd000) */
     entry = (unsigned char *)((char *)&render_camera + im3d_module.globals_offset);
@@ -41,7 +41,7 @@ int rwsky_light_pipeline_node_setup(ModelInstance *instance, RwMatrix **matrix_o
     light_mesh_header.mesh.flags = entry[39];
     if (indices == 0)
         light_mesh_header.mesh.flags |= 0x100;
-    *(void **)instance->cache->unknown_00 = (void *)1;
+    instance->cache->count = 1;
     instance->cache->data = 0;
     if (light_pipeline_ready == 0) {
         RwRGBA colour = light_material_colour;

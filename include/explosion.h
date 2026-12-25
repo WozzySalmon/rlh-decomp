@@ -9,16 +9,18 @@
 #include "renderware.h"
 
 typedef struct ExplosionData {
-    int word_00;                 /* +0x00 0 (verified: explosion_spawn) */
-    int word_04;                 /* +0x04 -1 (verified; the world section? open) */
-    char unknown_08[0x04];       /* +0x08 zeroed by explosion_spawn after its memset (verified) */
+    int word_00;                 /* +0x00 0 (the record head's model word); nothing reads it for an explosion
+                                  * (verified) */
+    int section;                 /* +0x04 -1: the world section (actor +0x16c), none yet (verified:
+                                  * ACTOR_WORLD_SECTION) */
+    char unknown_08[0x04];       /* +0x08 zeroed by explosion_spawn after its memset; nothing reads it (verified) */
     int template_type;           /* +0x0c the kind template's type word: actor_init reads it as the actor's type when its type argument is 0 (verified); explosion_spawn zeroes it */
-    char unknown_10[0x04];       /* +0x10 open; explosion_spawn zeroes it in the original's store order (verified) */
+    char unknown_10[0x04];       /* +0x10 zeroed by explosion_spawn's memset; nothing reads it (verified) */
     float time;                  /* +0x14 seconds since it started; explosion_update adds 1/30 each update and deletes the actor when it passes life (verified) */
     float life;                  /* +0x18 (actor +0x180) a puff's life in seconds (verified use: passed to particle_burst_alloc) */
     float lead;                  /* +0x1c (actor +0x184) the blast's seconds when type is 0, else 0 (verified in explosion_spawn; role open: explosion_smoke_puffs gets it) */
     float ramp;                  /* +0x20 (actor +0x188) seconds the puffs grow and the colour fades over (verified use) */
-    char unknown_24[0x04];
+    char unknown_24[0x04];       /* +0x24 0 from the memset; nothing reads it (verified) */
     RwV3d drift;                 /* +0x28 (actor +0x190, words 10-12) added to every puff's velocity (verified use) */
     RwV3d drift2;                /* +0x34 the second vector explosion_spawn is given (verified; role open) */
     Actor *flash;                /* +0x40 the flash actor type 0 makes (verified) */
@@ -29,7 +31,7 @@ typedef struct ExplosionData {
     Actor *source;               /* +0x54 the actor it follows; 0 none (verified: explosion_spawn) */
     int joint;                   /* +0x58 the joint it follows; 0 none or not found (verified) */
     RwV3d follow_pos;            /* +0x5c the source's position (or joint's) at the start (verified) */
-    char unknown_68[0x08];
+    char unknown_68[0x08];       /* +0x68 0 from the memset to the record's end; nothing reads it (verified) */
 } ExplosionData;               /* 0x70 bytes: explosion_spawn clears 0x70 and actor_create copies it */
 #define EXPLOSION(a) ((ExplosionData *)((char *)(a) + 0x168))
 
@@ -43,26 +45,39 @@ void explosion_flash_setup(unsigned int colour, float size, float scale);   /* 0
 /* The creation record for an explosion's flash actor (kind 0x11, type
  * 0x55), static at 0x4ce870, filled by explosion_flash_setup (verified). */
 typedef struct ExplosionFlashRecord {
-    int word_00;                 /* +0x00 0 (verified: explosion_flash_setup) */
-    int word_04;                 /* +0x04 -1 (verified) */
-    int word_08;                 /* +0x08 0 (verified) */
+    int word_00;                 /* +0x00 0; LightData does not read it (verified) */
+    int section;                 /* +0x04 -1: the world section, none yet (verified: LightData.section) */
+    int word_08;                 /* +0x08 0; LightData does not read it (verified) */
     int type;                    /* +0x0c 85 (verified) */
-    char unknown_10[0x04];
-    int word_14;                 /* +0x14 0 (verified) */
-    int word_18;                 /* +0x18 0 (verified) */
-    int word_1c;                 /* +0x1c 3 (verified; role open) */
+    char unknown_10[0x04];       /* +0x10 nothing reads it for a light (verified: LightData) */
+    int flag_a;                  /* +0x14 LightData.flag_a, the first trigger, 0: always set (verified: light_init) */
+    int flag_b;                  /* +0x18 LightData.flag_b, the second trigger, 0: always set (verified: light_init) */
+    int flags;                   /* +0x1c 3: LightData.flags, lights models and the world (verified: LIGHT_FLAG_WORLD) */
     unsigned int colour;         /* +0x20 the colour argument (verified) */
-    char unknown_24[0x04];
+    int colour2;                 /* +0x24 LightData.colour2, not set (verified: offsets) */
     float size;                  /* +0x28 the first float argument (verified; role inferred) */
-    char unknown_2c[0x04];
+    float min_brightness;        /* +0x2c LightData.min_brightness, not set (verified: offsets) */
     float scale;                 /* +0x30 the second float argument (verified; role inferred) */
-    int word_34;                 /* +0x34 0 (verified) */
-    int word_38;                 /* +0x38 0 (verified) */
-    char unknown_3c[0x04];
+    int cone;                    /* +0x34 LightData.cone, 0 (verified: offsets) */
+    int anim;                    /* +0x38 LightData.anim, 0: steady (verified: offsets) */
+    int flicker;                 /* +0x3c LightData.flicker, not set (verified: offsets) */
     int words_40[5];             /* +0x40 .. +0x50 all 0 (verified) */
-    char unknown_54[0x68];
-    int word_bc;                 /* +0xbc 0 (verified) */
-    int word_c0;                 /* +0xc0 0 (verified) */
+    char unknown_54[0x04];
+    int refresh_only_global;     /* +0x58 as LightData (verified: offsets) */
+    int one_shot;                /* +0x5c as LightData (verified: offsets) */
+    int link;                    /* +0x60 as LightData (verified: offsets) */
+    int start_effect;            /* +0x64 as LightData (verified: offsets) */
+    char unknown_68[0x10];
+    int link_id;                 /* +0x78 as LightData (verified: offsets) */
+    int mono;                    /* +0x7c as LightData (verified: offsets) */
+    int on_sound;                /* +0x80 as LightData (verified: offsets) */
+    int off_sound;               /* +0x84 as LightData (verified: offsets) */
+    int exclude_kinds[3];        /* +0x88 as LightData (verified: offsets) */
+    int exclude_word37;          /* +0x94 as LightData (verified: offsets) */
+    char unknown_98[0x20];
+    int packed_colour;           /* +0xb8 as LightData (verified: offsets) */
+    int world_light;             /* +0xbc LightData.world_light, 0: none yet (verified: offsets) */
+    int on;                      /* +0xc0 LightData.on, 0: off (verified: offsets) */
 } ExplosionFlashRecord;
 extern ExplosionFlashRecord explosion_flash_record AT(0x4ce870);
 

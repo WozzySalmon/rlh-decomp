@@ -65,27 +65,27 @@ void fx_emitters_update(void)
                 p->life = -1;
                 continue;
             }
-            p->vec4.v[0] += BURST->colour_step.v[0];
-            if (p->vec4.v[0] < 0.0f)
-                p->vec4.v[0] = 0.0f;
-            else if (255.0f < p->vec4.v[0])
-                p->vec4.v[0] = 255.0f;
-            p->vec4.v[1] += BURST->colour_step.v[1];
-            if (p->vec4.v[1] < 0.0f)
-                p->vec4.v[1] = 0.0f;
-            else if (255.0f < p->vec4.v[1])
-                p->vec4.v[1] = 255.0f;
-            p->vec4.v[2] += BURST->colour_step.v[2];
-            if (p->vec4.v[2] < 0.0f)
-                p->vec4.v[2] = 0.0f;
-            else if (255.0f < p->vec4.v[2])
-                p->vec4.v[2] = 255.0f;
-            p->vec4.v[3] += BURST->colour_step.v[3];
-            if (p->vec4.v[3] < 0.0f) {
+            p->colour.v[0] += BURST->colour_step.v[0];
+            if (p->colour.v[0] < 0.0f)
+                p->colour.v[0] = 0.0f;
+            else if (255.0f < p->colour.v[0])
+                p->colour.v[0] = 255.0f;
+            p->colour.v[1] += BURST->colour_step.v[1];
+            if (p->colour.v[1] < 0.0f)
+                p->colour.v[1] = 0.0f;
+            else if (255.0f < p->colour.v[1])
+                p->colour.v[1] = 255.0f;
+            p->colour.v[2] += BURST->colour_step.v[2];
+            if (p->colour.v[2] < 0.0f)
+                p->colour.v[2] = 0.0f;
+            else if (255.0f < p->colour.v[2])
+                p->colour.v[2] = 255.0f;
+            p->colour.v[3] += BURST->colour_step.v[3];
+            if (p->colour.v[3] < 0.0f) {
                 p->life = -1;
                 continue;
-            } else if (255.0f < p->vec4.v[3])
-                p->vec4.v[3] = 255.0f;
+            } else if (255.0f < p->colour.v[3])
+                p->colour.v[3] = 255.0f;
             keep = 1.0f - drag;
             {
                 RwV3d *vel = &p->velocity;

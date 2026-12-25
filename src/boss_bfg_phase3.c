@@ -38,7 +38,7 @@
 OWN(0x411138, float boss_bfg_timer);
 OWN(0x41113c, float boss_bfg_run_timer);
 /* The raw offsets name these fields: block +0x74 Creature.weapon, +0xf0 Creature.boss_phase,
- * boss_nearest_target +0x17c Creature.field_17c, weapon_block +100 Weapon.alt_lock_range,
+ * boss_nearest_target +0x17c Creature.spawn_health, weapon_block +100 Weapon.alt_lock_range,
  * weapon_block +128 Weapon.shell_kind_alt. The named forms change the built words. */
 OWN(0x411140, int boss_bfg_move_mode);
 OWN(0x411144, int boss_bfg_clip_repeats);
@@ -299,7 +299,7 @@ int boss_bfg_phase3(Creature *creature)
                     LENGTH_AT(dist, pa);
                 }
                 if (dist < 4.0f) {
-                    float scale = ACTOR_ARMOR(self)->field_08 / dist;
+                    float scale = ACTOR_ARMOR(self)->run_speed / dist;
 
                     V(0x20)->x = V(0x20)->x * scale;
                     V(0x20)->y = V(0x20)->y * scale;

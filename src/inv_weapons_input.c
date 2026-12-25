@@ -21,15 +21,15 @@
  * original builds that base once): offsets are relative to the block, the
  * Weapon offset in the comment. */
 typedef struct WeaponBlock {
-    char unknown_00[0x0c];
+    char unknown_00[0x0c];       /* +0x00 Weapon's fields (include/weapon.h) +0x168 to +0x173, not used here (verified) */
     int kind;                    /* +0x0c = Weapon.kind */
-    char unknown_10[0x0c];
+    char unknown_10[0x0c];       /* +0x10 Weapon's fields (include/weapon.h) +0x178 to +0x183, not used here (verified) */
     unsigned int mode_flags;     /* +0x1c = Weapon.mode_flags */
-    char unknown_20[0x04];
+    char unknown_20[0x04];       /* +0x20 Weapon's fields (include/weapon.h) +0x188 to +0x18b, not used here (verified) */
     int ammo;                    /* +0x24 = Weapon.ammo */
-    char unknown_28[0x1c];
+    char unknown_28[0x1c];       /* +0x28 Weapon's fields (include/weapon.h) +0x190 to +0x1ab, not used here (verified) */
     int capacity;                /* +0x44 = Weapon.capacity */
-    char unknown_48[0x9c];
+    char unknown_48[0x9c];       /* +0x48 Weapon's fields (include/weapon.h) +0x1b0 to +0x24b, not used here (verified) */
     unsigned char slot;          /* +0xe4 = Weapon.slot */
 } WeaponBlock;
 

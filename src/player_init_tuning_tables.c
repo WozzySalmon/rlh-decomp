@@ -4,8 +4,8 @@
  * Fills the character stat records at 0x412940-0x412c3f (the MoveProfile layout of move_profile.h; 12 records of
  * 0x40 bytes, the ones npc_type_table points at) with their boot values, a static initialiser like
  * move_set_profile (verified from the disassembly: stores only; roles of the records open). Records 11 down to 3
- * get one set (health 100, walk 0.0446667, run 0.249, turn 6, field_20 90.0), records 2 and 1 another (health 30,
- * walk 0.0333333, run 0.0666667, turn 6, field_20 0.0), and the default record 0 (npc_default_type_record) is zero
+ * get one set (health 100, walk 0.0446667, run 0.249, turn 6, view_angle 90.0), records 2 and 1 another (health 30,
+ * walk 0.0333333, run 0.0666667, turn 6, view_angle 0.0), and the default record 0 (npc_default_type_record) is zero
  * but for its 1.0s. As in move_set_profile, the word at +0xc is the walk step unless 0.0 >= 1e-6 (the original
  * compares through the soft-float routine). */
 #include "move_profile.h"
@@ -24,17 +24,17 @@ static __inline__ void profile_set(MoveProfile *p, int health, float walk, float
     p->walk_step = walk;
     p->run_step = run;
     p->turn_rate = turn;
-    p->field_14 = 0;
-    p->field_18 = 0;
-    p->field_1c = 0;
-    p->field_20 = f20;
-    p->field_24 = 0;
-    p->field_2c = 0;
-    p->field_28 = 1.0f;
-    p->field_30 = 1.0f;
+    p->near_range = 0;
+    p->alarm_radius = 0;
+    p->far_range = 0;
+    p->view_angle = f20;
+    p->reaction_rate_frames = 0;
+    p->reaction_slide_frames = 0;
+    p->reaction_rate = 1.0f;
+    p->knockback_scale = 1.0f;
     p->walk_step_again = ((double)again < 1e-6) ? walk : again;
-    p->field_38 = walk * 360.0f / turn;
-    p->field_3c = run * 360.0f / turn;
+    p->walk_arc = walk * 360.0f / turn;
+    p->run_arc = run * 360.0f / turn;
 }
 
 void player_init_tuning_tables(void)

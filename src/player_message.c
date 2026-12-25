@@ -48,22 +48,29 @@ typedef enum { WORD_NONE = 0, WORD_LAST = 0x7fffffff } Word;
 
 /* The player's own data block at actor +0x168, only the words this function reads (player.h names them). */
 typedef struct PlayerData {
-    int unknown_00[6];
+    int template_model;          /* +0x00 Player.template_model (verified) */
+    int world_section;           /* +0x04 the world section (verified) */
+    unsigned int draw_flags;     /* +0x08 KIND_DATA_ bits (verified: actor_draw) */
+    int unknown_0c[2];           /* +0x0c type and spawner words; nothing reads them for the player */
+    int saved_17c;               /* +0x14 Player.saved_17c: health at spawn and in saves (verified: player_init) */
     int full_health;             /* +0x18 */
     int full_armor;              /* +0x1c */
-    int unknown_20;
+    float sight;                 /* +0x20 Player.sight (verified: player_init) */
     int route_index;             /* +0x24 -1 none */
     int carried_item;            /* +0x28 */
     int near_range;              /* +0x2c */
     int far_range;               /* +0x30 */
-    int unknown_34[2];
+    unsigned int hit_colour;     /* +0x34 Player.hit_colour (verified) */
+    int shadow;                  /* +0x38 shadow mode (verified) */
     float answer_74;             /* +0x3c */
-    int unknown_40[3];
+    int unknown_40[3];           /* +0x40..+0x4b nothing reads them for the player (verified: no use) */
     void *script;                /* +0x4c */
     int script_count;            /* +0x50 */
     int script_cursor;           /* +0x54 */
     int script_flags;            /* +0x58 */
-    int unknown_5c[3];
+    int unknown_5c;              /* +0x5c nothing reads it for the player */
+    float fade_in;               /* +0x60 0..1, how faded in it is (verified: actor_tick_timers) */
+    float cooldown;              /* +0x64 falls to 0 (verified: actor_tick_timers) */
     float step_radius;           /* +0x68 */
     int weapon_type;             /* +0x6c */
     Actor *follow;               /* +0x70 */
@@ -75,12 +82,13 @@ typedef struct PlayerData {
     int wait_flags;              /* +0x88 */
     int saved_8c;                /* +0x8c */
     int last_hit_type;           /* +0x90 */
-    int unknown_94[2];
+    Actor *best_light;           /* +0x94 the nearest light (verified: actor_select_lights) */
+    Actor *second_light;         /* +0x98 the next one (verified) */
     int voice_over;              /* +0x9c */
     int armed;                   /* +0xa0 */
     int upper_request;           /* +0xa4 */
-    int field_a8;                /* +0xa8 */
-    int unknown_ac[4];
+    int choice_args;             /* +0xa8 message 0x44's data, Player.choice_args (verified: player_message) */
+    int unknown_ac[4];           /* +0xac..+0xbb nothing reads them (verified: no use) */
     int charges;                 /* +0xbc armour charges */
     int has_armor;               /* +0xc0 */
 } PlayerData;
@@ -88,7 +96,10 @@ typedef struct PlayerData {
 /* The talk record: the lip-sync words, and what player.h names talk_active, talk_voice and talk_scale. */
 typedef struct Talk {
     int active;
-    int unknown_04[4];
+    int step;                    /* +0x04 LipSync.step (verified: voice_lip_data) */
+    int length;                  /* +0x08 LipSync.length (verified) */
+    int sound_handle;            /* +0x0c LipSync.handle (verified) */
+    int unknown_10;              /* +0x10 nothing reads or writes it (verified: no use) */
     int voice;                   /* +0x14 */
     float scale;                 /* +0x18 */
 } Talk;
@@ -97,12 +108,12 @@ typedef struct Talk {
 /* An actor's two flag words read as single bits (one 64-bit load). */
 typedef struct FlagBits {
     unsigned long bit_0 : 1;
-    unsigned long unknown_1 : 1;
+    unsigned long unknown_1 : 1; /* bit 1 of flags: not read here (verified) */
     unsigned long bit_2 : 1;
     unsigned long bit_3 : 1;
-    unsigned long unknown_4 : 29;
+    unsigned long unknown_4 : 29;   /* the bits between flags bit 3 and flags2 bit 1: not read here (verified) */
     unsigned long bit_33 : 1;    /* flags2 0x02 */
-    unsigned long unknown_34 : 30;
+    unsigned long unknown_34 : 30;   /* flags2 bits 2 to 31: not read here (verified) */
 } FlagBits;
 #define FLAG_BITS(a) ((FlagBits *)&(a)->flags)
 
@@ -457,9 +468,9 @@ int player_message(Player *p, Actor *sender, int message, void *argument, void *
     case 0x44:
         if (argument)
             p->state = PLAYER_SCRIPT_ACTIONS;
-        else if (data->field_a8)
+        else if (data->choice_args)
             p->state = PLAYER_IDLE;
-        data->field_a8 = (int)argument;
+        data->choice_args = (int)argument;
         break;
     case MSG_IS_DOWN:
         id[0] = p->state == PLAYER_STUNNED || p->state == PLAYER_DEAD;
@@ -573,8 +584,8 @@ int player_message(Player *p, Actor *sender, int message, void *argument, void *
         if (p->stats) {
             data->near_range = id[3];
             data->far_range = id[4];
-            ((ActorArmor *)p->stats)->field_14 = data->near_range;
-            ((ActorArmor *)p->stats)->field_1c = data->far_range;
+            ((ActorArmor *)p->stats)->near_range = data->near_range;
+            ((ActorArmor *)p->stats)->far_range = data->far_range;
             if (id[5])
                 p->actor.flags2 |= 0x800;
             else

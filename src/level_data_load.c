@@ -55,17 +55,17 @@ void level_data_load(const char *name)
     level_header->table_50 = (void *)((char *)level_header->table_50 + (int)level_header);
     level_header->font_table = (void *)((char *)level_header->font_table + (int)level_header);
     level_header->item_templates = (void *)((char *)level_header->item_templates + (int)level_header);
-    level_header->word_e8 += (int)level_header;
-    level_header->word_f0 += (int)level_header;
-    level_header->word_100 += (int)level_header;
-    if (level_header->word_58)
-        level_header->word_58 += (int)level_header;
+    level_header->table_e8_offset += (int)level_header;
+    level_header->creature_data_offset += (int)level_header;
+    level_header->table_100_offset += (int)level_header;
+    if (level_header->layer_sizes)
+        level_header->layer_sizes += (int)level_header;
     if (level_header->texture_file)
         level_header->texture_file += (int)level_header;
     if (level_header->sound_bank_name)
         level_header->sound_bank_name += (int)level_header;
-    mem_layers_reset_for_level((const int *)level_header->word_58);
-    level_header_100 = (void *)level_header->word_100;
+    mem_layers_reset_for_level((const int *)level_header->layer_sizes);
+    level_header_100 = (void *)level_header->table_100_offset;
     if (level_header->matanim_offset) {
         level_header->matanim_offset += (int)level_header;
         level_matanim = (LevelMatanim *)level_header->matanim_offset;
@@ -86,7 +86,7 @@ void level_data_load(const char *name)
         level_header->paths_offset += (int)level_header;
         paths_load(level_header->paths_offset, level_header->paths_count, level_header);
     }
-    creature_level_data_hook(level_header->word_f0, level_header->word_f4);
+    creature_level_data_hook(level_header->creature_data_offset, level_header->creature_data_count);
 
     font_table = level_header->font_table;
     level_font_word = level_header->font_word;

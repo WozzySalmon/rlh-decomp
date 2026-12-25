@@ -77,25 +77,42 @@ static __inline__ float point_distance(RwV3d *p, RwV3d *q)
 
 /* The player's own data block at actor +0x168, only the words this function reads (player.h names them). */
 typedef struct PlayerData {
-    int unknown_00[10];
+    int template_model;          /* +0x00 Player.template_model (verified) */
+    int world_section;           /* +0x04 the world section (verified) */
+    unsigned int draw_flags;     /* +0x08 KIND_DATA_ bits (verified: actor_draw) */
+    int unknown_0c[2];           /* +0x0c type and spawner words; nothing reads them for the player */
+    int saved_17c;               /* +0x14 Player.saved_17c (verified) */
+    unsigned int saved_180;      /* +0x18 Player.saved_180 (verified) */
+    unsigned int saved_184;      /* +0x1c Player.saved_184 (verified) */
+    float sight;                 /* +0x20 Player.sight (verified) */
+    int path_state;              /* +0x24 Player.path_state (verified) */
     int carried_item;            /* +0x28 a declared item to pick up, -1 none */
-    int unknown_2c[8];
+    int near_range;              /* +0x2c Player.sight_near (verified: message 0x46) */
+    int far_range;               /* +0x30 Player.sight_far (verified) */
+    unsigned int hit_colour;     /* +0x34 Player.hit_colour (verified) */
+    int shadow;                  /* +0x38 shadow mode (verified) */
+    float body_mass;             /* +0x3c answered to message 0x74 (verified) */
+    int unknown_40[3];           /* +0x40 nothing reads them for the player */
     void *script;                /* +0x4c */
     int script_count;            /* +0x50 */
     int script_cursor;           /* +0x54 */
     int script_flags;            /* +0x58 */
-    int unknown_5c[3];
+    int unknown_5c;              /* +0x5c nothing reads it for the player */
+    float fade_in;               /* +0x60 0..1, how faded in it is (verified: actor_tick_timers) */
+    float cooldown;              /* +0x64 falls to 0 (verified: actor_tick_timers) */
     float step_radius;           /* +0x68 */
     int weapon_type;             /* +0x6c */
-    int unknown_70;
+    Actor *follow;               /* +0x70 Player.follow_actor (verified) */
     Weapon *weapon;              /* +0x74 */
-    int unknown_78;
+    Actor *listener;             /* +0x78 Player.listener (verified) */
     Actor *item;                 /* +0x7c */
     float timer;                 /* +0x80 */
     int wait_trigger;            /* +0x84 */
-    int unknown_88;
+    int wait_flags;              /* +0x88 Player.wait_flags (verified) */
     int saved_8c;                /* +0x8c */
-    int unknown_90[3];
+    int last_hit_type;           /* +0x90 Player.last_hit_type (verified) */
+    Actor *best_light;           /* +0x94 the nearest light (verified: actor_select_lights) */
+    Actor *second_light;         /* +0x98 the next one (verified) */
     int voice_over;              /* +0x9c */
     int armed;                   /* +0xa0 */
     int upper_request;           /* +0xa4 */
@@ -103,10 +120,11 @@ typedef struct PlayerData {
 
 /* The stat block's floats: the speeds this function hands on. */
 typedef struct PlayerStats {
-    int unknown_00;
+    unsigned short max_health;   /* +0x00 ActorArmor.max_health (verified) */
+    unsigned short armor;        /* +0x02 ActorArmor.armor (verified) */
     float walk;                  /* +0x04 */
     float run;                   /* +0x08 */
-    int unknown_0c;
+    float back_speed;            /* +0x0c ActorArmor.back_speed (verified use: actor_back_away_step) */
     float turn;                  /* +0x10 */
 } PlayerStats;
 #define STATS(p) ((PlayerStats *)(p)->stats)
@@ -123,7 +141,10 @@ typedef struct Breath {
 /* The talk record: the words player.h names talk_active and talk_voice. */
 typedef struct Talk {
     int active;
-    int unknown_04[4];
+    int step;                    /* +0x04 LipSync.step (verified: voice_lip_data) */
+    int length;                  /* +0x08 LipSync.length (verified) */
+    int sound_handle;            /* +0x0c LipSync.handle (verified) */
+    int unknown_10;              /* +0x10 nothing reads or writes it (verified: no use) */
     int voice;                   /* +0x14 */
 } Talk;
 #define TALK ((Talk *)&talk_active)

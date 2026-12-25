@@ -1,7 +1,7 @@
 /* particle_burst_add 0x1bd210: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the scaled
  * velocity goes through a stack RwV3d copied field by field through the field's own base, the size arms each store
  * and merge, and the burst is reached by the array expression in the size arm and the tail).
- * Fills the burst's next particle (position, velocity per second / 30, a vec4, life, spin, size) and advances the
+ * Fills the burst's next particle (position, velocity per second / 30, a colour, life, spin, size) and advances the
  * burst's cursor round its run. */
 #include "burst.h"
 #include "system.h"
@@ -38,7 +38,7 @@ void particle_burst_add(unsigned int index, RwV3d *position, RwV3d *velocity, fl
         pv->z = vel.z;
     }
     particle->current_size = f12;
-    particle->vec4 = *vec4;
+    particle->colour = *vec4;
     if (life_spread > 1e-6) {
         particle->life = (int)(rand_bell() * life_spread * (float)burst->life + (float)burst->life + 0.5f);
     } else if (life_spread < -1e-6) {

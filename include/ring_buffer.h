@@ -16,7 +16,8 @@ typedef struct RingBuffer {
 /* What the MPEG library hands a put function (the layout of the PS2 SDK's sceMpegCbDataStr; verified use: +8 and
  * +0xc, and movie_video_put's two 64-bit reads at +0x10 and +0x18). */
 typedef struct MovieChunk {
-    char unknown_00[0x08];       /* open: no src file reads or writes it */
+    int type;                    /* +0x00 sceMpegCbDataStr.type (inferred: Sony's layout) */
+    unsigned char *header;       /* +0x04 sceMpegCbDataStr.header (inferred) */
     char *data;                  /* +0x08 the bytes to store (verified) */
     int size;                    /* +0x0c how many (verified) */
     long long pts;               /* +0x10 64-bit; movie_video_put hands it to movie_timestamp_push first (verified read; the SDK's pts, inferred) */

@@ -90,8 +90,8 @@ int particle_burst_alloc(int count, RwV3d *position, float size_rate, Vec4f *rat
         ((ParticleBurst *)(slot * (int)sizeof(ParticleBurst) + (int)particle_bursts))->raster = *(void **)bitmap_slots[1];
     {
         ParticleBurst *end = &particle_bursts[slot];
-        end->arg_b = arg_b;
-        end->arg_c = arg_c;
+        end->tex_u = arg_b;
+        end->tex_v = arg_c;
     }
     return slot;
 }

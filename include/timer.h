@@ -14,7 +14,9 @@
 #define TIMER_DONE    3   /* finished: clears its two triggers on the next fire (inferred) */
 
 typedef struct TimerData {
-    char unknown_00[0x14];
+    char unknown_00[0x14];       /* +0x00..+0x13 the block's first five words (model, world section, draw flags, type,
+                                  * spawner in the kinds that use them); nothing reads them through this view
+                                  * (verified) */
     int trigger_a;               /* +0x14 must be set or the timer goes idle (verified: timer_update) */
     int trigger_b;               /* +0x18 likewise; also cleared when finished (verified) */
     int output_set;              /* +0x1c the trigger the shared script-entity update sets when it fires (verified: scriptent_update_common reads it as ScriptEntData.output_set) */
@@ -26,7 +28,7 @@ typedef struct TimerData {
     unsigned int cone;           /* +0x34 its use view cone, degrees (verified: ScriptEntData.cone) */
     int trigger_out;             /* +0x38 set when the timer fires (verified: timer_expire) */
     int movie;                   /* +0x3c index in the movie name list; 0 none (inferred) */
-    char unknown_40[0x04];
+    char unknown_40[0x04];       /* +0x40 word 16: nothing reads it (verified: no use) */
     int actor_decl;              /* +0x44 declaration index of the actor the sound plays on (inferred) */
     int voice_over[3];           /* +0x48 voice-over ids, one picked at random; also the ids message 0x88 answers (verified) */
     int sound[3];                /* +0x54 sound ids, one picked at random (verified) */

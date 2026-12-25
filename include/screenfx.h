@@ -38,24 +38,25 @@ void letterbox_draw(float amount, float total);   /* 0x1d05a0: the cinematic let
  * (the port's animation-rules.md: never enabled in retail). */
 typedef struct RingFxParticle {     /* 32 bytes (verified: ring_fx_advance's stride) */
     float x;                     /* +0x00 offset from the slot's origin, cos(angle) * speed * progress (verified) */
-    char unknown_04[0x04];
+    char unknown_04[0x04];       /* +0x04 the offset's y, never written or read: the ring is flat (verified:
+                                  * ring_fx_advance, ring_fx_draw_quads) */
     float z;                     /* +0x08 sin(angle) * speed * progress (verified) */
-    char unknown_0c[0x04];
+    char pad_0c[0x04];           /* +0x0c the offset vector's unused fourth word (inferred) */
     int angle;                   /* +0x10 table index, masked with 0x7ff (verified) */
     float speed;                 /* +0x14 (verified) */
     float size;                  /* +0x18 half the quad's size (inferred: ring_fx_draw_quads) */
-    char unknown_1c[0x04];
+    char pad_1c[0x04];           /* +0x1c rounds the particle to 32 bytes (inferred) */
 } RingFxParticle;
 typedef struct RingFxView {          /* the slot as ring_fx_advance and ring_fx_draw_quads read it */
     float progress;              /* +0x00 0 to 1, grows 0.02 an update (verified) */
     float fade;                  /* +0x04 (verified use: ring_fx_draw_quads; role inferred) */
     int count;                   /* +0x08 particles in use, up to 10 (verified) */
-    char unknown_0c[0x04];
+    char pad_0c[0x04];           /* +0x0c alignment before the origin vector (inferred) */
     float origin[3];             /* +0x10 x, y, z the quads are placed around (verified use) */
-    char unknown_1c[0x04];
+    char pad_1c[0x04];           /* +0x1c the origin vector's unused fourth word (inferred) */
     RingFxParticle particles[10];   /* +0x20 */
 } RingFxView;
-typedef union RingFx { char unknown_00[0x160]; RingFxView v; } RingFx;   /* the slot, a union of views under its one name */
+typedef union RingFx { char unknown_00[0x160];         /* the slot's 0x160 bytes: the union's byte view, which gives its size (verified) */RingFxView v; } RingFx;   /* the slot, a union of views under its one name */
 extern RingFx ring_fx_slots[4] AT(0x3bbd30);
 extern int ring_fx_mask AT(0x410678);
 void ring_fx_advance(RingFx *slot);    /* 0x1d1ab8 */
@@ -64,7 +65,7 @@ void ring_fx_advance(RingFx *slot);    /* 0x1d1ab8 */
 typedef struct RingFxVertex {
     RwV3d position;              /* +0x00 (verified) */
     unsigned char colour[4];     /* +0x0c the byte the effect fades is [0] (verified) */
-    char unknown_10[0x0c];
+    RwV3d normal;                /* +0x10 the Im3D vertex's normal, never set (inferred: RenderWare's layout) */
     float u;                     /* +0x1c (verified) */
     float v;                     /* +0x20 (verified) */
 } RingFxVertex;
@@ -121,9 +122,10 @@ typedef struct MotionBlurVertex {
     float near_plane;            /* +0x0c the camera's +0x80 (inferred: level.h) */
     float u, v;                  /* +0x10 texture coordinates, offset by half a texel */
     float inverse_near;          /* +0x18 1 / near_plane (inferred) */
-    float unknown_1c;            /* +0x1c */
+    float pad_1c;                /* +0x1c RwIm2DVertex's padding word after recipZ (inferred: RenderWare's PS2 layout) */
     float colour[4];             /* +0x20 red, green, blue, alpha as 0..255 floats (motion_blur_draw_quad stores them from a packed colour) */
-    float unknown_30[4];         /* +0x30 */
+    float normal[4];             /* +0x30 RwIm2DVertex's normal and its padding word; nothing writes them (inferred:
+                                  * RenderWare's PS2 layout) */
 } MotionBlurVertex;
 extern MotionBlurVertex motion_blur_quad[4] AT(0x462970);   /* the quad, drawn as an indexed triangle list with motion_blur_quad_indices */
 extern short motion_blur_quad_indices[6] AT(0x3647a0);      /* its six indices (inferred from the call: RwIm2DRenderIndexedPrimitive(3, quad, 4, these, 6); contents not read) */

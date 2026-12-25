@@ -30,9 +30,10 @@ typedef struct AtomicInstanceWords {
  * builds the record's +0x18 base once and reads the fields off it (verified;
  * the header's MeshInstanceData names the same fields at its own offsets). */
 typedef struct MeshChangeRecord {
-    char unknown_18[0x10];
+    char unknown_18[0x10];       /* record +0x18..+0x27: the packet pointer, vertex count and RenderWare's words; not
+                                  * read here (inferred) */
     unsigned int packed;         /* record +0x28 */
-    char unknown_2c[0x10];
+    char unknown_2c[0x10];       /* record +0x2c..+0x3b: batch size and RenderWare's words; not read here (inferred) */
     int instance_a;              /* record +0x3c */
     int instance_b;              /* record +0x40 */
 } MeshChangeRecord;
@@ -131,7 +132,7 @@ int fx_static_node_instance(ModelInstance *instance, RwMatrix **matrix_out)
         MeshInstanceCache *cp;
         AtomicInstanceWords *crec;
         of = (int)inst->flags & -2;
-        pf = inst->mesh->word6 | (((unsigned char)geometry->flags & 0x9f) << 16)
+        pf = inst->mesh->serial_num | (((unsigned char)geometry->flags & 0x9f) << 16)
              | ((unsigned char)geometry->morph_count << 24);
         cp = inst->cache;
         data = cp->data;

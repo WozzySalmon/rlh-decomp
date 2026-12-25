@@ -4,5 +4,5 @@
 
 void camera_set_word_38(Camera *camera, int value)
 {
-    camera->word_38 = value;
+    camera->scene_spline = value;
 }

@@ -3,7 +3,7 @@
  * three times each, and it is built as C++).
  * Update of a patrolling creature that has seen the player (the target is the controlled actor). Counts its two
  * timers (+0x250, +0x260) down; outside phases 0, 5 and 6, closer than 5 units it attacks at once. By boss_phase
- * (verified from the disassembly, roles inferred): 0 pick the path node field_18c and route to it, 5 follow the
+ * (verified from the disassembly, roles inferred): 0 pick the path node route_index and route to it, 5 follow the
  * route, 6 walk to the node, 7 choose the next node from the graph, 1 wait for a clear line (or turn to the player),
  * 9 run the node's arrival actions, 2 walk to the move target turning and choosing the walk clip by the direction, 4
  * shoot with the event frame, 8 turn and pick an attack, 3 play the attack and fire on its two frames. Phase 7 / 2 /
@@ -83,15 +83,67 @@ static __inline__ void actor_forward(RwV3d *o, Actor *a)
 
 /* The creature's data block at actor +0x168, only the words this function reads. */
 typedef struct PatrolData {
-    char unknown_00[0x24];
+    int template_model;          /* +0x00 (+0x168) Creature.template_model */
+    int section;                 /* +0x04 (+0x16c) Creature.section */
+    unsigned int life_flags;     /* +0x08 (+0x170) Creature.life_flags */
+    int template_type;           /* +0x0c (+0x174) Creature.template_type */
+    int spawner;                 /* +0x10 (+0x178) Creature.spawner */
+    int start_health;            /* +0x14 (+0x17c) Creature.spawn_health */
+    unsigned int max_health;     /* +0x18 (+0x180) Creature.max_health */
+    int armor_value;             /* +0x1c (+0x184) Creature.armor_value */
+    float sight;                 /* +0x20 (+0x188) Creature.sight */
     int first_node;              /* +0x24 (+0x18c) */
-    char unknown_28[0x34];
+    int weapon_decl;             /* +0x28 (+0x190) Creature.weapon_decl */
+    unsigned int near_range;     /* +0x2c (+0x194) Creature.near_range */
+    unsigned int far_range;      /* +0x30 (+0x198) Creature.far_range */
+    unsigned int spray_colour;   /* +0x34 (+0x19c) Creature.spray_colour */
+    int shadow_type;             /* +0x38 (+0x1a0) Creature.shadow_type */
+    float mass;                  /* +0x3c (+0x1a4) Creature.mass */
+    int death_effect;            /* +0x40 (+0x1a8) Creature.death_effect */
+    int burst_effect;            /* +0x44 (+0x1ac) Creature.burst_effect */
+    int swap_model;              /* +0x48 (+0x1b0) Creature.swap_model */
+    void *actions;               /* +0x4c (+0x1b4) Creature.actions */
+    int actions_count;           /* +0x50 (+0x1b8) Creature.actions_count */
+    int actions_cursor;          /* +0x54 (+0x1bc) Creature.actions_cursor */
+    int actions_mask;            /* +0x58 (+0x1c0) Creature.actions_mask */
     AttackRecord *attack;        /* +0x5c (+0x1c4) */
-    char unknown_60[0x88];
+    char unknown_60[0x04];       /* +0x60 not read here */
+    float stun_buildup;          /* +0x64 (+0x1cc) Creature.stun_buildup */
+    float move_range;            /* +0x68 (+0x1d0) Creature.move_range */
+    int weapon_type;             /* +0x6c (+0x1d4) Creature.weapon_type */
+    Actor *watched;              /* +0x70 (+0x1d8) Creature.watched */
+    Actor *weapon;               /* +0x74 (+0x1dc) Creature.weapon */
+    Actor *listener;             /* +0x78 (+0x1e0) Creature.listener */
+    Actor *held_item;            /* +0x7c (+0x1e4) Creature.held_item */
+    float trigger_wait;          /* +0x80 (+0x1e8) Creature.trigger_wait */
+    int hold_trigger;            /* +0x84 (+0x1ec) Creature.hold_trigger */
+    int hold_flags;              /* +0x88 (+0x1f0) Creature.hold_flags */
+    int route_mode;              /* +0x8c (+0x1f4) Creature.route_mode */
+    int last_hit_type;           /* +0x90 (+0x1f8) Creature.last_hit_type */
+    char unknown_94[0x08];       /* +0x94 not read here */
+    int voice_handle;            /* +0x9c (+0x204) Creature.voice_handle */
+    int enable_flag;             /* +0xa0 (+0x208) Creature.enable_flag */
+    float gun_damage_scale;      /* +0xa4 (+0x20c) Creature.gun_damage_scale */
+    int voice_line_0;            /* +0xa8 (+0x210) Creature.voice_line_0 */
+    int voice_line_1;            /* +0xac (+0x214) Creature.voice_line_1 */
+    int voice_line_2;            /* +0xb0 (+0x218) Creature.voice_line_2 */
+    int regen_percent;           /* +0xb4 (+0x21c) Creature.regen_percent */
+    int regen_amount;            /* +0xb8 (+0x220) Creature.regen_amount */
+    int down_duration;           /* +0xbc (+0x224) Creature.down_duration */
+    int down_hit_duration;       /* +0xc0 (+0x228) Creature.down_hit_duration */
+    int always_update;           /* +0xc4 (+0x22c) Creature.always_update */
+    int formation_index;         /* +0xc8 (+0x230) Creature.formation_index */
+    int gibbed;                  /* +0xcc (+0x234) Creature.gibbed */
+    unsigned int ai_flags;       /* +0xd0 (+0x238) Creature.ai_flags */
+    int partner;                 /* +0xd4 (+0x23c) Creature.partner */
+    int knockdown_health;        /* +0xd8 (+0x240) Creature.knockdown_health */
+    float down_timer;            /* +0xdc (+0x244) Creature.down_timer */
+    float state_timer;           /* +0xe0 (+0x248) Creature.state_timer */
+    AiRecord *ai;                /* +0xe4 (+0x24c) Creature.ai */
     float wait;                  /* +0xe8 (+0x250) */
-    char unknown_ec[0x04];
+    Actor *ambush_target;        /* +0xec (+0x254) Creature.ambush_target; not read here (verified layout) */
     int phase;                   /* +0xf0 (+0x258) */
-    char unknown_f4[0x04];
+    float lost_sight_timer;      /* +0xf4 (+0x25c) Creature.lost_sight_timer; not read here (verified layout) */
     float pause;                 /* +0xf8 (+0x260) */
 } PatrolData;
 
@@ -252,7 +304,7 @@ void creature_patrol_attack(Creature *creature)
             int cur;
             int want;
 
-            actor_turn_at_rate(self, &aim.v, 0, creature->armor->field_10);
+            actor_turn_at_rate(self, &aim.v, 0, creature->armor->turn_rate);
             sub_vec3(&d.v, &creature->move_target, &me.v);
             vec3_normalize_inline(&d.v);
             ALONG(actor_left, side, d.v)

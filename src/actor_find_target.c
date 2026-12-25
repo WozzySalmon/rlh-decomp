@@ -36,9 +36,9 @@ Actor *actor_find_target(Actor *self, int cls, Actor *prefer, int flag, float an
     if (flag & 8) {
         reach = 12.0f;
     } else {
-        reach = (float)((ActorArmor *)ACTOR_ARMOR(self))->field_14;
-        if (reach < (float)(((ActorArmor *)ACTOR_ARMOR(self))->field_1c << 1))
-            reach = (float)((ActorArmor *)ACTOR_ARMOR(self))->field_1c * 2.0f;
+        reach = (float)((ActorArmor *)ACTOR_ARMOR(self))->near_range;
+        if (reach < (float)(((ActorArmor *)ACTOR_ARMOR(self))->far_range << 1))
+            reach = (float)((ActorArmor *)ACTOR_ARMOR(self))->far_range * 2.0f;
     }
     if (range < reach)
         reach = range;
@@ -84,15 +84,15 @@ Actor *actor_find_target(Actor *self, int cls, Actor *prefer, int flag, float an
             continue;
         armor = (ActorArmor *)ACTOR_ARMOR(self);
         behind = 0;
-        in_cone = dist <= (float)armor->field_14;
+        in_cone = dist <= (float)armor->near_range;
         reply = 0.0f;
-        sight = (float)armor->field_1c;
+        sight = (float)armor->far_range;
         actor_send_message(cand, self, MSG_MOVE_SPEED, (int)&reply, 0);
         sight = sight * reply;
-        if ((float)((ActorArmor *)ACTOR_ARMOR(self))->field_14 < sight)
+        if ((float)((ActorArmor *)ACTOR_ARMOR(self))->near_range < sight)
             wide = sight;
         else
-            wide = (float)((ActorArmor *)ACTOR_ARMOR(self))->field_14;
+            wide = (float)((ActorArmor *)ACTOR_ARMOR(self))->near_range;
         seen = dist <= sight;
         if (in_cone && angle < 360.0f)
             in_cone = actor_in_view_cone(self, cand, angle, &behind);

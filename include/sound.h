@@ -7,11 +7,13 @@
 /* A sound record (the same format as a clip's event track, the port's
  * docs/research/sound-camera-rules.md item 1); only what anim_tick reads. */
 typedef struct SoundRecord {
-    char unknown_00[0x08];
+    char unknown_00[0x08];       /* +0x00 the first word is a pointer level_data_load relocates; nothing else reads
+                                  * these 8 bytes (verified: level_data_load) */
     int id;                      /* +0x08 the sound id oneshot_prefetch matches (verified) */
-    char unknown_0c[0x14];
+    char unknown_0c[0x14];       /* +0x0c nothing in the game's code reads it (verified: actor_play_sound, anim_tick,
+                                  * oneshot_prefetch use only id, loop_frame, last_frame, track) */
     unsigned short loop_frame;   /* +0x20 (read as a halfword; verified) */
-    char unknown_22[0x12];
+    char unknown_22[0x12];       /* +0x22 nothing in the game's code reads it (inferred: no use found) */
     unsigned int last_frame;     /* +0x34 the track loops after this frame; 1: plays while the sound does (inferred) */
     void *track;                 /* +0x38 the event track */
 } SoundRecord;
@@ -20,21 +22,24 @@ typedef struct SoundRecord {
 typedef struct SoundTrack {
     SoundRecord *record;         /* +0x00 */
     void *owner;                 /* +0x04 */
-    char unknown_08[0x08];       /* not moved when an entry is removed (verified) */
+    char unknown_08[0x08];       /* +0x08 nothing reads or writes it; not moved when an entry is removed (verified:
+                                  * anim_tick, actor_sound_stop) */
     RwV3d pos;                   /* +0x10 */
-    char unknown_1c[0x04];       /* not moved (verified) */
+    char pad_1c[0x04];           /* +0x1c the vector's unused fourth word */
     int sound;                   /* +0x20 the sound (clip_event_sound's id) */
     unsigned short slot;         /* +0x24 channel group */
     unsigned short frame;        /* +0x26 */
     float volume_change;         /* +0x28 pending; applied once, then 0 */
     float volume;                /* +0x2c */
     unsigned int flags;          /* +0x30 bit 0 moved with the entry, the rest kept (verified) */
-    char unknown_34[0x0c];
+    char unknown_34[0x0c];       /* +0x34 nothing in the game's code touches it; rounds the entry to 0x40 bytes
+                                  * (inferred) */
 } SoundTrack;
 /* SoundTrack.flags seen as bit-fields: a 1-bit field in a long-aligned word, which gives the original's
  * ld/and/lw/andi/or/sd copy of bit 0 when a track entry is moved (verified: actor_sound_stop, anim_tick). */
 typedef struct SoundTrackFlagBit {
-    unsigned int flag0 : 1;      /* bit 0, moved with the entry */
+    unsigned int occludes : 1;   /* bit 0, moved with the entry: the track's sounds are occluded by walls;
+                                  * actor_play_sound sets it from its last argument (verified: sound_track_frame) */
     unsigned long flag_rest : 1; /* makes the view long-aligned (the rest of the word is not named) */
 } SoundTrackFlagBit;
 
@@ -94,11 +99,16 @@ void actor_copy_position(struct Actor *actor, RwV3d *out);          /* 0x1adb20:
  * array is sound_voice_count entries of 0xb0 bytes (verified). */
 typedef struct SoundVoice {
     short pan_target[4];         /* +0x00 where the pan (left, right, then a second pair) is heading (verified: sound_pan_step) */
-    char unknown_08[0x08];
-    short param_10;              /* +0x10 passed to sndcmd_voice_play (open) */
-    short param_12;              /* +0x12 likewise (open) */
-    short param_14;              /* +0x14 the second pair's current pan, left (verified: sound_pan_step copies it) */
-    short param_16;              /* +0x16 right */
+    char unknown_08[0x08];       /* +0x08 four halfwords soft_voice_init clears; nothing else touches them (verified:
+                                  * soft_voice_init) */
+    short pan_left;              /* +0x10 the first pair's current pan, left: stepped toward pan_target[0] and sent as
+                                  * the voice's left volume (verified: sound_pan_step, sound_voice_play) */
+    short pan_right;             /* +0x12 the first pair's current pan, right (verified: sound_pan_step,
+                                  * sound_voice_play) */
+    short second_pan_left;       /* +0x14 the second pair's current pan, left (verified: sound_pan_step copies
+                                  * pan_target[2] to it) */
+    short second_pan_right;      /* +0x16 the second pair's current pan, right (verified: sound_pan_step copies
+                                  * pan_target[3] to it) */
     float volume;                /* +0x18 0..1, set by sound_handle_set_param case 1 (verified) */
     float ramp_value;            /* +0x1c the volume now, between ramp_from and ramp_to (verified: soft_voice_volume_ramp_step) */
     float ramp_to;               /* +0x20 the volume the ramp ends at (verified) */
@@ -116,7 +126,7 @@ typedef struct SoundVoice {
     float doppler_distance;      /* +0x44 the distance from the listener now (verified) */
     signed char voice;           /* +0x48 SPU voice (verified) */
     signed char voice2;          /* +0x49 second SPU voice of a stereo sound (verified) */
-    char unknown_4a[0x06];
+    char pad_4a[0x06];           /* +0x4a alignment before the position, which lies on 16 bytes (inferred) */
     RwV3d position;              /* +0x50 set by sound_handle_set_param case 3 (verified) */
     float position_w;            /* +0x5c 1.0 (verified) */
     int user;                    /* +0x60 set by sound_handle_set_param case 4 (verified; meaning open) */
@@ -138,14 +148,16 @@ typedef struct SoundVoice {
     unsigned int update_count;   /* +0x9c voice updates so far; occlusion is tested when it divides by the interval (verified) */
     int surround_side;           /* +0xa0 0, 1 or 2: the side the surround pan last chose (verified: sound_positional_falloff) */
     float surround_angle;        /* +0xa4 the angle behind the listener last time, -1.0 none yet (verified) */
-    char unknown_a8[0x08];
+    char pad_a8[0x08];           /* +0xa8 rounds the record to 0xb0 bytes (inferred) */
 } SoundVoice;
 /* The voice's words +0x80 to +0x8c as the original declares them: bit-fields of 64-bit words behind plain halfwords
  * and bytes (verified: sound_descriptor_volume writes them with ld, and, or, sd; the names are inferred from
  * sound_update). VOICE_FLAG(v, word, bit) reads one bit the way every reader does. */
 typedef struct SoundVoiceFlags {
-    unsigned short word_08;                  /* +0x80 the descriptor's (open) */
-    unsigned short word_0a;                  /* +0x82 likewise */
+    unsigned short word_08;                  /* +0x80 copied from the descriptor's +0x08; nothing reads the copy
+                                              * (verified: every read of the 64-bit word uses bits 56 and up) */
+    unsigned short word_0a;                  /* +0x82 copied from the descriptor's +0x0a; nothing reads the copy
+                                              * (verified, as +0x80) */
     short sound;                             /* +0x84 the sound's id */
     unsigned char group;                     /* +0x86 the sound group */
     unsigned long starts_out_of_range : 1;   /* bit 56: not dropped when it is out of range at the start */
@@ -165,7 +177,8 @@ typedef struct SoundVoiceFlags {
     unsigned long occludes : 1;              /* bit 7: walls dampen it */
     unsigned long directional : 1;           /* bit 8: panned by the way it lies */
     unsigned long occluded : 1;              /* bit 9 */
-    unsigned long unknown_10 : 6;
+    unsigned long unknown_10 : 6;            /* +0x88 bits 10 to 15: nothing reads or writes them (verified:
+                                              * soft_voice_init clears bits 0 to 9 only) */
     unsigned char delay;                     /* +0x8a updates left before it starts */
     unsigned char range;                     /* +0x8b */
     float pan;                               /* +0x8c */
@@ -184,19 +197,27 @@ typedef struct SoundSystem {
     float master_volume;         /* +0x18 the current master volume 0..1, sent x 16383 (verified) */
     float master_fade_to;        /* +0x1c master volume at the end (verified) */
     float volume_limit;          /* +0x20 the largest volume a pan value can reach, and the master factor on every voice's volume (verified: sound_positional_falloff) */
-    char unknown_24[0x08];
+    unsigned int spu_memory_left;   /* +0x24 SPU RAM left after the stream buffers: 0x1fafef (0x1fffff - 0x5010) minus
+                                     * their bytes (verified: sound_init) */
+    unsigned int iop_free_memory;   /* +0x28 IOP memory the driver reported at start-up (verified: sound_init; meaning
+                                     * from sound-driver.md) */
     unsigned int stream_count;   /* +0x2c number of streams in sound_streams (verified: stream_channel_alloc) */
     unsigned int occlusion_interval;   /* +0x30 voice updates between occlusion tests (15; verified: sound_occlusion_update divides by it) */
     int occlusion_fade;          /* +0x34 length of an occlusion fade, in ticks (verified: sound_update passes it as an int) */
     unsigned int tick;           /* +0x38 ticks taken off every ramp each update (verified: the ramp steps) */
     int output_mode;             /* +0x3c 1 and 2 pan by the listener's direction (1 with the full surround table, 2 by a dot product); other values pan flat (verified: sound_positional_falloff) */
-    char unknown_40[0x04];
+    int media_mode;              /* +0x40 passed to sndcmd_set_media_mode when not 0 (verified: sound_init) */
     float doppler_scale;         /* +0x44 times 340 the speed of sound for the doppler pitch (verified: sound_update) */
     unsigned int default_range;  /* +0x48 a voice's audible range when it has none of its own (verified: sound_out_of_range) */
     unsigned int voice_count;    /* +0x4c (verified) */
-    char unknown_50[0x08];
+    unsigned short half_50;      /* +0x50 copied from the setup; nothing reads it (verified: sound_init) */
+    unsigned short half_52;      /* +0x52 likewise */
+    unsigned int group_a_count;  /* +0x54 streams of the first group, two channels each (verified: sound_init) */
     unsigned int stream_buffer_size;   /* +0x58 bytes of a stream channel's buffer (verified: sound_voice_start) */
-    char unknown_5c[0x10];
+    unsigned int group_b_count;  /* +0x5c streams of the second group (verified: sound_init) */
+    unsigned int group_b_buffer; /* +0x60 buffer bytes in the second group (verified) */
+    unsigned int group_c_count;  /* +0x64 streams of the third group (verified) */
+    unsigned int group_c_buffer; /* +0x68 the value passed with the third group's channel (verified) */
     int iop_status;              /* +0x6c sound_check_iop_error_state's last result (verified: sound_iop_sync_step) */
 } SoundSystem;
 extern SoundSystem sound_system AT_ABS(0x521198);
@@ -206,10 +227,27 @@ extern SoundVoice *sound_voices AT(0x40fb28);        /* sound_voice_count of the
 /* A stream (0x38 bytes). Its first 0x20 bytes are the channel status record that
  * sound_voice_query_status fills in (SoundChannelStatus below is the same record). */
 typedef struct SoundStream {
-    char unknown_00[0x11];
+    int iop_free_memory;         /* +0x00 the driver's free IOP memory budget (verified: sound_iop_report_handler;
+                                  * meaning from sound-driver.md) */
+    unsigned char cd_error;      /* +0x04 */
+    unsigned char cd_valid;      /* +0x05 */
+    unsigned char stream_stall;  /* +0x06 */
+    unsigned char event;         /* +0x07 the driver's 2-bit event of this report (inferred) */
+    unsigned char ack_pending;   /* +0x08 */
+    unsigned char event_channel; /* +0x09 the channel the event came with (verified: sound_iop_report_handler) */
+    char unknown_0a[2];
+    int spu_position;            /* +0x0c the channel's SPU address in the driver (inferred: SOUND89.IRX) */
+    unsigned char load_mode;     /* +0x10 0 normal, 125 to 127 a load to SPU RAM (inferred: SOUND89.IRX) */
     unsigned char busy;          /* +0x11 1 unless the channel's state is 0 or 3 (SoundChannelStatus.busy); sound_stream_open wants it 0 (verified) */
-    unsigned char byte_12;       /* +0x12 cleared when the stream is claimed (verified; role open) */
-    char unknown_13[0x0d];
+    unsigned char ready;         /* +0x12 the driver's ready report: cleared when the stream is claimed, and a starting
+                                  * voice waits for it (verified: stream_channel_alloc; the wait from voice-start.md) */
+    unsigned char voice;         /* +0x13 the SPU voice playing the channel, 80 for a load (verified:
+                                  * sound_iop_report_handler) */
+    unsigned char unknown_14;    /* +0x14 a 2-bit code the driver keeps per channel; meaning open */
+    char pad_15;                 /* +0x15 */
+    unsigned short envelope;     /* +0x16 the voice's envelope level, ENVX (inferred: SOUND89.IRX) */
+    int file_id;                 /* +0x18 the channel's file (inferred: sound-driver.md) */
+    int play_address;            /* +0x1c the voice's play address, NAX (inferred: SOUND89.IRX) */
     unsigned int flags;          /* +0x20 bit 0 claimed; (flags & 7) == 0 free, (flags & 3) == 2 the kind stream_channel_alloc prefers (verified) */
     int channel;                 /* +0x24 first stream channel (verified) */
     int channel2;                /* +0x28 second channel of a stereo stream (verified) */
@@ -272,7 +310,8 @@ typedef struct ActiveSound {
     int group;                   /* +0x0c the group index into sound_groups (verified: sound_slot_unlink) */
     struct ActiveSound *next;    /* +0x10 next in the group (verified) */
     struct ActiveSound *prev;    /* +0x14 previous in the group (verified) */
-    char unknown_18[0x08];
+    char unknown_18[0x08];       /* +0x18 past the 24-byte pool record: the next slot's first 8 bytes, never touched
+                                  * through this one (verified: sound_slots_reset) */
 } ActiveSound;
 
 typedef struct SoundGroup {
@@ -288,15 +327,17 @@ typedef struct SoundGroupRule {
     unsigned short volume_offset;   /* +0x04 added to a descriptor's volume (clamped -46..6) when sound_play_descriptor plays one of this group (verified) */
     short duck_amount;           /* +0x06 added to each ducked group's duck (verified) */
     short duck_limit;            /* +0x08 the lowest duck level this group allows (verified: max with the sum) */
-    char unknown_0a;
+    char unknown_0a;             /* +0x0a nothing in the game's code reads it (verified: sound_play_descriptor,
+                                  * sound_duck_apply and sound_duck_release use the other fields) */
     unsigned char max_playing;   /* +0x0b sound_play_descriptor refuses to start another when the group already has this many (verified) */
     unsigned char chance;        /* +0x0c percent chance a sound of the group starts; 0 = always (verified) */
     unsigned char duck_ramp;     /* +0x0d ramp when ducking, in 1/30 s (inferred) */
     unsigned char release_ramp;  /* +0x0e ramp when releasing (inferred) */
-    char unknown_0f[0x21];
+    char name[0x21];             /* +0x0f the group's name in the bank file; no code reads it (inferred: port
+                                  * sound-camera-rules.md) */
 } SoundGroupRule;
 typedef struct SoundBank {
-    char unknown_00[0x38];
+    char unknown_00[0x38];       /* +0x00 the level's sound-bank record; only rules (+0x38) is read (verified) */
     SoundGroupRule *rules;       /* +0x38 (verified) */
 } SoundBank;
 extern unsigned short sound_pitch_table[] AT(0x41d030);   /* pitch factors, indexed 360 + a descriptor's pitch (verified: sound_descriptor_volume) */
@@ -306,10 +347,13 @@ extern SoundBank *sound_bank AT(0x4109bc);           /* 0 until sound is set up 
 /* A sound descriptor (0x20 bytes): what sound_play plays. voice_over_play
  * builds one on the stack; the sound's own table has the rest. */
 typedef struct SoundDescriptor {
-    int unknown_00;
+    int unknown_00;              /* +0x00 nothing in the game's code reads it (verified: sound_descriptor_volume,
+                                  * sound_play_descriptor, sound_track_frame) */
     int key;                     /* +0x04 stored in ActiveSound +8 (its high half is the category); sound_play_descriptor with flag 4 reuses a playing sound with the same owner and key (verified) */
-    unsigned short word_08;      /* +0x08 copied to the voice's bits_80 low half (verified: sound_descriptor_volume; meaning open) */
-    unsigned short word_0a;      /* +0x0a likewise to its high half (verified) */
+    unsigned short word_08;      /* +0x08 copied to the voice's +0x80, where nothing reads it (verified:
+                                  * sound_descriptor_volume) */
+    unsigned short word_0a;      /* +0x0a copied to the voice's +0x82, where nothing reads it (verified:
+                                  * sound_descriptor_volume) */
     short sound;                 /* +0x0c the sound (voice_over_play: 6000 + id; verified) */
     short volume;                /* +0x0e signed, clamped to -46..6 after a group's offset is added (verified) */
     short pitch_index;           /* +0x10 added to 360 and the random pitch to index sound_pitch_table (verified: sound_descriptor_volume) */
@@ -322,7 +366,7 @@ typedef struct SoundDescriptor {
     signed char pan_spread;      /* +0x1c subtracted from the random pan to give the second pan (verified) */
     signed char pan_random;      /* +0x1d the pan varies by up to this much each way (verified) */
     unsigned char footstep_code; /* +0x1e footstep code: the frame's codes are ORed and sent to the owner as message 0x33 (verified: sound_track_frame) */
-    char unknown_1f;
+    char pad_1f;                 /* +0x1f rounds the record to 0x20 bytes (inferred) */
 } SoundDescriptor;
 /* SoundDescriptor.flags bit by bit (verified: what sound_descriptor_volume copies where; names as in SoundVoiceFlags) */
 typedef struct SoundDescriptorFlags {
@@ -430,18 +474,24 @@ int spu_voice_alloc();                                     /* 0x15c418: no param
 
 /* The sound-effect sample table (0x20-byte records). */
 typedef struct SfxSample {
-    char unknown_00[0x10];
+    char unknown_00[0x10];       /* +0x00 nothing in the game's code reads it (verified: sound_load_bank,
+                                  * sound_voice_start, sound_descriptor_volume use +0x10 on) */
     short id;                    /* +0x10 (verified) */
     unsigned short pitch_rate;   /* +0x12 times the pitch table's value over 48000 is a voice's pitch (verified: sound_descriptor_volume) */
     unsigned int length;         /* +0x14 bytes, the length of the file window (verified: sound_voice_start) */
     unsigned int position;       /* +0x18 bit 25 a two-channel stream sample; shifted left 11 it is the offset of its data (verified) */
-    char unknown_1c[0x04];
+    char pad_1c[0x04];           /* +0x1c the vector's unused fourth word */
 } SfxSample;
 typedef struct SfxBank {
-    char unknown_00[0x14];
+    unsigned int magic;          /* +0x00 "SFX0" (verified: sound_load_bank) */
+    unsigned int version;        /* +0x04 0x10008, version 1.8 (verified: sound_load_bank) */
+    unsigned int data_length;    /* +0x08 bytes of the bank's data loaded to SPU RAM, the file window's length
+                                  * (verified: sound_load_bank) */
+    char unknown_0c[0x04];
+    unsigned int data_offset;    /* +0x10 where that data starts in the file (verified: sound_load_bank) */
     unsigned int data_base;      /* +0x14 added to a sample's offset for the file window (verified: sound_voice_start) */
     unsigned int count;          /* +0x18 samples (verified) */
-    char unknown_1c[0x04];
+    char pad_1c[0x04];           /* +0x1c the vector's unused fourth word */
     SfxSample *samples;          /* +0x20 (verified) */
 } SfxBank;
 extern SfxBank sfx_bank AT(0x41cfc0);
@@ -514,9 +564,24 @@ void sound_free(void *memory);                             /* 0x15c2f8 */
 /* What sound_voice_query_status fills in (0x20 bytes at most; only the fields the callers read). */
 typedef struct SoundVoiceStatus {
     int first_word;              /* +0x00 sound_init copies it to sound_system +0x28 (inferred: a count or an address) */
-    char unknown_04[0x0d];
+    unsigned char cd_error;      /* +0x04 */
+    unsigned char cd_valid;      /* +0x05 */
+    unsigned char stream_stall;  /* +0x06 */
+    unsigned char event;         /* +0x07 the driver's 2-bit event of this report (inferred) */
+    unsigned char ack_pending;   /* +0x08 */
+    unsigned char event_channel; /* +0x09 the channel the event came with (verified: sound_iop_report_handler) */
+    char unknown_0a[2];
+    int spu_position;            /* +0x0c the channel's SPU address in the driver (inferred: SOUND89.IRX) */
+    unsigned char load_mode;     /* +0x10 0 normal, 125 to 127 a load to SPU RAM (inferred: SOUND89.IRX) */
     unsigned char busy;          /* +0x11 nonzero while the voice or stream is still playing (verified: sound_stream_wait loops on it) */
-    char unknown_12[0x0e];
+    unsigned char ready;         /* +0x12 the driver's ready report (verified: sound_voice_query_status) */
+    unsigned char voice;         /* +0x13 the SPU voice playing the channel, 80 for a load (verified:
+                                  * sound_iop_report_handler) */
+    unsigned char unknown_14;    /* +0x14 a 2-bit code the driver keeps per channel; meaning open */
+    char pad_15;                 /* +0x15 */
+    unsigned short envelope;     /* +0x16 the voice's envelope level, ENVX (inferred: SOUND89.IRX) */
+    int file_id;                 /* +0x18 the channel's file (inferred: sound-driver.md) */
+    int play_address;            /* +0x1c the voice's play address, NAX (inferred: SOUND89.IRX) */
 } SoundVoiceStatus;
 extern SoundVoiceStatus sound_voice_status AT_ABS(0x41d5d0);   /* the buffer sound_stream_wait polls into (verified: 0x160e20) */
 int sound_voice_query_status(int channel, SoundVoiceStatus *out);   /* 0x15bde8: inferred from the call sites */
@@ -531,20 +596,27 @@ int sound_stream_wait(int stream);                         /* 0x160e20: 0 */
  * Only the fields sound_init touches; the names of the unnamed ones are inferred. */
 typedef struct SoundSetup {
     unsigned int flags;          /* +0x00 */
-    char unknown_04[0x1c];
+    int soft_voices_free;        /* +0x04 as SoundSystem */
+    int soft_voices_active;      /* +0x08 */
+    unsigned int master_fade_total;   /* +0x0c */
+    int master_fade_left;        /* +0x10 */
+    float master_fade_from;      /* +0x14 */
+    float master_volume;         /* +0x18 */
+    float master_fade_to;        /* +0x1c */
     float volume_limit;          /* +0x20 */
     unsigned int stream_memory_left;   /* +0x24 0x1fafef minus the stream buffers' bytes (verified: the arithmetic; meaning inferred) */
     unsigned int iop_status_word;      /* +0x28 the first word of sound_voice_query_status's answer (verified) */
     unsigned int stream_count;   /* +0x2c the sum of the three groups below (verified) */
-    char unknown_30[0x08];
+    unsigned int occlusion_interval;   /* +0x30 as SoundSystem; sound_init does not copy it */
+    int occlusion_fade;          /* +0x34 likewise */
     unsigned int tick;           /* +0x38 */
     unsigned int output_mode;    /* +0x3c */
     int media_mode;              /* +0x40 passed to sndcmd_set_media_mode when not 0 (verified) */
     float doppler_scale;         /* +0x44 1.0 when the configuration's is 0 or less (verified) */
     unsigned int default_range;  /* +0x48 */
     unsigned int voice_count;    /* +0x4c */
-    unsigned short half_50;      /* +0x50 copied (role open) */
-    unsigned short half_52;      /* +0x52 copied (role open) */
+    unsigned short half_50;      /* +0x50 game_init sets 5887, sound_init copies it; nothing reads it (verified) */
+    unsigned short half_52;      /* +0x52 game_init sets 4038, sound_init copies it; nothing reads it (verified) */
     unsigned int group_a_count;  /* +0x54 streams of the first group: two channels each, stereo (inferred) */
     unsigned int group_a_buffer; /* +0x58 bytes of each channel's buffer in the first group (verified) */
     unsigned int group_b_count;  /* +0x5c streams of the second group: one channel each (inferred) */
@@ -580,24 +652,32 @@ void sndcmd_register_sound_spu_address(int sound, unsigned int address);   /* 0x
  * What sound_voice_query_status fills in for a stream channel, 0x20 bytes, field by field (verified: its
  * disassembly; the roles are open). SoundVoiceStatus above is the same record seen by the callers. */
 typedef struct SoundChannelStatus {
-    int word_00;                 /* +0x00 from sndcmd_status_word (open) */
+    int iop_free_memory;         /* +0x00 the driver's free IOP memory budget (verified: sound_iop_report_handler word
+                                  * M+2; meaning from sound-driver.md) */
     unsigned char cd_error;      /* +0x04 iop_cd_error */
     unsigned char cd_valid;      /* +0x05 iop_cd_valid */
     unsigned char stream_stall;  /* +0x06 iop_stream_stall */
-    unsigned char byte_07;       /* +0x07 from sndcmd_status_b7 (open) */
+    unsigned char event;         /* +0x07 the 2-bit event a channel report carried, 0 none (inferred:
+                                  * sound_iop_report_handler) */
     unsigned char ack_pending;   /* +0x08 the low byte of sndcmd_ack_pending */
-    unsigned char byte_09;       /* +0x09 from sndcmd_status_b9 (open) */
-    char unknown_0a[2];
-    int word_0c;                 /* +0x0c sndcmd_channel_w0[channel] */
-    unsigned char byte_10;       /* +0x10 sndcmd_channel_b0[channel] */
+    unsigned char event_channel; /* +0x09 the channel that event came with (verified: sound_iop_report_handler) */
+    char pad_0a[2];              /* +0x0a alignment */
+    int spu_position;            /* +0x0c the channel's SPU address in the driver, record +0xc490 (+0xc4a4 in load mode
+                                  * 125) (inferred: SOUND89.IRX) */
+    unsigned char load_mode;     /* +0x10 0 normal, 125 to 127 a load to SPU RAM; 0 links the voice to the channel
+                                  * (verified: sound_iop_report_handler; meaning from SOUND89.IRX) */
     unsigned char busy;          /* +0x11 1 unless the channel's state (sndcmd_channel_state) is 0 or 3 */
     unsigned char flags;         /* +0x12 sndcmd_channel_flags[channel] */
-    unsigned char byte_13;       /* +0x13 sndcmd_channel_b2[channel] */
-    unsigned char byte_14;       /* +0x14 sndcmd_channel_b3[channel] */
-    char unknown_15;
-    unsigned short half_16;      /* +0x16 sndcmd_channel_h0[channel] */
-    int word_18;                 /* +0x18 sndcmd_channel_w1[channel] */
-    int word_1c;                 /* +0x1c sndcmd_channel_w2[channel] */
+    unsigned char voice;         /* +0x13 the SPU voice playing the channel, 80 when the load mode is not 0 (verified:
+                                  * sound_iop_report_handler) */
+    unsigned char byte_14;       /* +0x14 a 2-bit code the driver keeps per channel (record +0xc4bb: 0, 1 or 3); no EE
+                                  * code reads it (inferred: SOUND89.IRX) */
+    char pad_15;                 /* +0x15 alignment before the halfword (verified: nothing stores it) */
+    unsigned short envelope;     /* +0x16 the voice's envelope level, ENVX, sampled by the driver (inferred:
+                                  * SOUND89.IRX) */
+    int file_id;                 /* +0x18 the channel's file id, record +0xc4c8 (inferred: SOUND89.IRX,
+                                  * sound-driver.md) */
+    int play_address;            /* +0x1c the voice's current play address, NAX (inferred: SOUND89.IRX) */
 } SoundChannelStatus;
 extern int sndcmd_status_word AT(0x40fac4);      /* written by the IOP report handler; copied to the status record's first word (open) */
 extern int sndcmd_status_b7 AT(0x40fa94);        /* read as a byte, record +7 (open) */

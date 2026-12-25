@@ -12,7 +12,8 @@
 
 /* an effect instance's flag word as this function reads it: bits of the 8-byte word at +0x68 (verified: ld and a mask) */
 typedef struct {
-    char unknown_00[0x68];
+    char unknown_00[0x68];              /* +0x00 EffectInstance's fields before +0x68 (effect.h), unused through this
+                                         * view (verified) */
     int section;
     unsigned int generation : 16;
     unsigned int in_frame : 1;          /* EFFECT_IN_FRAME */

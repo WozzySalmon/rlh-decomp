@@ -10,7 +10,7 @@ void movie_audio_close(MovieAudio *m)
     m->write_pos = 0;
     m->bytes_written = 0;
     m->bytes_total = 0;
-    m->field_54 = 0;
+    m->bytes_sent = 0;
     m->read_pos = 0;
     m->buffer_offset = 0;
 }

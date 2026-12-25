@@ -37,7 +37,7 @@ int mpeg_timestamp_queue_pop(void *queue, MovieTimestamp *out)
     for (i = 0; i < head0 && !found; i++) {
         int index = (tail0 - head0 + ring->stamp_count + i) % ring->stamp_count;
         IpuStamp *rec = &ring->stamps[index];
-        if ((pos + size - rec->field_10) % size < rec->field_14) {
+        if ((pos + size - rec->position) % size < rec->length) {
             found = 1;
             out->first = rec->first;
             ring->stamp_head -= ring->stamp_head < 2 ? ring->stamp_head : 1;

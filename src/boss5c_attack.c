@@ -160,12 +160,12 @@ void boss5c_attack(Creature *creature)
             set_scale_add(&aim.v, &forward.v, 15.0f, &toward.v);
             aim.v.y = 0.0f;
             vec3_normalize_inline(&aim.v);
-            reach = creature->armor->field_08;
+            reach = creature->armor->run_speed;
         } else {
             copy_vec3(&aim.v, &forward.v);
             aim.v.y = 0.0f;
             vec3_normalize_inline(&aim.v);
-            reach = creature->armor->field_08 * 1.5f;
+            reach = creature->armor->run_speed * 1.5f;
         }
         radius = body_radius(self);
         boss.v.y += 0.5f;

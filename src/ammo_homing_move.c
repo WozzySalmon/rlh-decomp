@@ -27,7 +27,8 @@ typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec
 
 /* The homing target's data block, only the words this function reads: a ring to fly round. */
 typedef struct RingData {
-    char unknown_00[0x14];
+    char unknown_00[0x14];       /* +0x00 the head of the ring actor's record; the homing code does not read it
+                                  * (verified) */
     float inner;                 /* +0x14 */
     float outer;                 /* +0x18 */
     float low;                   /* +0x1c */

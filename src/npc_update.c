@@ -28,33 +28,51 @@ static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
 
 /* The character's data block at actor +0x168, only the words this function reads (npc.h's Npc has the same fields). */
 typedef struct NpcData {
-    char unknown_00[0x0c];
+    int model;                   /* +0x00 the model group (verified: npc_init) */
+    int world_section;           /* +0x04 the world section (verified: actor_create) */
+    unsigned int draw_flags;     /* +0x08 KIND_DATA_ bits (verified: actor_draw) */
     int kind;                    /* +0x0c (+0x174) */
-    char unknown_10[0x14];
+    Actor *spawner;              /* +0x10 the spawn that made it (verified: spawn_copy) */
+    int spawn_health;            /* +0x14 hit points at spawn (verified: npc_init_stats) */
+    int max_health;              /* +0x18 full health (verified: npc_init_stats) */
+    int armor_value;             /* +0x1c damage taken off each hit (verified: npc_init_stats) */
+    float sight;                 /* +0x20 the view cone in degrees (verified: npc_init_stats) */
     int route_goal;              /* +0x24 (+0x18c) */
     int pending_item;            /* +0x28 (+0x190) */
-    char unknown_2c[0x20];
+    int near_range;              /* +0x2c Npc.near_range (verified) */
+    int far_range;               /* +0x30 Npc.far_range (verified) */
+    unsigned int hit_colour;     /* +0x34 Npc.hit_colour (verified: npc_message) */
+    int shadow;                  /* +0x38 shadow mode (verified: shadow_register) */
+    float body_mass;             /* +0x3c answered to message 0x74 (verified: npc_message) */
+    char unknown_40[0x0c];       /* +0x40 nothing reads it for a character */
     void *script;                /* +0x4c (+0x1b4) */
     int script_count;            /* +0x50 (+0x1b8) */
     int script_cursor;           /* +0x54 (+0x1bc) */
     unsigned int script_mask;    /* +0x58 (+0x1c0) */
-    char unknown_5c[0x0c];
+    struct NpcShootRow *shoot_row;   /* +0x5c Npc.shoot_row (verified) */
+    float fade_in;               /* +0x60 0..1, how faded in it is (verified: actor_tick_timers) */
+    float cooldown;              /* +0x64 falls to 0 (verified: actor_tick_timers) */
     float step_radius;           /* +0x68 (+0x1d0) */
-    char unknown_6c[0x08];
+    int held_type;               /* +0x6c Npc.held_type (verified) */
+    Actor *watched;              /* +0x70 the actor it watches, Npc.variant_hold (verified: npc_message MSG_LOOK_AT) */
     Actor *weapon;               /* +0x74 (+0x1dc) */
-    char unknown_78[0x04];
+    Actor *forward_to;           /* +0x78 Npc.forward_to (verified) */
     Actor *notify;               /* +0x7c (+0x1e4) */
     float timer;                 /* +0x80 (+0x1e8) */
     int wait_trigger;            /* +0x84 (+0x1ec) */
-    char unknown_88[0x04];
+    int wait_flags;              /* +0x88 Npc.wait_arg (verified) */
     int goal_node;               /* +0x8c (+0x1f4) */
-    char unknown_90[0x10];
+    int last_hit_type;           /* +0x90 Npc.last_damage_type (verified) */
+    Actor *best_light;           /* +0x94 the nearest light (verified: actor_select_lights) */
+    Actor *second_light;         /* +0x98 the next one (verified) */
+    int unknown_9c;              /* +0x9c nothing reads it for a character */
     int update_trigger;          /* +0xa0 (+0x208) */
-    char unknown_a4[0x0c];
-    int field_218;               /* +0xb0 (+0x218) */
+    int lines[3];                /* +0xa4 Npc.voice_line_0..2 (verified: npc_message) */
+    int recovers;                /* +0xb0 (+0x218) nonzero: knocked down it lies, then gets up again (verified:
+                                  * npc_update) */
     int arm_state;               /* +0xb4 (+0x21c) */
     int hold_idle;               /* +0xb8 (+0x220) */
-    char unknown_bc[0x04];
+    char unknown_bc[0x04];       /* +0xbc nothing reads it for a character (verified: no use) */
     int voice;                   /* +0xc0 (+0x228) */
 } NpcData;
 
@@ -73,7 +91,7 @@ void npc_update(Actor *actor)
     if (data->pending_item != -1)
         npc_take_pending_item(actor);
     if ((actor->flags & 2) && data->kind == 0x14) {
-        actor->field_110 = 1;
+        actor->body_shape = 1;
         actor->flags2 |= 0x800000;
     }
     if (actor == controlled_actor && ((Npc *)actor_of_kind_type(KIND_PLAYER, 1))->health <= 0)
@@ -223,7 +241,7 @@ void npc_update(Actor *actor)
                 data->voice = -1;
                 actor_give_control(actor, 0);
             }
-            if (!data->field_218) {
+            if (!data->recovers) {
                 if (!(actor->flags2 & 0x40))
                     actor->flags &= 0xfeffffff;
                 else

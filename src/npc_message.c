@@ -63,27 +63,32 @@ typedef enum { WORD_NONE = 0, WORD_LAST = 0x7fffffff } Word;
 
 /* The character's own data block at actor +0x168, only the words this function reads (npc.h names them). */
 typedef struct NpcData {
-    int unknown_00[3];
+    int model;                   /* +0x00 the model group (verified: npc_init) */
+    int world_section;           /* +0x04 the world section (verified: actor_create) */
+    unsigned int draw_flags;     /* +0x08 KIND_DATA_ bits (verified: actor_draw) */
     int kind;                    /* +0x0c */
-    int unknown_10[2];
+    Actor *spawner;              /* +0x10 the spawn that made it (verified: spawn_copy) */
+    int spawn_health;            /* +0x14 hit points at spawn (verified: npc_init_stats) */
     unsigned int full_health;    /* +0x18 */
     int full_armor;              /* +0x1c */
-    int unknown_20;
+    float sight;                 /* +0x20 Npc.sight: the view cone in degrees (verified: npc_init_stats) */
     int route_index;             /* +0x24 -1 none */
     int pending_item;            /* +0x28 */
     int near_range;              /* +0x2c */
     int far_range;               /* +0x30 */
     unsigned int hit_colour;     /* +0x34 */
-    int unknown_38;
+    int shadow;                  /* +0x38 shadow mode (verified: shadow_register) */
     float answer_74;             /* +0x3c */
-    int unknown_40[3];
+    int unknown_40[3];           /* +0x40..+0x4b nothing reads them for a character (verified: no use) */
     void *script;                /* +0x4c */
     int script_count;            /* +0x50 */
     int script_cursor;           /* +0x54 */
     int script_mask;             /* +0x58 */
-    int unknown_5c[3];
+    struct NpcShootRow *shoot_row;   /* +0x5c Npc.shoot_row (verified: npc_state_shoot) */
+    float fade_in;               /* +0x60 0..1, how faded in it is (verified: actor_tick_timers) */
+    float cooldown;              /* +0x64 falls to 0 (verified: actor_tick_timers) */
     float step_radius;           /* +0x68 */
-    int unknown_6c;
+    int held_type;               /* +0x6c Npc.held_type: the held item's type (verified: npc_hold_item) */
     Actor *watched;              /* +0x70 */
     Actor *weapon;               /* +0x74 */
     Actor *forward_to;           /* +0x78 */
@@ -93,21 +98,24 @@ typedef struct NpcData {
     int wait_flags;              /* +0x88 */
     int goal_node;               /* +0x8c */
     int last_hit_type;           /* +0x90 */
-    int unknown_94[3];
+    Actor *best_light;           /* +0x94 the nearest light (verified: actor_select_lights) */
+    Actor *second_light;         /* +0x98 the next one (verified) */
+    int unknown_9c;              /* +0x9c nothing reads it for a character */
     int update_trigger;          /* +0xa0 */
     int lines[3];                /* +0xa4 */
-    int field_b0;                /* +0xb0 */
-    int unknown_b4;
+    int recovers;                /* +0xb0 Npc.recovers: knocked down it gets up again; killed by the player it ends the
+                                  * game (verified) */
+    int arm_state;               /* +0xb4 Npc.arm_state (verified: npc_change_state) */
     void *hold_idle;             /* +0xb8 */
-    int unknown_bc;
+    int unknown_bc;              /* +0xbc nothing reads it for a character (verified: no use) */
     int voice;                   /* +0xc0 */
-    int field_c4;                /* +0xc4 */
+    int choice_args;             /* +0xc4 message 0x44's data, Npc.choice_args (verified: npc_message) */
     float stuck_timer;           /* +0xc8 */
 } NpcData;
 
 /* A shot's data block: the words this function reads. */
 typedef struct ShotData {
-    int unknown_00[11];
+    int unknown_00[11];          /* +0x00..+0x2b the ammo record's words 0 to 10 (ammo.h); not read here (verified) */
     float blast_far;             /* +0x2c */
     float blast_near;            /* +0x30 */
 } ShotData;
@@ -301,7 +309,7 @@ int npc_message(Actor *actor, Actor *sender, int message, int argument, void *re
             }
             if (actor->owner)
                 actor_send_message(actor->owner, actor, 0x62, 0, 0);
-            if (data->field_b0 && hit_source(sender)->kind == KIND_PLAYER)
+            if (data->recovers && hit_source(sender)->kind == KIND_PLAYER)
                 n->state = NPC_STATE_DEAD;
             npc_update(actor);
         }
@@ -528,9 +536,9 @@ int npc_message(Actor *actor, Actor *sender, int message, int argument, void *re
     case 0x44:
         if (argument)
             n->state = NPC_STATE_SCRIPT_STEP;
-        else if (data->field_c4)
+        else if (data->choice_args)
             n->state = NPC_STATE_IDLE;
-        data->field_c4 = argument;
+        data->choice_args = argument;
         break;
     case 0x46:
         if (n->stats) {
@@ -659,7 +667,7 @@ int npc_message(Actor *actor, Actor *sender, int message, int argument, void *re
             data->full_armor = id[5];
         if (n->stats) {
             n->stats->start_health = data->full_health;
-            n->stats->field_02 = data->full_armor;
+            n->stats->armor = data->full_armor;
         }
         break;
     case 0x87: {

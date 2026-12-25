@@ -10,7 +10,7 @@ void broken_door_init(Actor *actor)
     if (actor_by_decl_index(d->door_decl) == 0)
         actor_delete(actor);
     d->state = 0;
-    d->field_48 = 0;
-    d->field_50 = 0;
+    d->dent_count = 0;
+    d->finished = 0;
     d->delay = rand_float_range(d->delay_min, d->delay_max);
 }

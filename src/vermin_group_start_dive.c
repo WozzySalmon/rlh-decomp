@@ -41,7 +41,7 @@ void vermin_group_start_dive(Actor *creature)
             } else if (5.0f < *(float *)(vd + 0x20)) {
                 ActorArmor *armor = ACTOR_ARMOR(creature);
 
-                *(float *)(vd + 0x30) = rand_float_range(armor->field_04, armor->field_08 * 0.5f + armor->field_04 * 0.5f);
+                *(float *)(vd + 0x30) = rand_float_range(armor->walk_speed, armor->run_speed * 0.5f + armor->walk_speed * 0.5f);
                 *(float *)(vd + 0x20) = rand_float_range(1.0f, 2.0f) + 5.0f;
             } else {
                 *(float *)(vd + 0x30) = 0.0f;

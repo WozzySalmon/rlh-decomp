@@ -19,9 +19,9 @@ void cct_setup(Actor *cct)
     int ad;
     int fu;
 
-    fb = d->flag_b;
-    fa = d->flag_a;
-    cct_screen.flag_b = fb;
+    fb = d->security_flag;
+    fa = d->ventilation_flag;
+    cct_screen.security_flag = fb;
     r4 = (int)*(void **)&d->row_4;   /* read as a pointer: gives the original's registers (the word's role is open) */
     ad = d->actor_decl;
     cct_screen.slot = 3;
@@ -31,7 +31,7 @@ void cct_setup(Actor *cct)
     *(int *)&cct_screen.cct = (int)cct;
     fu = d->flag_use;
     cct_screen.actor_decl = ad;
-    cct_screen.flag_a = fa;
+    cct_screen.ventilation_flag = fa;
     cct_screen.row_4 = r4;
     *(int *)&cct_screen.robot = (int)&d->robot;
     cct_screen.flag_use = fu;

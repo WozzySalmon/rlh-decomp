@@ -19,7 +19,9 @@ OWN(0x40fa00, int movie_active);
 OWN(0x40fa04, int movie_mode);   /* the mode movie_setup_graphics was given (0, 1 or 2; inferred) */
 
 typedef struct DbRegs {
-    char unknown_00[0x70];
+    char disp[0x50];         /* +0x00 the two display environments (inferred: sceGsDBuff) */
+    char giftag0[0x10];      /* +0x50 = MovieDbuffView.giftag0 (verified: offset) */
+    char draw0_frame[0x10];  /* +0x60 the first draw environment's FRAME_1 and address (inferred) */
     long display;            /* +0x70 a GS display register image (inferred) */
 } DbRegs;
 

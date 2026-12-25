@@ -59,11 +59,11 @@ typedef struct BannerPanel {
     int screen;                  /* +0x00 the screen showing; 0 none (verified) */
     int queued;                  /* +0x04 the screen to swap in once hidden (verified) */
     unsigned short timer;        /* +0x08 updates left to display (verified) */
-    char unknown_0a[0x02];
+    char pad_0a[0x02];           /* +0x0a alignment */
     int timer_active;            /* +0x0c the timer counts down (verified) */
     int closing;                 /* +0x10 sliding out (verified) */
     short position;              /* +0x14 the slide, BANNER_SHOWN to BANNER_HIDDEN (verified) */
-    char unknown_16[0x02];
+    char pad_16[0x02];           /* +0x16 rounds the record to 0x18 bytes (inferred) */
 } BannerPanel;
 
 int screen_request_push(BannerPanel *panel, int screen, unsigned short timer, int replace);
@@ -113,41 +113,44 @@ extern char attract_movie[] AT(0x3f81c0);           /* "fmv/Ch0/pro..." the attr
  * and the brightness value the screen was entered with (screen03_enter) is the word at +8 (screen03_exit reads it with the
  * address of +8 built from lui). */
 typedef struct BrightnessMenu {
-    char unknown_00[5];
+    char unknown_00[5];          /* +0x00 the shared menu block's bytes this screen does not use (verified: screen03
+                                  * code) */
     signed char level;           /* +0x05 the slider's level, 0 to 10; brightness = level * 10 + 78 (verified) */
-    char unknown_06[2];
+    char pad_06[2];              /* +0x06 alignment */
     int saved;                   /* +0x08 the brightness on entering; restored on cancel (verified use) */
 } BrightnessMenu;
 /* The block as the sound options screen (4) uses it (offsets verified from the words;
  * roles inferred). */
 typedef struct SoundMenu {
-    char unknown_00[4];
+    char unknown_00[4];          /* +0x00 the shared menu block's bytes this screen does not use (verified: screen04
+                                  * code) */
     signed char row;             /* +0x04 the cursor row: 0 volume slider, 1 output mode (inferred) */
     signed char level;           /* +0x05 the working value of the row (inferred) */
     signed char other;           /* +0x06 the other row's value, swapped with level on up/down (inferred) */
-    char unknown_07;
+    char pad_07;                 /* +0x07 alignment before mode (verified: screen04 code does not touch it) */
     int mode;                    /* +0x08 the output mode as entered; written back by exit (inferred) */
     int volume;                  /* +0x0c the master volume as entered, 0 to 10 (verified: sound_set_master(volume / 10.0)) */
-    int word_10;                 /* +0x10 (open) */
+    int word_10;                 /* +0x10 screen06_enter writes player_arm_toggle over it through the same menu block; no sound-screen code reads it (verified) */
 } SoundMenu;
 /* The block as the controls options screen (6) sees it (offsets verified from the words; roles inferred from the pad fields it is
  * copied to and from). */
 typedef struct ControlsMenu {
-    char unknown_00[4];
+    char unknown_00[4];          /* +0x00 the shared menu block's bytes this screen does not use (verified: screen06
+                                  * code) */
     signed char row;             /* +0x04 the cursor row, 0 to 2: 0 is the Done row (confirm pushes screen 7), 1 the control scheme, 2 the arm toggle (inferred) */
     signed char value;           /* +0x05 the flipped row's value, mirrored into the word below (verified use) */
-    char unknown_06[2];
+    char pad_06[2];              /* +0x06 alignment */
     int scheme;                  /* +0x08 the control scheme byte (pad port 0 +0x1c0), as entered; written back on confirm (verified) */
     int vibration_off;           /* +0x0c row 1's value: pad port 0's vibration_off word (verified) */
     int arm_toggle;              /* +0x10 row 2's value: player_arm_toggle (verified) */
 } ControlsMenu;
 /* The block as the save and load lists (screens 39-41, 58, 59) use it. */
 typedef struct CardListState {
-    char unknown_00[0x04];
+    char unknown_00[0x04];       /* +0x00 the shared menu block's bytes the lists do not use (verified) */
     signed char row;             /* +0x04 the cursor's row in the shown rows (verified: screen39_input) */
     signed char choice;          /* +0x05 the Yes / No choice of the confirm prompt, 0 or 1 (verified: screen41_input, screen41_draw); screen40_input clears it when an entry is chosen */
     signed char top;             /* +0x06 the first entry shown (verified) */
-    char unknown_07[0x29];
+    char unknown_07[0x29];       /* +0x07 the shared menu block's bytes the lists do not use (inferred) */
 } CardListState;
 /* The front end's menu block: 0x30 bytes at 0x2ef960, up to the save buffer at 0x2ef990 (extent inferred), which every menu screen
  * uses as its own working state, each in its own way (verified from the words: the offsets below; roles inferred). Most screens keep a
@@ -257,7 +260,8 @@ typedef struct ScreenEntry {
     void (*unknown_14)(void);    /* +0x14 (open: never called in the words read) */
     void (*level_setup)(void);   /* +0x18 run by hud_level_setup after the HUD objects are built; 0 none (verified: hud_level_setup) */
     void (*leave)(void);         /* +0x1c run for every screen by screens_leave_all; 0 none (verified: screens_leave_all) */
-    char unknown_20[0x08];
+    char unknown_20[0x08];       /* +0x20 two words, 0 in every static screen record; nothing calls them (verified: the
+                                  * ELF's records, the screens_* loops) */
     void (*level_load)(void);    /* +0x28 run for every screen by screens_level_load; 0 none (verified: screens_level_load) */
 } ScreenEntry;
 extern ScreenEntry *screen_table[] AT(0x30fa80);
@@ -290,7 +294,7 @@ typedef struct ScreenTint {
     unsigned short frames;       /* +0x04 game_over_set_state's 4th argument (verified) */
     unsigned short alpha_max;    /* +0x06 its 5th argument, low byte (verified) */
     unsigned short frames_left;  /* +0x08 the same 4th argument; fade_active tests it (verified) */
-    char unknown_0a[0x02];
+    char pad_0a[0x02];           /* +0x0a alignment */
     int hold;                    /* +0x0c 6th argument (verified; role open) */
     int seventh;                 /* +0x10 7th argument (verified; role open) */
 } ScreenTint;

@@ -14,17 +14,17 @@
  * once in s3 and reads the reaction fields off it. */
 typedef struct ReactionData {
     char unused_00[0x18];
-    unsigned int field_180;
+    unsigned int max_health;   /* +0x18 (+0x180) Creature.max_health (verified) */
     char unused_1c[0x98];
-    int field_21c;
+    int regen_percent;         /* +0xb4 (+0x21c) Creature.regen_percent (verified) */
     char unused_b8[0x04];
-    int field_224;
-    int field_228;
+    int down_duration;         /* +0xbc (+0x224) Creature.down_duration (verified) */
+    int down_hit_duration;     /* +0xc0 (+0x228) Creature.down_hit_duration (verified) */
     char unused_c4[0x10];
     int push;                  /* +0x23c: low short is the signed turn, high short the distance */
-    int field_240;
-    float field_244;
-    float field_248;
+    int knockdown_health;      /* +0xd8 (+0x240) Creature.knockdown_health (verified) */
+    float down_timer;          /* +0xdc (+0x244) Creature.down_timer (verified) */
+    float state_timer;         /* +0xe0 (+0x248) Creature.state_timer (verified) */
     struct CreatureLink *link;
 } ReactionData;
 
@@ -46,7 +46,7 @@ void creature_reaction_update(Creature *creature, int knocked, int get_up)
 
     creature->anim->upper_playing = 0;
     if (!actor_clip_done(self)
-        && creature->anim->frame < creature->armor->field_2c
+        && creature->anim->frame < creature->armor->reaction_slide_frames
         && d->push != 0) {
         RwV3d start;
         RwMatrix m;
@@ -138,24 +138,24 @@ void creature_reaction_update(Creature *creature, int knocked, int get_up)
         d->push = 0;
     }
 
-    if (creature->anim->frame > creature->armor->field_24)
+    if (creature->anim->frame > creature->armor->reaction_rate_frames)
         creature->anim->rate = 1.0f;
     {
         int *info = (int *)((AiRecord *)d->link)->info;
 
         flag = 0;
         if (!knocked) {
-            if (d->field_224) {
-                d->field_244 = d->field_244 - 0.033333335f;
-                if (d->field_244 <= 0.0f)
+            if (d->down_duration) {
+                d->down_timer = d->down_timer - 0.033333335f;
+                if (d->down_timer <= 0.0f)
                     flag = 1;
             }
-            if (d->field_228) {
-                d->field_248 = d->field_248 - 0.033333335f;
-                if (d->field_248 <= 0.0f)
+            if (d->down_hit_duration) {
+                d->state_timer = d->state_timer - 0.033333335f;
+                if (d->state_timer <= 0.0f)
                     flag = 1;
             }
-            if (!d->field_224 && !d->field_228) {
+            if (!d->down_duration && !d->down_hit_duration) {
                 if (actor_clip_done(self)
                     || (creature->type == 0x1c && creature->anim->clip == 0x14))
                     flag = 1;
@@ -172,9 +172,9 @@ void creature_reaction_update(Creature *creature, int knocked, int get_up)
     if (!flag)
         return;
     if (!knocked) {
-        d->field_240 = (int)((float)d->field_180 * ((float)d->field_21c * 0.01f));
-        d->field_244 = 0.0f;
-        d->field_248 = 0.0f;
+        d->knockdown_health = (int)((float)d->max_health * ((float)d->regen_percent * 0.01f));
+        d->down_timer = 0.0f;
+        d->state_timer = 0.0f;
     }
     d->push = 0;
     if (get_up) {

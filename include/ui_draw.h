@@ -56,7 +56,8 @@ extern RwIm2DVertex screen_line_vertices[2] AT_ABS(0x49e2e0);
  * text), both filled at level load (verified: the port's frontend-rules.md). */
 typedef struct MenuPageModel {
     int model;                   /* +0x00 the model's index into model_groups (0 ends the list; verified) */
-    char unknown_04[0xdc];       /* the model's placement (open) */
+    char unknown_04[0xdc];       /* +0x04 only the model word is set or read by name; the rest holds the model's
+                                  * placement (open) */
 } MenuPageModel;
 typedef struct MenuPageText {
     char *text;                  /* +0x00 the line's string (0 ends the list; verified) */
@@ -136,7 +137,8 @@ extern RwMatrix hud_reticle_matrix AT(0x2e7520);
 /* The block of the front end's data that holds hud_reticle_matrix 22896 bytes in: menu_model_matrix_init reaches the matrix
  * and its position off this base (verified: its addresses are base + 22896 and base + 22944, as GCC builds a member of one
  * object); the block's real extent and other members are open. */
-typedef struct MenuModelBlock { char unknown_0000[22896]; RwMatrix matrix; } MenuModelBlock;
+typedef struct MenuModelBlock { char unknown_0000[22896];       /* +0x0000 the front-end data before the reticle's matrix, the menu model records
+                                  * among it; reached under other names (inferred) */RwMatrix matrix; } MenuModelBlock;
 extern MenuModelBlock menu_model_block AT(0x2e1bb0);
 extern float hud_reticle_x AT_ABS(0x41dfc0);   /* x, y, z (with hud_reticle_z) are one 12-byte record: hud_reticle_project builds its address */
 extern float hud_reticle_y AT(0x41dfc4);

@@ -20,9 +20,10 @@ typedef struct Glyph {
  * character (so a negative character reaches before the array: verified,
  * text_code_advance sign-extends it). */
 typedef struct Font {
-    char unknown_00[0x10];
+    char unknown_00[0x10];       /* +0x00 nothing in the game's code reads it (inferred: the text_* files read
+                                  * line_height and glyphs) */
     int line_height;             /* +0x10 pixels (its low byte is read; verified use) */
-    char unknown_14[0x08];
+    char unknown_14[0x08];       /* +0x14 nothing in the game's code reads it (inferred, as +0x00) */
     Glyph glyphs[200];           /* +0x1c */
 } Font;
 
@@ -47,9 +48,10 @@ int text_align_width(TextPos pos, int mode);   /* 0x1b1fd8: the width a line sta
  * inner_thought_find; roles inferred. */
 typedef struct TextLine {
     char *text;                  /* +0x00 the line's text (verified: returned) */
-    char unknown_04[0x04];
+    char unknown_04[0x04];       /* +0x04 nothing in the game's code reads it (verified: inner_thought_find,
+                                  * level_data_load) */
     int id;                      /* +0x08 the id the line is looked up by (verified) */
-    char unknown_0c[0x30];
+    char unknown_0c[0x30];       /* +0x0c nothing in the game's code reads it (verified, as +0x04) */
 } TextLine;
 extern TextLine *text_lines AT(0x4109ac);        /* text_line_count of them; 0 until loaded (verified) */
 extern int text_line_count AT(0x4109dc);

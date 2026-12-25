@@ -4,5 +4,5 @@
 
 void segment_query_set_field_60(SegmentQuery *query, int value)
 {
-    query->field_60 = value;
+    query->skip_type_102 = value;
 }

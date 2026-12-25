@@ -248,7 +248,7 @@ void camera_track(CameraActor *camera)
     camera_focus_reset_done = 0;
     if (scope_camera_restored && !player_aim_flag_730) {
         scope_camera_restored = 0;
-        w->word42 = w->blend_used = w->blend;
+        w->blend_time = w->blend_used = w->blend;
     }
     if (self->type != 'C')
         camera_free_look_state = 0;
@@ -260,7 +260,7 @@ void camera_track(CameraActor *camera)
             if (camera_last_class != 'I')
                 player_empty_hook((struct Player *)controlled_actor);
         } else if (camera_last_class == 'I') {
-            w->word42 = w->blend;
+            w->blend_time = w->blend;
             w->blend_used = 0.0f;
         }
         switch (cls) {
@@ -408,14 +408,14 @@ void camera_track(CameraActor *camera)
                         else
                             w->blend_used = w->blend;
                         if (camera_follow_stamp < update_counter - 5)
-                            w->word42 = 0.0f;
+                            w->blend_time = 0.0f;
                         else
-                            w->word42 = w->blend_used * 0.5f;
+                            w->blend_time = w->blend_used * 0.5f;
                     }
                     camera_follow_stamp = update_counter;
                     if (camera_cut_pending) {
                         camera_cut_pending = 0;
-                        w->word42 = w->blend_used = w->blend;
+                        w->blend_time = w->blend_used = w->blend;
                     }
                     if (ACTOR_HEALTH(controlled_actor) > 0 && !cinematic_mode_get()) {
                         if (!pad_analog_mode && (PAD_PORT0_WIDE->buttons.wide & 3) == 3) {
@@ -445,7 +445,7 @@ void camera_track(CameraActor *camera)
                         }
                     }
                     if (same_vec3(SUBJECT_POS(subject), &subject->last_pos) && PAD_PORT0_WIDE->right_stick[0] == 0.0f
-                        && PAD_PORT0_WIDE->right_stick[1] == 0.0f && !cinematic_mode_get() && !w->word33
+                        && PAD_PORT0_WIDE->right_stick[1] == 0.0f && !cinematic_mode_get() && !w->no_recentre
                         && ACTOR_HEALTH(self) > 0) {
                         if (camera_idle_time < 3.0f)
                             camera_idle_time += 0.0333333351f;
@@ -536,7 +536,7 @@ void camera_track(CameraActor *camera)
                 }
             }
             if (pad_pressed & 1) {
-                if (!cinematic_mode_get() && !w->word33) {
+                if (!cinematic_mode_get() && !w->no_recentre) {
                     PaddedVec toward;
                     PaddedVec ahead;
 
@@ -651,7 +651,7 @@ void camera_track(CameraActor *camera)
                                                       camera_spline_start, &camera_spline_e_point);
             set_position(self, &point.v);
             if (pad_pressed & 1) {
-                if (!cinematic_mode_get() && !w->word33 && ACTOR_HEALTH(controlled_actor) > 0) {
+                if (!cinematic_mode_get() && !w->no_recentre && ACTOR_HEALTH(controlled_actor) > 0) {
                     PaddedVec toward;
                     PaddedVec ahead;
 
@@ -757,7 +757,7 @@ void camera_track(CameraActor *camera)
         case 'G':
             camera_look_point(self, subject, 17, &look.v);
             {
-                path_spline_walk(&point.v, w->spline, &w->word41, &w->walk_time);
+                path_spline_walk(&point.v, w->spline, &w->walk_segment, &w->walk_time);
                 set_position(self, &point.v);
             }
             if (w->look_mode == 2)
@@ -767,7 +767,7 @@ void camera_track(CameraActor *camera)
             break;
         case 'H':
             camera_look_point(self, subject, 17, &look.v);
-            if (path_spline_walk(&point.v, w->spline, &w->word41, &w->word42)) {
+            if (path_spline_walk(&point.v, w->spline, &w->walk_segment, &w->blend_time)) {
                 set_position(self, &point.v);
                 if (w->look_mode == 2)
                     camera_apply(camera, 0, SUBJECT_ROWS(self), 0);
@@ -936,7 +936,7 @@ void camera_track(CameraActor *camera)
                     camera_follow_probe(&from.v, &eye.v, &eye.v, (RwV3d *)1);   /* its last argument is a flag */
                     actor_segment_query(0, &from.v, &eye.v, &eye.v, 108, 2.75f);
                     if (camera_lockon_held == 0)
-                        w->word42 = 0.0f;
+                        w->blend_time = 0.0f;
                     camera_lockon_held = 1;
                     {
                         PaddedVec aim;
@@ -960,14 +960,14 @@ void camera_track(CameraActor *camera)
                     }
                 } else {
                     if (camera_lockon_held == 1)
-                        w->word42 = 0.0f;
+                        w->blend_time = 0.0f;
                     camera_lockon_held = 0;
                 }
                 at.v.y += 0.5f;
                 w->view_window = 90.0f;
                 set_position(self, &eye.v);
                 if (camera_last_class != 'I' || target != camera_lockon_target)
-                    w->word42 = 0.0f;
+                    w->blend_time = 0.0f;
                 if (camera_lockon_update < update_counter - 1)
                     camera_lockon_countdown = 0;
                 camera_lockon_update = update_counter;
@@ -984,7 +984,7 @@ void camera_track(CameraActor *camera)
                         camera_cut_pending = 1;
                         if (camera_lockon_countdown <= 0) {
                             camera_lockon_countdown = 8;
-                            w->word42 = 0.0f;
+                            w->blend_time = 0.0f;
                         } else {
                             camera_lockon_countdown--;
                         }
@@ -1006,7 +1006,7 @@ void camera_track(CameraActor *camera)
                     w->forced_section = world_section_at_fn(&at.v, -1);
                 if (scope_camera_restored) {
                     scope_camera_restored = 0;
-                    w->word42 = w->blend_used = w->blend;
+                    w->blend_time = w->blend_used = w->blend;
                 }
                 camera_apply(camera, &at.v, 0, 0);
                 set_position(self, &saved_pos.v);

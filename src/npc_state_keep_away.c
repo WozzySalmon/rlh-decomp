@@ -38,7 +38,7 @@ int npc_state_keep_away(Actor *actor)
         ACTOR_STATE(actor) = next_state;
         return;
     }
-    range = (float)(unsigned int)DATA_OWNER(Npc, d)->field_194;
+    range = (float)(unsigned int)DATA_OWNER(Npc, d)->near_range;
     if (range < 10.0f)
         range = 10.0f;
     p = target->attach ? actor_target_position(target->attach) : &target->pos;

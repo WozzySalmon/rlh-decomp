@@ -74,8 +74,8 @@ void flashes_draw(void)
         if (!bursts[i].stamp)
             continue;
         p = bursts[i].particles;
-        u = bursts[i].arg_b;
-        v = bursts[i].arg_c;
+        u = bursts[i].tex_u;
+        v = bursts[i].tex_v;
         u1 = u + 0.25f;
         v1 = v + 0.25f;
         for (j = 0; j < bursts[i].count; j++) {
@@ -110,7 +110,7 @@ void flashes_draw(void)
             quad_a.v[1] = p->position.y;
             quad_a.v[2] = p->position.z;
             spin = p->spin_a;
-            quad_b = p->vec4;
+            quad_b = p->colour;
             flash_quad_draw(verts, spin, (RwV3d *)&quad_a, &quad_b,
                             p->current_size, u, v, u1, v1, view);
             verts += 6;

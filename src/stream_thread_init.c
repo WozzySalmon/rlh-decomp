@@ -11,7 +11,7 @@ int stream_thread_init(MovieAudio *m, int a1, int a2, int a3)
     m->write_pos = 0;
     m->bytes_written = 0;
     m->bytes_total = 0;
-    m->field_54 = 0;
+    m->bytes_sent = 0;
     m->read_pos = 0;
     m->buffer_offset = 0;
     m->ring_data = a1;

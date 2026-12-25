@@ -108,32 +108,58 @@ static __inline__ float distance_to(RwV3d *a, RwV3d *point)
 typedef enum { HIT_NONE = 0, HIT_KNOCK_OFF = 7, HIT_LAST = 15 } HitType;
 /* The creature's own data block at actor +0x168, only the words this function reads (creature.h names them). */
 typedef struct CreatureData {
-    int unknown_00;
+    int template_model;          /* +0x00 (+0x168) Creature.template_model; not read here (verified layout) */
     int section;                 /* +0x04 the world section it is in */
-    int unknown_08[4];
+    unsigned int life_flags;     /* +0x08 (+0x170) Creature.life_flags */
+    int template_type;           /* +0x0c (+0x174) Creature.template_type */
+    int spawner;                 /* +0x10 (+0x178) Creature.spawner */
+    int start_health;            /* +0x14 (+0x17c) Creature.spawn_health */
     unsigned int full_health;    /* +0x18 */
     unsigned int full_armor;     /* +0x1c */
-    int unknown_20[5];
+    float sight;                 /* +0x20 (+0x188) Creature.sight */
+    int route_index;             /* +0x24 (+0x18c) Creature.route_index */
+    int weapon_decl;             /* +0x28 (+0x190) Creature.weapon_decl */
+    unsigned int near_range;     /* +0x2c (+0x194) Creature.near_range */
+    unsigned int far_range;      /* +0x30 (+0x198) Creature.far_range */
     unsigned int spray_colour;   /* +0x34 */
-    int unknown_38[3];
+    int shadow_type;             /* +0x38 (+0x1a0) Creature.shadow_type */
+    float mass;                  /* +0x3c (+0x1a4) Creature.mass */
+    int death_effect;            /* +0x40 (+0x1a8) Creature.death_effect */
     void *swap_effect;           /* +0x44 */
     int swap_model;              /* +0x48 */
-    int unknown_4c[5];
-    float field_60;              /* +0x60 */
-    float field_64;              /* +0x64 */
-    int unknown_68[3];
+    void *actions;               /* +0x4c (+0x1b4) Creature.actions */
+    int actions_count;           /* +0x50 (+0x1b8) Creature.actions_count */
+    int actions_cursor;          /* +0x54 (+0x1bc) Creature.actions_cursor */
+    int actions_mask;            /* +0x58 (+0x1c0) Creature.actions_mask */
+    AttackRecord *attack;        /* +0x5c (+0x1c4) Creature.attack */
+    float field_60;              /* +0x60 (+0x1c8) Creature.field_1c8: drained by hit type 9, no reader found
+                                  * (verified: no use found) */
+    float stun_buildup;          /* +0x64 (+0x1cc) hit type 10's damage summed; at 1.0 message 0x66 (verified) */
+    float move_range;            /* +0x68 (+0x1d0) Creature.move_range */
+    int weapon_type;             /* +0x6c (+0x1d4) Creature.weapon_type */
+    Actor *watched;              /* +0x70 (+0x1d8) Creature.watched */
     Actor *weapon;               /* +0x74 */
-    int unknown_78[6];
+    Actor *listener;             /* +0x78 (+0x1e0) Creature.listener */
+    Actor *held_item;            /* +0x7c (+0x1e4) Creature.held_item */
+    float trigger_wait;          /* +0x80 (+0x1e8) Creature.trigger_wait */
+    int hold_trigger;            /* +0x84 (+0x1ec) Creature.hold_trigger */
+    int hold_flags;              /* +0x88 (+0x1f0) Creature.hold_flags */
+    int route_mode;              /* +0x8c (+0x1f4) Creature.route_mode */
     HitType last_hit_type;       /* +0x90 */
-    int unknown_94[4];
+    char unknown_94[0x08];       /* +0x94 not read here */
+    int voice_handle;            /* +0x9c (+0x204) Creature.voice_handle */
+    int enable_flag;             /* +0xa0 (+0x208) Creature.enable_flag */
     float gun_damage_scale;      /* +0xa4 */
-    int unknown_a8[3];
+    int voice_line_0;            /* +0xa8 (+0x210) Creature.voice_line_0 */
+    int voice_line_1;            /* +0xac (+0x214) Creature.voice_line_1 */
+    int voice_line_2;            /* +0xb0 (+0x218) Creature.voice_line_2 */
     int regen_percent;           /* +0xb4 */
-    int unknown_b8;
+    int regen_amount;            /* +0xb8 (+0x220) Creature.regen_amount; not read here (verified layout) */
     int knock_time_a;            /* +0xbc */
     int knock_time_b;            /* +0xc0 */
-    int unknown_c4[2];
-    int field_cc;                /* +0xcc */
+    int always_update;           /* +0xc4 (+0x22c) Creature.always_update */
+    int formation_index;         /* +0xc8 (+0x230) Creature.formation_index */
+    int gibbed;                  /* +0xcc (+0x234) set when a type-4 death gibs it (verified) */
     unsigned int ai_flags;       /* +0xd0 */
     void *knock;                 /* +0xd4 the push's size (8.8) in the top half, its heading in the bottom */
     int health;                  /* +0xd8 */
@@ -145,18 +171,21 @@ typedef struct CreatureData {
 
 /* A shot's data block, and a weapon's: the words this function reads. */
 typedef struct ShotData {
-    int unknown_00[11];
+    int unknown_00[11];          /* +0x00 words this function does not read; the view serves both a weapon's and a
+                                  * shot's block (verified: no use found) */
     float blast_far;             /* +0x2c */
     float blast_near;            /* +0x30 */
-    int unknown_34;
+    int unknown_34;              /* +0x34 not read here (a weapon's lock_range, a shot's w34) (verified: no use found) */
     float knock_reach;           /* +0x38 */
 } ShotData;
 
 /* The actor's two flag words read as single bits. */
 typedef struct FlagBits {
-    unsigned long unknown_0 : 33;
+    unsigned long unknown_0 : 33;   /* bits 0 to 32: the flags word and flags2 bit 0, not tested here (verified: no use
+                                     * found) */
     unsigned long bleeds : 1;    /* flags2 0x02 */
-    unsigned long unknown_34 : 2;
+    unsigned long unknown_34 : 2;   /* bits 34 and 35: flags2 0x04 and 0x08, not tested through this view (verified: no
+                                     * use found) */
     unsigned long bloodless : 1; /* flags2 0x10 */
 } FlagBits;
 #define FLAG_BITS(a) ((FlagBits *)&(a)->flags)
@@ -295,10 +324,10 @@ void creature_on_hit(Creature *c, Actor *source, CreatureHit *hit)
             impact_sparks(&place.v, 3, 2.0f, 8, 4.905f, 0, &way.v, &away.v, 0);
             return;
         }
-        data->field_64 += (float)hit->damage * 0.01f;
-        if (data->field_64 >= 1.0f) {
+        data->stun_buildup += (float)hit->damage * 0.01f;
+        if (data->stun_buildup >= 1.0f) {
             actor_send_message(actor, blame, 0x66, 0, 0);
-            data->field_64 = 0.0f;
+            data->stun_buildup = 0.0f;
         } else if (!(c->state & CREATURE_STATE_COMBAT) && HIT_TYPE(hit) && HIT_TYPE(hit) != 12) {
             int clip = creature_light_hit_clip(c);
 
@@ -324,7 +353,7 @@ void creature_on_hit(Creature *c, Actor *source, CreatureHit *hit)
                 float ratio;
 
                 if (FLAG_BITS(c)->bleeds && !FLAG_BITS(c)->bloodless) {
-                    float tone = c->field_18 + c->field_1c;
+                    float tone = c->tone_a + c->tone_b;
 
                     colour.blue = 63;
                     colour.green = 127;
@@ -393,7 +422,7 @@ void creature_on_hit(Creature *c, Actor *source, CreatureHit *hit)
     }
 
     if ((HIT_TYPE(hit) == 4 || HIT_TYPE(hit) == 7 || HIT_TYPE(hit) == 8) && !(c->state & CREATURE_STATE_UNINTERRUPTIBLE)
-        && c->state != CREATURE_STATE_KNOCKED && c->state != CREATURE_STATE_SIDE_HIT && data->ai->word_0c != 3) {
+        && c->state != CREATURE_STATE_KNOCKED && c->state != CREATURE_STATE_SIDE_HIT && data->ai->mode != 3) {
         PaddedVec hitter;
         PaddedVec body;
         float reach;
@@ -438,7 +467,7 @@ void creature_on_hit(Creature *c, Actor *source, CreatureHit *hit)
                     if (HIT_TYPE(hit) != 7) {
                         data->knock_a = (float)data->knock_time_a;
                         data->knock_b = (float)data->knock_time_b;
-                        c->anim->rate = c->armor->field_28;
+                        c->anim->rate = c->armor->reaction_rate;
                         c->state = CREATURE_STATE_KNOCKED;
                     } else {
                         c->anim->rate = 1.0f;
@@ -446,7 +475,7 @@ void creature_on_hit(Creature *c, Actor *source, CreatureHit *hit)
                     }
                     push = 0.0f;
                     actor_send_message(source, actor, MSG_KNOCKBACK, (int)&push, 0);
-                    push = push * c->armor->field_30 * (distance * 0.5f / reach + 0.5f);
+                    push = push * c->armor->knockback_scale * (distance * 0.5f / reach + 0.5f);
                     if (push > 0.25f)
                         push = 0.25f;
                     if (HIT_TYPE(hit) == 7)
@@ -465,7 +494,7 @@ void creature_on_hit(Creature *c, Actor *source, CreatureHit *hit)
     }
     if (c->health <= 0) {
         c->health = 0;
-        if (creature_ai_record(c->type, c->anim->group)->word_0c == 3) {
+        if (creature_ai_record(c->type, c->anim->group)->mode == 3) {
             boss_health_bar_set(0);
             boss_health_bar_set_max(0);
             creature_enter_dead_state(c);
@@ -521,7 +550,7 @@ void creature_on_hit(Creature *c, Actor *source, CreatureHit *hit)
                     else
                         scale = near_range + (distance - near_range) / (far_range - near_range);
                     if (c->type != 0x1f)
-                        data->field_cc = 1;
+                        data->gibbed = 1;
                     {
                         PaddedVec at;
 
@@ -555,7 +584,7 @@ void creature_on_hit(Creature *c, Actor *source, CreatureHit *hit)
         return;
     }
 
-    if (data->regen_percent && data->health <= 0 && !(c->state & CREATURE_STATE_UNINTERRUPTIBLE) && data->ai->word_0c != 3) {
+    if (data->regen_percent && data->health <= 0 && !(c->state & CREATURE_STATE_UNINTERRUPTIBLE) && data->ai->mode != 3) {
         if (c->flags & 0x40000) {
             float push = 5.0f;
 
@@ -592,7 +621,7 @@ void creature_on_hit(Creature *c, Actor *source, CreatureHit *hit)
     }
     if (c->state & CREATURE_STATE_UNINTERRUPTIBLE)
         return;
-    if (!(info->flags & 0x1f) && data->ai->word_0c >= 0) {
+    if (!(info->flags & 0x1f) && data->ai->mode >= 0) {
         if ((int)info->flags < 0)
             creature_call_for_help(c, blame);
         return;

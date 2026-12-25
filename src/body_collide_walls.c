@@ -125,11 +125,11 @@ static __inline__ void actor_up(RwV3d *o, Actor *a)
 /* The actor's two flag words (+0x08 and +0x0c) as the bits this function tests together (verified: one 64-bit load). */
 typedef struct {
     unsigned long bit_0 : 1;
-    unsigned long unknown_1 : 16;
+    unsigned long unknown_1 : 16;   /* bits 1 to 16 of the flag words: not tested here (verified: no use found) */
     unsigned long bit_17 : 1;
-    unsigned long unknown_18 : 7;
+    unsigned long unknown_18 : 7;   /* bits 18 to 24: not tested here (verified: no use found) */
     unsigned long moved : 1;     /* ACTOR_MOVED */
-    unsigned long unknown_26 : 38;
+    unsigned long unknown_26 : 38;  /* bits 26 to 63: not tested here (verified: no use found) */
 } FlagBits;
 #define FLAG_BITS(a) ((FlagBits *)&(a)->flags)
 

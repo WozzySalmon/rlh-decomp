@@ -39,7 +39,7 @@ void boss57_run_attack(Creature *creature)
     float len, range, dot;
     int in_reach;
 
-    actor_step_run_clip((Actor *)creature, creature->armor->field_08, 42);
+    actor_step_run_clip((Actor *)creature, creature->armor->run_speed, 42);
     if (actor_upper_clip_frame((Actor *)creature) != 14)
         return;
     p = creature->attach ? actor_target_position(creature->attach) : &creature->pos;

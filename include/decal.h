@@ -10,7 +10,8 @@
 typedef struct DecalVertex {
     RwV3d pos;                   /* +0x00 (verified) */
     unsigned char colour[4];     /* +0x0c blue, green, red, alpha: the colour's bytes 2, 1, 0, 3 (verified) */
-    char unknown_10[0x0c];
+    RwV3d normal;                /* +0x10 the Im3D vertex's normal; decal_add never sets it (inferred: RenderWare's
+                                  * layout) */
     float u;                     /* +0x1c texture coordinate (verified) */
     float v;                     /* +0x20 (verified) */
 } DecalVertex;                   /* 0x24 bytes */
@@ -22,7 +23,7 @@ typedef struct Decal {
     unsigned char colour_b[4];   /* +0x0c the second colour, copied only when one is given (verified) */
     float second_scale;          /* +0x10 2.0 when a second colour is given; decal_update takes 1/30 off it each update, the colour easing from colour_a to colour_b as it falls to 0 (verified) */
     unsigned char alpha;         /* +0x14 the first colour's fourth byte (verified) */
-    char unknown_15[3];
+    char pad_15[3];              /* +0x15 rounds the record to 0x18 bytes (verified: nothing touches it) */
 } Decal;                         /* 0x18 bytes */
 
 extern Decal decal_slots[256] AT(0x50d740);

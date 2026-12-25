@@ -203,7 +203,7 @@ int boss58_phase_attack(Creature *creature)
                         boss58_point_x = 4.0f;
                 }
             } else if (ACTOR_HEALTH(controlled_actor) > 0) {
-                k = creature->armor->field_08 / dist;
+                k = creature->armor->run_speed / dist;
                 DIR->x = DIR->x * k;
                 DIR->y = DIR->y * k;
                 DIR->z = DIR->z * k;
@@ -221,7 +221,7 @@ int boss58_phase_attack(Creature *creature)
         }
         if (phase_value < 1.5f) {
         turn:
-            actor_turn_at_rate(self, PLAYER, 0, creature->armor->field_10);
+            actor_turn_at_rate(self, PLAYER, 0, creature->armor->turn_rate);
         }
         return 1;
     case 3:

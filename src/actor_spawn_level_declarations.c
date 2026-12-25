@@ -23,7 +23,7 @@ int actor_spawn_level_declarations(void)
             Actor *actor = ((Actor *(*)(char *))actor_spawn_from_record)((char *)declaration);
 
             decl_actors[i] = actor;
-            actor->field_2c = i;
+            actor->decl_index = i;
             actor->flags |= 0x800;
             spawned++;
         }

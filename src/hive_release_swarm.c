@@ -16,21 +16,23 @@
 /* the 0x40-byte data block actor_create copies into the new member's record (+0x168) */
 typedef struct SwarmSpawnData {
     int model_swap;              /* +0x00 712 */
-    int word_04;                 /* +0x04 -1 */
-    char unknown_08[0x04];
+    int section;                 /* +0x04 the world section, -1 none yet (inferred: data word 1) */
+    char unknown_08[0x04];       /* +0x08 data word 2, left 0 (verified: no use found) */
     int type;                    /* +0x0c 63 */
-    char unknown_10[0x04];
-    int word_14;                 /* +0x14 c */
+    char unknown_10[0x04];       /* +0x10 data word 4, left 0 (verified: no use found) */
+    int spawn_health;            /* +0x14 data word 5, the hit points it starts with (inferred: the slot of
+                                  * Creature.spawn_health); nothing reads it here */
     int max_health;              /* +0x18 c (also the new actor's health) */
-    int word_1c;                 /* +0x1c d */
+    int armour;                  /* +0x1c damage taken off each hit (verified: OrbitData.armour, Vermin.armour) */
     float timer;                 /* +0x20 0 */
     Actor *owner;                /* +0x24 the hive */
     float orbit_angle;           /* +0x28 random 0 to 360 */
     float orbit_step;            /* +0x2c +-25 */
     float speed;                 /* +0x30 1/12 */
     float scale;                 /* +0x34 b */
-    float word_38;               /* +0x38 a */
-    int word_3c;                 /* +0x3c e */
+    float orbit_radius;          /* +0x38 (+0x1a0) a swarm member's orbit radius round its hive; 0 for a creature's
+                                  * vermin (verified: swarm_orbit, swarm_return) */
+    int blast_damage;            /* +0x3c (+0x1a4) the damage of the member's explosion (verified: swarm_attack) */
 } SwarmSpawnData;
 
 void hive_release_swarm(Actor *hive, float a, float b, int c, int d, int e)
@@ -46,10 +48,10 @@ void hive_release_swarm(Actor *hive, float a, float b, int c, int d, int e)
     memset(&rec, 0, sizeof(rec));
     rec.model_swap = 712;
     rec.type = 63;
-    rec.word_04 = -1;
-    rec.word_14 = c;
+    rec.section = -1;
+    rec.spawn_health = c;
     rec.max_health = c;
-    rec.word_1c = d;
+    rec.armour = d;
     rec.timer = 0.0f;
     rec.owner = hive;
     zero = rec.timer;
@@ -57,8 +59,8 @@ void hive_release_swarm(Actor *hive, float a, float b, int c, int d, int e)
     rec.orbit_step = rand_bell() > zero ? 25.0f : -25.0f;
     rec.speed = 0.083333336f;
     rec.scale = b;
-    rec.word_38 = a;
-    rec.word_3c = e;
+    rec.orbit_radius = a;
+    rec.blast_damage = e;
     p = hive->attach ? actor_target_position(hive->attach) : &hive->pos;
     pos.x = p->x;
     pos.y = p->y;

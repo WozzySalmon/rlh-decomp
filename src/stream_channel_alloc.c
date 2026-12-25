@@ -15,7 +15,7 @@ int stream_channel_alloc(int prefer_kind2)
     for (i = 0; i < sound_system.stream_count; i++) {
         if (prefer_kind2) {
             if ((sound_streams[i].flags & 3) == 2) {
-                sound_streams[i].byte_12 = 0;
+                sound_streams[i].ready = 0;
                 found = i;
                 claimed = (SoundStream *)(i * sizeof(SoundStream) + (int)sound_streams);   /* index first: the original's add */
                 claimed->flags |= 1;
@@ -23,7 +23,7 @@ int stream_channel_alloc(int prefer_kind2)
             }
         } else {
             if ((sound_streams[i].flags & 7) == 0) {
-                sound_streams[i].byte_12 = 0;
+                sound_streams[i].ready = 0;
                 found = i;
                 claimed = (SoundStream *)(i * sizeof(SoundStream) + (int)sound_streams);   /* index first: the original's add */
                 claimed->flags |= 1;

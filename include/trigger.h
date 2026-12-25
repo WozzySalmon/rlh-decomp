@@ -17,13 +17,15 @@ struct Actor;
  * docs/research/script-rules.md ("Fields"; known unless marked). */
 typedef struct Trigger {
     RwV3d pos;                   /* +0x00 */
-    char unknown_0c[0x04];       /* unused */
+    char pad_0c[0x04];           /* +0x0c the vector's unused fourth word */
     RwV3d search_centre;         /* +0x10 runtime: centre of the actor search */
-    char unknown_1c[0x04];
+    char pad_1c[0x04];           /* +0x1c the vector's unused fourth word */
     float search_radius;         /* +0x20 runtime */
-    char unknown_24[0x0c];
+    char pad_24[0x0c];           /* +0x24 alignment after the search sphere; unused (verified: no use; the port's
+                                  * script-rules.md) */
     int type;                    /* +0x30 0x4c volume, 0x4d level exit / use-teleport, 0x4e and 0x4f use-only, 0x50 waits for an item (the port's script-rules.md; verified: trigger_tick) */
-    char unknown_34[0x04];
+    char unknown_34[0x04];       /* +0x34 unused: no trigger function, serializer or loader reads it (verified: the
+                                  * port's script-rules.md) */
     int flag_set;                /* +0x38 a flag that must be set (255: none) */
     int flag_set2;               /* +0x3c a second one (255: none) */
     int output;                  /* +0x40 output flag */

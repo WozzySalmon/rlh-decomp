@@ -17,11 +17,11 @@ int creature_find_attack_target(Creature *creature)
     char *data = (char *)&creature->template_model;   /* +0x168: the data block the type record is applied to; the link is its word at +0xe4 (as creature_follow_path_target's original) */
     Actor *found;
 
-    if (rec->field_14 == 0 && rec->field_1c == 0) {
+    if (rec->near_range == 0 && rec->far_range == 0) {
         creature->target = 0;
         return 0;
     }
-    found = actor_find_target((Actor *)creature, 3, 0, ACTOR_FIELD((*(CreatureLink **)(data + 0xe4))->actor, int, 0x14), rec->field_20, 999.9f);
+    found = actor_find_target((Actor *)creature, 3, 0, ACTOR_FIELD((*(CreatureLink **)(data + 0xe4))->actor, int, 0x14), rec->view_angle, 999.9f);
     if (found) {
         if (25 == creature->type && found->type != 1 && found->type != 0xc)
             found = 0;

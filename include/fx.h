@@ -16,11 +16,11 @@ void fx_emitter_disable(unsigned int index);               /* 0x1bdad8 */
  * particle pointer addresses one of these (verified: impact_spark_streak_add). */
 typedef struct SparkParticle {
     RwV3d position;              /* +0x00 the start point (verified) */
-    float unknown_0c;
+    float pad_0c;                /* +0x0c the position vector's unused fourth word (inferred) */
     RwV3d velocity;              /* +0x10 per update: the speed / 30 (verified) */
-    float unknown_1c;
+    float pad_1c;                /* +0x1c the velocity vector's unused fourth word (inferred) */
     struct SparkSegment *segments;   /* +0x20 the particle's four trail segments; set for a streak, not for a mote (verified) */
-    char unknown_24[0x0c];
+    char pad_24[0x0c];           /* +0x24 rounds the record to 0x30 bytes (inferred) */
 } SparkParticle;
 
 /* A streak's trail segment: two vertices of 0x24 bytes, 0x48 bytes; four per
@@ -30,9 +30,15 @@ typedef struct SparkParticle {
  * leaves alone (inferred from Im3DVertex's layout). */
 typedef struct SparkSegment {
     RwV3d from;                  /* +0x00 set to the start point (verified) */
-    char unknown_0c[0x18];       /* +0x0c the vertex's colour, normal and texture coordinates (inferred) */
+    unsigned char from_colour[4];   /* +0x0c the vertex's colour (verified: sparks_update) */
+    RwV3d from_normal;           /* +0x10 Im3D normal, never set (inferred) */
+    float from_u;                /* +0x1c texture coordinates a trail leaves alone (inferred) */
+    float from_v;                /* +0x20 */
     RwV3d to;                    /* +0x24 set to the start point (verified) */
-    char unknown_30[0x18];       /* +0x30 the same, for the segment's second vertex (inferred) */
+    unsigned char to_colour[4];  /* +0x30 the second vertex's colour (verified: sparks_update) */
+    RwV3d to_normal;             /* +0x34 */
+    float to_u;                  /* +0x40 */
+    float to_v;                  /* +0x44 */
 } SparkSegment;
 
 /* A vertex of a spark's trail or quad: 0x24 bytes (the RenderWare immediate
@@ -40,7 +46,7 @@ typedef struct SparkSegment {
 typedef struct SparkVertex {
     RwV3d position;              /* +0x00 */
     unsigned char colour[4];     /* +0x0c red, green, blue, alpha bytes */
-    char unknown_10[0x0c];       /* +0x10 the vertex normal, as Im3DVertex's at the same offset (inferred: the two are the same 36-byte record); nothing writes it */
+    RwV3d normal;                /* +0x10 the Im3D vertex's normal; nothing writes it (inferred: Im3DVertex's layout) */
     float u;                     /* +0x1c set for a mote's quad: 0 or 0.25 (inferred as texture coordinates) */
     float v;                     /* +0x20 likewise */
 } SparkVertex;
@@ -53,14 +59,14 @@ typedef struct SparkBurst {
     int life;                    /* +0x58 the countdown: sparks_update decrements it each update, 0 = dead (verified) */
     int life_total;              /* +0x5c the start value, kept; sparks_update fades by life / life_total (verified) */
     int mote;                    /* +0x60 the argument that picks a mote (1) over a streak (0) (inferred); non-zero also skips the segment set-up (verified) */
-    char unknown_64[0x0c];
+    char pad_64[0x0c];           /* +0x64 alignment before the acceleration vector at +0x70 (inferred) */
     float accel_x;               /* +0x70 added to the velocity x each update; 0 for impact_spark_streak_add / impact_sparks (verified: sparks_update) */
     float gravity;               /* +0x74 -gravity / 900 added to the velocity y each update (verified) */
     float accel_z;               /* +0x78 added to the velocity z each update; 0 (verified) */
-    char unknown_7c[0x04];
+    char pad_7c[0x04];           /* +0x7c the acceleration vector's unused fourth word (inferred) */
     void *texture;               /* +0x80 the particle texture pointer, set for a mote when the texture exists (verified) */
     void *raster;                /* +0x84 its first word (verified) */
-    char unknown_88[0x08];
+    char pad_88[0x08];           /* +0x88 rounds the record to 0x90 bytes (inferred) */
 } SparkBurst;
 
 extern SparkBurst spark_bursts[32] AT(0x38b2c0);
@@ -88,21 +94,22 @@ void fx_emitters_update(void);   /* 0x1bd6a0 */
 /* A beam: 800 bytes, 32 of them in a ring (beam_create). */
 typedef struct Beam {
     RwV3d start;                 /* +0x00 (verified) */
-    float unknown_0c;
+    float pad_0c;                /* +0x0c the unused fourth word of the 16-byte group before it (inferred) */
     float start_width;           /* +0x10 (verified) */
     float quarter_a;             /* +0x14 0.25 (verified) */
-    int zero_18;                 /* +0x18 0 (verified) */
-    float unknown_1c;
+    int zero_18;                 /* +0x18 written 0.0; the start's counterpart of cap_v, but beam_update_all gives the
+                                  * start square literal coordinates (verified) */
+    float pad_1c;                /* +0x1c the unused fourth word of the 16-byte group before it (inferred) */
     RwV3d end;                   /* +0x20 (verified) */
-    float unknown_2c;
+    float pad_2c;                /* +0x2c the unused fourth word of the 16-byte group before it (inferred) */
     float end_width;             /* +0x30 (verified) */
     float quarter_b;             /* +0x34 0.25 (verified) */
     float cap_v;                 /* +0x38 where the end square's texture cell starts down the sheet: 0 (verified: beam_update_all) */
-    float unknown_3c;
+    float pad_3c;                /* +0x3c the unused fourth word of the 16-byte group before it (inferred) */
     int wide;                    /* +0x40 1 when both widths are above 1e-6 (verified; role open) */
     void *texture_raster;        /* +0x44 the beam texture's first word, 0 when it isn't loaded (verified) */
     void *particle_raster;       /* +0x48 the particle texture's first word (verified) */
-    int zero_4c;                 /* +0x4c (verified) */
+    int zero_4c;                 /* +0x4c written 0.0 by beam_create; nothing reads it (verified) */
     float row;                   /* +0x50 the texture row argument (0 or 1) x 0.5 (verified) */
     float repeat;                /* +0x54 the float argument stored as given (verified; role open) */
     float phase;                 /* +0x58 how far along the texture has moved, 0 to 1 (verified: beam_update_all) */
@@ -113,7 +120,7 @@ typedef struct Beam {
     float colour_start[4];       /* +0x78 the colour as created, restored by beam_set_endpoints (verified) */
     float fade;                  /* +0x88 added to the alpha each update: the argument / 30 (verified) */
     SparkVertex vertices[18];    /* +0x8c the draw's vertices: the 6 of the start's square, the 6 of the end's, then the body's 6 (verified: beam_update_all writes them and beam_draw_all draws 12 then 6 of them as triangle lists) */
-    char unknown_314[0x0c];      /* +0x314 open */
+    char pad_314[0x0c];          /* +0x314 rounds the record to 0x320 bytes (inferred) */
 } Beam;
 
 extern Beam beams[32] AT(0x38c4c0);
@@ -136,7 +143,7 @@ typedef struct SmokeTrailPoint {
 typedef struct SmokeTrail {
     int fresh;                   /* +0x00 1 from smoke_trail_alloc until the first smoke_trail_emit, which clears it and sets all four points to the position given (verified from the words) */
     int burst;                   /* +0x04 the particle burst its particles go into: particle_burst_alloc's slot (verified) */
-    char unknown_08[0x08];
+    char pad_08[0x08];           /* +0x08 alignment before the 16-byte points (inferred) */
     SmokeTrailPoint points[4];   /* +0x10 the last four trail points, 16 bytes apart, newest last (inferred from smoke_trail_emit) */
     float colour_start[4];       /* +0x50 the start colour as floats, in the order blue, green, red, alpha (verified: smoke_trail_alloc) */
     float colour_end[4];         /* +0x60 the end colour, the same order (verified) */

@@ -336,12 +336,12 @@ int body_pair_push_vector(Body *a, Body *b, float *out_push, float *out_depth)
     float radius_b = body_radius(actor_b);
     int hit;
 
-    if (actor_a->field_110 == SHAPE_CYLINDER && actor_b->field_110 == SHAPE_BOX) {
+    if (actor_a->body_shape == SHAPE_CYLINDER && actor_b->body_shape == SHAPE_BOX) {
         hit = cylinder_box_push(&a->pos, a->step, radius_a, &b->pos, &b->size, b->frame, out_push, out_depth);
-    } else if (actor_b->field_110 == SHAPE_CYLINDER && actor_a->field_110 == SHAPE_BOX) {
+    } else if (actor_b->body_shape == SHAPE_CYLINDER && actor_a->body_shape == SHAPE_BOX) {
         hit = cylinder_box_push(&b->pos, b->step, radius_b, &a->pos, &a->size, a->frame, out_push, out_depth);
         *out_depth = -*out_depth;
-    } else if (actor_a->field_110 == SHAPE_BOX && actor_b->field_110 == SHAPE_BOX) {
+    } else if (actor_a->body_shape == SHAPE_BOX && actor_b->body_shape == SHAPE_BOX) {
         hit = box_box_push(&a->pos, &a->size, a->frame, &b->pos, &b->size, b->frame, out_push, out_depth);
     } else {
         hit = circles_push(&a->pos, a->step, radius_a, &b->pos, b->step, radius_b, out_push, out_depth);

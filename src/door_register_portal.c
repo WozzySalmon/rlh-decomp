@@ -11,13 +11,15 @@ OWN(0x410964, int door_portal_count);    /* gp-0x65f4: entries in door_portals (
  * data->key into the count <= 0 path and keeps the trigger load before the
  * count increment without touching shared portal.h. */
 typedef struct DoorPortalDataView {
-    char unknown_00[0x04];
+    char unknown_00[0x04];       /* +0x00 DoorData's model word; the portal does not read it (verified) */
     int section_a;
-    char unknown_08[0x14];
+    char unknown_08[0x14];       /* +0x08..+0x1b DoorData's words 2 to 6; the portal does not read them (verified) */
     void *key;
-    char unknown_20[0x18];
+    char unknown_20[0x18];       /* +0x20..+0x37 DoorData's lock_flag to close_sound; the portal does not read them
+                                  * (verified) */
     int section_b;
-    char unknown_3c[0x14];
+    char unknown_3c[0x14];       /* +0x3c..+0x4f DoorData's linked_door to keypad_code; the portal does not read them
+                                  * (verified) */
     void *trigger;
     int alt_a;
     int alt_b;

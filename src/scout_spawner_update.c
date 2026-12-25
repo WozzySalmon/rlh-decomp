@@ -89,25 +89,25 @@ void scout_spawner_update(Actor *actor)
         pod = d->pod[0];
         node = d->land_node[0];
         d->pod[0] = 0;
-        pod->field_18c = node;
+        pod->route_index = node;
         break;
     case 1:
         pod = d->pod[1];
         node = d->land_node[1];
         d->pod[1] = 0;
-        pod->field_18c = node;
+        pod->route_index = node;
         break;
     case 2:
         pod = d->pod[2];
         node = d->land_node[2];
         d->pod[2] = 0;
-        pod->field_18c = node;
+        pod->route_index = node;
         break;
     case 3:
         pod = d->pod[3];
         node = d->land_node[3];
         d->pod[3] = 0;
-        pod->field_18c = node;
+        pod->route_index = node;
         break;
     }
     scout_pod_place(pod, d->host);

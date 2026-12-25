@@ -5,13 +5,14 @@
 #include "ingame_menu.h"
 
 typedef struct MenuObject {
-    char unknown_00[0x2c];
+    unsigned int presses[10];    /* +0x00 as CheatInput */
+    char unknown_28[0x04];
     int index;                   /* +0x2c the selection, -1 none (verified: stored -1) */
-    int field_30;                /* +0x30 cleared (verified; role open) */
-    int field_34;                /* +0x34 cleared (verified; role open) */
-    int field_38;                /* +0x38 cleared (verified; role open) */
-    char unknown_3c[0x28];
-    int field_64;                /* +0x64 cleared (verified; role open) */
+    int state;                   /* +0x30 CheatInput.state: 0 idle (verified: cheat_register, cheat_input) */
+    int count;                   /* +0x34 CheatInput.count, presses recorded (verified) */
+    int armed;                   /* +0x38 CheatInput.armed (verified) */
+    CheatEntry *entries[10];     /* +0x3c CheatInput's cheats (verified: cheat_register) */
+    int entry_count;             /* +0x64 the number of cheats registered, CHEAT_ENTRY_COUNT (verified: cheat_register) */
 } MenuObject;
 
 void *menu_object_reset(void *object)
@@ -19,9 +20,9 @@ void *menu_object_reset(void *object)
     MenuObject *o = object;
 
     o->index = -1;
-    o->field_30 = 0;
-    o->field_34 = 0;
-    o->field_38 = 0;
-    o->field_64 = 0;
+    o->state = 0;
+    o->count = 0;
+    o->armed = 0;
+    o->entry_count = 0;
     return o;
 }

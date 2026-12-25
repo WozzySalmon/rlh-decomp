@@ -75,7 +75,7 @@ void npc_state_shoot(Actor *actor)
         ready = 0;
         first = row->frames & 0xff;
         second = (row->frames >> 8) & 0xff;
-        if ((!(WD(mode_flags) & 8) || WD(burst_limit) <= 0 || WD(field_238) < WD(burst_limit))
+        if ((!(WD(mode_flags) & 8) || WD(burst_limit) <= 0 || WD(burst_shots) < WD(burst_limit))
             && WD(wait) <= 0.0f)
             ready = 1;
     } else {
@@ -135,6 +135,6 @@ void npc_state_shoot(Actor *actor)
         if (entry)
             actor_start_clip(actor, entry->clip, 0x41);
         npc->state = 0x16;
-        WD(field_238) = 0;
+        WD(burst_shots) = 0;
     }
 }

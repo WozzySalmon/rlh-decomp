@@ -87,11 +87,11 @@ void camera_apply(CameraActor *actor_in, RwV3d *look, RwMatrix *matrix, int lag)
     if (matrix)
         rows = *(AlignedMatrix *)matrix;
     if (camera_blend_finish) {
-        w->word42 = w->blend_used;
-        camera_set_section(&game_camera, w->word44);
+        w->blend_time = w->blend_used;
+        camera_set_section(&game_camera, w->eye_section);
         camera_blend_finish = 0;
     }
-    if (w->word42 < w->blend_used) {
+    if (w->blend_time < w->blend_used) {
         if (w->blend_used > 0.0f) {
             float s;
 
@@ -99,7 +99,7 @@ void camera_apply(CameraActor *actor_in, RwV3d *look, RwMatrix *matrix, int lag)
                 camera_blend_flag_a = 1;
             if (camera_blend_flag_b == 0)
                 camera_blend_flag_b = 1;
-            if (w->word42 == 0.0f) {
+            if (w->blend_time == 0.0f) {
                 PaddedVec here;
 
                 copy_vec3(&camera_blend_eye.v, &eye.v);
@@ -115,10 +115,10 @@ void camera_apply(CameraActor *actor_in, RwV3d *look, RwMatrix *matrix, int lag)
                 }
                 camera_rotation(&game_camera, &camera_blend_rotation.m);
             }
-            w->word42 = w->word42 + 0.033333335f;
-            if (w->word42 > w->blend_used)
-                w->word42 = w->blend_used;
-            s = w->word42 / w->blend_used;
+            w->blend_time = w->blend_time + 0.033333335f;
+            if (w->blend_time > w->blend_used)
+                w->blend_time = w->blend_used;
+            s = w->blend_time / w->blend_used;
             s = (3.0f - (s + s)) * (s * s);
             vec3_lerp(&dest.v, s, &camera_blend_eye.v, POSITION(actor));
             if (look) {
@@ -145,7 +145,7 @@ void camera_apply(CameraActor *actor_in, RwV3d *look, RwMatrix *matrix, int lag)
                 }
             }
         } else {
-            w->word42 = 0.0f;
+            w->blend_time = 0.0f;
         }
     } else {
         float fov = w->view_window;
@@ -175,9 +175,9 @@ void camera_apply(CameraActor *actor_in, RwV3d *look, RwMatrix *matrix, int lag)
         }
     }
     if (!same_point(&dest.v, &eye.v)) {
-        w->word44 = camera_place_at_point(&game_camera, &dest.v);
+        w->eye_section = camera_place_at_point(&game_camera, &dest.v);
         if (w->forced_section != -1) {
-            w->word44 = w->forced_section;
+            w->eye_section = w->forced_section;
             camera_set_section(&game_camera, w->forced_section);
         }
     }

@@ -30,7 +30,8 @@ extern void *fx_vu_code_array[32] AT(0x313198);   /* the VU code pointers handed
 int fx_mat_bridge(void *instance);   /* 0x17f8f8: material callback slot 5 of the effects material node: writes the draw packet (the export's name; the argument is a ModelInstance) */
 /* The skinned and static effects pipelines' nodes (batch 39 of the matching run; callback addresses are the export's names). */
 typedef struct RxPipelineHeader {
-    char unknown_00[0x2c];
+    char unknown_00[0x2c];       /* +0x00 RxPipeline's lock, node and cluster words, up to its plugin id (inferred:
+                                  * RenderWare's public layout) */
     int flags_a;                 /* +0x2c set to 278 by the effect and overlay node builders (verified; role open) */
     int flags_b;                 /* +0x30 set to 1 (verified; role open) */
 } RxPipelineHeader;
@@ -107,7 +108,9 @@ typedef struct RwSurfaceProperties {
  * RpMaterialSetTexture; roles inferred where marked). */
 typedef struct RwTexture {
     struct RwRaster *raster;     /* +0x00 the raster RwTextureCreate was given (verified) */
-    char unknown_04[0x0c];       /* +0x04 the dictionary and the two list links (verified use: RwTextureDestroy) */
+    void *dictionary;            /* +0x04 (inferred: RenderWare's public layout; RwTextureDestroy uses it) */
+    void *dictionary_link_next;  /* +0x08 (inferred) */
+    void *dictionary_link_prev;  /* +0x0c (inferred) */
     char name[32];               /* +0x10 RwTextureSetName clears all 32 bytes (verified) */
     char mask[32];               /* +0x30 RwTextureSetMaskName clears all 32 bytes; a nonzero first byte makes a cut-out (verified) */
     int ref_count;               /* +0x50 1 at creation; RpMaterialSetTexture adds one and RwTextureDestroy takes one (verified) */
@@ -124,7 +127,7 @@ typedef struct RpMaterial {
     void *callback;              /* +0x08 cleared by RpMaterialCreate (inferred) */
     RwSurfaceProperties surfaceProps;   /* +0x0c (verified) */
     unsigned short ref_count;    /* +0x18 1 at creation, added to when the material joins a list (verified) */
-    char unknown_1a[0x02];
+    char pad_1a[0x02];           /* +0x1a pads to 0x1c (inferred: RenderWare's public layout) */
 } RpMaterial;
 
 /* A geometry triangle: the three vertex indices, then the material list index (8 bytes; verified: RpGeometryCreate
@@ -149,10 +152,11 @@ typedef struct RpMorphTarget {
  * ATOMIC_* macros and water_mesh.h's WaterMeshAtomic read more of the same
  * records). */
 typedef struct RpGeometry {
-    char unknown_00[0x08];
+    unsigned char type, sub_type, object_flags, private_flags;   /* +0x00 RwObject (verified: RpGeometryCreate) */
+    void *parent;                /* +0x04 RwObject parent, cleared (verified) */
     unsigned int flags;          /* +0x08 geometry flags: bit 24 set: model_instance_setup skips the change check; bit 6 passed to the instance (low byte & 0x9f joins its packed word; verified use, roles inferred) */
     unsigned short lock_flags;   /* +0x0c set by RpGeometryLock, cleared by model_instance_setup after it notes them (inferred) */
-    char unknown_0e[0x02];
+    char pad_0e[0x02];           /* +0x0e alignment */
     int numTriangles;            /* +0x10 the triangle count (verified: RpGeometryCreate stores its second argument there) */
     int numVertices;             /* +0x14 the vertex count (verified: RpGeometryCreate stores its first argument there) */
     int morph_count;             /* +0x18 how many morph targets (RpGeometryAddMorphTargets stores the count; its low byte joins model_instance_setup's packed word) */
@@ -163,9 +167,10 @@ typedef struct RpGeometry {
     RpTriangle *triangles;       /* +0x2c the triangle array, 8 bytes a triangle (verified: RpGeometryCreate's allocation) */
     RwRGBA *preLitLum;           /* +0x30 the per-vertex prelit colours, 4 bytes a vertex, or 0 (verified: RpGeometryCreate) */
     RwTexCoords *texCoords[8];   /* +0x34 the texture coordinate sets (verified: RpGeometryCreate clears 8 pointers and fills the sets the format names) */
-    char unknown_54[0x0c];
+    RwSurfaceProperties surface_props;   /* +0x54 1, 1, 1 from RpGeometryCreate (verified; RenderWare's name, inferred) */
     struct MeshHeader *mesh;     /* +0x60 the PS2 mesh header (verified: model_instance_setup; role inferred) */
-    char unknown_64[0x04];
+    void *rep_entry;             /* +0x64 the instanced data's resource entry, cleared by RpGeometryCreate (verified
+                                  * clear; name inferred: RenderWare's) */
     RpMorphTarget *morphTarget;  /* +0x68 the morph target array, morph_count entries of 0x1c bytes (verified: RpGeometryAddMorphTargets) */
 } RpGeometry;
 
@@ -177,7 +182,10 @@ typedef struct RpClump {
     unsigned char flags;         /* +0x02 */
     unsigned char private_flags; /* +0x03 */
     struct RwFrame *frame;       /* +0x04 the clump's frame (verified use) */
-    char unknown_08[0x14];       /* +0x08 the atomic list, the world links and the callback (verified from RpClumpCreate; roles open) */
+    void *atomic_list_next, *atomic_list_prev;   /* +0x08 the atomic list (verified: RpClumpCreate makes it empty;
+                                                  * RenderWare's names) */
+    void *world_link_next, *world_link_prev;   /* +0x10 cleared (verified) */
+    void *callback;              /* +0x18 (verified: RpClumpCreate sets a default) */
 } RpClump;
 typedef struct RpAtomic {
     unsigned char type;          /* +0x00 RwObject type: 1 = atomic (verified) */
@@ -185,19 +193,25 @@ typedef struct RpAtomic {
     unsigned char flags;         /* +0x02 render flags (verified use) */
     unsigned char private_flags; /* +0x03 */
     void *frame;                 /* +0x04 (verified: model_instance_setup passes it to RwFrameGetLTM) */
-    char unknown_08[0x04];       /* +0x08 */
+    void *frame_link_next;       /* +0x08 the frame's object list link (inferred: RenderWare's public layout) */
     void *unpacked_vertices;     /* +0x0c the records rwsky_light_pipeline_build_packet unpacks, 36 bytes each (verified use, roles inferred) */
-    char unknown_10[0x08];       /* +0x10 */
+    void *sync;                  /* +0x10 (inferred: RenderWare's public layout) */
+    void *rep_entry;             /* +0x14 (inferred) */
     RpGeometry *geometry;        /* +0x18 (verified use) */
-    char unknown_1c[0x2c];
+    RwSphere bounding_sphere;    /* +0x1c (inferred: RenderWare's public layout) */
+    RwSphere world_bounding_sphere;   /* +0x2c (inferred) */
+    struct RpClump *clump;       /* +0x3c (inferred) */
+    void *clump_link_next, *clump_link_prev;   /* +0x40 (inferred) */
     void (*render)(void *atomic);   /* +0x48 the atomic's own render function (verified: overlay_atomic_render calls it) */
     unsigned int instance_flags; /* +0x4c bit 0: its instance must be checked again; cleared by model_instance_setup (verified use, role inferred) */
     short instance_a;            /* +0x50 compared with the cached instance's +0x3c (verified use, role open) */
     short instance_b;            /* +0x52 compared with the cached instance's +0x40 (verified use, role open) */
-    char unknown_54[0x04];
+    float morph_time;            /* +0x54 RpInterpolator.time (inferred: RenderWare's public layout) */
     float scale_a;               /* +0x58 times scale_b is a multi-morph instance's scale (verified use, role inferred) */
     float scale_b;               /* +0x5c */
-    char unknown_60[0x0c];
+    unsigned short render_frame; /* +0x60 (inferred: RenderWare's public layout) */
+    unsigned short pad_62;
+    void *sector_list_next, *sector_list_prev;   /* +0x64 llWorldSectorsInAtomic (inferred) */
     void *pipeline;              /* +0x6c the atomic's render pipeline (verified: overlay_atomic_render swaps it) */
 } RpAtomic;
 
@@ -205,14 +219,15 @@ typedef struct RpAtomic {
 typedef struct MeshHeader {
     unsigned int flags;          /* +0x00 picks the instance's draw type (model_instance_setup) */
     unsigned short count;        /* +0x04 sizes the instance cache */
-    unsigned short word6;        /* +0x06 low half of the instance's packed word */
+    unsigned short serial_num;   /* +0x06 RpMeshHeader.serialNum, the low half of the instance's packed word (inferred:
+                                  * RenderWare's public layout) */
     int total_indices;           /* +0x08 (verified: the light pipeline's setup copies the im3d source's count here; name from RenderWare's RpMeshHeader, inferred) */
     int record_offset;           /* +0x0c offset from the header of a record whose +0x18 pointer, plus 12, is the sphere atomic_apply_world_lights uses (verified use, role inferred) */
 } MeshHeader;
 
 /* A frame animation as anim_update reads it (inferred). */
 typedef struct FrameAnim {
-    char unknown_00[0x04];
+    char unknown_00[0x04];       /* +0x00 anim_update does not read it (verified: by name) */
     float duration;              /* +0x04 */
     float time;                  /* +0x08 */
 } FrameAnim;
@@ -221,7 +236,9 @@ typedef struct FrameAnim {
  * (verified: camera_set_view_window reads the width, height and flags from +0, +4, +0xc). */
 typedef struct RwVideoMode { int width, height, depth, flags, refresh_rate, format; } RwVideoMode;
 /* A raster's size (verified use: +0xc and +0x10 in camera_set_view_window). */
-typedef struct RwRaster { char unknown_00[0x0c]; int width, height; } RwRaster;
+typedef struct RwRaster { struct RwRaster *parent;        /* +0x00 (inferred: RenderWare's public layout) */
+ unsigned char *pixels;          /* +0x04 cpPixels (inferred) */
+ unsigned char *palette;         /* +0x08 (inferred) */int width, height; } RwRaster;
 /* A camera's view window: half-width and half-height tangents (inferred). */
 typedef struct RwV2d { float x, y; } RwV2d;
 
@@ -310,16 +327,17 @@ void RwV3dTransformVectors(RwV3d *out, RwV3d *in, int count, RwMatrix *matrix);
  * particle_pipeline_submit; roles inferred). */
 typedef struct PipelineStash {
     unsigned short count;        /* +0x00 vertex count */
-    char unknown_02[0x02];
+    char pad_02[0x02];           /* +0x02 alignment */
     void *vertices;              /* +0x04 */
     int stride;                  /* +0x08 bytes per vertex (12 for shadows, 8 for particles; inferred) */
-    int unknown_0c;              /* +0x0c cleared (open) */
+    int flags;                   /* +0x0c cleared; the stash RxPipelineExecute is given starts here (verified: use;
+                                  * name inferred: rwIm3DPool's flags) */
     RwMatrix *matrix;            /* +0x10 the transform */
     unsigned int index_count;    /* +0x14 shadow_blend_projected sets it to the count; particle_pipeline_submit leaves it (open) */
-    char unknown_18[0x14];
+    char unknown_18[0x14];       /* +0x18 the callers do not write it (verified: by name) */
     void *pipeline;              /* +0x2c */
     int primitive;               /* +0x30 3 (open) */
-    int unknown_34;              /* +0x34 cleared (open) */
+    int unknown_34;              /* +0x34 cleared before the pipeline runs; meaning open (verified: stored) */
     unsigned int count_38;       /* +0x38 */
 } PipelineStash;
 
@@ -376,21 +394,23 @@ void capture_copy_framebuffer(void *raster, void *frame_raster);   /* 0x18aa30: 
  * it picks the pair by draw_colour_flag's bit 0, and the flag picks a's 64-bit word with b's offsets, and b's word
  * with a's offsets). What writes them is open. */
 typedef struct DrawGsState {
-    char unknown_00[0x60];
+    char unknown_00[0x60];            /* +0x00 the two display environments and the first GIF tag (inferred: Sony's
+                                       * sceGsDBuffDc, whose draw environments sit at +0x60 and +0x1d0) */
     unsigned long long tex_state_a;   /* +0x60 (0x3e1830): bits 0-8, 16-21 and 24-29 go into TEX0's TBP0, TBW and PSM, that order (verified use; the rest is open) */
-    char unknown_68[0x18];
+    char unknown_68[0x18];            /* +0x68 FRAME_1's address word, ZBUF_1 and its address (inferred: sceGsDrawEnv1) */
     unsigned short offset_x_a;        /* +0x80 (0x3e1850): XYOFFSET's x and the sprite's first x (verified use) */
-    char unknown_82[0x02];
+    char pad_82[0x02];                /* +0x82 unused bits 16-31 of XYOFFSET_1 (inferred: the GS register) */
     unsigned short offset_y_a;        /* +0x84 (0x3e1854): XYOFFSET's y and the sprite's first y (verified use) */
-    char unknown_86[0x0a];
+    char unknown_86[0x0a];            /* +0x86 the rest of XYOFFSET_1 and its address word (inferred: sceGsDrawEnv1) */
     unsigned long long colour_a;      /* +0x90 (0x3e1860) the word fx_static_node_render uploads at 0x41 when bit 0 of draw_colour_flag is clear (verified) */
-    char unknown_98[0x138];
+    char unknown_98[0x138];           /* +0x98 the rest of the first draw environments, the clear and the second GIF
+                                       * tag (inferred: sceGsDBuffDc) */
     unsigned long long tex_state_b;   /* +0x1d0 (0x3e19a0): the second set's word, same fields (verified use) */
-    char unknown_1d8[0x18];
+    char unknown_1d8[0x18];           /* +0x1d8 the second set's FRAME address, ZBUF and its address (inferred) */
     unsigned short offset_x_b;        /* +0x1f0 (0x3e19c0) (verified use) */
-    char unknown_1f2[0x02];
+    char pad_1f2[0x02];               /* +0x1f2 unused bits of the second XYOFFSET (inferred) */
     unsigned short offset_y_b;        /* +0x1f4 (0x3e19c4) (verified use) */
-    char unknown_1f6[0x0a];
+    char unknown_1f6[0x0a];           /* +0x1f6 the rest of the second XYOFFSET and its address word (inferred) */
     unsigned long long colour_b;      /* +0x200 (0x3e19d0) the same, when the bit is set (verified) */
 } DrawGsState;
 extern DrawGsState draw_gs_state AT(0x3e17d0);
@@ -398,7 +418,8 @@ extern DrawGsState draw_gs_state AT(0x3e17d0);
 /* A RenderWare world (RpWorld) as the game reads it: only its bounding box is known, sup then inf at +0x50
  * (verified: fx_assign_nearest_lights_to_bounds reads both corners there; the rest of the record is open). */
 typedef struct RpWorld {
-    char unknown_00[0x50];
+    char unknown_00[0x50];       /* +0x00 RenderWare's world header up to its bounding box; the game reads none of it
+                                  * through this view (verified) */
     RwBBox bounding_box;         /* +0x50 */
 } RpWorld;
 
@@ -411,7 +432,7 @@ void *RpAtomicInstance(void *atomic);   /* builds the atomic's draw data (verifi
 void *RwRasterDestroy(void *raster);
 /* RenderWare's image, the fields mpps_load fills (offsets verified from its stores). */
 typedef struct RwImage {
-    char unknown_00[0x10];
+    int flags, width, height, depth;   /* +0x00 (inferred: RenderWare's public RwImage) */
     int stride;                  /* +0x10 bytes a row: width x depth / 8 */
     unsigned char *pixels;       /* +0x14 */
     unsigned char *palette;      /* +0x18 */
@@ -428,12 +449,13 @@ int RwIm2DRenderIndexedPrimitive(int primitive, void *vertices, int count, void 
 typedef struct RwIm2DVertex {
     float x, y;                  /* +0x00 screen position in pixels */
     float z;                     /* +0x08 RwIm2DGetNearScreenZ() */
-    float unknown_0c;            /* +0x0c (the blur calls it the near plane) */
+    float camera_z;              /* +0x0c the camera-space depth; the blur sets the near plane (inferred: RenderWare's
+                                  * PS2 2D vertex) */
     float u, v;                  /* +0x10 texture coordinates (unused by the letterbox and the line) */
     float rhw;                   /* +0x18 reciprocal depth, 1 / the camera's near distance (+0x80) */
-    float unknown_1c;            /* +0x1c */
+    float pad_1c;                /* +0x1c pads before the colour (inferred: RenderWare's PS2 2D vertex) */
     float colour[4];             /* +0x20 red, green, blue, alpha as 0..255 floats */
-    char unknown_30[0x10];       /* +0x30 */
+    char unknown_30[0x10];       /* +0x30 16 bytes no game code writes (verified: by name) */
 } RwIm2DVertex;
 int RwIm2DRenderPrimitive(int primitive, void *vertices, int count);   /* 0x23b8d0 */
 int RwIm2DRenderLine(void *vertices, int count, int first, int second);   /* 0x23b8a0: a line between two of the vertices */
@@ -471,23 +493,30 @@ int RwFrameSyncDirty(void);                                    /* 0x245ed0: resy
 /* A RenderWare frame: its modelling matrix at +0x10 and world matrix at
  * +0x50 (verified: shadow_camera_look_along, shadow_camera_set_origin). */
 typedef struct RwFrame {
-    char unknown_00[0x10];
+    unsigned char type, sub_type, flags, private_flags;   /* +0x00 RwObject (inferred: RenderWare's public layout) */
+    struct RwFrame *parent;      /* +0x04 (inferred) */
+    void *dirty_link_next, *dirty_link_prev;   /* +0x08 inDirtyListLink (inferred) */
     RwMatrix modelling;          /* +0x10 */
     RwMatrix ltm;                /* +0x50 */
 } RwFrame;
 
 /* A RenderWare camera as the shadow code reads it. */
 typedef struct RwCamera {
-    char unknown_00[0x04];
+    unsigned char type, sub_type, flags, private_flags;   /* +0x00 RwObject (inferred: RenderWare's public layout) */
     RwFrame *frame;              /* +0x04 the camera's frame (verified: shadow_camera_set_origin) */
-    char unknown_08[0x18];
+    void *frame_link_next, *frame_link_prev;   /* +0x08 (inferred: RenderWare's public RwCamera) */
+    void *sync;                  /* +0x10 (inferred) */
+    int projection;              /* +0x14 (inferred; RwCameraSetProjection's) */
+    void *begin_update, *end_update;   /* +0x18 (inferred) */
     RwMatrix view_matrix;        /* +0x20 (verified: automap_label_draw copies it whole to transform a point)  */
     void *raster;                /* +0x60 the raster it draws into (verified: the blur passes set it) */
     int depth_raster;            /* +0x64 the depth raster / z-buffer; 0 none (verified: camera_create_view,
                                   * ui_camera_begin, shadow_camera_create) */
     float view_window_x;         /* +0x68 (inferred: RwCameraSetViewWindow's first value) */
     float view_window_y;         /* +0x6c RwCameraSetViewWindow's second value (verified: it stores the pair at +0x68, then their reciprocals at +0x70, +0x74) */
-    char unknown_70[0x10];
+    float recip_view_window_x, recip_view_window_y;   /* +0x70 (verified: RwCameraSetViewWindow stores the reciprocals,
+                                                       * per view_window_y's note) */
+    float view_offset_x, view_offset_y;   /* +0x78 (inferred: RenderWare's public layout) */
     float near_plane;            /* +0x80 (verified: level.h) */
     float far_plane;             /* +0x84 (inferred: the shadow camera sets it to twice the range) */
 } RwCamera;
@@ -530,7 +559,11 @@ void *rwsky_get_default_pipeline_for_type(int type);                            
  * 199 of them: it flushes when the count reaches 197 (verified in fx_im3d_queue_triangle_list). */
 typedef struct FxIm3dRaster {    /* the render states the queued vertices were filled for (offsets verified from fx_im3d_flush; roles open) */
     int texture;                 /* +0x00 the texture's raster, for rwRENDERSTATETEXTURERASTER (inferred) */
-    char unknown_04[0x54];
+    void *dictionary, *dictionary_link_next, *dictionary_link_prev;   /* +0x04 as RwTexture (inferred) */
+    char name[32];               /* +0x10 RwTexture.name (inferred) */
+    char mask[32];               /* +0x30 RwTexture.mask */
+    int ref_count;               /* +0x50 RwTexture.ref_count */
+    int filter_mode;             /* +0x54 RwTexture.filter_mode */
     int state_58;                /* +0x58 the value for rwRENDERSTATETEXTUREADDRESSU (open) */
     int state_5c;                /* +0x5c the value for rwRENDERSTATETEXTUREADDRESSV (open) */
 } FxIm3dRaster;
@@ -546,12 +579,15 @@ void fx_im3d_flush(void);                                       /* 0x189dc8: dra
 
 /* ---- the raster fields text_draw_glyph reads (batch 11 of the matching run; offsets verified from its disassembly, roles inferred) ---- */
 typedef struct RwRasterInfo {
-    char unknown_00[0x0c];
+    void *parent;                /* +0x00 RwRaster (inferred: RenderWare's public layout) */
+    unsigned char *pixels;       /* +0x04 */
+    unsigned char *palette;      /* +0x08 */
     int width;                   /* +0x0c in pixels */
     int height;                  /* +0x10 */
-    char unknown_14[0x04];
+    int depth;                   /* +0x14 bits per pixel (inferred: RenderWare's public RwRaster) */
     int stride;                  /* +0x18 bytes per row */
-    char unknown_1c[0x07];
+    short offset_x, offset_y;    /* +0x1c RwRaster nOffsetX/Y (inferred) */
+    unsigned char type, flags, private_flags;   /* +0x20 cType, cFlags, privateFlags (inferred) */
     unsigned char format_high;   /* +0x23 holds bits 8-11 of the pixel format (0x100 16-bit, 0x500 32-bit, 0x600 24-bit) */
 } RwRasterInfo;
 unsigned char *RwRasterLock(void *raster, int level, int mode);   /* 0x245b68: the raster's pixels; mode 1 write, 2 read (inferred) */
@@ -575,9 +611,9 @@ void rw_sky2_pipeline_node_begin_instance(void);   /* 0x235fc8 (used as a callba
  * are copied and their flags word (+0x08) changed by the bolt node builder. */
 typedef struct Ps2ClusterDef {
     const char *name;            /* +0x00 the cluster's .csl name (verified: the data holds a pointer to "PS2rgba.csl" etc.) */
-    int unknown_04;              /* +0x04 */
+    int default_stride;          /* +0x04 RxClusterDefinition.defaultStride (inferred: RenderWare's public layout) */
     unsigned int flags;          /* +0x08 (verified: bolt_render_node_create masks and ors it) */
-    void *unknown_0c;            /* +0x0c */
+    void *attribute_set;         /* +0x0c RxClusterDefinition.attributeSet (inferred: RenderWare's public layout) */
 } Ps2ClusterDef;
 extern Ps2ClusterDef rw_ps2_cluster_rgba AT(0x3dce70);    /* the library's PS2rgba.csl cluster */
 extern Ps2ClusterDef rw_ps2_cluster_user1 AT(0x3dce90);

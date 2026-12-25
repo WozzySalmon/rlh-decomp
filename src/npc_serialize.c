@@ -14,27 +14,27 @@ int npc_serialize(Actor *actor, int mode, char *buffer)
     Npc *npc = (Npc *)actor;
     char *p = buffer;
     char *start = buffer;
-    char *d = ACTOR_DATA(actor);   /* the data block: npc->field_194/field_198/field_184/field_180 are d+0x2c/0x30/0x1c/0x18 */
+    char *d = ACTOR_DATA(actor);   /* the data block: npc->near_range/far_range/armor_value/max_health are d+0x2c/0x30/0x1c/0x18 */
     NpcStats *stats;
     int state;
 
     p += serialize_actor_base(actor, p, mode);
     p += serialize_block((Actor **)&npc->hold_idle, p, mode);
     p += serialize_u32(&npc->arm_state, p, mode);
-    p += serialize_u32(&npc->field_194, p, mode);
-    p += serialize_u32(&npc->field_198, p, mode);
-    p += serialize_u32(&npc->field_17c, p, mode);
-    p += serialize_u32(&npc->field_184, p, mode);
-    p += serialize_u32(&npc->field_180, p, mode);
+    p += serialize_u32(&npc->near_range, p, mode);
+    p += serialize_u32(&npc->far_range, p, mode);
+    p += serialize_u32(&npc->spawn_health, p, mode);
+    p += serialize_u32(&npc->armor_value, p, mode);
+    p += serialize_u32(&npc->max_health, p, mode);
     p += serialize_u32(&npc->route_goal, p, mode);
     p += serialize_u32(&npc->goal_node, p, mode);
-    p += serialize_u32(&npc->field_20c, p, mode);
-    p += serialize_u32(&npc->field_210, p, mode);
-    p += serialize_u32(&npc->field_214, p, mode);
+    p += serialize_u32(&npc->voice_line_0, p, mode);
+    p += serialize_u32(&npc->voice_line_1, p, mode);
+    p += serialize_u32(&npc->voice_line_2, p, mode);
     stats = npc->stats;
     stats->near_range = ACTOR_FIELD(d, int, 0x2c);
     stats->far_range = ACTOR_FIELD(d, int, 0x30);
-    stats->field_02 = (unsigned short)ACTOR_FIELD(d, int, 0x1c);
+    stats->armor = (unsigned short)ACTOR_FIELD(d, int, 0x1c);
     stats->start_health = (unsigned short)ACTOR_FIELD(d, int, 0x18);
     state = npc->state;
     p += serialize_u32(&state, p, mode);

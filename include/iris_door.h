@@ -23,11 +23,11 @@ typedef struct IrisDoorDeform {
     float opening;               /* +0x08 how open it is, 0 closed to 1 open */
     float rate;                  /* +0x0c the change per update */
     float opening_drawn;         /* +0x10 the opening copied after the last deform (inferred) */
-    char unknown_14[0x0c];
+    char pad_14[0x0c];           /* +0x14 alignment before the blades at +0x20 (inferred) */
     IrisBlade blades[IRIS_RING_POINTS];   /* +0x20 the unit directions of the ring's points in the door plane (y, z used); iris_door_deform scales them per ring (verified use) */
     int in_use;                  /* +0x200 1 while a door has this record: iris_door_init takes the first 0 one and sets it, iris_door_release clears it (verified use) */
     int contact_off;             /* +0x204 nonzero: iris_door_contact does nothing (verified use; role open) */
-    char unknown_208[8];
+    char pad_208[8];             /* +0x208 rounds the record to 0x210 bytes (inferred) */
 } IrisDoorDeform;
 extern IrisDoorDeform iris_door_deforms[] AT(0x451de0);
 

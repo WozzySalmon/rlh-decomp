@@ -83,8 +83,8 @@ void ammo_move_straight(Actor *a)
     } else {
         scale_vec3(&vel.v, &vel.v, 1.0f / 30.0f);
     }
-    flown = AMMO_WORD88(r);
-    AMMO_WORD88(r) = flown + r->speed * (1.0f / 30.0f);
+    flown = AMMO_DISTANCE_FLOWN(r);
+    AMMO_DISTANCE_FLOWN(r) = flown + r->speed * (1.0f / 30.0f);
     add_vec3(&next.v, &pos.v, &vel.v);
     hit_actor = 0;
     hit = weapon_trace(a->owner, &pos.v, &next.v, (int *)&hit_actor, &point.v, &normal.v, 0, 1);
@@ -137,7 +137,7 @@ void ammo_move_straight(Actor *a)
                     scale_vec3(&step.v, &bounce.v, 1.0f / 30.0f);
                     add_vec3(&point.v, &point.v, &step.v);
                 }
-                AMMO_WORD88(r) = r->speed * (1.0f / 30.0f);
+                AMMO_DISTANCE_FLOWN(r) = r->speed * (1.0f / 30.0f);
                 if (r->flags & 0x100) {
                     vec3_normalize_inline(&bounce.v);
                     if (AMMO_TARGET(a)) {
@@ -180,13 +180,13 @@ void ammo_move_straight(Actor *a)
     } else {
         copy_vec3(&a->pos, &next.v);
         a->flags |= ACTOR_MOVED;
-        if (*(Actor **)&r->word6c) {
-            Actor *child = *(Actor **)&r->word6c;
+        if (*(Actor **)&r->light) {
+            Actor *child = *(Actor **)&r->light;
 
             copy_vec3(&child->pos, &next.v);
             child->flags |= ACTOR_MOVED;
         }
-        if ((r->flags & 0x10) && (int)AMMO_WORD88(r) != (int)flown) {
+        if ((r->flags & 0x10) && (int)AMMO_DISTANCE_FLOWN(r) != (int)flown) {
             PaddedVec ahead;
             RwRGBA colour;
 

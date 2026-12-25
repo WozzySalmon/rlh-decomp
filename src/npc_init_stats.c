@@ -9,14 +9,14 @@ void npc_init_stats(Actor *actor, char *type_record, char *spawn_record)
 {
     NpcStats *s = ((Npc *)actor)->stats;
 
-    s->walk_speed = ((ActorArmor *)type_record)->field_04;
-    s->field_18 = ((ActorArmor *)type_record)->field_18;
-    s->run_speed = ((ActorArmor *)type_record)->field_08;
-    s->turn_rate = ((ActorArmor *)type_record)->field_10;
-    s->start_health = DATA_OWNER(Npc, spawn_record)->field_180;
-    s->field_02 = DATA_OWNER(Npc, spawn_record)->field_184;
-    s->near_range = DATA_OWNER(Npc, spawn_record)->field_194;
-    s->far_range = DATA_OWNER(Npc, spawn_record)->field_198;
-    s->field_20 = DATA_OWNER(Npc, spawn_record)->sight;
-    ((Npc *)actor)->health = DATA_OWNER(Npc, spawn_record)->field_17c;
+    s->walk_speed = ((ActorArmor *)type_record)->walk_speed;
+    s->alarm_radius = ((ActorArmor *)type_record)->alarm_radius;
+    s->run_speed = ((ActorArmor *)type_record)->run_speed;
+    s->turn_rate = ((ActorArmor *)type_record)->turn_rate;
+    s->start_health = DATA_OWNER(Npc, spawn_record)->max_health;
+    s->armor = DATA_OWNER(Npc, spawn_record)->armor_value;
+    s->near_range = DATA_OWNER(Npc, spawn_record)->near_range;
+    s->far_range = DATA_OWNER(Npc, spawn_record)->far_range;
+    s->view_angle = DATA_OWNER(Npc, spawn_record)->sight;
+    ((Npc *)actor)->health = DATA_OWNER(Npc, spawn_record)->spawn_health;
 }

@@ -32,10 +32,11 @@
 /* A path-graph node: the position first, the rest open. */
 typedef struct PathNode {
     RwV3d pos;                   /* +0x00 (verified) */
-    char unknown_0c[0x04];
+    char pad_0c[0x04];           /* +0x0c the vector's unused fourth word */
     float scale;                 /* +0x10 1.0 in the level data; path_node_run_actions2 compares a distance with it (verified read; meaning open) */
     int action_count;            /* +0x14 number of script actions at +0x30 (verified) */
-    char unknown_18[0x02];
+    char unknown_18[0x02];       /* +0x18 two bytes of the level's data before group; no function reads them (verified:
+                                  * no use found) */
     short group;                 /* +0x1a routes stay within one group (verified: path_find_route) */
     unsigned short index;        /* +0x1c the node's own number in the level's path table (inferred: npc_set_target
                                   * copies it into an NPC's route goal, itself an index into path_nodes) */
@@ -82,7 +83,8 @@ RwV3d *path_point_by_index(int index);                                          
 
 /* A script action naming a path point (+0x0c). */
 typedef struct PathAction {
-    char unknown_00[0x0c];
+    char unknown_00[0x0c];       /* +0x00 the script action's words before the point index; not read through this view
+                                  * (verified: no use found) */
     int point;                   /* +0x0c index into the level's path points (verified) */
 } PathAction;
 
@@ -105,7 +107,7 @@ extern unsigned int actor_decl_count AT(0x410150);
 typedef struct Region {
     short min_y;                 /* +0x00 (verified) */
     short max_y;                 /* +0x02 (verified) */
-    char unknown_04[0x04];
+    char unknown_04[0x04];       /* +0x04 a word of the level's data no function reads (verified: no use found) */
     int point_count;             /* +0x08 polygon points (verified) */
     float *points;               /* +0x0c (x, z) pairs (verified) */
 } Region;
@@ -119,7 +121,7 @@ typedef struct SplinePoint {
     float one;                   /* +0x0c 1.0 */
     int type;                    /* +0x10 0 none, 1 curve, 2 straight */
     float seconds;               /* +0x14 from this point to the next */
-    char unknown_18[0x08];
+    char pad_18[0x08];           /* +0x18 no function reads it; rounds a point to 0x20 bytes (inferred) */
 } SplinePoint;
 extern Spline *camera_spline_table AT(0x410a14);   /* the export names it */
 void catmull_rom_point(RwV3d *out, SplinePoint *p0, SplinePoint *p1, SplinePoint *p2, SplinePoint *p3, float t);   /* 0x1d8cf0 */

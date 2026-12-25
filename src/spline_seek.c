@@ -39,10 +39,11 @@ void spline_load_two_points(SplineWalker *w)
 /* A spline's point record (0x20 bytes; the position and `joined` verified, the rest open). */
 typedef struct SplinePointRecord {
     RwV3d position;              /* +0x00 */
-    float unknown_0c;            /* +0x0c */
+    float one;                   /* +0x0c SplinePoint.one, 1.0 (verified layout) */
     int joined;                  /* +0x10 nonzero: the curve goes on through the neighbouring point, which is then the outer
                                   * control point (verified use; name inferred) */
-    char unknown_14[0x0c];
+    float seconds;               /* +0x14 SplinePoint.seconds, to the next point */
+    char unknown_18[0x08];       /* +0x18 open */
 } SplinePointRecord;
 #define POINT(w, i) (&((SplinePointRecord *)(w)->spline->points)[i])
 

@@ -8,7 +8,10 @@
 /* A clip as the hierarchies hold it: +0xc is its duration (inferred:
  * RtAnimAnimation). */
 typedef struct HierAnimation {
-    char unknown_00[0x0c];
+    void *interp_info;           /* +0x00 RtAnimAnimation.interpInfo, the key frame scheme (verified: rw interpolator
+                                  * reads its sizes and callbacks) */
+    int num_frames;              /* +0x04 (inferred: RenderWare's public layout) */
+    int flags;                   /* +0x08 (inferred: RenderWare's public layout) */
     float duration;              /* +0x0c seconds (verified: read by anim_locomotion_rates) */
 } HierAnimation;
 
@@ -19,9 +22,16 @@ typedef struct Hierarchy {
     int node_count;              /* +0x04 nodes (inferred: anim_random_bone picks an index below it - 1 .. count - 1) */
     HierAnimation *anim;         /* +0x08 the clip playing (inferred) */
     float time;                  /* +0x0c current time (inferred) */
-    char unknown_10[0x18];
+    void *next_frame;            /* +0x10 (inferred: RenderWare 3's public layout) */
+    void *end_callback;          /* +0x14 (inferred: RenderWare's public layout) */
+    void *end_callback_data;     /* +0x18 (inferred) */
+    float end_callback_time;     /* +0x1c (verified: RtAnimInterpolatorAddAnimTime compares the time with it; name
+                                  * inferred) */
+    void *loop_callback;         /* +0x20 (verified: RtAnimInterpolatorSetAnimLoopCallBack stores it) */
+    void *loop_callback_data;    /* +0x24 (verified: the same) */
     char *matrices;              /* +0x28 matrix array, 0x40 bytes each (inferred) */
-    char unknown_2c[0x04];
+    void *matrices_unaligned;    /* +0x2c the matrix array's allocation before alignment (inferred: RenderWare's public
+                                  * layout) */
     char *node_info;             /* +0x30 node info array, 0x10 bytes each (inferred) */
     int frame;                   /* +0x34 the RenderWare frame the hierarchy is attached to:
                                   * RpHAnimFrameSetHierarchy 0x216880 stores the frame here and
@@ -30,7 +40,13 @@ typedef struct Hierarchy {
                                   * anim_attach_skin_to_hierarchy copies it to the live copy,
                                   * since RpHAnimHierarchyCreateFromHierarchy does not
                                   * (verified: its words) */
-    char unknown_38[0x18];
+    int max_key_size;            /* +0x38 bytes of the largest key frame (verified: rw_interp_sub_create reads it; name
+                                  * inferred) */
+    int key_size;                /* +0x3c the current clip's (verified: the same) */
+    void *to_matrix_callback;    /* +0x40 from the clip's interp_info (verified: set in AddAnimTime; name inferred) */
+    void *blend_callback;        /* +0x44 (inferred: RenderWare's order) */
+    void *interpolate_callback;  /* +0x48 (inferred) */
+    void *add_callback;          /* +0x4c (inferred) */
     struct Hierarchy *parent;    /* +0x50 the hierarchy an upper one hangs on (inferred) */
     int start_index;             /* +0x54 its first node in the parent's arrays (inferred) */
 } Hierarchy;

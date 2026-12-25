@@ -69,10 +69,12 @@ typedef struct MovieFile {
     int size;            /* +0x04 the file's size in bytes (the CD record's size; verified: movie_open_file copies +0x0c to it; movie_player_loop reads it) */
     int cd_lsn;          /* +0x08 the CD record's first sector (sceCdSearchFile's output; verified) */
     int cd_size;         /* +0x0c the CD record's size (verified) */
-    char unknown_10[28]; /* +0x10 the rest of the CD record (open) */
+    char cd_name[16];    /* +0x10 sceCdlFILE.name (inferred: Sony's layout; lsn +0x08 and size +0x0c agree) */
+    unsigned char cd_date[8];   /* +0x20 (inferred) */
+    unsigned int cd_flag;   /* +0x28 (inferred) */
     int iop_buffer;      /* +0x2c the IOP heap buffer for the CD stream (verified) */
     int fd;              /* +0x30 the host file descriptor (verified: sceClose / sceRead in close_file / read_data) */
-    int unknown_34;      /* open */
+    int unknown_34;      /* +0x34 nothing reads or writes it (verified: by name) */
 } MovieFile;
 
 /* The MPEG decoder state (0x2dbec0, 0xb8 bytes seen; movie_mpeg_init's first argument). */
@@ -80,12 +82,15 @@ typedef struct MovieMpeg {
     int width;               /* +0x00 the decoded picture's width in pixels (verified: movie_decode_loop passes it to
                               * movie_frame_upload_and_draw) */
     int height;              /* +0x04 its height (verified: the same call) */
-    int field_08;            /* +0x08 movie_player_loop asks whether it is at least 11 before requesting a stop (verified; role open) */
-    char unknown_0c[0x3c];   /* open */
+    int frame_count;         /* +0x08 sceMpeg.frameCount: 0 for the first picture; a stop is taken from 11 (verified
+                              * uses; name Sony's) */
+    char unknown_0c[0x3c];   /* +0x0c the rest of sceMpeg (time stamps, flags, library pointer); the game reads none
+                              * (inferred: Sony's layout) */
     IpuRing stream_ring;     /* +0x48 the bitstream ring, 0x60 bytes up to the state word (verified: ipu_ring_init at
                               * movie_mpeg_init, and the ring helpers' mpeg + 0x48) */
     int state;               /* +0xa8 movie_state_get / set_stop_requested / exchange (3 = decode finished; verified from the loop) */
-    char unknown_ac[4];      /* open */
+    char unknown_ac[4];      /* +0xac nothing reads or writes it (verified: by name); a semaphore in Sony's sample
+                              * decoder (inferred) */
     int dmac_handler_id;     /* +0xb0 AddDmacHandler's result (verified: movie_threads_start / shutdown) */
     int intc_handler_id;     /* +0xb4 AddIntcHandler's result (verified) */
 } MovieMpeg;
@@ -137,7 +142,8 @@ void memcard_string_to_sjis(const char *text, unsigned short *out);   /* 0x1598d
 
 /* RenderWare's file object as the game's file layer keeps it: only the length field is known (0xa008 bytes in). */
 typedef struct RwFile {
-    char unknown_0000[0xa008];   /* open */
+    char unknown_0000[0xa008];   /* +0x0000 RenderWare's file record up to the length; the game reads none of it
+                                  * (verified: by name) */
     int length;                  /* +0xa008 the file's length (inferred: rw_file_get_length returns it) */
 } RwFile;
 int rw_file_parse_open_mode(const char *mode);   /* 0x159988 */
@@ -153,7 +159,9 @@ typedef struct ThreadParam {
     int current_priority;    /* +0x18 (not written here) */
     unsigned int attr;       /* +0x1c (not written here) */
     unsigned int option;     /* +0x20 */
-    char unknown_24[12];     /* open */
+    int wait_type;           /* +0x24 (inferred: Sony's ThreadParam; not written here) */
+    int wait_id;             /* +0x28 (inferred) */
+    int wakeup_count;        /* +0x2c (inferred) */
 } ThreadParam;
 /* Sony kernel calls the movie threads use (named by the export). */
 int CreateThread(ThreadParam *param);   /* 0x295c50: returns the thread id */

@@ -11,7 +11,7 @@
  * original's frame puts the first local after it at +0x60: verified). */
 typedef struct SplineProbe {
     Spline *spline;
-    char unknown_04[0x0c];
+    char pad_04[0x0c];           /* +0x04 pads control to 16 bytes, as SplineWalker (inferred) */
     ControlPoint control[4];
     float t;
     int segment;

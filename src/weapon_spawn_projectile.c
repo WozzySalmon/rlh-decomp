@@ -29,40 +29,65 @@ typedef enum ActorFlags { FLAG_NONE = 0, FLAG_LAST = 0x80000000 } ActorFlags;
 
 /* The weapon data block at actor +0x168, only the words this function reads. */
 typedef struct ShotData {
-    char unknown_00[0x1c];
+    int model;                   /* +0x00 as weapon.h's Weapon at this offset (verified: offsets) */
+    int section;                 /* +0x04 as weapon.h's Weapon at this offset (verified: offsets) */
+    char unknown_08[0x0c];
+    int stack_count;             /* +0x14 as weapon.h's Weapon at this offset (verified: offsets) */
+    float pickup_size;           /* +0x18 as weapon.h's Weapon at this offset (verified: offsets) */
     ModeFlags mode_flags;     /* +0x1c */
     unsigned int tint;           /* +0x20 */
-    char unknown_24[0x2c - 0x24];
+    int ammo;                    /* +0x24 as weapon.h's Weapon at this offset (verified: offsets) */
+    int cost;                    /* +0x28 as weapon.h's Weapon at this offset (verified: offsets) */
     int damage;                  /* +0x2c */
     HitKind hit_kind;                /* +0x30 */
-    char unknown_34[0x38 - 0x34];
-    float field_38;              /* +0x38 */
-    float field_3c;              /* +0x3c */
-    char unknown_40[0x48 - 0x40];
+    float lock_range;            /* +0x34 as weapon.h's Weapon at this offset (verified: offsets) */
+    float inner_radius;          /* +0x38 full-damage radius, copied to the record's +0x30 (verified) */
+    float falloff;               /* +0x3c damage lost per unit beyond it, truncated into the record's +0x34 (verified) */
+    float fire_rate;             /* +0x40 as weapon.h's Weapon at this offset (verified: offsets) */
+    int capacity;                /* +0x44 as weapon.h's Weapon at this offset (verified: offsets) */
     int burst_limit;             /* +0x48 */
-    char unknown_4c[0x50 - 0x4c];
+    float fire_range;            /* +0x4c as weapon.h's Weapon at this offset (verified: offsets) */
     int shell_kind;              /* +0x50 */
-    char unknown_54[0x5c - 0x54];
+    char unknown_54[0x04];
+    int alt_cost;                /* +0x58 as weapon.h's Weapon at this offset (verified: offsets) */
     int alt_damage;              /* +0x5c */
     HitKind alt_hit_kind;            /* +0x60 */
-    char unknown_64[0x68 - 0x64];
+    float alt_lock_range;        /* +0x64 as weapon.h's Weapon at this offset (verified: offsets) */
     float alt_field_68;          /* +0x68 */
     float alt_field_6c;          /* +0x6c */
-    char unknown_70[0x78 - 0x70];
+    float alt_fire_rate;         /* +0x70 as weapon.h's Weapon at this offset (verified: offsets) */
+    char unknown_74[0x04];
     int alt_burst_limit;         /* +0x78 */
-    char unknown_7c[0x80 - 0x7c];
+    float alt_fire_range;        /* +0x7c as weapon.h's Weapon at this offset (verified: offsets) */
     int alt_shell_kind;          /* +0x80 */
-    char unknown_84[0xac - 0x84];
+    char unknown_84[0x04];
+    float knockback;             /* +0x88 as weapon.h's Weapon at this offset (verified: offsets) */
+    int max_damage;              /* +0x8c as weapon.h's Weapon at this offset (verified: offsets) */
+    int max_capacity;            /* +0x90 as weapon.h's Weapon at this offset (verified: offsets) */
+    int max_burst_limit;         /* +0x94 as weapon.h's Weapon at this offset (verified: offsets) */
+    int fire_effect;             /* +0x98 as weapon.h's Weapon at this offset (verified: offsets) */
+    int alt_fire_effect;         /* +0x9c as weapon.h's Weapon at this offset (verified: offsets) */
+    int fire_sound;              /* +0xa0 as weapon.h's Weapon at this offset (verified: offsets) */
+    int alt_fire_sound;          /* +0xa4 as weapon.h's Weapon at this offset (verified: offsets) */
+    int reload_sound;            /* +0xa8 as weapon.h's Weapon at this offset (verified: offsets) */
     int hit_sound;               /* +0xac */
     int alt_hit_sound;           /* +0xb0 */
-    int field_b4;                /* +0xb4 */
-    int field_b8;                /* +0xb8 */
-    char unknown_bc[0xc0 - 0xbc];
+    int creature_hit_sound;      /* +0xb4 copied to the record's +0xa4, the sound of a hit on a creature (verified) */
+    int alt_creature_hit_sound;  /* +0xb8 copied to the record's +0xa8, the alternate shot's (verified) */
+    int recharge_rate;           /* +0xbc as weapon.h's Weapon at this offset (verified: offsets) */
     float lock_duration;         /* +0xc0 */
-    char unknown_c4[0xd0 - 0xc4];
+    char unknown_c4[0x04];
+    float wait;                  /* +0xc8 as weapon.h's Weapon at this offset (verified: offsets) */
+    float alt_wait;              /* +0xcc as weapon.h's Weapon at this offset (verified: offsets) */
     int counter;                 /* +0xd0 */
     int alt_counter;             /* +0xd4 */
-    char unknown_d8[0xf4 - 0xd8];
+    Actor *effect_actor;         /* +0xd8 as weapon.h's Weapon at this offset (verified: offsets) */
+    float effect_timer;          /* +0xdc as weapon.h's Weapon at this offset (verified: offsets) */
+    int effect_handle;           /* +0xe0 as weapon.h's Weapon at this offset (verified: offsets) */
+    char unknown_e4[0x04];
+    int beam;                    /* +0xe8 as weapon.h's Weapon at this offset (verified: offsets) */
+    int shots_fired;             /* +0xec as weapon.h's Weapon at this offset (verified: offsets) */
+    Actor *last_hit;             /* +0xf0 as weapon.h's Weapon at this offset (verified: offsets) */
     float lock_timer;            /* +0xf4 */
 } ShotData;
 
@@ -255,15 +280,15 @@ Actor *weapon_spawn_projectile(Weapon *weapon, Actor *target, RwV3d *position, R
         r->wa8 = tmpl->wa8;
         r->wa0 = tmpl->wa0;
     } else {
-        r->wa4 = data->field_b4;
+        r->wa4 = data->creature_hit_sound;
         r->w64 = data->hit_sound;
-        r->wa8 = data->field_b8;
+        r->wa8 = data->alt_creature_hit_sound;
         r->wa0 = data->alt_hit_sound;
         if (alt == 0) {
             r->w98 = 0;
             r->w1c = data->damage;
-            r->w34 = (int)data->field_3c;
-            r->f30 = data->field_38;
+            r->w34 = (int)data->falloff;
+            r->f30 = data->inner_radius;
             kind = data->hit_kind;
             if (kind != 0)
                 r->w20 = kind;

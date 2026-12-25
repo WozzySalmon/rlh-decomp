@@ -44,7 +44,7 @@ int movie_decode_loop(MovieMpeg *mpeg)
         while ((slot = movie_frame_queue_get_write_slot(&movie_frame_queue)) == 0)
             thread_yield();
         sceMpegGetPicture(mpeg, slot, 1620);
-        if (mpeg->field_08 == 0) {
+        if (mpeg->frame_count == 0) {
             width = mpeg->width;
             height = mpeg->height;
             for (i = 0; i < movie_frame_queue.capacity; i++) {

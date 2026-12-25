@@ -11,7 +11,7 @@ typedef struct StreamRead {
                                   * passed to sound_stream_wait, cleared when the read finishes; 0 none
                                   * (verified uses; stream_read_is_active tests it above 0) */
     int active;                  /* +0x08 a read is in flight (verified) */
-    char unknown_0c[0x0c];       /* +0x0c unknown */
+    char unknown_0c[0x0c];       /* +0x0c..+0x17 nothing reads or writes them (verified: by name) */
     char file_name[0x80];        /* +0x18 the path of the file last searched on the disc: upper case, backslashes (inferred: stream_read_range_start compares with it, then copies into it) */
     int file_sector;             /* +0x98 that file's first disc sector (the disc search record starts here; inferred) */
     int file_bytes;              /* +0x9c that file's size in bytes (inferred) */

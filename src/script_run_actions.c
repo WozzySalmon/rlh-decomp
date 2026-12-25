@@ -350,9 +350,9 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
         case 53:
             NEED_ACTOR(3);
             if (args[3] != 0)
-                e0->field_100 &= ~0x20;
+                e0->collide_mask &= ~0x20;
             else
-                e0->field_100 |= 0x20;
+                e0->collide_mask |= 0x20;
             break;
         case 20:
             NEED_ACTOR(3);

@@ -56,7 +56,7 @@ Actor *actor_init(Actor *actor, RwV3d *pos, RwMatrix *matrix, void *data, int ki
         actor->kind_record = r;
         actor->type = type;
         actor->serial = actor_next_serial++;
-        actor->field_2c = -1;
+        actor->decl_index = -1;
         actor->pre_update = 0;
         actor->update = r->update;
         actor->message = r->message;
@@ -82,7 +82,7 @@ Actor *actor_init(Actor *actor, RwV3d *pos, RwMatrix *matrix, void *data, int ki
     actor->class_flags = r2->class_flags;
     *(void **)&actor->model = *(void **)&r2->model; /* read as a pointer: the original orders it so */
     ACTOR_SPEED_RAMP(actor) = 1.0f;
-    actor->field_100 = r2->field_38;
+    actor->collide_mask = r2->collide_mask;
     }
     if (actor->model != 0)
         actor->anim = anim_pool_alloc();

@@ -8,13 +8,19 @@ float stick_axis_value(int raw);   /* 0x1acef8: -128..127 as -1..1, dead zone 0.
 /* A pad's record (0x34fdc0 is the live one; the layout is only what the
  * actuator calls and the snapshot use). */
 typedef struct PadRecord {
-    char unknown_00[0x110];
+    char dma_buffer[0x100];      /* +0x000 libpad's buffer: pad_open_port gives scePadPortOpen the record's address
+                                  * (verified) */
+    char unknown_100[0x10];      /* +0x100 four words pad_open_port clears; nothing reads them */
     int port;                    /* +0x110 scePadSetActDirect's port (verified) */
     int slot;                    /* +0x114 its slot (verified) */
-    char unknown_118[0x30];
+    char unknown_118[0x30];      /* +0x118 pad_open_port clears it and stores its last argument (30) at +0x128; nothing
+                                  * reads any of it (verified) */
     unsigned char small_motor;   /* +0x148 first actuator byte (verified) */
     unsigned char large_motor;   /* +0x149 second actuator byte (verified) */
-    char unknown_14a[0x36];      /* pads to the table's stride, 0x180 (verified: pad_set_vibration_small steps 0x180 from 0x3501c0) */
+    unsigned char motor_rest[4]; /* +0x14a the rest of the six actuator bytes, cleared (verified: pad_open_port) */
+    unsigned char act_align[6];  /* +0x14e 0, 1, then four 0xff: libpad's actuator alignment data (verified: the
+                                  * stores) */
+    char unknown_154[0x2c];      /* +0x154 pads to the table's stride, 0x180 */
 } PadRecord;
 extern PadRecord pad_actuators[2] AT(0x3501c0);   /* one actuator record per port (verified) */
 extern int pad_state AT_ABS(0x34ff1c);   /* the pad's mode; 4 and 7 take actuator commands (inferred role) */
@@ -28,7 +34,7 @@ typedef struct PadSnapshot {
     PadButtonSet pressed;        /* +0x08 */
     PadButtonSet released;       /* +0x0c */
     int analog[16];              /* +0x10 */
-    int unknown_50;              /* +0x50 PadPort's unknown_18c (open) */
+    int unknown_50;              /* +0x50 copy of PadPort +0x18c; nothing reads it (verified: pad_state_snapshot_copy) */
 } PadSnapshot;
 extern PadSnapshot pad_saved AT(0x2db7d0);
 int scePadSetActDirect(int port, int slot, unsigned char *data);   /* Sony's */
@@ -42,7 +48,8 @@ void pad_state_snapshot_copy(void) AT_FN(0x157e98);                 /* the snaps
  * every routine shifts the port by 9). Only the words these routines touch
  * are named. */
 typedef struct PadPort {
-    char unknown_00[0x100];
+    char dma_buffer[0x100];      /* +0x000 libpad's buffer: pad_init_ports gives scePadPortOpen the port's address
+                                  * (verified) */
     int buttons;                 /* +0x100 button mask now (pad_buttons for port 0; cleared to 0 by pad_clear_button_state; verified) */
     int buttons_up;              /* +0x104 the buttons not held now (~buttons & 0xffff; 0xffff after
                                   * pad_clear_button_state) (verified: pad_update_ports) */
@@ -55,24 +62,25 @@ typedef struct PadPort {
     int analog[16];              /* +0x118..+0x154 sticks, pressure, rumble words: pad_clear_analog_state zeroes them (verified; roles open) */
     int disabled;                /* +0x158 nonzero: the port is not used (verified: pad_init_ports, pad_wait_all_ports_settled) */
     int mode_id;                 /* +0x15c the pad mode id (-1 on disconnect; compared by pad_query_mode_changed; inferred) */
-    char unknown_160[4];         /* +0x160 a word set to the state change's third argument (a second mode read)
-                                    and cleared before a mode switch; nothing reads it (open) */
+    char ex_mode_id[4];          /* +0x160 the second mode read: a state change's third argument, cleared before a mode
+                                  * switch; nothing reads it (verified: pad_handle_state_change) */
     int connection[4];           /* +0x164..+0x170 zeroed by pad_clear_connection_state (verified; roles open) */
     int phase;                   /* +0x174 1 or 2: which mode query ran (inferred) */
     int status;                  /* +0x178 pad_status's last result, 0 to 4 (verified) */
     unsigned char mode_changed;  /* +0x17c 1 after a disconnect (verified; role inferred) */
-    char unknown_17d[6];
+    char unknown_17d[6];         /* +0x17d nothing in the game's code touches it (verified: the pad_* files) */
     unsigned char act_align[6];  /* +0x183 the six alignment bytes scePadSetActAlign sends: 0, 1, then four
                                     0xff (verified: the stores and the call); the 0 and the 1 are the small and
                                     the large motor (inferred: libpad's alignment data) */
-    char unknown_189[3];
-    int unknown_18c;             /* +0x18c kept by pad_state_snapshot_copy (verified; role open) */
-    char unknown_190[4];
+    char pad_189[3];             /* +0x189 alignment before the word at +0x18c (verified: nothing touches it) */
+    int unknown_18c;             /* +0x18c copied to the snapshot; nothing but pad_init_ports' clearing writes it
+                                  * (verified: pad_state_snapshot_copy) */
+    char unknown_190[4];         /* +0x190 nothing in the game's code touches it (verified: the pad_* files) */
     int status_hold;        /* +0x194 frames to keep returning the old status (verified) */
     int extra[4];                /* +0x198..+0x1a4 zeroed by pad_clear_analog_state (verified; roles open) */
     int small_on;                /* +0x1a8 small motor steady flag (verified) */
     unsigned char large_level;   /* +0x1ac large motor level byte (verified) */
-    char unknown_1ad[3];
+    char pad_1ad[3];             /* +0x1ad alignment */
     float small_time;            /* +0x1b0 small motor pulse time left, seconds (verified) */
     float large_time;            /* +0x1b4 large motor time left; -1.0 when idle (verified) */
     float large_level_f;         /* +0x1b8 large motor peak level (inferred) */
@@ -81,9 +89,9 @@ typedef struct PadPort {
                                       names at 0x34ff80 (verified: card_settings_load, screen06_input and
                                       screen07_input write it; card_settings_store, screen06_enter, screen06_draw
                                       and controls_rows_draw read it) */
-    char unknown_1c1[3];
+    char pad_1c1[3];             /* +0x1c1 alignment before vibration_off (verified: nothing touches it) */
     int vibration_off;           /* +0x1c4 nonzero: vibration disabled for the port (verified) */
-    char unknown_1c8[0x38];
+    char pad_1c8[0x38];          /* +0x1c8 rounds the port's record to 0x200 bytes (inferred) */
 } PadPort;
 typedef char pad_port_size_check[sizeof(PadPort) == 0x200 ? 1 : -1];
 extern PadPort pad_ports[2] AT(0x34fdc0);
@@ -93,16 +101,20 @@ extern PadPort pad_ports[2] AT(0x34fdc0);
  * address); read as fields of this view, its one high part of 0x34fdc0 is kept for all four reads. The screen
  * input handlers (screen02/04/05/06_input) read the pressed word at +0x108 as 64 bits. */
 typedef struct PadPortWide {
-    char unknown_00[0x100];
+    char dma_buffer[0x100];      /* +0x000 libpad's buffer, as PadPort */
     union {
         int word;                /* the buttons, 32 bits */
         unsigned long wide;      /* the buttons with the next word, 64 bits */
     } buttons;
     long pressed;                /* +0x108 PadPort's pressed word with the next one, 64 bits (verified: ld) */
-    char unknown_110[0x10];
+    int buttons_last;            /* +0x110 as PadPort */
+    int buttons_up_last;         /* +0x114 */
+    int other_stick_whole[2];    /* +0x118 PadPort's analog[0] and analog[1], pad bytes 4 and 5 (verified:
+                                  * pad_update_ports) */
     int stick_whole[2];          /* +0x120 a stick's x and y as whole numbers (verified: player_lockon_move steers its dodge
                                     by them; PadPort's analog[2] and analog[3]) */
-    char unknown_128[0x70];
+    char unknown_128[0x70];      /* +0x128 PadPort's fields from analog[4] to +0x197, unused through this view
+                                  * (verified) */
     float left_stick[2];         /* +0x198 x, +0x19c y */
     float right_stick[2];        /* +0x1a0 x, +0x1a4 y */
 } PadPortWide;

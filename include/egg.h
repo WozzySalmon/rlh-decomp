@@ -11,23 +11,25 @@
 /* An egg sack actor: an Actor, then its data block from +0x168. */
 typedef struct EggSack {
     Actor actor;
-    char unknown_168[0x14];
+    char unknown_168[0x14];      /* +0x168 declaration words 0 to 4; no egg function reads them (verified: no use
+                                  * found) */
     int burst_effect;            /* +0x17c an effect id egg_sack_burst starts instead of its explosion when nonzero (verified use) */
     float burst_radius;          /* +0x180 the blast's radius, and the reach of its damage (verified use) */
     int burst_damage;            /* +0x184 the damage a burst does (hit type 4) to each actor within reach (verified use) */
     float scale;                 /* +0x188 egg_sack_init copies it to Actor.model_scale (verified; role inferred) */
     float gravity;               /* +0x18c multiplies 9.8 / 30 per update in egg_sack_fall; egg_sacks_drop divides by it (verified use) */
-    char unknown_190[0x08];
+    char unknown_190[0x08];      /* +0x190 declaration words 10 and 11; no function reads them (verified: no use found) */
     int hatch_count;             /* +0x198 hatchlings a burst makes at most (verified use) */
     int hatch_decl;              /* +0x19c declaration index of the creature the hatchlings are made from; negative none (verified use) */
     int hatch_limit;             /* +0x1a0 egg_hatchling_count the burst keeps below (verified use) */
-    char unknown_1a4[0x08];
+    char unknown_1a4[0x08];      /* +0x1a4 declaration words 15 and 16; no function reads them (verified: no use found) */
     int sound;                   /* +0x1ac the sound egg_sacks_drop starts (actor_play_sound's result; verified store, role inferred) */
-    char unknown_1b0[0x04];
+    char unknown_1b0[0x04];      /* +0x1b0 declaration word 18; no function reads it (verified: no use found) */
     float fall_speed;            /* +0x1b4 vertical speed, cleared when the drop starts and reduced by gravity each update (verified) */
     RwV3d start;                 /* +0x1b8 where the drop started (egg_sack_drop_one; verified store, use open) */
     float fall_time;             /* +0x1c4 seconds left to fall: set by egg_sacks_drop, 0.18 added by drop_one, 1/30 off each update (verified) */
-    char unknown_1c8[0xa8];
+    char unknown_1c8[0xa8];      /* +0x1c8 nothing in the egg code touches it before state at +0x270 (verified: no use
+                                  * found) */
     int state;                   /* +0x270 same word as ACTOR_STATE: 1 landed, 2 waits for its clip, 5 falling, 6 bursting (egg_sack_update; verified) */
 } EggSack;
 

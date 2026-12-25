@@ -17,7 +17,8 @@ typedef struct CheatEntry {
 
 typedef struct CheatInput {
     unsigned int presses[10];    /* +0x00 the button words pressed so far (verified) */
-    char unknown_28[0x04];       /* +0x28 open */
+    char unknown_28[0x04];       /* +0x28 nothing reads or writes it; the presses are the first 40 bytes (verified:
+                                  * cheat_clear_presses) */
     int matched;                 /* +0x2c index in `entries` of the cheat cheat_match found (verified use) */
     int state;                   /* +0x30 0 idle, 2 chord held, 1 recording (verified; names inferred) */
     int count;                   /* +0x34 presses recorded (verified) */

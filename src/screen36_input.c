@@ -12,7 +12,7 @@ void screen36_input(void)
 
     if (pressed & 0x40) {
         if (*(char *)message_box.first_copy != 0) {
-            message_box.zero_08 = 1;
+            message_box.next_page = 1;
         } else {
             message_box.zero_54 = (pressed >> 6) & 1;   /* the box was closed with Cross (inferred; message_box_set clears it) */
             if (message_box.third == 0)

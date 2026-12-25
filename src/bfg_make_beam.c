@@ -18,8 +18,8 @@ void bfg_make_beam(Actor *actor)
     BfgAlignedMatrix *src;
 
     memset(&data, 0, sizeof data);
-    data.word_00 = 0;
-    data.word_04 = -1;
+    data.model = 0;
+    data.section = -1;
     data.word_1c = 0;
     data.is_beam = 1;
     data.colour = d->beam_colour;
@@ -28,13 +28,13 @@ void bfg_make_beam(Actor *actor)
     data.width = d->beam_width + d->beam_width;
     data.stuns = 1;
     data.stun = d->beam_stun;
-    data.word_9c = -1;
+    data.beam_handle = -1;
     data.sound_on = 441;
     data.sound_off = 440;
     data.sound_29 = 435;
     data.sound_world_loop = 436;
     data.sound_victim = 437;
-    data.word_98 = 0;
+    data.on = 0;
     bfg_bone_position(&pos, actor, 2);
     if (actor->attach)
         src = (BfgAlignedMatrix *)path_point_position(actor->attach);

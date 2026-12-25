@@ -13,7 +13,7 @@
 
 OWN(0x40f56c, Actor *boss_nearest_target);   /* boss.h names it */
 
-/* The distance's operands, as the original leaves them: the copies arg_a and arg_b sit in frame slots, and both
+/* The distance's operands, as the original leaves them: the copies arg_a and tex_u sit in frame slots, and both
  * operands go into one 16-byte-aligned float[8] (the second at v[4..6]), so the six words are read back from the
  * copies (verified: disassembly). */
 void boss_pick_nearest_target(Creature *creature)

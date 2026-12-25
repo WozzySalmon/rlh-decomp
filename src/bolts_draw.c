@@ -47,7 +47,7 @@ int bolts_draw(void)
         stash->pipeline = bolt_pool.pipeline;
         stash->primitive = 6;
         stash->vertices = list;
-        stash->unknown_0c = 0;
+        stash->flags = 0;
         stash->unknown_34 = 0;
         count = 0;
         do {
@@ -59,7 +59,7 @@ int bolts_draw(void)
         stash->index_count = count;
         rwsky_select_true_tl_clipper(0);
         rwsky_select_true_ts_clipper(0);
-        RxPipelineExecute(bolt_pool.pipeline, &stash->unknown_0c, 1);
+        RxPipelineExecute(bolt_pool.pipeline, &stash->flags, 1);
         rwsky_select_true_tl_clipper(tl_clipper);
         rwsky_select_true_ts_clipper(ts_clipper);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, saved[0]);

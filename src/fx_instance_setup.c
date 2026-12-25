@@ -64,7 +64,7 @@ int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out)
         MeshInstanceData *data;
         mesh = instance->mesh;
         flags = (int)instance->flags & -2;   /* the original masks with the signed -2 (addiu, not lui/ori) */
-        packed = mesh->word6 | ((((unsigned char *)geom)[8] & 0x9f) << 16)
+        packed = mesh->serial_num | ((((unsigned char *)geom)[8] & 0x9f) << 16)
                  | ((((unsigned char *)geom)[24] & 0xff) << 24);
         instance->packed = packed;
         instance->flags = flags;

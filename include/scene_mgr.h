@@ -9,8 +9,10 @@
 /* The scene manager: an Actor, then its data block from +0x168. */
 typedef struct SceneMgr {
     Actor actor;
-    char unknown_pad[0x168 - sizeof(Actor)];   /* a negative size here means Actor grew past +0x168 */
-    char unknown_168[0x14];
+    char actor_size_check[0x168 - sizeof(Actor)];   /* zero bytes today: a compile-time check that Actor has not grown past
+                                                * +0x168 (verified) */
+    char unknown_168[0x14];      /* +0x168 script words 0 to 4; the scene manager does not read them (verified:
+                                  * scene_mgr_start, scene_mgr_update, hud_minigame_draw) */
     int run_trigger;             /* +0x17c trigger that keeps the scene running; cleared at its end (verified use: scene_mgr_update) */
     int start_trigger;           /* +0x180 trigger set to 1 when started in mode 1 (verified) */
     int cancel_trigger;          /* +0x184 set to 1 when the scene is cancelled by pad button 0x800 or runs out of time with no retry (verified use) */
@@ -28,7 +30,8 @@ typedef struct SceneMgr {
     float bar_zone_start[4];     /* +0x1b4 fraction of bar_range where the zone starts (inferred) */
     float bar_zone_length[4];    /* +0x1c4 fraction of bar_range the zone covers (inferred) */
     int bar_value;               /* +0x1d4 copied to every bar's second word (verified use) */
-    char unknown_1d8[0x0c];
+    int bar_value_rest[3];       /* +0x1d8 words 28 to 30: bars 1 to 3's lowest speed, after bar_value (bar 0's)
+                                  * (verified: scene_mgr_update) */
     int bar_value_to[4];         /* +0x1e4 the other end the bar's speed is re-rolled towards (verified use) */
     unsigned int bar_count;      /* +0x1f4 number of bars (verified) */
     float time_limit;            /* +0x1f8 seconds the bars scene lasts (verified use) */

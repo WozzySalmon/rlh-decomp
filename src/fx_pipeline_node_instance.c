@@ -87,7 +87,7 @@ cache_call:
     mask = -2;
     do { if (!(geometry->flags & 0x01000000)) {
         flags = (int)instance->flags & mask;
-        packed = instance->mesh->word6 | (((unsigned char)geometry->flags & 0x9f) << 16) | ((unsigned char)geometry->morph_count << 24);
+        packed = instance->mesh->serial_num | (((unsigned char)geometry->flags & 0x9f) << 16) | ((unsigned char)geometry->morph_count << 24);
         instance->packed = packed;
         instance->flags = flags;
         if (instance->cache->data) {

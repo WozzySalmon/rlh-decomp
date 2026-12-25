@@ -79,7 +79,7 @@ void npc_engage_armed(Actor *actor)
     if (!line_of_sight(actor, target, 0, 0))
         goto lose_sight;
     raw_range = *(int *)(d + 44);
-    npc->field_290 = 0;
+    npc->route_node = 0;
     near_range = (float)(unsigned int)raw_range;
     if (actor->type == 3 && ((Npc *)target)->target == actor) {
         {

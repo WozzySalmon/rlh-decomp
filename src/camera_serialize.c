@@ -14,12 +14,12 @@ int camera_serialize(CameraActor *camera, int mode, char *buffer)
     buffer += serialize_u32(&words->flag_a, buffer, mode);
     buffer += serialize_u32(&words->flag_b, buffer, mode);
     if (mode & 8) {
-        buffer += serialize_u32(&words->word44, buffer, mode);
-        buffer += serialize_u32(&words->word41, buffer, mode);
+        buffer += serialize_u32(&words->eye_section, buffer, mode);
+        buffer += serialize_u32(&words->walk_segment, buffer, mode);
         buffer += serialize_u32(&words->cinematic, buffer, mode);
         buffer += serialize_u32(&words->state, buffer, mode);
         buffer += save_word(&words->blend, buffer, mode);
-        buffer += save_word(&words->word42, buffer, mode);
+        buffer += save_word(&words->blend_time, buffer, mode);
         if ((mode & 2) && words->state == 1)
             words->state = 3;
     }

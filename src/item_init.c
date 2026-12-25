@@ -8,13 +8,14 @@
 
 /* The kind's own data block, with the word the original stores through actor + 0x180. */
 typedef struct ItemBlock {
-    char unknown_00[0x18];
+    char unknown_00[0x18];       /* +0x00..+0x17 the item's model to stack_count words (weapon.h); not read through
+                                  * this view (verified) */
     float pickup_size;
 } ItemBlock;
 
 /* The box's size words sit 0x20 into the model record (verified: model_boxes[] is that view). */
 typedef struct ItemModelView {
-    char unknown_00[0x20];
+    char unknown_00[0x20];       /* +0x00..+0x1f ModelRecord.name (anim.h); not read here (verified) */
     RwV3d size;
 } ItemModelView;
 

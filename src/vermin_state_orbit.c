@@ -16,7 +16,12 @@ OWN(0x40f84c, int vermin_texture_shared);
 
 /* the vermin's own record (+0x168) as this function reads it (verified offsets) */
 typedef struct OrbitData {
-    char unknown_00[0x18];
+    int model_swap;              /* +0x00 (+0x168) Vermin.model_swap */
+    int section;                 /* +0x04 (+0x16c) Vermin.section */
+    char unknown_08[0x04];       /* +0x08 not read here */
+    int template_type;           /* +0x0c (+0x174) Vermin.template_type */
+    char unknown_10[0x04];       /* +0x10 not read here */
+    int start_health;            /* +0x14 (+0x17c) Vermin.start_health */
     unsigned int max_health;     /* +0x18 */
     int armour;                  /* +0x1c */
     float timer;                 /* +0x20 */

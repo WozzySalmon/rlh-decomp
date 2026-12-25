@@ -247,7 +247,7 @@ int boss_bfg_phase1(Creature *creature)
                     pa[0] = V(32)->x; pa[1] = V(32)->y; pa[2] = V(32)->z;
                     LENGTH_AT_TIED(dist, pa);
                 }
-                actor_rotate_y(self, (int)(boss_bfg_side * (ACTOR_ARMOR(controlled_actor)->field_08 * 0.9f) / dist * 2048.0f / 6.2831855f));
+                actor_rotate_y(self, (int)(boss_bfg_side * (ACTOR_ARMOR(controlled_actor)->run_speed * 0.9f) / dist * 2048.0f / 6.2831855f));
             }
         }
         break;
@@ -345,7 +345,7 @@ int boss_bfg_phase1(Creature *creature)
                     LENGTH_AT(len, pa);
                 }
                 if (len < 4.0f) {
-                    float scale = ACTOR_ARMOR(self)->field_08 / len;
+                    float scale = ACTOR_ARMOR(self)->run_speed / len;
 
                     V(48)->x = V(48)->x * scale;
                     V(48)->y = V(48)->y * scale;

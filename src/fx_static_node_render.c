@@ -65,9 +65,11 @@ typedef struct GrowthRecord {
  * names a mask, and three words select the blend and test state. */
 typedef struct GrowthMaterial {
     void *raster;                /* +0x00 the material's raster (verified: rw_sky2_texcache_select_raster's argument) */
-    char unknown_04[0x2c];
+    void *dictionary, *dictionary_link_next, *dictionary_link_prev;   /* +0x04 as RwTexture (inferred) */
+    char name[32];               /* +0x10 RwTexture.name */
     char masked;                 /* +0x30 nonzero when the base texture has a mask name: the mask and highlight passes then write no pixels (inferred from the port's biogrowth.md) */
-    char unknown_31[0x23];
+    char mask_rest[31];          /* +0x31 the rest of RwTexture.mask */
+    int ref_count;               /* +0x50 RwTexture.ref_count */
     int blend;                   /* +0x54 2 to 6: picks the ALPHA bits cached in draw_regs_c (verified use; role inferred) */
     int alpha_mode;              /* +0x58 3 sets bit 0 of draw_regs_b (verified use; role open) */
     int test_mode;               /* +0x5c 3 sets bit 2 of draw_regs_b (verified use; role open) */

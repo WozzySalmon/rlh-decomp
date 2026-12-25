@@ -48,9 +48,18 @@ static __inline__ void v3_set(RwV3d *d, RwV3d *s)
 /* Stays here: the original's stack frame (sp offsets in the comments). */
 /* the vermin's own record (+0x168) as this function reads it (verified offsets) */
 typedef struct DiveData {
-    char unknown_00[0x20];
+    int model_swap;              /* +0x00 (+0x168) Vermin.model_swap */
+    int section;                 /* +0x04 (+0x16c) Vermin.section */
+    char unknown_08[0x04];       /* +0x08 not read here */
+    int template_type;           /* +0x0c (+0x174) Vermin.template_type */
+    char unknown_10[0x04];       /* +0x10 not read here */
+    int start_health;            /* +0x14 (+0x17c) Vermin.start_health */
+    unsigned int max_health;     /* +0x18 (+0x180) Vermin.max_health */
+    int armour;                  /* +0x1c (+0x184) Vermin.armour */
     float timer;                 /* +0x20 */
-    char unknown_24[0x0c];
+    Actor *owner_creature;       /* +0x24 (+0x18c) Vermin.owner_creature */
+    float orbit_angle;           /* +0x28 (+0x190) Vermin.orbit_angle */
+    float orbit_step;            /* +0x2c (+0x194) Vermin.orbit_step */
     float speed;                 /* +0x30 */
 } DiveData;
 

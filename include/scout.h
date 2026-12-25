@@ -8,12 +8,14 @@
 #include "creature.h"
 
 typedef struct ScoutSpawnerData {
-    char unknown_00[0x14];
+    char unknown_00[0x14];       /* +0x00 declaration words 0 to 4; no scout function reads them (verified: no use
+                                  * found) */
     int host_decl;               /* +0x14 declaration index of the creature the pods grow on (verified use) */
     int max_live;                /* +0x18 no pod is released while pods_live is at or above this (verified use) */
     int release_total;           /* +0x1c pods to release before it stops (verified use) */
     int pod_decl;                /* +0x20 declared actor scout_pod_create makes the pods from (verified use) */
-    char unknown_24[0x0c];
+    char unknown_24[0x0c];       /* +0x24 declaration words 9 to 11; no scout function reads them (verified: no use
+                                  * found) */
     float release_delay;         /* +0x30 seconds between releases (verified use; role inferred) */
     float grow_time;             /* +0x34 seconds a pod takes to grow, and the age a pod must reach to be released (verified use) */
     int land_node[4];            /* +0x38 the path node each pod slot lands on, copied into the pod when released (verified use) */

@@ -9,10 +9,13 @@
 
 typedef struct BorderTemplateVertex {   /* 64 bytes (verified: the loop's stride); only the words the init writes are named */
     float x, y;                  /* +0x00 */
-    char unknown_08[0x18];
+    float z, camera_z;           /* +0x08 as RwIm2DVertex (inferred) */
+    float u, v;                  /* +0x10 */
+    float rhw;                   /* +0x18 */
+    float pad_1c;
     float r, g, b;               /* +0x20 */
     int w;                       /* +0x2c */
-    char unknown_30[0x10];
+    char unknown_30[0x10];       /* +0x30 as RwIm2DVertex's last 16 bytes, not written (verified) */
 } BorderTemplateVertex;
 
 void shadow_im2d_vertices_init(void)

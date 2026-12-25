@@ -162,9 +162,9 @@ void water_init(Actor *actor)
     slot = water_grid_create(cylinder, &a, &b, &c, w->columns, w->rows, w->amplitude_limit, w->coupling, w->damping,
                              w->velocity_gain, 1, &uv_mode, &word_4, &texture, colour, &uv_scale, actor);
     if (cylinder == 1)
-        actor->field_110 = 2;
+        actor->body_shape = 2;
     else
-        actor->field_110 = 1;
+        actor->body_shape = 1;
     type = w->type;
     if (type == 0x62)
         actor->flags |= 8;

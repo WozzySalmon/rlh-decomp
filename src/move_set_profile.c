@@ -19,18 +19,18 @@ void move_set_profile(void)
     p->armor = 0;
     p->run_step = 0.16733333f;
     p->walk_step = walk;
-    p->field_18 = 0;
-    p->field_1c = 0;
+    p->alarm_radius = 0;
+    p->far_range = 0;
     p->turn_rate = 6.0f;
-    p->field_14 = hundred;
-    p->field_24 = 0;
-    p->field_2c = 0;
-    p->field_20 = 120.0f;
-    p->field_28 = 1.0f;
-    p->field_30 = 1.0f;
+    p->near_range = hundred;
+    p->reaction_rate_frames = 0;
+    p->reaction_slide_frames = 0;
+    p->view_angle = 120.0f;
+    p->reaction_rate = 1.0f;
+    p->knockback_scale = 1.0f;
     p->walk_step_again = ((double)zero < 1e-6) ? walk : zero;
-    p->field_38 = 2.68f;
-    p->field_3c = 10.04f;
+    p->walk_arc = 2.68f;
+    p->run_arc = 10.04f;
     { /* a block of its own: the original loads the profile's two constants again (f20, f21) instead of reusing the first's */
     float walk2 = 0.044666667f;
     float zero2 = 0.0f;
@@ -38,18 +38,18 @@ void move_set_profile(void)
     (move_profiles + 1)->max_health = 1;
     q->armor = 0;
     q->walk_step = walk2;
-    q->field_14 = 0;
-    q->field_18 = 0;
+    q->near_range = 0;
+    q->alarm_radius = 0;
     q->run_step = 0.249f;
     q->turn_rate = 6.0f;
-    q->field_1c = 0;
-    q->field_20 = zero2;
-    q->field_24 = 0;
-    q->field_2c = 0;
-    q->field_28 = 1.0f;
-    q->field_30 = 1.0f;
+    q->far_range = 0;
+    q->view_angle = zero2;
+    q->reaction_rate_frames = 0;
+    q->reaction_slide_frames = 0;
+    q->reaction_rate = 1.0f;
+    q->knockback_scale = 1.0f;
     q->walk_step_again = ((double)zero2 < 1e-6) ? walk2 : zero2;
-    q->field_38 = 2.68f;
-    q->field_3c = 14.94f;
+    q->walk_arc = 2.68f;
+    q->run_arc = 14.94f;
     }
 }

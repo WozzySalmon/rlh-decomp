@@ -146,7 +146,8 @@ static __inline__ RwV3d scale_of(Actor *actor)
 
 /* The kind's data block at actor +0x168, only the word this function reads. */
 typedef struct DrawData {
-    int unknown_00[2];
+    int unknown_00[2];           /* +0x00 the block's model and world section words; actor_draw does not read them here
+                                  * (verified) */
     unsigned int draw_flags;     /* +0x08 KIND_DATA_ words */
 } DrawData;
 

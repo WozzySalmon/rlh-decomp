@@ -40,18 +40,18 @@ void invisible_door_init(Actor *actor)
     size[1] = pz;
     size[2] = 0.0f;
     actor_bounding_radius(actor);
-    centre = &actor->box_centre_x;   /* box_centre_x, field_124, box_centre_z */
+    centre = &actor->box_centre_x;   /* box_centre_x, box_centre_y, box_centre_z */
     centre[0] = 0.0f;
     centre[1] = 0.1f;
     centre[2] = 0.0f;
     kind = actor->kind;
     record = actor->kind_record;
-    field40 = record->field_40;
+    field40 = record->body_shape;
     /* A pointer store, as the original's schedule shows: written as an int store it shares the alias set of the
      * body's int stores (through a base register the compiler can't show is different), which gives it the store
      * chain's priority and hoists it above the centre stores; with the pointer type's own alias set it stays after
      * them, and the two 0.0 centre stores keep their written order (batch 161: 3 words to 0). */
-    *(void **)&actor->field_110 = (void *)field40;
+    *(void **)&actor->body_shape = (void *)field40;
     body->init_cb = body_place_from_actor;
     body->actor = actor;
     body->post_cb = 0;

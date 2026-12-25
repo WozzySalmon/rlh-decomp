@@ -9,10 +9,11 @@
 typedef struct BoltColour { unsigned char rgba[4]; } BoltColour;
 
 typedef struct Bolt {
-    char unknown_00[0x40];
+    char unknown_00[0x40];       /* +0x00 nothing in the game's code touches it (verified: bolt_spawn, bolts_update,
+                                  * bolt_instance_setup, the bolt_set_* functions) */
     RwV3d start;                 /* +0x40 (verified: bolt_set_endpoints) */
     RwV3d end;                   /* +0x4c (verified) */
-    char unknown_58[0x04];
+    char unknown_58[0x04];       /* +0x58 nothing in the game's code touches it (verified, as +0x00) */
     float step_base;             /* +0x5c (verified: bolt_set_step_base) */
     float jitter;                /* +0x60 (verified: bolt_set_jitter) */
     float shape;                 /* +0x64 (verified: bolt_set_shape) */
@@ -25,7 +26,7 @@ typedef struct Bolt {
     int generation;              /* +0x80 the handle's high half; 0 when free (verified) */
     struct Bolt **prev_link;     /* +0x84 the pointer that points at this record: the pool's active head or the previous record's +0x88 (verified) */
     struct Bolt *next;           /* +0x88 next in the active list, or in the free list (verified) */
-    char unknown_8c[0x04];
+    char pad_8c[0x04];           /* +0x8c rounds the record to 0x90 bytes (inferred) */
 } Bolt;
 
 typedef struct BoltPool {
@@ -61,8 +62,10 @@ typedef struct BoltInstanceBuffers {
     float (*params)[4];                /* +0x10 jitter, shape, step base, the half width scaled by what is left of the life */
 } BoltInstanceBuffers;
 /* The pipeline node whose object (node +0x2c) counts the bolts to fill. */
-typedef struct BoltDrawObject { char unknown_00[0x04]; unsigned int count; } BoltDrawObject;   /* count +0x04 */
-typedef struct BoltNode { char unknown_00[0x2c]; BoltDrawObject *object; } BoltNode;   /* object +0x2c */
+typedef struct BoltDrawObject { char unknown_00[0x04];          /* +0x00 nothing reads it; only the count at +0x04 is used (verified:
+                                  * bolt_instance_setup) */unsigned int count; } BoltDrawObject;   /* count +0x04 */
+typedef struct BoltNode { char unknown_00[0x2c];          /* +0x00 the pipeline node's fields before the object pointer; unused (verified:
+                                  * bolt_instance_setup) */BoltDrawObject *object; } BoltNode;   /* object +0x2c */
 int bolt_instance_setup(BoltNode *node, BoltInstanceBuffers *buffers);   /* 0x185628: returns 1 */
 int bolts_draw(void);                                         /* 0x186150: returns 0 */
 extern BoltPool bolt_pool AT(0x313e50);
@@ -84,12 +87,23 @@ int bolts_update(float step);                                 /* 0x186098: retur
 typedef struct WaveRing {
     float progress;              /* +0x00 0 to 1 (verified: wave_update) */
     float speed;                 /* +0x04 added each call (verified) */
-    char unknown_08[0x68];
+    float offset;                /* +0x08 the fields from here as WaveParams (verified: wave_draw) */
+    float steps;                 /* +0x0c */
+    float scale_start;           /* +0x10 */
+    float scale_end;             /* +0x14 */
+    float scale_grow;            /* +0x18 */
+    float alpha_start;           /* +0x1c */
+    float alpha_end;             /* +0x20 */
+    float wobble_amp;            /* +0x24 */
+    float wobble_rate;           /* +0x28 */
+    float model_alpha;           /* +0x2c */
+    RwMatrix matrix;             /* +0x30 */
     struct WaveRing *prev;       /* +0x70 (verified) */
     struct WaveRing *next;       /* +0x74 (verified) */
 } WaveRing;
 typedef struct WaveSystem {
-    char unknown_00[0x500];
+    char ring_records[0x500];    /* +0x000 the pool: ten ring records of 0x80 bytes, WaveRecord (verified:
+                                  * wave_pool_init) */
     WaveRing *free;              /* +0x500 free list (verified) */
     WaveRing *active;            /* +0x504 active list (verified) */
 } WaveSystem;
@@ -124,11 +138,23 @@ int bolt_node_render(struct ModelInstance *instance);   /* 0x1851a0 (callback ad
 /* A whole ring record as the wave_add_* functions copy it (0x80 bytes, verified from the 128-byte template copies; WaveRing above stops at +0x78). */
 typedef struct WaveRecord {
     float progress;              /* +0x00 0 when added (verified) */
-    char unknown_04[0x2c];       /* +0x04 copied from the template (open) */
+    float speed;                 /* +0x04 the fields from here as WaveParams, copied from the template (verified:
+                                  * wave_draw) */
+    float offset;                /* +0x08 */
+    float steps;                 /* +0x0c */
+    float scale_start;           /* +0x10 */
+    float scale_end;             /* +0x14 */
+    float scale_grow;            /* +0x18 */
+    float alpha_start;           /* +0x1c */
+    float alpha_end;             /* +0x20 */
+    float wobble_amp;            /* +0x24 */
+    float wobble_rate;           /* +0x28 */
+    float model_alpha;           /* +0x2c */
     RwMatrix matrix;             /* +0x30 the caller's matrix, copied by value (verified) */
     WaveRing *prev;              /* +0x70 (verified) */
     WaveRing *next;              /* +0x74 (verified) */
-    int unknown_78[2];           /* +0x78 (open) */
+    int pad_78[2];               /* +0x78 rounds the record to 0x80 bytes; copied with the template, never read
+                                  * (inferred) */
     long align8[0];              /* makes the struct copy 8-byte loads (trial lesson) */
 } WaveRecord;
 /* The four 0x80-byte ring templates the wave_add_* functions copy a fresh ring from (verified addresses; contents open). */

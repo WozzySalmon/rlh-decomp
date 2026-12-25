@@ -10,7 +10,7 @@
 
 Weapon *inventory_take(Weapon *item)
 {
-    if (item->actor.field_2c != -1) {
+    if (item->actor.decl_index != -1) {
         Weapon *copy = (Weapon *)actor_spawn_item_at(&item->actor);
         actor_send_message(&item->actor, 0, MSG_DELETE, 0, 0);
         item = copy;

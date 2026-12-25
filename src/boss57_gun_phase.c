@@ -131,7 +131,7 @@ void boss57_gun_phase(Creature *creature)
             a.z = player_pos.z - far_point.z;
             weapon_hitscan((Weapon *)boss57_weapon, &far_point, &a, controlled_actor, 0);
         } else {
-            actor_turn_at_rate(self, &player_pos, 0, creature->armor->field_10);
+            actor_turn_at_rate(self, &player_pos, 0, creature->armor->turn_rate);
         }
         if (actor_clip_done(self)) {
             actor_start_clip(self, 1, 17);

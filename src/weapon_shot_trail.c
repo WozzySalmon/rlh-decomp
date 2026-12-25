@@ -27,12 +27,62 @@ static __inline__ void copy_vec3(RwV3d *dst, RwV3d *src)
 
 /* The weapon data block at actor +0x168, only the words this function reads. */
 typedef struct ShotData {
-    char unknown_00[0x1c];
+    int model;                   /* +0x00 as weapon.h's Weapon at this offset (verified: offsets) */
+    int section;                 /* +0x04 as weapon.h's Weapon at this offset (verified: offsets) */
+    char unknown_08[0x0c];
+    int stack_count;             /* +0x14 as weapon.h's Weapon at this offset (verified: offsets) */
+    float pickup_size;           /* +0x18 as weapon.h's Weapon at this offset (verified: offsets) */
     unsigned int mode_flags;     /* +0x1c (+0x184) */
     unsigned int tint;           /* +0x20 (+0x188) */
-    char unknown_24[0xd0 - 0x24];
+    int ammo;                    /* +0x24 as weapon.h's Weapon at this offset (verified: offsets) */
+    int cost;                    /* +0x28 as weapon.h's Weapon at this offset (verified: offsets) */
+    int damage;                  /* +0x2c as weapon.h's Weapon at this offset (verified: offsets) */
+    int hit_kind;                /* +0x30 as weapon.h's Weapon at this offset (verified: offsets) */
+    float lock_range;            /* +0x34 as weapon.h's Weapon at this offset (verified: offsets) */
+    float inner_radius;          /* +0x38 as weapon.h's Weapon at this offset (verified: offsets) */
+    float falloff;               /* +0x3c as weapon.h's Weapon at this offset (verified: offsets) */
+    float fire_rate;             /* +0x40 as weapon.h's Weapon at this offset (verified: offsets) */
+    int capacity;                /* +0x44 as weapon.h's Weapon at this offset (verified: offsets) */
+    int burst_limit;             /* +0x48 as weapon.h's Weapon at this offset (verified: offsets) */
+    float fire_range;            /* +0x4c as weapon.h's Weapon at this offset (verified: offsets) */
+    int shell_kind;              /* +0x50 as weapon.h's Weapon at this offset (verified: offsets) */
+    char unknown_54[0x04];
+    int alt_cost;                /* +0x58 as weapon.h's Weapon at this offset (verified: offsets) */
+    int alt_damage;              /* +0x5c as weapon.h's Weapon at this offset (verified: offsets) */
+    int alt_hit_kind;            /* +0x60 as weapon.h's Weapon at this offset (verified: offsets) */
+    float alt_lock_range;        /* +0x64 as weapon.h's Weapon at this offset (verified: offsets) */
+    float alt_field_1d0;         /* +0x68 as weapon.h's Weapon at this offset (verified: offsets) */
+    float alt_field_1d4;         /* +0x6c as weapon.h's Weapon at this offset (verified: offsets) */
+    float alt_fire_rate;         /* +0x70 as weapon.h's Weapon at this offset (verified: offsets) */
+    char unknown_74[0x04];
+    int alt_burst_limit;         /* +0x78 as weapon.h's Weapon at this offset (verified: offsets) */
+    float alt_fire_range;        /* +0x7c as weapon.h's Weapon at this offset (verified: offsets) */
+    int shell_kind_alt;          /* +0x80 as weapon.h's Weapon at this offset (verified: offsets) */
+    char unknown_84[0x04];
+    float knockback;             /* +0x88 as weapon.h's Weapon at this offset (verified: offsets) */
+    int max_damage;              /* +0x8c as weapon.h's Weapon at this offset (verified: offsets) */
+    int max_capacity;            /* +0x90 as weapon.h's Weapon at this offset (verified: offsets) */
+    int max_burst_limit;         /* +0x94 as weapon.h's Weapon at this offset (verified: offsets) */
+    int fire_effect;             /* +0x98 as weapon.h's Weapon at this offset (verified: offsets) */
+    int alt_fire_effect;         /* +0x9c as weapon.h's Weapon at this offset (verified: offsets) */
+    int fire_sound;              /* +0xa0 as weapon.h's Weapon at this offset (verified: offsets) */
+    int alt_fire_sound;          /* +0xa4 as weapon.h's Weapon at this offset (verified: offsets) */
+    int reload_sound;            /* +0xa8 as weapon.h's Weapon at this offset (verified: offsets) */
+    int hit_sound;               /* +0xac as weapon.h's Weapon at this offset (verified: offsets) */
+    int alt_hit_sound;           /* +0xb0 as weapon.h's Weapon at this offset (verified: offsets) */
+    int creature_hit_sound;      /* +0xb4 as weapon.h's Weapon at this offset (verified: offsets) */
+    int alt_creature_hit_sound;  /* +0xb8 as weapon.h's Weapon at this offset (verified: offsets) */
+    int recharge_rate;           /* +0xbc as weapon.h's Weapon at this offset (verified: offsets) */
+    float lock_duration;         /* +0xc0 as weapon.h's Weapon at this offset (verified: offsets) */
+    char unknown_c4[0x04];
+    float wait;                  /* +0xc8 as weapon.h's Weapon at this offset (verified: offsets) */
+    float alt_wait;              /* +0xcc as weapon.h's Weapon at this offset (verified: offsets) */
     int shot_count;              /* +0xd0 (+0x238) */
-    char unknown_d4[0xe8 - 0xd4];
+    int alt_counter;             /* +0xd4 as weapon.h's Weapon at this offset (verified: offsets) */
+    Actor *effect_actor;         /* +0xd8 as weapon.h's Weapon at this offset (verified: offsets) */
+    float effect_timer;          /* +0xdc as weapon.h's Weapon at this offset (verified: offsets) */
+    int effect_handle;           /* +0xe0 as weapon.h's Weapon at this offset (verified: offsets) */
+    char unknown_e4[0x04];
     int beam;                    /* +0xe8 (+0x250) */
 } ShotData;
 

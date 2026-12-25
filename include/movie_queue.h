@@ -9,7 +9,7 @@
  * frame's packets in. */
 typedef struct MovieFrameRecord {
     int state;                            /* +0x00 0 empty (movie_frame_queue_init), 2 ready (movie_frame_queue_push) (verified) */
-    char unknown_04[0x3c];       /* +0x04 open */
+    char pad_04[0x3c];                 /* +0x04 brings the packets to a 64-byte boundary (inferred) */
     char top_field_packet[0x26700];    /* +0x40 the top field's GIF packet: the frame's texture upload plus
                                         * its sprite (verified: movie_vsync_handler sends it for that field and
                                         * movie_decode_loop builds it with whole_frame 0) */
@@ -36,7 +36,8 @@ typedef struct MovieTimestamp {
 
 /* The picture record the MPEG library hands the callback; only +8..+0x18 is written here. */
 typedef struct MoviePicture {
-    char unknown_00[0x08];       /* open */
+    int type;                    /* +0x00 sceMpegCbData.type (inferred: Sony's layout) */
+    char pad_04[0x04];
     long long timestamp[2];      /* +0x08 the popped record's first two words (verified) */
 } MoviePicture;
 

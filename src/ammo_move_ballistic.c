@@ -169,7 +169,7 @@ void ammo_move_ballistic(Actor *a)
         actor_set_body_position(a, &S[2].v);
         if (r->flags & 0x100)
             weapon_orient_to_direction(a, &S[0].v);
-        child = (Actor *)r->word6c;
+        child = (Actor *)r->light;
         if (child) {
             cp = &child->pos;
             cp->x = S[2].v.x;

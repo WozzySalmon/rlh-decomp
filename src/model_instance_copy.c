@@ -35,7 +35,7 @@ void *model_instance_copy(void *to_, void *from_)
     to->multi_morph = from->multi_morph;
     *(int *)&to->unknown_50[0] = *(int *)&from->unknown_50[0];
     to->root_motion = from->root_motion;
-    *(int *)to->unknown_58 = *(int *)from->unknown_58;
+    to->keep_loaded = from->keep_loaded;
     to->user_count = from->user_count;
     to->load_bytes = from->load_bytes;
     to->scale = from->scale;

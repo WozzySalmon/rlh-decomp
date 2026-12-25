@@ -10,14 +10,14 @@ void sound_pan_step(SoundVoice *v)
 {
     if (v != 0) {
     if (v->flags & 0x10) {
-        v->param_10 = v->pan_target[0];
-        v->param_12 = v->pan_target[1];
-        v->param_14 = v->pan_target[2];
-        v->param_16 = v->pan_target[3];
+        v->pan_left = v->pan_target[0];
+        v->pan_right = v->pan_target[1];
+        v->second_pan_left = v->pan_target[2];
+        v->second_pan_right = v->pan_target[3];
     } else {
         unsigned short speed = sound_pan_speed;
-        int dr = v->pan_target[1] - (short)(unsigned short)v->param_12;
-        int dl = v->pan_target[0] - v->param_10;
+        int dr = v->pan_target[1] - (short)(unsigned short)v->pan_right;
+        int dl = v->pan_target[0] - v->pan_left;
         short sr, sl;
         unsigned int ur, ul;
 
@@ -32,35 +32,35 @@ void sound_pan_step(SoundVoice *v)
             ul = 0;
         sl = ul;
         if (sl != 0) {
-            if (v->param_10 < v->pan_target[0])
-                v->param_10 += sl;
+            if (v->pan_left < v->pan_target[0])
+                v->pan_left += sl;
             else
-                v->param_10 -= sl;
+                v->pan_left -= sl;
         } else {
-            v->param_10 = v->pan_target[0];
+            v->pan_left = v->pan_target[0];
         }
         if (sr != 0) {
-            if (v->pan_target[1] > v->param_12)
-                v->param_12 += sr;
+            if (v->pan_target[1] > v->pan_right)
+                v->pan_right += sr;
             else
-                v->param_12 -= sr;
+                v->pan_right -= sr;
         } else {
-            v->param_12 = v->pan_target[1];
+            v->pan_right = v->pan_target[1];
         }
     }
     if (v->stream != -1) {
         if ((int)(*(long *)&v->bits_88 >> 1) & 1) {
-            sndcmd_stream_set_volumes(sound_streams[v->stream].channel, v->param_10, 0, 0);
-            sndcmd_voice_set_pan(v->voice, v->param_10, 0);
-            sndcmd_stream_set_volumes(sound_streams[v->stream].channel2, 0, v->param_12, 0);
-            sndcmd_voice_set_pan(v->voice2, 0, v->param_12);
+            sndcmd_stream_set_volumes(sound_streams[v->stream].channel, v->pan_left, 0, 0);
+            sndcmd_voice_set_pan(v->voice, v->pan_left, 0);
+            sndcmd_stream_set_volumes(sound_streams[v->stream].channel2, 0, v->pan_right, 0);
+            sndcmd_voice_set_pan(v->voice2, 0, v->pan_right);
         } else {
-            sndcmd_stream_set_volumes(sound_streams[v->stream].channel, v->param_10, v->param_12, 0);
-            sndcmd_voice_set_pan(v->voice, (unsigned short)v->param_10 & 0x7fff,
-                                 (unsigned short)v->param_12 & 0x7fff);
+            sndcmd_stream_set_volumes(sound_streams[v->stream].channel, v->pan_left, v->pan_right, 0);
+            sndcmd_voice_set_pan(v->voice, (unsigned short)v->pan_left & 0x7fff,
+                                 (unsigned short)v->pan_right & 0x7fff);
         }
     } else {
-        sndcmd_voice_set_pan(v->voice, (unsigned short)v->param_10 & 0x7fff, (unsigned short)v->param_12 & 0x7fff);
+        sndcmd_voice_set_pan(v->voice, (unsigned short)v->pan_left & 0x7fff, (unsigned short)v->pan_right & 0x7fff);
     }
     }
 }

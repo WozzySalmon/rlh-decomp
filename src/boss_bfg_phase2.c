@@ -160,7 +160,7 @@ int boss_bfg_phase2(Creature *creature)
                 COPY_POS(32, boss_nearest_target);
                 COPY_POS(48, controlled_actor);
                 boss_bfg_aim_at(V(64), creature, V(32), V(48),
-                                *(float *)((char *)boss_nearest_target + (int)&((Creature *)0)->field_17c) + 0.1f);
+                                *(float *)((char *)boss_nearest_target + (int)&((Creature *)0)->spawn_health) + 0.1f);
                 copy_vec3(&MOVE_TARGET(self), V(64));
             }
         } else if (boss_bfg2_phase_timer <= 0.0f || !(boss_bfg2_health_floor < ACTOR_HEALTH(self))) {
@@ -242,7 +242,7 @@ int boss_bfg_phase2(Creature *creature)
                     LENGTH_AT(dist, pa);
                 }
                 if (dist < 4.0f) {
-                    float scale = ACTOR_ARMOR(self)->field_08 / dist;
+                    float scale = ACTOR_ARMOR(self)->run_speed / dist;
 
                     V(64)->x = V(64)->x * scale;
                     V(64)->y = V(64)->y * scale;
@@ -288,7 +288,7 @@ int boss_bfg_phase2(Creature *creature)
         actor_turn_toward_point(self, POSITION_OF(boss_bfg_target), 0);
         break;
     }
-    if ((float)ACTOR_HEALTH(self) < (float)C_FIELD(unsigned int, field_180) * 0.333f) {
+    if ((float)ACTOR_HEALTH(self) < (float)C_FIELD(unsigned int, max_health) * 0.333f) {
         *(int *)((char *)frame + 148) = 3;
         send_message(self, 0, 140, (int)((char *)frame + 148), 0);
         actor_start_idle(self);

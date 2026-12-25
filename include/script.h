@@ -17,14 +17,15 @@ typedef struct ScriptAction {
     int mask;                    /* +0x04 event mask and run state (port's notes) */
     int flags;                   /* +0x08 */
     int label;                   /* +0x0c first argument; for a label the label number (verified) */
-    int arg1;                    /* +0x10 second argument (verified use: actions_mention_line) */
-    int arg2;                    /* +0x14 third argument: a line named by actions_mention_line (verified use) */
-    int arg3;                    /* +0x18 fourth argument: a line named by actions_mention_line (verified use) */
-    int arg4;                    /* +0x1c fifth argument of an action (open) */
-    int arg5;                    /* +0x20 sixth argument of an action (open) */
-    char unknown_24[SCRIPT_ACTION_SIZE - 0x24];   /* +0x24..+0x83 open: the rest of the 30 argument words that
-                                                   * start at +0x0c; script_run_actions runs them through an
-                                                   * int pointer, not through this type */
+    int arg1;                    /* +0x10 second argument of an action (verified use: actions_mention_line) */
+    int arg2;                    /* +0x14 third argument of an action: a line actions_mention_line names (verified) */
+    int arg3;                    /* +0x18 fourth argument of an action: a line actions_mention_line names (verified) */
+    int arg4;                    /* +0x1c fifth argument of an action; its meaning depends on the action id (verified:
+                                  * script_run_actions) */
+    int arg5;                    /* +0x20 sixth argument of an action; its meaning depends on the action id (verified:
+                                  * script_run_actions) */
+    char unknown_24[SCRIPT_ACTION_SIZE - 0x24];   /* +0x24..+0x83 the rest of the 30 argument words from +0x0c;
+                                                   * script_run_actions reads them through an int pointer (verified) */
 } ScriptAction;
 
 /* A condition's six terms: each a truth value and the operator joining it

@@ -12,12 +12,19 @@
 
 /* this function's data record (+0x168) as it reads it */
 typedef struct GrowData {
-    char unknown_00[0x18];
+    int model_swap;              /* +0x00 (+0x168) Vermin.model_swap */
+    int section;                 /* +0x04 (+0x16c) Vermin.section */
+    char unknown_08[0x04];       /* +0x08 not read here */
+    int template_type;           /* +0x0c (+0x174) Vermin.template_type */
+    char unknown_10[0x04];       /* +0x10 not read here */
+    int start_health;            /* +0x14 (+0x17c) Vermin.start_health */
     unsigned int max_health;     /* +0x18 */
-    char unknown_1c[0x04];
+    int armour;                  /* +0x1c (+0x184) Vermin.armour; not read here (verified layout) */
     float timer;                 /* +0x20 */
     Actor *owner_creature;       /* +0x24 */
-    char unknown_28[0x0c];
+    float orbit_angle;           /* +0x28 (+0x190) Vermin.orbit_angle */
+    float orbit_step;            /* +0x2c (+0x194) Vermin.orbit_step */
+    float speed;                 /* +0x30 (+0x198) Vermin.speed */
     float scale;                 /* +0x34 */
 } GrowData;
 
@@ -106,7 +113,7 @@ health_done:
 
     owner = d->owner_creature;
     armor = ACTOR_ARMOR(owner);
-    max_step = armor->field_08;
+    max_step = armor->run_speed;
     owner_pos = owner->attach ? actor_target_position(owner->attach) : &owner->pos;
     scale = d->scale;
     if (owner->attach) {

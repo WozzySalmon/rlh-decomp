@@ -44,8 +44,8 @@ void player_init(Player *p)
     p->actor.pre_update = player_build_input;
     stats = (NpcStats *)p->stats;
     stats->start_health = DATA_OWNER(Player, d)->saved_180;
-    stats->field_02 = DATA_OWNER(Player, d)->saved_184;
-    stats->field_20 = DATA_OWNER(Player, d)->sight;
+    stats->armor = DATA_OWNER(Player, d)->saved_184;
+    stats->view_angle = DATA_OWNER(Player, d)->sight;
     player_timer_764 = 0.0f;
     p->health = DATA_OWNER(Player, d)->saved_17c;
     talk_owner = 0;

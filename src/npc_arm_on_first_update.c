@@ -11,9 +11,10 @@
 
 /* The tail of the character's data block that this function writes (offsets from the actor: held_type +0x1d4, weapon +0x1dc; Npc has both) as a struct based on the data block, as the original reaches them (verified). */
 typedef struct NpcDataTail {
-    char unknown_00[0x6c];
+    char unknown_00[0x6c];       /* +0x00..+0x6b the character's earlier words (npc.h); this function does not touch
+                                  * them through this view (verified) */
     int held_type;               /* +0x6c */
-    char unknown_70[0x04];
+    char unknown_70[0x04];       /* +0x70 the watched actor (Npc.variant_hold); not touched here (verified) */
     Actor *weapon;               /* +0x74 */
 } NpcDataTail;
 
@@ -27,22 +28,22 @@ void npc_arm_on_first_update(Actor *actor)
 
     if (actor->flags & 2) {
         memset(&data, 0, 256);
-        data.word_0c = 306;
-        data.word_00 = 0;
-        data.word_04 = -1;
-        data.word_1c = 32;
-        data.word_20 = 0xffff;
-        data.word_24 = 10;
+        data.kind = 306;
+        data.model = 0;
+        data.section = -1;
+        data.mode_flags = 32;
+        data.tint = 0xffff;
+        data.ammo = 10;
         data.damage = 75;
-        data.word_30 = 1;
-        data.word_34 = 100.0f;
-        data.word_40 = 20.0f;
-        data.word_44 = 1;
-        data.word_48 = 1;
+        data.hit_kind = 1;
+        data.lock_range = 100.0f;
+        data.fire_rate = 20.0f;
+        data.capacity = 1;
+        data.burst_limit = 1;
         data.fire_setting = 120;
-        data.word_a0 = 315;
-        data.word_ac = 402;
-        data.word_b4 = 405;
+        data.fire_sound = 315;
+        data.hit_sound = 402;
+        data.creature_hit_sound = 405;
         pos = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
         at = (RwMatrix *)(actor->attach ? path_point_position(actor->attach) : &((Actor *)actor)->right);
         gun = actor_create(KIND_WEAPON, 306, pos, at, &data, (int)actor, 0);

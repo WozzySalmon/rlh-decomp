@@ -12,7 +12,7 @@ typedef struct SpecialFxRecord {
 } SpecialFxRecord;
 
 typedef struct SpecialFxCommand {
-    char unknown_00[0x08];
+    char unknown_00[0x08];       /* +0x00 the command's words before the key; this loader does not read them (verified) */
     int key;                     /* +0x08 (verified) */
     int count;                   /* +0x0c the number of records (verified) */
     SpecialFxRecord records[1];  /* +0x10 (verified) */

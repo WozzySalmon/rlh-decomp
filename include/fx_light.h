@@ -46,7 +46,9 @@ extern LightDefaultMaterial light_default_material AT_ABS(0x41eb40);
 /* The stand-in mesh header the node fills from the atomic and links to the instance (0x3dcc50). */
 typedef struct LightMeshHeader {
     MeshHeader mesh;             /* +0x00 the flags, count and word the instance's draw-type code reads */
-    char unknown_10[0x08];       /* +0x10 */
+    unsigned short *indices;     /* +0x10 the one mesh's indices: RpMesh follows the header (inferred: RenderWare's
+                                  * public layout) */
+    unsigned int num_indices;    /* +0x14 (inferred) */
     void *material;              /* +0x18 the default material */
 } LightMeshHeader;
 extern LightMeshHeader light_mesh_header AT_ABS(0x3dcc50);
@@ -62,10 +64,17 @@ typedef enum LightAttributes {
 
 /* The render node's record of the mesh it draws, as the material callback reads it (offsets verified from its loads). */
 typedef struct LightInstance {
-    char unknown_00[0x08];
+    char unknown_00[0x04];           /* +0x00 as ModelInstance's */
+    char *shared_record;             /* +0x04 = ModelInstance.shared_record (verified: offset) */
     RpAtomic *atomic;                /* +0x08 */
     MeshHeader *mesh;                /* +0x0c */
-    char unknown_10[0x1c];
+    struct MeshInstanceCache *cache; /* +0x10 = ModelInstance.cache (verified: offset) */
+    unsigned int flags;              /* +0x14 = ModelInstance.flags */
+    unsigned int packed;             /* +0x18 = ModelInstance.packed */
+    float scale;                     /* +0x1c */
+    int morph_count;                 /* +0x20 */
+    char unknown_24[0x04];
+    unsigned char draw_flags, draw_type, bit6, texture_index;   /* +0x28 */
     unsigned short **indices;        /* +0x2c a record whose first word is the mesh's vertex index table */
     char **entry;                    /* +0x30 the mesh's cache entry: 0x18 bytes, then the LightPacketHeader */
     LightAttributes attributes;      /* +0x34 */
@@ -82,18 +91,23 @@ typedef struct LightField {
     short morph_skip;                /* +0x12 */
     short reverse;                   /* +0x14 how far back the last, short batch starts, in quadwords */
     unsigned char vu_offset;         /* +0x16 */
-    unsigned char unknown_17;
+    unsigned char pad_17;            /* +0x17 pads the record to 24 bytes (inferred: rwPS2AllFieldRec) */
 } LightField;
 enum { LIGHT_FIELD_POSITION, LIGHT_FIELD_UV, LIGHT_FIELD_UV2, LIGHT_FIELD_COLOUR, LIGHT_FIELD_NORMAL };
 
 /* The head of the mesh's cached packet (offsets verified; RenderWare's rwPS2AllResEntryHeader, inferred). */
 typedef struct LightPacketHeader {
-    char unknown_00[0x08];
+    int uses;                        /* +0x00 = PacketBuffer.uses, after the 0x18-byte resource entry header (inferred) */
+    int register_count;              /* +0x04 = PacketBuffer.count (inferred) */
     char *data;                      /* +0x08 the packet */
     int count;                       /* +0x0c the mesh's vertices */
-    char unknown_10[0x08];
+    unsigned int packed;             /* +0x10 = MeshInstanceData.packed (inferred: entry +0x28) */
+    char unknown_14[0x04];
     int batch_size;                  /* +0x18 the most vertices in one batch */
-    char unknown_1c[0x6c];
+    char unknown_1c[0x08];
+    int instance_a;                  /* +0x24 = MeshInstanceData.instance_a (inferred: entry +0x3c) */
+    int instance_b;                  /* +0x28 = MeshInstanceData.instance_b (inferred) */
+    char unknown_2c[0x5c];           /* +0x2c up to the field records */
     LightField field[5];             /* +0x88 by LIGHT_FIELD_... */
 } LightPacketHeader;
 

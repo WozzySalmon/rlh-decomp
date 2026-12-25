@@ -4,5 +4,5 @@
 
 void camera_set_word_30(Camera *camera, float value)
 {
-    camera->word_30 = value;
+    camera->scene_distance = value;
 }

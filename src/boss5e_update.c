@@ -220,10 +220,10 @@ int boss5e_update(Creature *creature, int stage)
         vec3_copy(&from, &player_pos);
         /* nudge: scale and copy in both arms so GCC cross-jumps them and reloads dir for vec3_add */
         if (vec3_dot(&fwd, &dir) < 0.0f) {
-            vec3_scale(&push, &fwd, -creature->armor->field_08);
+            vec3_scale(&push, &fwd, -creature->armor->run_speed);
             vec3_copy(&dir, &push);
         } else {
-            vec3_scale(&push, &fwd, creature->armor->field_08);
+            vec3_scale(&push, &fwd, creature->armor->run_speed);
             vec3_copy(&dir, &push);
         }
         vec3_add(&from, &from, &dir);

@@ -20,8 +20,8 @@ void camera_setup(CameraActor *camera)
     RwV3d *from;
     RwV3d *pos;
 
-    w->word42 = 0.0f;
-    w->word41 = 0;
+    w->blend_time = 0.0f;
+    w->walk_segment = 0;
     if (w->state == 2)
         return;
     target = actor_by_decl_index(w->target_decl);

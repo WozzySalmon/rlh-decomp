@@ -16,13 +16,54 @@
 
 /* the data block actor_create copies into the thrown actor (204 bytes) */
 typedef struct ThrownData {
-    char unknown_00[0x04];
-    int word_04;                 /* +0x04 -1 */
-    char unknown_08[0x04];
+    int model;                   /* +0x00 0: AmmoRecord's model word, item_init reads it; set by actor_change_model
+                                  * after (verified) */
+    int section;                 /* +0x04 -1: the world section, none yet (verified) */
+    char unknown_08[0x04];       /* +0x08 0; AmmoRecord +0x08, which ammo_init clears (verified) */
     int type;                    /* +0x0c the weapon's type */
-    char unknown_10[0x6c];
+    char unknown_10[0x04];
+    int stack_count;             /* +0x14 as AmmoRecord, 0 (verified: offsets) */
+    float pickup_size;           /* +0x18 as AmmoRecord, 0 (verified: offsets) */
+    int damage;                  /* +0x1c as AmmoRecord, 0 (verified: offsets) */
+    int hit_type;                /* +0x20 as AmmoRecord, 0 (verified: offsets) */
+    int damage2;                 /* +0x24 as AmmoRecord, 0 (verified: offsets) */
+    int hit_type2;               /* +0x28 as AmmoRecord, 0 (verified: offsets) */
+    float blast_radius;          /* +0x2c as AmmoRecord, 0 (verified: offsets) */
+    float blast_inner;           /* +0x30 as AmmoRecord, 0 (verified: offsets) */
+    int falloff;                 /* +0x34 as AmmoRecord, 0 (verified: offsets) */
+    int range;                   /* +0x38 as AmmoRecord, 0 (verified: offsets) */
+    float speed;                 /* +0x3c as AmmoRecord, 0 (verified: offsets) */
+    float life_seconds;          /* +0x40 as AmmoRecord, 0 (verified: offsets) */
+    unsigned int flags;          /* +0x44 as AmmoRecord, 0 (verified: offsets) */
+    unsigned int tint;           /* +0x48 as AmmoRecord, 0 (verified: offsets) */
+    float lob_angle;             /* +0x4c as AmmoRecord, 0 (verified: offsets) */
+    float fx_amount;             /* +0x50 as AmmoRecord, 0 (verified: offsets) */
+    float heading_weight;        /* +0x54 as AmmoRecord, 0 (verified: offsets) */
+    float beam_length;           /* +0x58 as AmmoRecord, 0 (verified: offsets) */
+    float beam_width;            /* +0x5c as AmmoRecord, 0 (verified: offsets) */
+    int spawn_sound;             /* +0x60 as AmmoRecord, 0 (verified: offsets) */
+    int hit_sound;               /* +0x64 as AmmoRecord, 0 (verified: offsets) */
+    int life_frames;             /* +0x68 as AmmoRecord, 0 (verified: offsets) */
+    int light;                   /* +0x6c as AmmoRecord, 0 (verified: offsets) */
+    RwV3d velocity;              /* +0x70 as AmmoRecord, 0 (verified: offsets) */
     float spin;                  /* +0x7c type 0x125: random -15 to 15 */
-    char unknown_80[0x4c];
+    int trail;                   /* +0x80 as AmmoRecord, 0 (verified: offsets) */
+    int trail2;                  /* +0x84 as AmmoRecord, 0 (verified: offsets) */
+    float distance_flown;        /* +0x88 as AmmoRecord, 0 (verified: offsets) */
+    int beam;                    /* +0x8c as AmmoRecord, 0 (verified: offsets) */
+    char unknown_90[0x04];
+    struct Actor *homing_target; /* +0x94 as AmmoRecord, 0 (verified: offsets) */
+    int alt_shot;                /* +0x98 as AmmoRecord, 0 (verified: offsets) */
+    char unknown_9c[0x04];
+    int alt_hit_sound;           /* +0xa0 as AmmoRecord, 0 (verified: offsets) */
+    int creature_hit_sound;      /* +0xa4 as AmmoRecord, 0 (verified: offsets) */
+    int alt_creature_hit_sound;  /* +0xa8 as AmmoRecord, 0 (verified: offsets) */
+    int flight_sound;            /* +0xac as AmmoRecord, 0 (verified: offsets) */
+    int sound_loop;              /* +0xb0 as AmmoRecord, 0 (verified: offsets) */
+    char unknown_b4[0x0c];
+    int fx_a;                    /* +0xc0 as AmmoRecord, 0 (verified: offsets) */
+    int fx_b;                    /* +0xc4 as AmmoRecord, 0 (verified: offsets) */
+    float fx_scale;              /* +0xc8 as AmmoRecord, 0 (verified: offsets) */
 } ThrownData;
 
 Actor *weapon_throw(Weapon *weapon)
@@ -41,7 +82,7 @@ Actor *weapon_throw(Weapon *weapon)
     pos.y = p->y;
     pos.z = p->z;
     memset(&rec, 0, sizeof(rec));
-    rec.word_04 = -1;
+    rec.section = -1;
     rec.type = *(int *)(d + 12);
     owner = weapon->actor.attach ? ((Attach *)weapon->actor.attach)->parent : 0;
     parent = ((Attach *)weapon->actor.attach) ? ((Attach *)weapon->actor.attach)->parent : 0;

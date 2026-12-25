@@ -34,11 +34,11 @@ int creature_target_valid(Creature *creature, Actor *target)
     VU0_DISTANCE_T8_V0(dist, t, from, to);
     *(int *)&reply = 0;
     armor = creature->armor;
-    sight = (float)(unsigned int)armor->field_1c;
+    sight = (float)(unsigned int)armor->far_range;
     actor_send_message(target, (Actor *)creature, MSG_MOVE_SPEED, (int)&reply, 0);
     sight = sight * reply;
     armor = creature->armor;
-    near = (float)(unsigned int)armor->field_14;
+    near = (float)(unsigned int)armor->near_range;
     if (dist <= near || dist <= sight)
         return 1;
     return 0;

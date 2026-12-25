@@ -104,7 +104,7 @@ int boss5e_turn_to_path(Creature *creature, RwV3d *point, int away)
         n.y = ay;
     }
     dot = n.x * dir.x + n.y * dir.y + n.z * dir.z;
-    turned = actor_turn_at_rate(actor, &toward, away, creature->armor->field_10);
+    turned = actor_turn_at_rate(actor, &toward, away, creature->armor->turn_rate);
     if (__builtin_fabsf(dot) < 0.001f)
         clip = 229;
     else if (0.0f <= dot)

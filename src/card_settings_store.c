@@ -26,7 +26,7 @@ int card_settings_store(CardObject *card, CardSettings *out)
      * load gets the alias set the original's has, so it is scheduled before the sound_mode store as in the
      * original. */
     toggle = (int)*(const int *const *)&screen05_toggle;
-    out->word_18 = toggle;
+    out->subtitles = toggle;
     out->scheme = pad_ports[0].control_scheme;
     out->vibration = pad_ports[0].vibration_off;
     arm = (int)*(const int *const *)&player_arm_toggle;

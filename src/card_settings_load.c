@@ -22,7 +22,7 @@ int card_settings_load(CardObject *card, int index)
         brightness = s.brightness;
         sound_set_output_mode(s.sound_mode);
         sound_set_master(s.volume / 10.0f);
-        screen05_toggle = s.word_18 != 0;
+        screen05_toggle = s.subtitles != 0;
         pad_ports[0].control_scheme = s.scheme;
         /* The vibration word stored through a pointer view: as an int store the
          * two pad stores are an independent pair at adjacent offsets, and

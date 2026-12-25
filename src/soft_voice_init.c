@@ -26,13 +26,13 @@ void soft_voice_init(SoundVoice *v)
     VoiceBits *b = (VoiceBits *)v;
 
     b->c86 = -1;
-    v->param_14 = 0;
+    v->second_pan_left = 0;
     v->pan_target[2] = 0;
-    v->param_16 = 0;
+    v->second_pan_right = 0;
     v->pan_target[3] = 0;
-    v->param_10 = 0;
+    v->pan_left = 0;
     v->pan_target[0] = 0;
-    v->param_12 = 0;
+    v->pan_right = 0;
     v->pan_target[1] = 0;
     U16(v, 0x0e) = 0;
     U16(v, 0x0c) = 0;

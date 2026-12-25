@@ -16,15 +16,17 @@ typedef struct CardSaveEntry { short adjust; short pad; int (*fn)(void *self, ch
 typedef struct CardClustersEntry { short adjust; short pad; int (*fn)(void *self); } CardClustersEntry;
 
 typedef struct CardVtable {
-    char unknown_00[0x08];
+    char type_info_entry[0x08];  /* +0x00 the class's type_info entry (verified: the ELF's tables hold 0x1a2958 and
+                                  * 0x1b0168, the two type_info functions) */
     CardSaveEntry name_copy;     /* +0x08 copies a save's name into a buffer
                                   * (verified use: card_build_save_slot_list) */
     CardCountEntry count;        /* +0x10 number of saves on the card (inferred; arg 0) */
     CardInitEntry init;          /* +0x18 first-use setup (inferred) */
-    char unknown_20[0x08];
+    char write_header_files_entry[0x08];   /* +0x20 card_write_save_header_files (verified: both tables hold 0x1a2618) */
     CardClustersEntry save_clusters;   /* +0x28 how many clusters a save takes: card_save_clusters, 200 (verified: card_pad fills a
                                   * save up to it, card_build_save_slot_list divides the free space by it) */
-    char unknown_30[0x08];       /* +0x30..+0x37 open */
+    char delete_marked_entry[0x08];   /* +0x30 card_delete_marked_entries; pure virtual in the base table (verified:
+                                       * 0x1aeb70 in the derived table) */
     CardSaveEntry load;          /* +0x38 reads a save file: name, size, data (inferred: screen58_input) */
     CardSaveEntry save;          /* +0x40 writes a save file: name, size, data (inferred) */
 } CardVtable;
@@ -93,7 +95,8 @@ typedef struct CardObject {
     CardSaveInfo saves[2][8];    /* +0x8f4 per port (0x140) and save (0x28) */
     CardStatus status[2][4];     /* +0xb74 per port (0x40) and slot (0x10); the table's extent is inferred, ports and slots are bounded by card_port_count / card_slot_count */
     CardVtable *vtable;          /* +0xbf4 */
-    char unknown_bf8[0x08];      /* +0xbf8 open */
+    char unknown_bf8[0x08];      /* +0xbf8 nothing in the game's code touches it (inferred: no use by name or cast
+                                  * found) */
     int saved_progress;          /* +0xc00 the highest save progress the directory scan found (verified: card_saved_progress) */
 } CardObject;
 
@@ -142,7 +145,8 @@ typedef struct CardSettings {
     int scheme;                  /* +0x0c the control scheme, kept as a byte at pad port 0 +0x1c0 (verified: stored as a word, loaded as a byte; role inferred) */
     int vibration;               /* +0x10 the word at pad port 0 +0x1c4, vibration_off (verified; its sense is inferred) */
     int arm_toggle;              /* +0x14 player_arm_toggle, stored as 0 or 1 (verified) */
-    int word_18;                 /* +0x18 the word at 0x40fd04, stored as 0 or 1 (verified; role open: screen05_enter flips it) */
+    int subtitles;               /* +0x18 subtitles on, the word at 0x40fd04, stored as 0 or 1 (verified:
+                                  * brightness_apply and movie_decode_loop draw subtitles while it is set) */
 } CardSettings;
 #define CARD_SETTINGS_OFFSET 0xc10   /* where the first save's record is in the card object */
 #define CARD_SETTINGS_STRIDE 0x28    /* record to record (the records are padded to 0x28) */

@@ -2,7 +2,7 @@
  * Per-frame update of a broken-door actor (verified: disassembly; roles inferred). Before it breaks: deletes the actor
  * when its door actor is missing; once the trigger is set or someone is within the radius of the door's position,
  * sets state 1 and makes the loose panel. After: counts the delay down by 1/30 and, when it reaches 0, makes a dent
- * of a random depth (broken_door_dent), up to max_dents of them, with a new random delay each; then sets field_50. */
+ * of a random depth (broken_door_dent), up to max_dents of them, with a new random delay each; then sets finished. */
 #include "broken_door.h"
 #include "attach.h"
 #include "trigger.h"
@@ -37,18 +37,18 @@ void broken_door_update(Actor *actor)
         }
         d->state = 1;
         broken_door_make_panel(actor, door);
-    } else if (d->field_50 == 0) {
+    } else if (d->finished == 0) {
         d->delay -= 0.033333335f;
         if (d->delay <= 0.0f) {
-            if (d->field_48 < d->max_dents) {
+            if (d->dent_count < d->max_dents) {
                 depth = d->depth * (__builtin_fabsf(rand_bell()) + 0.5f);
                 if (d->reverse)
                     depth = -depth;
                 broken_door_dent(actor, depth);
-                d->field_48++;
+                d->dent_count++;
                 d->delay = rand_float_range(d->delay_min, d->delay_max);
             } else {
-                d->field_50 = 1;
+                d->finished = 1;
             }
         }
     }

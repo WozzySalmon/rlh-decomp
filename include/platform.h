@@ -12,10 +12,11 @@
 typedef struct PlatformData {
     int model;                   /* +0x00 (actor +0x168) the model group (word 0), handed to actor_change_model by platform_init (verified: world-rules.md) */
     int section;                 /* +0x04 (actor +0x16c) the actor's world section: actor_set_body_position re-finds it there; platform_setup keeps it across its body move (verified use) */
-    char unknown_08[0x0c];
+    char unknown_08[0x0c];       /* +0x08 words 2 to 4 (draw flags, type, spawner in the common block head); nothing
+                                  * reads them through this view (verified: no use) */
     float speed;                 /* +0x14 (actor +0x17c) travel speed, per second (verified use: platform_update) */
     int travel_sound;            /* +0x18 (actor +0x180) sound played when it sets off (verified use) */
-    char unknown_1c[0x04];
+    char unknown_1c[0x04];       /* +0x1c word 7: nothing reads it (verified: no use) */
     int sound_handle;            /* +0x20 (actor +0x188) handle of that sound (verified) */
     int first_stop;              /* +0x24 (actor +0x18c) declaration index of the first stop, -1 none (verified: platform_can_go_back) */
     float reach;                 /* +0x28 (actor +0x190) how far a rider's use reaches the panel (word 10; verified use) */
@@ -40,11 +41,12 @@ typedef struct PlatformData {
 
 typedef struct PlatformSummonerData {
     int model;                   /* +0x00 (actor +0x168) the model group, word 0: platform_summoner_init gives it actor_change_model (verified use) */
-    char unknown_04[0x10];
+    char unknown_04[0x10];       /* +0x04 words 1 to 4 of the common block head; nothing reads them through this view
+                                  * (verified: no use) */
     int next_link;               /* +0x14 (actor +0x17c) the next stop's link; negative at the end (verified use: platform_can_go_back) */
     int path_point;              /* +0x18 (actor +0x180) index of the stop's path point, negative none (verified: platform_stop_position) */
     float use_reach;             /* +0x1c (actor +0x184) distance a user can summon from (word 7; verified use) */
-    char unknown_20[0x08];
+    char unknown_20[0x08];       /* +0x20 words 8 and 9: nothing reads them (verified: no use) */
     int call_flag;               /* +0x28 (actor +0x190) trigger flag that calls the platform (word 10; verified use) */
     int here_flag;               /* +0x2c (actor +0x194) trigger flag set while the platform is here (word 11; verified use) */
     int enabled;                 /* +0x30 (actor +0x198) (verified) */

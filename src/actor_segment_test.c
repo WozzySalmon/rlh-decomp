@@ -75,10 +75,10 @@ int actor_segment_test(SegmentQuery *query)
     if (query->excluded != 0 && (b->class_flags & query->excluded))
         return 0;
 
-    if (b->field_110 == 1) {
+    if (b->body_shape == 1) {
         float t;
 
-        if (a->type == 0x66 && query->field_60 != 0)
+        if (a->type == 0x66 && query->skip_type_102 != 0)
             return 0;
         t = collision_segment_box_entry(query->current, &query->from, &query->to, &hit);
         if (0.0f < t) {
@@ -136,8 +136,8 @@ int actor_segment_test(SegmentQuery *query)
             lo = hit.y;
             hi = hit.y + a->height;
             if (a->model == 0x10) {
-                lo = hit.y + a->field_124;
-                hi = hi + a->field_124;
+                lo = hit.y + a->box_centre_y;
+                hi = hi + a->box_centre_y;
             }
         } else {
             hi = hit.y;

@@ -33,16 +33,16 @@ typedef struct WaterGrid {
     int shape;                   /* +0x04 1 cylinder, 2 or other a plane (verified) */
     int columns;                 /* +0x08 points along a row (verified) */
     int rows;                    /* +0x0c (verified) */
-    RwV3d unknown_10;            /* +0x10 zeroed as a vector by water_grid_create (verified); role open */
-    char unknown_1c[0x04];
+    RwV3d unknown_10;            /* +0x10 zeroed as a vector by water_grid_create; nothing reads it (verified: by name) */
+    char pad_1c[0x04];           /* +0x1c the vector's unused fourth word */
     RwV3d normal;                /* +0x20 the plane's unit normal; the cylinder's centre (verified) */
-    char unknown_2c[0x04];
+    char pad_2c[0x04];           /* +0x2c the vector's unused fourth word */
     RwV3d corner_a;              /* +0x30 the first corner (verified) */
-    char unknown_3c[0x04];
+    char pad_3c[0x04];           /* +0x3c the vector's unused fourth word */
     RwV3d corner_b;              /* +0x40 (verified) */
-    char unknown_4c[0x04];
+    char pad_4c[0x04];           /* +0x4c the vector's unused fourth word */
     RwV3d corner_c;              /* +0x50 (verified) */
-    char unknown_5c[0x04];
+    char pad_5c[0x04];           /* +0x5c the vector's unused fourth word */
     float offset;                /* +0x60 the plane's offset d (verified: water_segment_test passes it on; the cylinder's meaning open) */
     int triangles;               /* +0x64 (verified) */
     int vertex_count;            /* +0x68 (verified) */
@@ -66,7 +66,7 @@ typedef struct WaterGrid {
     int sound_c;                 /* +0xac handle of the sound played when the water starts going down (verified) */
     float amplitude;             /* +0xb0 the largest clamped height of the last step, over amplitude_limit, at most 1 (verified: water_ripple_step) */
     Actor *owner;                /* +0xb4 the water actor (verified: water_surface_rebuild) */
-    char unknown_b8[0x08];
+    char pad_b8[0x08];           /* +0xb8 pads the slot to 0xc0 bytes (inferred) */
 } WaterGrid;
 
 
@@ -86,9 +86,9 @@ enum WaterState {
 
 /* The Water actor's record (starts at actor +0x168; word N at 4N). */
 typedef struct WaterData {
-    char unknown_00[0x0c];
+    char unknown_00[0x0c];       /* words 0-2: nothing in the water code reads them (verified: by name) */
     int type;                    /* +0x0c word 3: 0x5f..0x62 (verified) */
-    char unknown_10[0x04];       /* +0x10 word 4 (open) */
+    char unknown_10[0x04];       /* +0x10 word 4: nothing reads it (verified: by name) */
     float cylinder_height;       /* +0x14 word 5: height of the type 0x61 cylinder (verified: water_init) */
     float cylinder_radius;       /* +0x18 word 6: its radius (verified: water_init) */
     int columns;                 /* +0x1c word 7: grid points along a row, 2..64 (verified: water_init) */
@@ -110,7 +110,7 @@ typedef struct WaterData {
     int trigger_c;               /* +0x5c word 23: and this clear (verified) */
     int trigger_out;             /* +0x60 word 24: set while the water is not up (verified) */
     enum WaterState state;       /* +0x64 word 25 (verified) */
-    char unknown_68[0x04];
+    char unknown_68[0x04];       /* +0x68 word 26: nothing reads it (verified: by name) */
     int contact_flag;            /* +0x6c word 27: when 0, kind 7 actors do not touch the water (verified: water_contact) */
     int idle_sound;              /* +0x70 word 28: looped while the water is up (verified) */
     int hit_sound;               /* +0x74 word 29 (verified) */

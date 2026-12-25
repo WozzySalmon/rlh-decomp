@@ -60,7 +60,7 @@ int player_try_fire(Player *p, int alt_fire)
         return 0;
     mode_flags = W_FIELD(mode_flags);
     if (!alt_fire)
-        ok = !(mode_flags & 8) || W_FIELD(burst_limit) <= 0 || W_FIELD(field_238) < W_FIELD(burst_limit);
+        ok = !(mode_flags & 8) || W_FIELD(burst_limit) <= 0 || W_FIELD(burst_shots) < W_FIELD(burst_limit);
     else
         ok = !(mode_flags & 8) || W_FIELD(alt_burst_limit) <= 0 || W_FIELD(alt_counter) < W_FIELD(alt_burst_limit);
     if (ok) {

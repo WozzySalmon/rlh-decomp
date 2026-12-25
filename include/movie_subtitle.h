@@ -16,9 +16,9 @@ typedef struct SubtitleGlyph {
     short y0;                /* +0x0a offset of the first corner, scaled by the y scale (verified) */
     short x1;                /* +0x0c offset of the second corner (verified) */
     short y1;                /* +0x0e (verified) */
-    char unknown_10[8];      /* +0x10 open */
+    char unknown_10[8];      /* +0x10 nothing reads it (verified: by name) */
     short advance;           /* +0x18 the pen's advance after the glyph, scaled by the x scale (verified) */
-    char unknown_1a[6];      /* +0x1a open */
+    char unknown_1a[6];      /* +0x1a nothing reads it (verified: by name) */
 } SubtitleGlyph;
 
 /* The block a font slot's glyph pointer points at: 256 glyphs (indexed by the character as a signed char), then a pointer
@@ -68,7 +68,7 @@ int sceGsExecLoadImage(void *lp, void *srcaddr);   /* 0x276e00: Sony's; named in
 typedef struct SubtitleVertex {
     unsigned short u;        /* +0x00 */
     unsigned short v;        /* +0x02 */
-    int unknown_04;          /* +0x04 */
+    int pad_04;              /* +0x04 the upper half of the GS UV register's 64 bits, unused (inferred) */
     short x;                 /* +0x08 (12.4 fixed point: the draw routine's units are sixteenths of a pixel) */
     short y;                 /* +0x0a */
     int z;                   /* +0x0c always 1 here (verified) */

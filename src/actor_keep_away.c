@@ -21,8 +21,8 @@ int actor_keep_away(Actor *actor, RwV3d *point, float distance)
     me = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
     if (distance <= vec3_distance(me, &there))
         return 1;
-    actor_turn_at_rate(actor, &there, 1, ACTOR_ARMOR(actor)->field_10 * 3.0f * ACTOR_SPEED_RAMP(actor));
-    actor_speed_scale_add(actor, point, ACTOR_ARMOR(actor)->field_08);
-    actor_step_run_clip(actor, ACTOR_ARMOR(actor)->field_08, 42);
+    actor_turn_at_rate(actor, &there, 1, ACTOR_ARMOR(actor)->turn_rate * 3.0f * ACTOR_SPEED_RAMP(actor));
+    actor_speed_scale_add(actor, point, ACTOR_ARMOR(actor)->run_speed);
+    actor_step_run_clip(actor, ACTOR_ARMOR(actor)->run_speed, 42);
     return 0;
 }

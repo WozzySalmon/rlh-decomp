@@ -38,9 +38,10 @@ void special_fx_slot_release(SpecialFxEntry *data);   /* 0x1c2ba0: frees the slo
 typedef struct SpecialFxData {
     int model;                   /* +0x00 the model group special_fx_spawn gives actor_change_model (its second argument; verified) */
     int world_section;           /* +0x04 the actor's world section word (actor.h's ACTOR_WORLD_SECTION, actor +0x16c); -1 at spawn (verified: the spawn's store, and actor_integrate sets it once placed) */
-    int unknown_08;              /* +0x08 0 at spawn (open) */
-    int unknown_0c;              /* +0x0c 0 at spawn (open) */
-    char unknown_10[0x04];
+    int unknown_08;              /* +0x08 word 2: 0 at spawn, nothing reads it (verified: special_fx_spawn,
+                                  * special_fx_update, special_fx_delete) */
+    int unknown_0c;              /* +0x0c word 3: 0 at spawn, nothing reads it (verified, as +0x08) */
+    char unknown_10[0x04];       /* +0x10 word 4: nothing reads or writes it but the spawn's memset (verified) */
     int mode;                    /* +0x14 special_fx_spawn's first integer argument: 0 faces the camera, 1 follows `source` (special_fx_update; verified use) */
     float age;                   /* +0x18 0 at spawn; special_fx_update adds 1/30 per update (0x3d088889) and deletes the actor once it passes duration (verified) */
     float duration;              /* +0x1c special_fx_spawn's float argument (verified; role inferred) */

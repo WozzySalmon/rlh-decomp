@@ -14,7 +14,7 @@ typedef struct ShadowSlot {     /* 0x10 bytes */
     float weight;                /* +0x08 that light's weight: 1.0 when first taken, else its distance / 5.0 at the switch (verified: shadow_draw_projected; a weight above 1.0 is held to 1.0 there) */
     unsigned short serial;       /* +0x0c the actor's serial when added (Actor.serial, low half) (verified) */
     unsigned char shadow;        /* +0x0e the actor record's shadow byte (the byte at actor +0x1a0) (verified) */
-    char unknown_0f;
+    char pad_0f;                 /* +0x0f pads the slot to 0x10 bytes (inferred) */
 } ShadowSlot;
 extern ShadowSlot shadow_slots[SHADOW_SLOTS] AT(0x2dae40);
 
@@ -22,7 +22,7 @@ extern ShadowSlot shadow_slots[SHADOW_SLOTS] AT(0x2dae40);
  * actor +0x1a0; shadow_add_spawned reads it as a word and a byte. */
 typedef struct ShadowCaster {
     Actor actor;
-    char unknown_168[0x38];
+    char unknown_168[0x38];      /* +0x168 the kind's data words 0-13; this view reads only +0x1a0 (verified) */
     int shadow;                  /* +0x1a0 nonzero: casts a spawned shadow (verified) */
 } ShadowCaster;
 
@@ -34,11 +34,11 @@ void shadow_add_spawned(Actor *actor);   /* 0x153190 */
  * shadow code's uses; the render targets are made by shadow_create_render_targets). */
 typedef struct ShadowState {
     void *target_a;              /* +0x00 the first render target, 128 x 128 (inferred) */
-    char unknown_04[0x04];
+    char unknown_04[0x04];       /* +0x04 nothing reads or writes it (verified: by name) */
     void *target_b;              /* +0x08 the second, 64 x 64 (inferred) */
     void *target_c;              /* +0x0c the third, 64 x 64 (inferred) */
     RwCamera *camera;            /* +0x10 the shadow camera (verified) */
-    char unknown_14[0x0c];
+    char pad_14[0x0c];           /* +0x14 brings the matrix to a 16-byte boundary (inferred) */
     RwMatrix projection;         /* +0x20 the projection matrix the camera passes set (verified: shadow_render_actor_silhouette builds it) */
     RwV3d caster_position;       /* +0x60 the caster's position (verified) */
     RwV3d look_at;               /* +0x6c `at` of the shadow camera's frame (verified: shadow_camera_look_along) */
@@ -49,18 +49,19 @@ extern ShadowState shadow_state AT(0x2dadc0);
 /* One gathered receiving triangle, 0x30 bytes (verified: shadow_receivers_instance copies its first 9 floats). */
 typedef struct ShadowTriangle {
     float position[9];           /* +0x00 three vertex positions */
-    char unknown_24[0x0c];
+    char pad_24[0x0c];           /* +0x24 pads the record to 0x30 bytes; only the 9 floats are written and read
+                                  * (verified) */
 } ShadowTriangle;
 extern ShadowTriangle shadow_triangles[] AT(0x2cedc0);
 
 /* What the pipeline hands the instance callback: a pointer to a record whose
  * first word points at a record with a count at +4 (verified), and the vertex
  * buffer at +8. */
-typedef struct ShadowInstanceCount { int unknown_00; unsigned int count; } ShadowInstanceCount;
+typedef struct ShadowInstanceCount { int unknown_00;                 /* +0x00 nothing reads it (verified: by name); the count follows */unsigned int count; } ShadowInstanceCount;
 typedef struct ShadowInstanceData { ShadowInstanceCount *counts; } ShadowInstanceData;
 typedef struct ShadowInstance {
     ShadowInstanceData *data;    /* +0x00 (verified) */
-    char unknown_04[0x04];
+    char unknown_04[0x04];       /* +0x04 nothing reads it (verified: by name) */
     float *vertices;             /* +0x08 where the triangle positions go (verified) */
 } ShadowInstance;
 
@@ -85,19 +86,20 @@ extern unsigned char shadow_border_vertices[] AT(0x413150);   /* the five-vertex
 /* The immediate-mode vertex shadow_draw_im2d_quad fills: 0x40 bytes. */
 typedef struct ShadowQuadVertex {
     RwV3d position;              /* +0x00 (verified) */
-    char unknown_0c[0x04];
+    char pad_0c[0x04];           /* +0x0c the vector's unused fourth word */
     float u, v;                  /* +0x10 (verified) */
     float rhw;                   /* +0x18 (verified) */
-    char unknown_1c[0x04];
+    char pad_1c[0x04];           /* +0x1c pads before the colour (inferred: RenderWare's PS2 2D vertex) */
     float colour[4];             /* +0x20 all 255.0 (verified) */
-    char unknown_30[0x10];
+    char unknown_30[0x10];       /* +0x30 16 bytes shadow_draw_im2d_quad does not write (verified) */
 } ShadowQuadVertex;
 
 /* A border vertex as shadow_im2d_vertex_set writes it (the size is open; 0x24 inferred). */
 typedef struct ShadowBorderVertex {
     RwV3d position;              /* +0x00 (verified) */
     unsigned char colour[4];     /* +0x0c the colour word's bytes 2, 1, 0, 3 (verified) */
-    char unknown_10[0x0c];
+    RwV3d normal;                /* +0x10 the vertex normal, not written here (inferred: Im3DVertex, the same 0x24
+                                  * bytes) */
     float u;                     /* +0x1c (verified) */
     float v;                     /* +0x20 (verified) */
 } ShadowBorderVertex;

@@ -21,8 +21,8 @@ void screen36_draw(void)
     }
     ui_model_render(&message_box.matrix, model_records[323].clump, 0);
     if (message_box.first_copy) {
-        if (message_box.zero_08) {
-            message_box.zero_08 = 0;
+        if (message_box.next_page) {
+            message_box.next_page = 0;
             message_box.first = message_box.first_copy;
         }
     }

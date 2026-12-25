@@ -26,7 +26,7 @@ static __inline__ void track_copy(SoundTrack *dst, SoundTrack *last)
     dst->frame = last->frame;
     dst->volume_change = last->volume_change;
     dst->volume = last->volume;
-    ((SoundTrackFlagBit *)&dst->flags)->flag0 = ((SoundTrackFlagBit *)&last->flags)->flag0;
+    ((SoundTrackFlagBit *)&dst->flags)->occludes = ((SoundTrackFlagBit *)&last->flags)->occludes;
 }
 
 void anim_tick(void)
@@ -67,7 +67,7 @@ void anim_tick(void)
                         dst->frame = last->frame;
                         dst->volume_change = last->volume_change;
                         dst->volume = last->volume;
-                        ((SoundTrackFlagBit *)&dst->flags)->flag0 = ((SoundTrackFlagBit *)&last->flags)->flag0;
+                        ((SoundTrackFlagBit *)&dst->flags)->occludes = ((SoundTrackFlagBit *)&last->flags)->occludes;
                     } else {
                         t++;
                     }

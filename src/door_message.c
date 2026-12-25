@@ -93,7 +93,7 @@ int door_message(Actor *actor, Actor *sender, int message, int data, void *reply
         actor_send_message(actor, sender, MSG_START, 0, 0);
         break;
     case 0x74:
-        *(float *)out = d->value_24;
+        *(float *)out = d->body_mass;
         break;
     case MSG_DELETE:
         actor_delete(actor);

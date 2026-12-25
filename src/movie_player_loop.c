@@ -46,7 +46,7 @@ int movie_player_loop(MovieMpeg *mpeg, RingBuffer *ring, MovieFile *file)
         pressed = (previous ^ now) & now & mask;
         previous = now;
         if (pressed) {
-            if (mpeg->field_08 >= 11)
+            if (mpeg->frame_count >= 11)
                 movie_state_set_stop_requested(&movie_mpeg_state);
         }
         free_bytes = ring_buffer_write_span(ring, &span);

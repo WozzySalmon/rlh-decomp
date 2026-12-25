@@ -58,10 +58,11 @@ static __inline__ float point_distance(RwV3d *p, RwV3d *q)
 
 /* The first words of every kind's data block: only the two the skipped-update test reads. */
 typedef struct BaseData {
-    int unknown_00;
+    int model;                   /* +0x00 the block's first word, the model; not read here (verified: layout) */
     int section;
-    int unknown_08[47];
-    int field_c4;
+    int unknown_08[47];          /* +0x08 words this test does not read; they differ from kind to kind (verified: no
+                                  * use found) */
+    int always_update;           /* +0xc4 nonzero: its updates are never skipped (verified) */
 } BaseData;
 
 /* A message word that is not an int: some type of its own (inferred: only so do its loads and stores keep the
@@ -70,29 +71,36 @@ typedef enum { WORD_NONE = 0, WORD_LAST = 0x7fffffff } Word;
 
 /* The creature's own data block at actor +0x168, only the words this function reads (creature.h names them). */
 typedef struct CreatureData {
-    int unknown_00;
+    int template_model;          /* +0x00 (+0x168) Creature.template_model; not read here (verified layout) */
     int section;                 /* +0x04 the world section it is in */
-    int unknown_08[3];
+    unsigned int life_flags;     /* +0x08 (+0x170) Creature.life_flags */
+    int template_type;           /* +0x0c (+0x174) Creature.template_type */
+    int spawner;                 /* +0x10 (+0x178) Creature.spawner */
     int saved_health;            /* +0x14 */
     int full_health;             /* +0x18 */
     int full_armor;              /* +0x1c */
-    int unknown_20;
+    float sight;                 /* +0x20 (+0x188) Creature.sight; not read here (verified layout) */
     int route_index;             /* +0x24 -1 none */
     int weapon_decl;             /* +0x28 */
-    int field_2c;                /* +0x2c copied to the armour record's +0x14 */
-    int field_30;                /* +0x30 copied to the armour record's +0x1c */
-    int unknown_34[2];
-    float field_3c;              /* +0x3c */
-    int unknown_40[3];
+    int near_range;              /* +0x2c copied to the armour record's +0x14 (verified) */
+    int far_range;               /* +0x30 copied to the armour record's +0x1c (verified) */
+    unsigned int spray_colour;   /* +0x34 (+0x19c) Creature.spray_colour */
+    int shadow_type;             /* +0x38 (+0x1a0) Creature.shadow_type */
+    float mass;                  /* +0x3c the answer to message 0x74, the body's mass (verified) */
+    int death_effect;            /* +0x40 (+0x1a8) Creature.death_effect */
+    int burst_effect;            /* +0x44 (+0x1ac) Creature.burst_effect */
+    int swap_model;              /* +0x48 (+0x1b0) Creature.swap_model */
     void *actions;               /* +0x4c */
     int actions_count;           /* +0x50 */
     int actions_cursor;          /* +0x54 */
     int actions_mask;            /* +0x58 */
-    int unknown_5c[3];
+    AttackRecord *attack;        /* +0x5c (+0x1c4) Creature.attack */
+    char unknown_60[0x04];       /* +0x60 not read here */
+    float stun_buildup;          /* +0x64 (+0x1cc) Creature.stun_buildup */
     float reach;                 /* +0x68 the radius / speed a walk state is given */
-    int unknown_6c;
+    int weapon_type;             /* +0x6c (+0x1d4) Creature.weapon_type; not read here (verified layout) */
     Actor *watched;              /* +0x70 */
-    int unknown_74;
+    Actor *weapon;               /* +0x74 (+0x1dc) Creature.weapon; not read here (verified layout) */
     Actor *listener;             /* +0x78 */
     Actor *held_item;            /* +0x7c */
     float wait;                  /* +0x80 */
@@ -100,22 +108,26 @@ typedef struct CreatureData {
     int hold_flags;              /* +0x88 */
     int route_mode;              /* +0x8c */
     int last_hit_type;           /* +0x90 */
-    int unknown_94[2];
+    int unknown_94[2];           /* +0x94 words this function does not read (verified: no use found) */
     int voice_handle;            /* +0x9c */
     int enable_flag;             /* +0xa0 */
-    int unknown_a4;
+    float gun_damage_scale;      /* +0xa4 (+0x20c) Creature.gun_damage_scale; not read here (verified layout) */
     int lines[3];                /* +0xa8 voice lines it can answer with */
-    int unknown_b4[4];
-    int field_c4;                /* +0xc4 nonzero: its updates are never skipped */
-    int unknown_c8[2];
+    int regen_percent;           /* +0xb4 (+0x21c) Creature.regen_percent */
+    int regen_amount;            /* +0xb8 (+0x220) Creature.regen_amount */
+    int down_duration;           /* +0xbc (+0x224) Creature.down_duration */
+    int down_hit_duration;       /* +0xc0 (+0x228) Creature.down_hit_duration */
+    int always_update;           /* +0xc4 nonzero: its updates are never skipped (verified) */
+    int formation_index;         /* +0xc8 (+0x230) Creature.formation_index */
+    int gibbed;                  /* +0xcc (+0x234) Creature.gibbed */
     unsigned int ai_flags;       /* +0xd0 */
     int knock;                   /* +0xd4 the push's size (8.8) in the top half, its heading in the bottom */
-    int unknown_d8;
+    int knockdown_health;        /* +0xd8 (+0x240) Creature.knockdown_health; not read here (verified layout) */
     float knock_a;               /* +0xdc */
     float knock_b;               /* +0xe0 */
     AiRecord *ai;                /* +0xe4 */
     float timer;                 /* +0xe8 */
-    int unknown_ec;
+    Actor *ambush_target;        /* +0xec (+0x254) Creature.ambush_target; not read here (verified layout) */
     int phase;                   /* +0xf0 */
 } CreatureData;
 
@@ -153,7 +165,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         if (message < 0x70)
             return 1;
     }
-    if (own->ai && own->ai->word_0c == 3) {
+    if (own->ai && own->ai->mode == 3) {
         switch (c->anim->group) {
         case 0x57:
             if (boss57_state_message(c, boss_stage, sender, message, data, reply))
@@ -288,7 +300,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
                 voice_fx_off(handle);
             if (id[4] && voice_lip_data(line, handle, (LipSync *)&creature_track))
                 creature_track.creature = c;
-            creature_track.word_14 = id[5];
+            creature_track.talk_flag = id[5];
             own->voice_handle = handle;
             own->hold_flags = (int)((Word *)data)[1];
             creature_track.scale = fd[6];
@@ -325,7 +337,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
             else
                 voice_fx_off(handle);
             voice_lip_data(line, handle, (LipSync *)&creature_track);
-            creature_track.word_14 = id[5];
+            creature_track.talk_flag = id[5];
             creature_track.scale = fd[6];
         }
         break;
@@ -379,14 +391,14 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
             anim_lip_sync(c->anim, (LipSync *)&creature_track);
         break;
     case 0x74:
-        *fd = own->field_3c;
+        *fd = own->mass;
         break;
     case 0x46:
         if (c->armor) {
-            own->field_2c = id[3];
-            own->field_30 = id[4];
-            c->armor->field_14 = own->field_2c;
-            c->armor->field_1c = own->field_30;
+            own->near_range = id[3];
+            own->far_range = id[4];
+            c->armor->near_range = own->near_range;
+            c->armor->far_range = own->far_range;
             own->route_index = -1;
             if (id[5])
                 c->flags2 |= 0x800;
@@ -430,7 +442,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
 
             copy_vec3(&here.v, POSITION(actor));
             copy_vec3(&there.v, POSITION(sender));
-            reach = *fd * (float)c->armor->field_1c / 30.0f;
+            reach = *fd * (float)c->armor->far_range / 30.0f;
             near = point_distance(&here.v, &there.v) < reach;
             if (near) {
                 Actor *who = sender;
@@ -538,7 +550,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         here.v.y += MATRIX(actor)->up.y >= 0.0f ? 1.0f : -1.0f;
         base->section = world_section_at_fn(&here.v, base->section);
         camera = camera_section(&game_camera);
-        if (base->field_c4 || camera == -1)
+        if (base->always_update || camera == -1)
             *id = 0;
         else if (!section_hidden(base->section))
             *id = 1;
@@ -602,7 +614,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
         own->route_index = -1;
         own->weapon_decl = -1;
         command.command = STATE_COMMAND_15;
-        *(int *)command.unknown_10 = 0;
+        *(int *)command.weapon_type = 0;
         cts_change_actor_state(c, &command);
         command.command = STATE_COMMAND_LEAVE_GUARD;
         cts_change_actor_state(c, &command);
@@ -617,7 +629,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
             scale_vec3(&way.v, &way.v, 5.0f);
             copy_vec3(&throw_way.v, &way.v);
             weapon_lob_for_creature(own->timer, 1.5f, 2.5f, c, &throw_way.v, 20, 5, 1);
-        } else if (!(c->state & CREATURE_STATE_UNINTERRUPTIBLE) && own->ai->word_0c != 3) {
+        } else if (!(c->state & CREATURE_STATE_UNINTERRUPTIBLE) && own->ai->mode != 3) {
             PaddedVec way;
             float push;
             float side;
@@ -647,7 +659,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
             own->knock_b = own->knock_a = (float)strength;
             }
             actor_send_message(sender, actor, MSG_KNOCKBACK, (int)&push, 0);
-            push *= c->armor->field_30;
+            push *= c->armor->knockback_scale;
             size = (int)(push * 256.0f);
             heading = (int)(atan2f(way.v.x, way.v.z) * 2048.0f / 6.2831855f) + 0x600;
             {
@@ -732,7 +744,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
 
                 copy_vec3(&here.v, POSITION(actor));
                 copy_vec3((RwV3d *)data, &here.v);
-                ((RwV3d *)data)->y = here.v.y + actor->field_124;
+                ((RwV3d *)data)->y = here.v.y + actor->box_centre_y;
             }
         } else {
             void *frame = anim_find_frame_by_id(c->anim, 1001);
@@ -749,7 +761,7 @@ int creature_message(Actor *actor, Actor *sender, int message, void *data, void 
 
                 copy_vec3(&here.v, POSITION(actor));
                 copy_vec3((RwV3d *)data, &here.v);
-                ((RwV3d *)data)->y = here.v.y + actor->field_124;
+                ((RwV3d *)data)->y = here.v.y + actor->box_centre_y;
             }
         } else {
             if (creature_is_down(c)) {

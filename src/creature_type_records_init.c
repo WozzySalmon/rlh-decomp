@@ -22,10 +22,10 @@ static inline void type_record_init(CreatureTypeRecord *r, short hit_points, sho
     r->walk = walk;
     r->run = run;
     r->turn = turn;
-    r->unknown_14 = a14;
+    r->near_range = a14;
     r->alarm_radius = a18;
-    r->unknown_1c = a1c;
-    r->unknown_20 = a20;
+    r->far_range = a1c;
+    r->view_angle = a20;
     r->reaction_rate_frames = a24;
     r->reaction_slide_frames = a2c;
     r->reaction_rate = a28;

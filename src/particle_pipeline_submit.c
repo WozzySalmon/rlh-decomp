@@ -30,7 +30,7 @@ void particle_pipeline_submit(DepthEntry *list, int count)
     *(DepthEntry **)&stash->vertices = list;   /* stored as a typed pointer, not a void * (verified: the order of the
                                                     * loads around it depends on it) */
     stash->count = count;
-    stash->unknown_0c = 0;
+    stash->flags = 0;
     stash->unknown_34 = 0;
     particle_submitted = list;
     stash->stride = 8;
@@ -40,6 +40,6 @@ void particle_pipeline_submit(DepthEntry *list, int count)
     stash->count_38 = count & 0xffff;
     clipper = true_tl_clipper;
     rwsky_select_true_tl_clipper(0);
-    RxPipelineExecute(particle_pipeline, &stash->unknown_0c, 1);
+    RxPipelineExecute(particle_pipeline, &stash->flags, 1);
     rwsky_select_true_tl_clipper(clipper);
 }

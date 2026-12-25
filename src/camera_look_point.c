@@ -6,7 +6,7 @@
  * local, and two nudges pin it to $f1.
  * The point a camera looks at on `target`: a joint of it (joint 1000 or more is passed to
  * actor_joint_world_position), else for a character (class_flags & 0x87) its position with y
- * raised by up to its eye height (field_124) scaled down with the xz distance squared from
+ * raised by up to its eye height (box_centre_y) scaled down with the xz distance squared from
  * the viewer (capped at 36), else its model centre.
  * The shapes the original's words show (verified from the disassembly): out is copied
  * member by member (lwc1/swc1, not a block move); the two caps are conditional
@@ -36,7 +36,7 @@ void camera_look_point(Actor *viewer, Actor *target, int joint, RwV3d *out)
         to = target->attach ? actor_target_position(target->attach) : &target->pos;
         dist = vec3_distance_squared_xz(from, to);
         dist = dist < 0.0f ? 0.0f : (dist > 36.0f ? 36.0f : dist);
-        h = target->field_124 + target->field_124;   /* the eye height, doubled (inferred) */
+        h = target->box_centre_y + target->box_centre_y;   /* the eye height, doubled (inferred) */
         if (!(h < 1.7f))
             height = 1.7f;
         else

@@ -43,44 +43,60 @@ static __inline__ float point_distance(RwV3d *p, RwV3d *q)
 /* The creature's own data block at actor +0x168, only the words this function reads (creature.h names them). */
 typedef struct CreatureData {
     void *template_model;        /* +0x00 a pointer, or some type other than int (verified: the order of its loads) */
-    int unknown_04;
+    int section;                 /* +0x04 (+0x16c) Creature.section; not read here (verified layout) */
     int life_flags;              /* +0x08 */
-    int unknown_0c;
+    int template_type;           /* +0x0c (+0x174) Creature.template_type; not read here (verified layout) */
     int spawner;                 /* +0x10 */
-    int unknown_14;
+    int spawn_health;            /* +0x14 (+0x17c) Creature.spawn_health; not read here (verified layout) */
     unsigned int full_health;    /* +0x18 */
-    int unknown_1c[2];
+    int armor_value;             /* +0x1c (+0x184) Creature.armor_value */
+    float sight;                 /* +0x20 (+0x188) Creature.sight */
     int route_index;             /* +0x24 -1 none */
-    int unknown_28[6];
+    int weapon_decl;             /* +0x28 (+0x190) Creature.weapon_decl */
+    unsigned int near_range;     /* +0x2c (+0x194) Creature.near_range */
+    unsigned int far_range;      /* +0x30 (+0x198) Creature.far_range */
+    unsigned int spray_colour;   /* +0x34 (+0x19c) Creature.spray_colour */
+    int shadow_type;             /* +0x38 (+0x1a0) Creature.shadow_type */
+    float mass;                  /* +0x3c (+0x1a4) Creature.mass */
     void *death_effect;          /* +0x40 the same */
-    int unknown_44[2];
+    int burst_effect;            /* +0x44 (+0x1ac) Creature.burst_effect */
+    int swap_model;              /* +0x48 (+0x1b0) Creature.swap_model */
     void *actions;               /* +0x4c */
     int actions_count;           /* +0x50 */
     int actions_cursor;          /* +0x54 */
     int actions_mask;            /* +0x58 */
     AttackRecord *attack;        /* +0x5c */
-    int unknown_60[2];
+    char unknown_60[0x04];       /* +0x60 not read here */
+    float stun_buildup;          /* +0x64 (+0x1cc) Creature.stun_buildup */
     float reach;                 /* +0x68 the radius / speed a walk state is given */
-    int unknown_6c[4];
+    int weapon_type;             /* +0x6c (+0x1d4) Creature.weapon_type */
+    Actor *watched;              /* +0x70 (+0x1d8) Creature.watched */
+    Actor *weapon;               /* +0x74 (+0x1dc) Creature.weapon */
+    Actor *listener;             /* +0x78 (+0x1e0) Creature.listener */
     Actor *held_item;            /* +0x7c */
     float wait;                  /* +0x80 */
     int hold_trigger;            /* +0x84 */
-    int unknown_88;
+    int hold_flags;              /* +0x88 (+0x1f0) Creature.hold_flags; not read here (verified layout) */
     int route_mode;              /* +0x8c */
-    int unknown_90[3];
+    int last_hit_type;           /* +0x90 (+0x1f8) Creature.last_hit_type */
+    char unknown_94[0x08];       /* +0x94 not read here */
     int voice_handle;            /* +0x9c */
     int enable_flag;             /* +0xa0 */
     float gun_damage_scale;      /* +0xa4 */
-    int unknown_a8[3];
+    int voice_line_0;            /* +0xa8 (+0x210) Creature.voice_line_0 */
+    int voice_line_1;            /* +0xac (+0x214) Creature.voice_line_1 */
+    int voice_line_2;            /* +0xb0 (+0x218) Creature.voice_line_2 */
     int regen_percent;           /* +0xb4 */
     int regen_amount;            /* +0xb8 */
-    int unknown_bc[3];
+    int down_duration;           /* +0xbc (+0x224) Creature.down_duration */
+    int down_hit_duration;       /* +0xc0 (+0x228) Creature.down_hit_duration */
+    int always_update;           /* +0xc4 (+0x22c) Creature.always_update */
     int formation_index;         /* +0xc8 */
-    int unknown_cc;
+    int gibbed;                  /* +0xcc (+0x234) Creature.gibbed; not read here (verified layout) */
     int ai_flags;                /* +0xd0 */
     int partner;                 /* +0xd4 */
     int health;                  /* +0xd8 */
-    int unknown_dc;
+    float down_timer;            /* +0xdc (+0x244) Creature.down_timer; not read here (verified layout) */
     float pause;                 /* +0xe0 */
     AiRecord *ai;                /* +0xe4 */
     float timer;                 /* +0xe8 */
@@ -92,9 +108,28 @@ typedef struct CreatureData {
 
 /* The weapon's own data block at actor +0x168, only the two words scaled here. */
 typedef struct WeaponWords {
-    int unknown_00[11];
+    int model;                   /* +0x00 (+0x168) Weapon.model */
+    char unknown_04[0x08];       /* +0x04 not read here */
+    int kind;                    /* +0x0c (+0x174) Weapon.kind */
+    char unknown_10[0x04];       /* +0x10 not read here */
+    int stack_count;             /* +0x14 (+0x17c) Weapon.stack_count */
+    float pickup_size;           /* +0x18 (+0x180) Weapon.pickup_size */
+    unsigned int mode_flags;     /* +0x1c (+0x184) Weapon.mode_flags */
+    unsigned int tint;           /* +0x20 (+0x188) Weapon.tint */
+    int ammo;                    /* +0x24 (+0x18c) Weapon.ammo */
+    int cost;                    /* +0x28 (+0x190) Weapon.cost */
     int damage;                  /* +0x2c */
-    int unknown_30[11];
+    int hit_kind;                /* +0x30 (+0x198) Weapon.hit_kind */
+    float lock_range;            /* +0x34 (+0x19c) Weapon.lock_range */
+    float blast_radius;          /* +0x38 (+0x1a0) Weapon.inner_radius */
+    float blast_falloff;         /* +0x3c (+0x1a4) Weapon.falloff */
+    float fire_rate;             /* +0x40 (+0x1a8) Weapon.fire_rate */
+    int capacity;                /* +0x44 (+0x1ac) Weapon.capacity */
+    int burst_limit;             /* +0x48 (+0x1b0) Weapon.burst_limit */
+    float fire_range;            /* +0x4c (+0x1b4) Weapon.fire_range */
+    int shell_kind;              /* +0x50 (+0x1b8) Weapon.shell_kind */
+    char unknown_54[0x04];       /* +0x54 not read here */
+    int alt_cost;                /* +0x58 (+0x1c0) Weapon.alt_cost */
     int alt_damage;              /* +0x5c */
 } WeaponWords;
 
@@ -130,7 +165,7 @@ void creature_update(Actor *actor)
         data->timer -= STEP;
     if (c->health <= 0 && !(c->state & CREATURE_STATE_DEAD_MASK)) {
         creature_enter_dead_state(c);
-    } else if (ai->word_0c == 3) {
+    } else if (ai->mode == 3) {
         int handled = 0;
 
         switch (c->anim->group) {
@@ -239,16 +274,16 @@ void creature_update(Actor *actor)
         creature_alert(c);
         break;
     case CREATURE_STATE_WALK_CLIP:
-        actor_step_walk_clip(actor, c->armor->field_04, 0x29);
+        actor_step_walk_clip(actor, c->armor->walk_speed, 0x29);
         break;
     case CREATURE_STATE_RUN_CLIP:
-        actor_step_run_clip(actor, c->armor->field_08, 0x2a);
+        actor_step_run_clip(actor, c->armor->run_speed, 0x2a);
         break;
     case CREATURE_STATE_TURN:
-        actor_play_and_turn_in_place(actor, c->armor->field_10, 0x12);
+        actor_play_and_turn_in_place(actor, c->armor->turn_rate, 0x12);
         break;
     case CREATURE_STATE_TURN_BACK:
-        actor_play_and_turn_in_place_reverse(actor, c->armor->field_10, 0x11);
+        actor_play_and_turn_in_place_reverse(actor, c->armor->turn_rate, 0x11);
         break;
     case CREATURE_STATE_TURN_TO_POINT:
         if (actor_turn_toward_point(actor, &c->move_target, 0))
@@ -466,7 +501,7 @@ void creature_update(Actor *actor)
                     PaddedVec aim;
 
                     copy_vec3(&aim.v, POSITION(c->target));
-                    actor_turn_at_rate(actor, &aim.v, 0, c->armor->field_10);
+                    actor_turn_at_rate(actor, &aim.v, 0, c->armor->turn_rate);
                 }
             } else {
                 int close = 0;
@@ -505,7 +540,7 @@ void creature_update(Actor *actor)
 
                 c->flags2 |= 0x40000000;
                 copy_vec3(&aim.v, POSITION(c->target));
-                actor_turn_at_rate(actor, &aim.v, 0, c->armor->field_10);
+                actor_turn_at_rate(actor, &aim.v, 0, c->armor->turn_rate);
             }
         }
         break;

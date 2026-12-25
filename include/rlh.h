@@ -2,6 +2,13 @@
 #ifndef RLH_H
 #define RLH_H
 
+/* Placeholder names in the structures:
+ *   pad_XX       bytes at +0xXX that hold nothing: they align the next field,
+ *                round the record up, or are a vector's unused fourth word.
+ *   unknown_XX, field_XX, word_XX, half_XX, byte_XX (XX: the offset, or the
+ *                word's number)   a value whose meaning isn't known; the
+ *                comment beside it says what is. */
+
 /* AT(address): where the original keeps a global that the Ghidra export
  * leaves unnamed. scripts/swap_check.py reads it from the headers in
  * include/ and links the name to that address. Write it right after the

@@ -13,13 +13,13 @@
 /* The camera's property words, word N at +4N from actor +0x168. Only words
  * some function uses are named. */
 typedef struct CameraWords {
-    char unknown_00[0x04];       /* word 0 */
+    char unknown_00[0x04];       /* word 0: nothing reads it (verified: by name) */
     int forced_section;          /* word 1: the world section to force, -1 none (verified: camera_apply, the port's sound-camera-rules.md) */
-    char unknown_08[0x04];       /* word 2 */
+    char unknown_08[0x04];       /* word 2: nothing reads it (verified: by name) */
     int class_id;                /* word 3: 0x40-0x4a '@'-'J'; 0x48 'H' (verified) */
-    char unknown_10[0x04];
-    int flag_a;                  /* word 5: activation trigger flag (verified) */
-    int flag_b;                  /* word 6: activation trigger flag (verified) */
+    char unknown_10[0x04];       /* word 4: nothing reads it (verified: by name) */
+    int flag_a;                  /* word 5: activation trigger A (verified: camera_update's trigger_get) */
+    int flag_b;                  /* word 6: activation trigger B, both must be set (verified: camera_update) */
     int flag_out;                /* word 7: output trigger flag (verified) */
     int state;                   /* word 8: 0 idle, 1 active, 2 disabled, 3 forced (verified) */
     float far_distance;          /* word 9: the far clip distance camera_setup applies (verified) */
@@ -46,7 +46,8 @@ typedef struct CameraWords {
     float joint_offset_y;        /* word 30: class 'J': added to the eye's y (verified use) */
     float joint_offset_x;        /* word 31: class 'J': added to the eye's x (verified use) */
     int hud_flag;                /* word 32 (verified: camera_activate passes it to screen_set_camera_active) */
-    int word33;                  /* word 33: nonzero stops class 'C' counting the subject standing still (verified use; meaning open) */
+    int no_recentre;             /* word 33: nonzero stops class 'C' counting the subject standing still and 'E'/'F'
+                                  * jumping to the path's end on a press (verified: camera_track) */
     int fog_zone;                /* word 34: nonzero: camera_track blends the fog by the distance from the start position (verified use) */
     float fog_zone_far;          /* word 35: beyond this distance the fog is the end fog (verified use) */
     float fog_zone_near;         /* word 36: within this distance the fog is the camera's own (verified use) */
@@ -54,10 +55,13 @@ typedef struct CameraWords {
     float fog_end_near;          /* word 38: the end fog's near distance (verified use) */
     unsigned int fog_end_colour; /* word 39: the end fog's colour (verified use) */
     float free_look_factor;      /* word 40: clamped 0..1, scales the free look's pitch (verified use; meaning inferred) */
-    int word41;                  /* word 41: saved (camera_serialize); meaning open */
-    float word42;                /* word 42: saved; camera_free_look clears it (meaning open) */
+    int walk_segment;            /* word 41: classes 'G' and 'H': the spline segment path_spline_walk is on; saved
+                                  * (verified) */
+    float blend_time;            /* word 42: seconds into the blend, in 1/30 steps; class 'H' uses it as its walk time
+                                  * too; saved (verified: camera_apply, camera_track) */
     float walk_time;             /* word 43: class 'G': the seconds into the spline segment path_spline_walk is at (verified use in camera_track) */
-    int word44;                  /* word 44: saved; meaning open */
+    int eye_section;             /* word 44: the world section of the eye, set again when a blend is finished at once;
+                                  * saved (verified: camera_apply) */
     float blend_used;            /* word 45: free look sets it to 0.12 or word 21 (inferred: the blend camera_apply uses) */
     RwV3d start_pos;             /* words 46-48: where the camera actor starts (verified use: camera_setup) */
     float spline_angle;          /* word 49: classes 'E' / 'F': an angle in degrees that turns the offset from the spline (verified use) */
@@ -65,7 +69,8 @@ typedef struct CameraWords {
 
 typedef struct CameraActor {
     Actor actor;
-    char unknown_pad[0x168 - sizeof(Actor)];   /* a negative size here means Actor grew past +0x168 */
+    char actor_size_check[0x168 - sizeof(Actor)];   /* a compile-time check: zero bytes, negative if Actor grew past +0x168
+                                                * (verified) */
     CameraWords words;           /* +0x168 */
 } CameraActor;
 

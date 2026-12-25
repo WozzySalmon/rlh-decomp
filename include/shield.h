@@ -25,9 +25,14 @@ typedef struct ShieldFlashSlot {
 #define SHIELD_FLASH_SLOT(effect, i) (&(effect)->slots[i])
 
 typedef struct ShieldEffect {
-    char unknown_00[0x18];
+    float setting_a;             /* +0x00 ShieldEffectParams.a, handed to the overlay's VU packet; role open (verified:
+                                  * overlay_node_render) */
+    float colour[4];             /* +0x04 the overlay's colour, red, green, blue, alpha as floats (verified:
+                                  * shield_effect_attach, overlay_node_render) */
+    int flash_count_copy;        /* +0x14 the flash count again, read by overlay_write_vu_constants (verified) */
     ShieldHitPoint hit_points[8]; /* +0x18 (shield_flash; the count of 8 is inferred from the layout) */
-    char unknown_b8[4];
+    float setting_b;             /* +0xb8 the second float argument of shield_effect_attach, handed to the overlay's VU
+                                  * packet; role open (verified: overlay_node_render) */
     unsigned int flash_count;    /* +0xbc flashes in use (verified) */
     ShieldFlashSlot slots[8];    /* +0xc0 the flashes, flash_count of them in use (verified offsets; 8 is inferred:
                                   * they end where active begins, as hit_points' 8 do) */

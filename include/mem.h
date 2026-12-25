@@ -43,7 +43,8 @@ typedef struct MemState {
     int layer_stack[5];          /* +0x54 the layers pushed (verified) */
     MemBlock *main_heap;         /* +0x68 layer 6's heap (verified: mem_main_heap_alloc) */
     MemBlock *heaps[MEM_LAYERS]; /* +0x6c each layer's heap (verified) */
-    char unknown_a0[0x34];
+    char unknown_a0[0x34];       /* +0xa0 13 words between heaps and layer_counter; nothing reads or writes them by
+                                  * name (verified) */
     int layer_counter[MEM_LAYERS];   /* +0xd4 cleared by mem_layer_push for layers above 0 (verified; role open) */
     unsigned int peak[MEM_LAYERS];   /* +0x108 per-layer high marks (inferred) */
     int per_level_heaps;         /* +0x13c nonzero: the level's memory is laid out per level (verified: the

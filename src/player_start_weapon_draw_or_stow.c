@@ -14,11 +14,11 @@ typedef enum UpperRequest {
 
 /* The words this reads of the player's data block (player +0x168). */
 typedef struct {
-    char unknown_00[0x6c];
+    char unknown_00[0x6c];       /* +0x00..+0x6b Player's words before weapon_type; not read here (verified) */
     int weapon_type;             /* +0x6c */
-    char unknown_70[4];
+    char unknown_70[4];          /* +0x70 Player.follow_actor; not read here (verified) */
     Actor *weapon;               /* +0x74 */
-    char unknown_78[0x2c];
+    char unknown_78[0x2c];       /* +0x78..+0xa3 Player's listener to armed; not read here (verified) */
     UpperRequest upper_request;  /* +0xa4 */
 } DrawData;
 

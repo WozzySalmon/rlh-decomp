@@ -2,7 +2,7 @@
  * scoped 16-byte vectors, its colours and vectors go to explosion_spawn as copies made at the call, and it is built
  * as C++).
  * A creature of a blast type dies in an explosion (verified from the disassembly; roles inferred). With an effect id
- * in field_1ac it starts that effect, else spawns an explosion at its centre (types 41, 56, 57: big, sound 294-296;
+ * in burst_effect it starts that effect, else spawns an explosion at its centre (types 41, 56, 57: big, sound 294-296;
  * types 35, 28: small, 0.5 below the body, sound 297-299). Sets actor flag 0x80, then sends message 10 (a hit of
  * type 4) to every actor of filter 0xa7 in the radius with a clear line: full damage within the inner radius, less
  * beyond it, none past the radius. Health goes to 0. A type listed in none of those leaves the radii and the damage
@@ -20,9 +20,46 @@ typedef struct { RwV3d v; float unused; } __attribute__((aligned(16))) PaddedVec
 
 /* The creature's data block at actor +0x168, only the words this function reads. */
 typedef struct DeathData {
-    char unknown_00[0x44];
+    int template_model;          /* +0x00 (+0x168) Creature.template_model */
+    int section;                 /* +0x04 (+0x16c) Creature.section */
+    unsigned int life_flags;     /* +0x08 (+0x170) Creature.life_flags */
+    int template_type;           /* +0x0c (+0x174) Creature.template_type */
+    int spawner;                 /* +0x10 (+0x178) Creature.spawner */
+    int start_health;            /* +0x14 (+0x17c) Creature.spawn_health */
+    unsigned int max_health;     /* +0x18 (+0x180) Creature.max_health */
+    int armor_value;             /* +0x1c (+0x184) Creature.armor_value */
+    float sight;                 /* +0x20 (+0x188) Creature.sight */
+    int route_index;             /* +0x24 (+0x18c) Creature.route_index */
+    int weapon_decl;             /* +0x28 (+0x190) Creature.weapon_decl */
+    unsigned int near_range;     /* +0x2c (+0x194) Creature.near_range */
+    unsigned int far_range;      /* +0x30 (+0x198) Creature.far_range */
+    unsigned int spray_colour;   /* +0x34 (+0x19c) Creature.spray_colour */
+    int shadow_type;             /* +0x38 (+0x1a0) Creature.shadow_type */
+    float mass;                  /* +0x3c (+0x1a4) Creature.mass */
+    int death_effect;            /* +0x40 (+0x1a8) Creature.death_effect */
     int effect;                  /* +0x44 (+0x1ac) an effect id, 0 none */
-    char unknown_48[0xa4 - 0x48];
+    int swap_model;              /* +0x48 (+0x1b0) Creature.swap_model */
+    void *actions;               /* +0x4c (+0x1b4) Creature.actions */
+    int actions_count;           /* +0x50 (+0x1b8) Creature.actions_count */
+    int actions_cursor;          /* +0x54 (+0x1bc) Creature.actions_cursor */
+    int actions_mask;            /* +0x58 (+0x1c0) Creature.actions_mask */
+    AttackRecord *attack;        /* +0x5c (+0x1c4) Creature.attack */
+    char unknown_60[0x04];       /* +0x60 not read here */
+    float stun_buildup;          /* +0x64 (+0x1cc) Creature.stun_buildup */
+    float move_range;            /* +0x68 (+0x1d0) Creature.move_range */
+    int weapon_type;             /* +0x6c (+0x1d4) Creature.weapon_type */
+    Actor *watched;              /* +0x70 (+0x1d8) Creature.watched */
+    Actor *weapon;               /* +0x74 (+0x1dc) Creature.weapon */
+    Actor *listener;             /* +0x78 (+0x1e0) Creature.listener */
+    Actor *held_item;            /* +0x7c (+0x1e4) Creature.held_item */
+    float trigger_wait;          /* +0x80 (+0x1e8) Creature.trigger_wait */
+    int hold_trigger;            /* +0x84 (+0x1ec) Creature.hold_trigger */
+    int hold_flags;              /* +0x88 (+0x1f0) Creature.hold_flags */
+    int route_mode;              /* +0x8c (+0x1f4) Creature.route_mode */
+    int last_hit_type;           /* +0x90 (+0x1f8) Creature.last_hit_type */
+    char unknown_94[0x08];       /* +0x94 not read here */
+    int voice_handle;            /* +0x9c (+0x204) Creature.voice_handle */
+    int enable_flag;             /* +0xa0 (+0x208) Creature.enable_flag */
     float damage_scale;          /* +0xa4 (+0x20c) */
 } DeathData;
 

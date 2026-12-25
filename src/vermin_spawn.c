@@ -21,21 +21,23 @@
 /* the 0x40-byte data block actor_create copies into the new vermin's record (+0x168) */
 typedef struct VerminSpawnData {
     int model_swap;              /* +0x00 0x7c */
-    int word_04;                 /* +0x04 -1 */
-    char unknown_08[0x04];
+    int section;                 /* +0x04 the world section, -1 none yet (inferred: data word 1) */
+    char unknown_08[0x04];       /* +0x08 data word 2, left 0 (verified: no use found) */
     int type;                    /* +0x0c 0x3b */
-    char unknown_10[0x04];
-    int word_14;                 /* +0x14 2 */
+    char unknown_10[0x04];       /* +0x10 data word 4, left 0 (verified: no use found) */
+    int spawn_health;            /* +0x14 data word 5, the hit points it starts with (inferred: the slot of
+                                  * Creature.spawn_health); nothing reads it here */
     unsigned int max_health;     /* +0x18 25 */
-    int word_1c;                 /* +0x1c 0 */
+    int armour;                  /* +0x1c damage taken off each hit (verified: OrbitData.armour, Vermin.armour) */
     float timer;                 /* +0x20 0 */
     Actor *owner_creature;       /* +0x24 */
     float orbit_angle;           /* +0x28 random 0 to 360 */
     float orbit_step;            /* +0x2c +-25 */
     float speed;                 /* +0x30 */
     float scale;                 /* +0x34 */
-    float word_38;               /* +0x38 0 */
-    char unknown_3c[0x04];
+    float orbit_radius;          /* +0x38 (+0x1a0) a swarm member's orbit radius round its hive; 0 for a creature's
+                                  * vermin (verified: swarm_orbit, swarm_return) */
+    int blast_damage;            /* +0x3c a swarm member's blast damage; 0 here */
 } VerminSpawnData;
 
 void vermin_spawn(Actor *creature)
@@ -96,10 +98,10 @@ void vermin_spawn(Actor *creature)
     memset(&block, 0, sizeof(block));
     block.model_swap = 0x7c;
     block.type = 0x3b;
-    block.word_04 = -1;
-    block.word_14 = 2;
+    block.section = -1;
+    block.spawn_health = 2;
     block.max_health = 25;
-    block.word_1c = 0;
+    block.armour = 0;
     block.timer = 0.0f;
     block.owner_creature = creature;
     block.orbit_angle = rand_float_range(0.0f, 360.0f);
@@ -109,9 +111,9 @@ void vermin_spawn(Actor *creature)
     else
         scale = 1.0f;
     block.scale = scale;
-    block.speed = ACTOR_ARMOR(creature)->field_04 * scale;
+    block.speed = ACTOR_ARMOR(creature)->walk_speed * scale;
     vermin_groups[index].count++;
-    block.word_38 = 0.0f;
+    block.orbit_radius = 0.0f;
     slot = &vermin_groups[index].slots[which].actor;
 
     if (creature->attach)

@@ -37,7 +37,7 @@ void actor_sound_stop(int handle, float fade)
             dst->volume_change = last->volume_change;
             dst->volume = last->volume;
             /* nudge: the flags word's bit-field view (sound.h) gives the original's bit-0 copy */
-            ((SoundTrackFlagBit *)&dst->flags)->flag0 = ((SoundTrackFlagBit *)&last->flags)->flag0;
+            ((SoundTrackFlagBit *)&dst->flags)->occludes = ((SoundTrackFlagBit *)&last->flags)->occludes;
             break;
         }
     }

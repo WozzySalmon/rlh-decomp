@@ -29,22 +29,22 @@ int mpeg_timestamp_queue_trim(IpuRing *queue, IpuStamp *used)
     if (queue->stamp_head > 0) {
         while (more) {
             rec = &queue->stamps[index];
-            if (rec->field_14 == 0)
+            if (rec->length == 0)
                 break;
-            if (used->field_14 == 0)
+            if (used->length == 0)
                 break;
-            if (ring_mod(rec->field_10 + size - used->field_10, size) < used->field_14) {
-                taken = used->field_10 + used->field_14 - rec->field_10;
-                if (rec->field_14 < taken)
-                    taken = rec->field_14;
-                rec->field_10 = (rec->field_10 + taken) % size;
-                rec->field_14 = rec->field_14 - taken;
-                if (rec->field_14 == 0) {
+            if (ring_mod(rec->position + size - used->position, size) < used->length) {
+                taken = used->position + used->length - rec->position;
+                if (rec->length < taken)
+                    taken = rec->length;
+                rec->position = (rec->position + taken) % size;
+                rec->length = rec->length - taken;
+                if (rec->length == 0) {
                     if (rec->first >= 0) {
                         rec->first = -1;
                         rec->second = -1;
-                        rec->field_10 = 0;
-                        rec->field_14 = 0;
+                        rec->position = 0;
+                        rec->length = 0;
                     }
                     head = queue->stamp_head - 1;
                     queue->stamp_head = head >= 0 ? head : 0;

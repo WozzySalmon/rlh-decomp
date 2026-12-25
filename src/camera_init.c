@@ -75,7 +75,7 @@ void camera_init(Actor *actor)
             w->state = 1;
         if (w->state == 1)
             camera_setup((CameraActor *)actor);
-        w->word44 = w->forced_section;
+        w->eye_section = w->forced_section;
     }
     scene_camera_current = 0;
     camera_blend_finish = 1;

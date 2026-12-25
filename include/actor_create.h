@@ -15,7 +15,7 @@ typedef struct KindLimit {
     int max;                     /* +0x00 actor_create acts when the kind's count equals it (verified) */
     int mode;                    /* +0x04 1: refuse (return 0); 2: free the kind's oldest actor first; else make it anyway (verified) */
     int kind;                    /* +0x08 the kind this record belongs to: actor_kind_counts_reset stores the loop's index (verified store; never read) */
-    char unknown_0c[0x04];
+    char pad_0c[0x04];           /* +0x0c rounds the record to 16 bytes; nothing reads it (inferred) */
 } KindLimit;
 extern KindLimit kind_limits[] AT(0x33d4d0);
 
@@ -23,13 +23,13 @@ extern KindLimit kind_limits[] AT(0x33d4d0);
 typedef struct ArmorSlot {
     ActorArmor armor;            /* +0x00 0x34 bytes (verified) */
     int in_use;                  /* +0x34 */
-    char unknown_38[0x08];
+    char pad_38[0x08];           /* +0x38 rounds the slot to 0x40 bytes (inferred) */
 } ArmorSlot;
 extern ArmorSlot armor_pool[] AT(0x333eb0);
 extern int armor_pool_count AT(0x41011c);   /* gp-0x6e54 (verified) */
 typedef struct AttachSlot {
     Attach attach;               /* +0x00 (in_use at +0xa0; verified) */
-    char unknown_a4[0x0c];
+    char pad_a4[0x0c];           /* +0xa4 rounds the slot to 0xb0 bytes (inferred) */
 } AttachSlot;                    /* 0xb0 bytes (verified) */
 extern AttachSlot attach_pool[] AT(0x33ef00);
 extern int attach_pool_count AT(0x410120);  /* gp-0x6e50 (verified) */

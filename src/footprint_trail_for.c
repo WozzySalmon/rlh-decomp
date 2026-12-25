@@ -39,7 +39,7 @@ FootprintTrail *footprint_trail_for(Actor *creature, Actor *puddle)
         d = ACTOR_DATA(puddle);
         found->step = *(float *)(d + 0x20);
         found->puddle = puddle;
-        found->field_0c = *(float *)(d + 0x1c);
+        found->fade_rate = *(float *)(d + 0x1c);
         found->creature = creature;
         found->colour_r = *(unsigned char *)(d + 0x14);
         found->colour_g = *(unsigned char *)(d + 0x15);
@@ -57,16 +57,16 @@ FootprintTrail *footprint_trail_for(Actor *creature, Actor *puddle)
             found->print_effect = 0;
         if (!found->print_effect) {
             found->in_use = 0;
-            found->field_1bb0 = 0;
+            found->has_effect = 0;
             return 0;
         }
         found->claimed_at = level_update_counter;
         /* nudge: a pointer dereference does not alias claimed_at (unsigned int), which gives the original's
          * texture->raster load schedule */
         found->print_effect_value = (int)*(void **)found->print_effect;
-        found->field_1bb0 = 1;
-        found->field_1b9c = 0;
-        found->field_1ba0 = 0;
+        found->has_effect = 1;
+        found->next_print = 0;
+        found->print_count = 0;
     }
     found->in_use = 1;
     return found;

@@ -31,7 +31,7 @@ void player_upper_update(Player *p)
 
     if (anim->state != UPPER_FIRE) {
         if (actor_is_weapon(*(Weapon **)(data + 0x74)))
-            (*(Weapon **)(data + 0x74))->field_238 = 0;
+            (*(Weapon **)(data + 0x74))->burst_shots = 0;
     }
     anim = p->actor.anim;
     if (*(volatile int *)&anim->state != UPPER_DRAW)

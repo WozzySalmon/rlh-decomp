@@ -49,11 +49,12 @@ extern float bsp_node_count AT(0x4100f4);            /* nodes in use, kept as a 
  * bsp_build_for_atomic stores the sector in BspBuild.geometry, so this is RenderWare's RpWorldSector as the game reads it;
  * roles inferred from the uses). */
 typedef struct BspGeometry {
-    char unknown_00[0x08];
+    int type;                    /* +0x00 RpWorldSector.type (inferred: RenderWare's public layout) */
+    void *triangles;             /* +0x04 8-byte triangle records (verified: shadow_project_onto_world's view) */
     RwV3d *vertices;             /* +0x08 one 12-byte position each (verified) */
     signed char (*normals)[4];   /* +0x0c three signed bytes each, 1/128 apart (verified: normal_unpack_s8's input) */
     RwV2d *texcoords;            /* +0x10 two floats each (verified) */
-    char unknown_14[0x1c];
+    RwV2d *texcoords_more[7];    /* +0x14 the other texture coordinate sets (inferred: RpWorldSector has 8 from +0x10) */
     RwRGBA *colours;             /* +0x30 one 4-byte colour each, copied to a vertex's +0x18 (verified) */
 } BspGeometry;
 

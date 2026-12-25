@@ -45,7 +45,7 @@ void creature_call_for_help(Creature *creature, Actor *blame)
         who = blame;
         if (at && at->parent)
             who = at->parent;
-        radius = (float)creature->armor->field_14;
+        radius = (float)creature->armor->near_range;
         radius = radius < 10.0f ? 10.0f : radius;
     }
     p = who->attach ? actor_target_position(who->attach) : &who->pos;

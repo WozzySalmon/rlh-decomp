@@ -39,12 +39,18 @@ typedef struct AutomapTriangle {
     short material;              /* +0x06 index into the geometry's materials (verified) */
 } AutomapTriangle;
 typedef struct AutomapGeometry {
-    char unknown_00[0x14];       /* +0x00..+0x13 open */
+    char object[0x08];           /* +0x00 RenderWare's RwObject (RpGeometry, renderware.h) */
+    unsigned int flags;          /* +0x08 geometry flags */
+    unsigned short lock_flags;   /* +0x0c */
+    unsigned short ref_count;    /* +0x0e */
+    int triangle_count;          /* +0x10 */
     unsigned short vertex_count; /* +0x14 the vertex count, read as 16 bits (verified: automap_restore_section_new/saved) */
-    char unknown_16[0x0a];       /* +0x16..+0x1f open */
+    unsigned short vertex_count_high;   /* +0x16 the upper half of RpGeometry.numVertices */
+    int morph_count;             /* +0x18 morph targets */
+    int texcoord_set_count;      /* +0x1c texture coordinate sets */
     void **materials;            /* +0x20 (verified) */
     int material_count;          /* +0x24 the number of materials; automap_build_rooms counts the rooms and loops over it (verified) */
-    char unknown_28[0x04];       /* +0x28..+0x2b open */
+    int material_space;          /* +0x28 RpMaterialList's allocated room */
     AutomapTriangle *triangles;  /* +0x2c (verified) */
     unsigned char (*colours)[4]; /* +0x30 the vertex colours, RGBA bytes (verified: automap_paint) */
 } AutomapGeometry;
@@ -61,7 +67,7 @@ typedef struct AutomapFloor {
     float min_z;                 /* +0x1ac */
     float max_z;                 /* +0x1b0 */
     unsigned short vertex_count; /* +0x1b4 (verified) */
-    char unknown_1b6[0x02];
+    char pad_1b6[0x02];          /* +0x1b6 alignment */
     RpAtomic *object;            /* +0x1b8 an object of the floor whose frame's matrix turns and shifts labels and locks (automap_label_draw reads +4 and then the frame's modelling matrix; inferred) */
     AutomapGeometry *geometry;   /* +0x1bc the floor's geometry; 0 when none (verified) */
     RwV3d *vertices;             /* +0x1c0 raw geometry vertices, 12 bytes each (verified) */
@@ -73,7 +79,7 @@ typedef struct AutomapFloor {
     AutomapRoom *rooms;          /* +0x1cc (verified) */
     AutomapPart **parts;         /* +0x1d0 (verified) */
     unsigned short room_count;   /* +0x1d4 (verified) */
-    char unknown_1d6[0x02];
+    char pad_1d6[0x02];          /* +0x1d6 alignment */
     struct AutomapSection *section;   /* +0x1d8 the floor's saved record: legend +0x0c, labels +0x10, locks +0x14 (verified) */
 } AutomapFloor;
 
@@ -109,13 +115,14 @@ typedef struct AutomapLabel { char *name; char unknown_04[0x0c]; RwV3d position;
 typedef struct AutomapSection {
     int state;                   /* +0x00 game state (verified) */
     unsigned short vertex_count; /* +0x04 (verified) */
-    char unknown_06[0x02];
+    char pad_06[0x02];           /* +0x06 alignment */
     unsigned int *explored;      /* +0x08 explored bit set (verified) */
     AutomapList *legend;         /* +0x0c (verified) */
     AutomapList *labels;         /* +0x10 (verified) */
     AutomapList *locks;          /* +0x14 positions of locked doors (verified) */
     signed char floor_count;     /* +0x18 floors in this state's array (inferred: read from the first record) */
-    char unknown_19[0x27];
+    char unknown_19[0x27];       /* +0x19 nothing reads or writes it; the records are allocated 0x40 bytes each
+                                  * (verified: automap_state_find, automap_persist_load) */
 } AutomapSection;
 
 
@@ -166,9 +173,9 @@ void automap_labels_draw(AutomapList *list);  /* 0x1674b8 */
 typedef struct AutomapColour { unsigned char red, green, blue, alpha; } AutomapColour;
 typedef struct AutomapSurface { float ambient, specular, diffuse; } AutomapSurface;   /* +0x00, +0x04, +0x08 (verified) */
 typedef struct AutomapMaterial {
-    char unknown_00[0x04];       /* open */
+    RwTexture *texture;          /* +0x00 RpMaterial's texture; the automap does not use it (verified: renderware.h) */
     AutomapColour colour;        /* +0x04 (verified) */
-    char unknown_08[0x04];       /* open */
+    void *callback;              /* +0x08 RpMaterial's pipeline or callback word; unused here (inferred: renderware.h) */
     AutomapSurface surface;      /* +0x0c (verified) */
 } AutomapMaterial;
 /* The floors and the automap's globals that follow them, as the original's code reaches them: one object from 0x2e03c0
@@ -200,11 +207,13 @@ void automap_restore_vertex_colours(void);       /* 0x167528: copies the saved v
 /* The floor geometry's morph target list, which the load reads the raw vertices from (RenderWare's RpGeometry: +0x68, then +0x14 of
  * the first target; verified offsets, roles inferred). */
 typedef struct AutomapMorphTarget {
-    char unknown_00[0x14];       /* open */
+    struct RpGeometry *parent_geom;   /* +0x00 RpMorphTarget's geometry */
+    RwSphere bounding_sphere;    /* +0x04 its bounding sphere */
     RwV3d *vertices;             /* +0x14 (verified) */
 } AutomapMorphTarget;
 typedef struct AutomapGeometryMorphs {
-    char unknown_00[0x68];       /* open */
+    char unknown_00[0x68];       /* +0x00 RpGeometry's fields before its morph target array (verified: renderware.h
+                                  * RpGeometry) */
     AutomapMorphTarget *morph_targets;   /* +0x68 (verified) */
 } AutomapGeometryMorphs;
 void automap_load_floor_geometry(void);           /* 0x1666c0 */

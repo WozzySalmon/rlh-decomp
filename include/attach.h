@@ -20,7 +20,7 @@ typedef struct Attach {
     int depth;                   /* +0x08 nesting: 1, or the parent's attachment's +1 (verified) */
     Actor *child;                /* +0x0c the attached actor (verified) */
     Actor *parent;               /* +0x10 the actor it is attached to (verified) */
-    char unknown_14[0x0c];       /* +0x14 open: no src file reads or writes it (attach_create and attach_matrix touch only the words around it) */
+    char pad_14[0x0c];           /* +0x14 pads world to 16 bytes (inferred) */
     RwMatrix world;              /* +0x20 the child's world matrix, worked out by attach_world_matrix (verified) */
     RwMatrix parent_matrix;      /* +0x60 the parent's matrix (or joint's), cached by attach_matrix (verified) */
     int in_use;                  /* +0xa0 1 while taken from the pool, 0 once released (verified) */

@@ -191,7 +191,7 @@ void model_group_load(LevelRecord *record, int a1, LevelChunk *chunk)
     rec->root_motion = 0;
     if (frame != 0)
         rec->root_motion = rw_frame_hanim_hierarchy(frame) != 0;
-    *(int *)rec->unknown_58 = 0;
+    rec->keep_loaded = 0;
 
     if (g == 0x86 || g == 0x2b4 || g == 0x7f)
         set_axes(AXES_OF(g), model_axis_pos_r, model_axis_pos_b, model_axis_pos_g);

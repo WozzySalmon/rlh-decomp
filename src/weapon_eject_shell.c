@@ -34,13 +34,38 @@
 /* The weapon's data block at actor +0x168, the words this function reads
  * (offsets from the block; the Weapon member's offset in the comment). */
 typedef struct ShellData {
-    char unknown_00[0x0c];
+    int model;                   /* +0x00 as weapon.h's Weapon at this offset (verified: offsets) */
+    int section;                 /* +0x04 as weapon.h's Weapon at this offset (verified: offsets) */
+    char unknown_08[0x04];
     int kind;                    /* +0x0c kind (+0x174) */
-    char unknown_10[0x1c - 0x10];
+    char unknown_10[0x04];
+    int stack_count;             /* +0x14 as weapon.h's Weapon at this offset (verified: offsets) */
+    float pickup_size;           /* +0x18 as weapon.h's Weapon at this offset (verified: offsets) */
     unsigned int mode_flags;     /* +0x1c mode_flags (+0x184) */
-    char unknown_20[0x50 - 0x20];
+    unsigned int tint;           /* +0x20 as weapon.h's Weapon at this offset (verified: offsets) */
+    int ammo;                    /* +0x24 as weapon.h's Weapon at this offset (verified: offsets) */
+    int cost;                    /* +0x28 as weapon.h's Weapon at this offset (verified: offsets) */
+    int damage;                  /* +0x2c as weapon.h's Weapon at this offset (verified: offsets) */
+    int hit_kind;                /* +0x30 as weapon.h's Weapon at this offset (verified: offsets) */
+    float lock_range;            /* +0x34 as weapon.h's Weapon at this offset (verified: offsets) */
+    float inner_radius;          /* +0x38 as weapon.h's Weapon at this offset (verified: offsets) */
+    float falloff;               /* +0x3c as weapon.h's Weapon at this offset (verified: offsets) */
+    float fire_rate;             /* +0x40 as weapon.h's Weapon at this offset (verified: offsets) */
+    int capacity;                /* +0x44 as weapon.h's Weapon at this offset (verified: offsets) */
+    int burst_limit;             /* +0x48 as weapon.h's Weapon at this offset (verified: offsets) */
+    float fire_range;            /* +0x4c as weapon.h's Weapon at this offset (verified: offsets) */
     int shell_kind;              /* +0x50 shell_kind (+0x1b8) */
-    char unknown_54[0x80 - 0x54];
+    char unknown_54[0x04];
+    int alt_cost;                /* +0x58 as weapon.h's Weapon at this offset (verified: offsets) */
+    int alt_damage;              /* +0x5c as weapon.h's Weapon at this offset (verified: offsets) */
+    int alt_hit_kind;            /* +0x60 as weapon.h's Weapon at this offset (verified: offsets) */
+    float alt_lock_range;        /* +0x64 as weapon.h's Weapon at this offset (verified: offsets) */
+    float alt_field_1d0;         /* +0x68 as weapon.h's Weapon at this offset (verified: offsets) */
+    float alt_field_1d4;         /* +0x6c as weapon.h's Weapon at this offset (verified: offsets) */
+    float alt_fire_rate;         /* +0x70 as weapon.h's Weapon at this offset (verified: offsets) */
+    char unknown_74[0x04];
+    int alt_burst_limit;         /* +0x78 as weapon.h's Weapon at this offset (verified: offsets) */
+    float alt_fire_range;        /* +0x7c as weapon.h's Weapon at this offset (verified: offsets) */
     int shell_kind_alt;          /* +0x80 shell_kind_alt (+0x1e8) */
 } ShellData;
 
@@ -52,27 +77,28 @@ typedef struct ShellData {
  * below are kept so those words match). The pads are never written. */
 typedef struct ShellFrame {
     RwV3d pos;              /* +0x00 the ejection frame's world position */
-    char unknown_0c[0x04];
+    char pad_0c[0x04];          /* +0x0c the vector's unused fourth word */
     struct {
-        int word0;
-        int word1;              /* -1 */
+        int model;              /* +0x00 CartridgeRecord's model word, left 0; the model is set after (inferred) */
+        int section;            /* +0x04 -1: the world section, none yet (verified) */
         int word2, word3, word4;
         float velocity_x;       /* +0x14 */
         float velocity_y;       /* +0x18 */
         float velocity_z;       /* +0x1c */
-        int word8;
+        int word8;              /* +0x20 0; ammo_cartridge_update does not read it (verified) */
         float spin;             /* +0x24 random -15..15 */
         float floor_height;     /* +0x28 floor 10 below the shell */
-        int word11;             /* -1 */
+        int bounces;            /* +0x2c -1: CartridgeRecord.bounces, negative is a delay counted up to 0 before it
+                                 * falls (verified: ammo_cartridge_update) */
         int model_id;           /* +0x30 527 or 531 (inferred: a model / sound id) */
     } t;                        /* cleared (0x34 bytes) at +0x10 */
-    char unknown_44[0x0c];
+    char pad_44[0x0c];          /* +0x44 alignment before the 16-byte vector at +0x50, never written (verified) */
     RwV3d forward;          /* +0x50 */
-    char unknown_5c[0x04];
+    char pad_5c[0x04];          /* +0x5c the vector's unused fourth word */
     RwV3d neg_right;        /* +0x60 */
-    char unknown_6c[0x04];
+    char pad_6c[0x04];          /* +0x6c the vector's unused fourth word */
     RwV3d probe;            /* +0x70 */
-    char unknown_7c[0x04];
+    char pad_7c[0x04];          /* +0x7c the vector's unused fourth word */
 } ShellFrame;
 
 /* *d = *s, member by member (a struct assignment would use ldl/ldr). */
@@ -148,8 +174,8 @@ void weapon_eject_shell(Weapon *weapon)
     L.t.spin = rand_float_range(-15.0f, 15.0f);
     v3copy(&L.probe, &L.pos);
     L.t.floor_height = collision_floor_height_below(&L.probe, 0, 10.0f);
-    L.t.word11 = -1;
-    L.t.word1 = -1;
+    L.t.bounces = -1;
+    L.t.section = -1;
 
     if ((int)data->mode_flags >= 0) {
         if (data->mode_flags & 0x20) {

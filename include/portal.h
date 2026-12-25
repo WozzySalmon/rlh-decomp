@@ -25,13 +25,15 @@ typedef struct DoorPortal {             /* 0x44 bytes (verified: the stride) */
 
 /* The words of a door's data block (actor +0x168) the portal reads that DoorData leaves open. */
 typedef struct DoorPortalData {
-    char unknown_00[0x04];
+    char unknown_00[0x04];       /* +0x00 DoorData's model word; the portal does not read it (verified) */
     int section_a;               /* +0x04 (verified) */
-    char unknown_08[0x14];
+    char unknown_08[0x14];       /* +0x08..+0x1b DoorData's words 2 to 6; the portal does not read them (verified) */
     int key;                     /* +0x1c (verified; DoorData calls it open_flag) */
-    char unknown_20[0x18];
+    char unknown_20[0x18];       /* +0x20..+0x37 DoorData's lock_flag to close_sound; the portal does not read them
+                                  * (verified) */
     int section_b;               /* +0x38 (verified) */
-    char unknown_3c[0x14];
+    char unknown_3c[0x14];       /* +0x3c..+0x4f DoorData's linked_door to keypad_code; the portal does not read them
+                                  * (verified) */
     int trigger;                 /* +0x50 (verified) */
     int alt_a;                   /* +0x54 (verified) */
     int alt_b;                   /* +0x58 (verified) */

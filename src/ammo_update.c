@@ -166,7 +166,7 @@ void ammo_update(Actor *a)
         else
             ammo_move_straight(a);
         if (r->beam) {
-            float length = r->f58 < AMMO_WORD88(r) ? r->f58 : AMMO_WORD88(r);
+            float length = r->f58 < AMMO_DISTANCE_FLOWN(r) ? r->f58 : AMMO_DISTANCE_FLOWN(r);
             PaddedVec start;
             PaddedVec end;
 
@@ -217,9 +217,9 @@ void ammo_update(Actor *a)
             ammo_detonate(a, r);
         if (r->trail >= 0)
             fx_emitter_disable(r->trail);
-        if (r->word6c) {
-            actor_delete((Actor *)r->word6c);
-            r->word6c = 0;
+        if (r->light) {
+            actor_delete((Actor *)r->light);
+            r->light = 0;
         }
         actor_delete(a);
         if (AMMO_TARGET(a) && (AMMO_TARGET(a)->kind == KIND_NPC || AMMO_TARGET(a)->kind == KIND_CREATURE) && ((r->w98 && r->wa8) || r->wa4)) {

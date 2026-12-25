@@ -12,7 +12,7 @@ void creature_alert(Creature *creature)
     Actor *self = (Actor *)creature;
 
     creature->route_node = actor_nearest_path_node_toward(self, self);
-    send_to_kind_in_radius(self, 20, (int)creature->route_node, self->kind, (float)(unsigned int)creature->armor->field_18, 0);
+    send_to_kind_in_radius(self, 20, (int)creature->route_node, self->kind, (float)(unsigned int)creature->armor->alarm_radius, 0);
     if (creature->type != 0x21 && creature->type != 0x23)
         creature_play_alert_clip(creature, 0x77);
 }

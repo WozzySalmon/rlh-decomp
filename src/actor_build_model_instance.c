@@ -42,7 +42,7 @@ void actor_build_model_instance(Actor *actor, void *clump)
     matrix = *src;
     actor->model = 0;
     actor->anim->group = MODEL_GROUP_NONE;
-    actor->anim->clump = model_instance_bounds(actor->anim, &actor->field_110, clump, actor->class_flags);
+    actor->anim->clump = model_instance_bounds(actor->anim, &actor->body_shape, clump, actor->class_flags);
     anim_init_record(actor->anim, &start);
     anim_set_root_matrix(actor->anim, &matrix.matrix);
     if (actor->body == 0)

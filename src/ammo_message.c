@@ -79,14 +79,14 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
             light = actor_spawn_attached(actor, &muzzle_light_record);
             ACTOR_FIELD(light, int, 0x1c0) = message;
             r->w98 = message;
-            r->word6c = (int)light;
+            r->light = (int)light;
             break;
         }
         case 113: {
             char *effect_data;
 
             r->w98 = 1;
-            r->word6c = 0;
+            r->light = 0;
             if (effect_container != 0) {
                 effect_data = ACTOR_DATA((Actor *)effect_container);
                 r->trail = effect_start(actor, *(int *)(effect_data + 104), sender_position(sender), 1, 0.0f, 0);
@@ -103,7 +103,7 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
             muzzle_light_template(255, 100.0f, 2.0f);
             light = actor_spawn_attached(actor, &muzzle_light_record);
             cont = (EffectContainer *)*(int *)&effect_container;   /* read as a word: the original keeps this before the stores (verified order) */
-            r->word6c = (int)light;
+            r->light = (int)light;
             ACTOR_FIELD(light, int, 0x1c0) = 1;
             if (cont != 0 && r->w98 == 0) {
                 char *effect_data = ACTOR_DATA((Actor *)cont);
@@ -167,7 +167,7 @@ int ammo_message(Actor *actor, Actor *sender, int message, int data, void *reply
         case 115:
         case 116:
         case 293:
-            r->word6c = 0;
+            r->light = 0;
             break;
 
         case 126:

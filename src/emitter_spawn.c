@@ -18,7 +18,8 @@ OWN(0x410024, int particle_velocity_swap);
 
 /* An effect instance's flag word as this function reads it: bits of the 8-byte word at +0x68 (verified: ld and a mask). */
 typedef struct {
-    char unknown_00[0x68];
+    char unknown_00[0x68];       /* +0x00 EffectInstance's fields before +0x68 (effect.h), unused through this view
+                                  * (verified) */
     int section;
     unsigned int generation : 16;
     unsigned int in_frame : 1;   /* EFFECT_IN_FRAME */
@@ -71,8 +72,10 @@ static __inline__ float random_between(float a, float b)
 
 /* A particle definition's flag word, read as single-bit fields (inferred: only then do its loads wait for the stores before them). */
 typedef struct {
-    char unknown_00[0x54];
-    unsigned int unknown_bits : 5;
+    char unknown_00[0x54];          /* +0x00 ParticleDef's fields before its flags (effect.h), unused through this view
+                                     * (verified) */
+    unsigned int step_bits : 5;     /* +0x54 bits 0 to 4: bits 1 to 4 are particle_step's drag and size-factor modes;
+                                     * not read here (verified: effect.h ParticleDef.flags) */
     unsigned int frame_start : 2;   /* 0x60: 2 starts the flipbook at a random frame */
     unsigned int spin_either : 1;   /* 0x80 */
     unsigned int flip_u : 1;        /* 0x100 */
@@ -80,7 +83,8 @@ typedef struct {
     unsigned int rest : 22;
 } ParticleDefBits;
 typedef struct {
-    char unknown_00[0xa8];
+    char unknown_00[0xa8];          /* +0x00 EmitterDef's fields before its flags (effect.h), unused through this view
+                                     * (verified) */
     unsigned int on_sphere : 1;     /* bit 0: particles start on a sphere rather than in the box */
     unsigned int rest : 31;
 } EmitterDefBits;

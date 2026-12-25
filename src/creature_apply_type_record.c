@@ -9,18 +9,18 @@ void creature_apply_type_record(Creature *creature, char *record, void *data)
 {
     ActorArmor *a = creature->armor;
 
-    a->field_04 = ((ActorArmor *)record)->field_04;
-    a->field_2c = ((ActorArmor *)record)->field_2c;
-    a->field_18 = ((ActorArmor *)record)->field_18;
-    a->field_08 = ((ActorArmor *)record)->field_08;
-    a->field_10 = ((ActorArmor *)record)->field_10;
-    a->field_30 = ((ActorArmor *)record)->field_30;
-    a->field_24 = ((ActorArmor *)record)->field_24;
-    a->field_28 = ((ActorArmor *)record)->field_28;
-    a->max_health = DATA_OWNER(Creature, data)->field_180;
-    a->armor = DATA_OWNER(Creature, data)->field_184;
-    a->field_14 = DATA_OWNER(Creature, data)->field_194;
-    a->field_1c = DATA_OWNER(Creature, data)->field_198;
-    a->field_20 = DATA_OWNER(Creature, data)->sight;
-    creature->health = DATA_OWNER(Creature, data)->field_17c;
+    a->walk_speed = ((ActorArmor *)record)->walk_speed;
+    a->reaction_slide_frames = ((ActorArmor *)record)->reaction_slide_frames;
+    a->alarm_radius = ((ActorArmor *)record)->alarm_radius;
+    a->run_speed = ((ActorArmor *)record)->run_speed;
+    a->turn_rate = ((ActorArmor *)record)->turn_rate;
+    a->knockback_scale = ((ActorArmor *)record)->knockback_scale;
+    a->reaction_rate_frames = ((ActorArmor *)record)->reaction_rate_frames;
+    a->reaction_rate = ((ActorArmor *)record)->reaction_rate;
+    a->max_health = DATA_OWNER(Creature, data)->max_health;
+    a->armor = DATA_OWNER(Creature, data)->armor_value;
+    a->near_range = DATA_OWNER(Creature, data)->near_range;
+    a->far_range = DATA_OWNER(Creature, data)->far_range;
+    a->view_angle = DATA_OWNER(Creature, data)->sight;
+    creature->health = DATA_OWNER(Creature, data)->spawn_health;
 }

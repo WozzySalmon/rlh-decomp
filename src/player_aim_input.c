@@ -54,8 +54,8 @@ void player_aim_input(Player *p, int flags)
         if (keep == 0)
             lock_grace = 0.0f;
     }
-    /* the fifth argument is the player's sight value (NpcStats.field_20) */
-    p->target = ((Actor *(*)(Player *, Actor *, int, int, float))player_find_lock_target)(p, p->target, mode, flags & 1, ((NpcStats *)p->stats)->field_20);
+    /* the fifth argument is the player's sight value (NpcStats.view_angle) */
+    p->target = ((Actor *(*)(Player *, Actor *, int, int, float))player_find_lock_target)(p, p->target, mode, flags & 1, ((NpcStats *)p->stats)->view_angle);
     if (p->target == 0 && keep != 0) {
         if (lock_grace < 0.5f) {
             p->target = keep;

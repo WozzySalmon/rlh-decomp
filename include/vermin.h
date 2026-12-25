@@ -12,7 +12,13 @@
 typedef struct Vermin {
     Actor actor;
     int model_swap;              /* +0x168 a model group vermin_update switches to on the first update; 0 none (verified use) */
-    char unknown_16c[0x14];
+    int section;                 /* +0x16c the world section it is in; -1 none (vermin_spawn stores -1) */
+    char unknown_170[0x04];      /* +0x170 open */
+    int template_type;           /* +0x174 the type word: 0x3b, or 63 for a swarm member (verified: vermin_spawn,
+                                  * hive_release_swarm) */
+    char unknown_178[0x04];      /* +0x178 open */
+    int start_health;            /* +0x17c data word 5: 2 from vermin_spawn (inferred: the slot of
+                                  * Creature.spawn_health) */
     unsigned int max_health;     /* +0x180 the health it grows to; vermin_spawn stores 25; also the size argument vermin_explode gets (verified use) */
     int armour;                  /* +0x184 damage taken off each hit: passed as actor_take_damage's fifth
                                   * argument when the vermin has no armour record (verified use; role inferred) */
@@ -24,9 +30,12 @@ typedef struct Vermin {
     float scale;                 /* +0x19c the creature's model scale or 1; multiplies the offsets from the creature (verified) */
     float swarm_field_1a0;       /* +0x1a0 a swarm member: hive_release_swarm's second float argument (verified store; role open) */
     int swarm_field_1a4;         /* +0x1a4 a swarm member: hive_release_swarm's fifth argument (verified store; role open) */
-    char unknown_1a8[0xc8];      /* open (health +0x26c is ACTOR_HEALTH) */
+    char unknown_1a8[0xc0];      /* +0x1a8 open */
+    ActorArmor *armor;           /* +0x268 the armour record, 0 none (verified: ACTOR_ARMOR) */
+    short health;                /* +0x26c hit points (verified: ACTOR_HEALTH) */
+    char unknown_26e[0x02];      /* +0x26e open */
     int state;                   /* +0x270 a swarm member: 0 orbit, 1 launch, 2 attack, 3 return (swarm_member_update); hive_send_attacker sets 1 on a member that is at 0 (verified) */
-    char unknown_274[0x08];
+    char unknown_274[0x08];      /* +0x274 no vermin function reads or writes it (verified: no use found) */
     Actor *attack_target;        /* +0x27c a swarm member: the actor hive_send_attacker sends it at (verified store, role inferred) */
 } Vermin;
 

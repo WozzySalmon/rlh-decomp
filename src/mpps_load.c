@@ -13,7 +13,8 @@
 typedef struct MppsHeader {
     unsigned int magic;          /* +0x00 "MPPS" */
     int version;                 /* +0x04 3 */
-    int unknown_08;
+    int total_size;              /* +0x08 the whole pack's bytes, textures' pixels included (verified: equals the last
+                                  * pixel's end in the disc's packs; no code reads it) */
     unsigned int particle_def_count;   /* +0x0c */
     unsigned int emitter_def_count;    /* +0x10 */
     unsigned int effect_count;         /* +0x14 */

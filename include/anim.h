@@ -24,9 +24,9 @@ typedef struct AnimState {
     unsigned int frame;          /* +0x1c lower frame counter, one step per update (verified) */
     struct ClipRecord *record;   /* +0x20 the clip's record (verified: anim_clip_find fills it) */
     void *root_frame;            /* +0x24 the root frame, for root motion (verified) */
-    char unknown_28[0x08];
+    char pad_28[0x08];           /* +0x28 unused: brings root_pos to a 16-byte boundary (inferred) */
     RwV3d root_pos;              /* +0x30 the root frame's last sampled position (anim_root_sample; verified) */
-    char unknown_3c[0x04];
+    char pad_3c[0x04];           /* +0x3c the vector's unused fourth word */
     float blend_weight;          /* +0x40 move_blend's weight t (verified store; meaning inferred) */
     int blend_arg;               /* +0x44 move_blend's integer argument (verified store; meaning open) */
     float rate;                  /* +0x48 time-step scale, 1.0 by default (verified) */
@@ -40,7 +40,7 @@ typedef struct AnimState {
     int fire_mode;               /* +0x68 set to 3 by player_aim_input when the upper machine starts firing (verified use; meaning open) */
     float upper_weight;          /* +0x6c the upper layer's blend weight, 0..1 (anim_upper_weight writes, anim_upper_blend reads; verified) */
     int has_model_flag;          /* +0x70 set to 1 when actor_change_model makes the record (verified; meaning open) */
-    char unknown_74[0x0c];
+    char pad_74[0x0c];           /* +0x74 the record's tail up to its 0x80 bytes (inferred) */
 } __attribute__((aligned(8))) AnimState;   /* 8-aligned: the original copies it whole with ld/sd (creature_clip_travel_length and _offset; verified) */
 
 /* Start modes (+0x18), as anim_clip_bind reads them (verified for what
@@ -62,9 +62,18 @@ typedef struct AnimState {
 
 /* A clip's record (0x3c bytes; the port's animation-rules.md). */
 typedef struct ClipRecord {
-    char unknown_00[0x20];
+    const char *path;            /* +0x00 the animation file, read from disc when there is no memory chunk (verified:
+                                  * anim_clip_register) */
+    char unknown_04[0x04];       /* +0x04 nothing reads it (verified: by name) */
+    int clip;                    /* +0x08 the clip id; 0 none (verified: anim_clip_register) */
+    int chunk_offset;            /* +0x0c nonzero: the animation is in the level file, from here (verified:
+                                  * level_world_load) */
+    int chunk_size;              /* +0x10 the chunk's bytes (verified: level_world_load) */
+    char unknown_14[0x08];       /* +0x14 nothing reads it (verified: by name) */
+    int group;                   /* +0x1c the model group the clip is for (verified: anim_clip_register,
+                                  * model_group_anim_set's argument) */
     unsigned int loop_frame;     /* +0x20 where a looping clip restarts (verified) */
-    char unknown_24[0x10];
+    char unknown_24[0x10];       /* +0x24 nothing reads it (verified: by name) */
     unsigned int event_frame;    /* +0x34 the frame the clip's event fires on (actor_clip_on_event_frame compares the frame with it; verified use) */
     void *track;                 /* +0x38 the clip's sound/event track (sound_track_frame's argument; verified) */
 } ClipRecord;
@@ -92,22 +101,26 @@ extern ClipEntry anim_clip_registry[512] AT(0x4323a0);
 typedef struct ModelRecord {
     char name[0x20];             /* +0x00 the model's name, copied by model_group_load; the length is open (inferred: the box starts at +0x20) */
     RwV3d size;                  /* +0x20 box size (verified: actor_size_from_model) */
-    char unknown_2c[0x04];
+    char pad_2c[0x04];           /* +0x2c the vector's unused fourth word */
     RwV3d centre;                /* +0x30 box centre (verified) */
-    char unknown_3c[0x04];
+    char pad_3c[0x04];           /* +0x3c the vector's unused fourth word */
     void *clump;                 /* +0x40 the group's loaded clump; 0 when none (verified: automap_explore, automap_open test it) */
     int frame_anims;             /* +0x44 the clump has frame animations (inferred: anim_update) */
     int interp;                  /* +0x48 it has an interpolator (inferred) */
     int multi_morph;             /* +0x4c 1 when the clump has two or more morph targets, else 0 (verified store: model_group_load; no reader found) */
-    char unknown_50[0x04];
+    char unknown_50[0x04];       /* +0x50 model_instance_copy copies it; nothing else reads or writes it (verified: by
+                                  * name) */
     int root_motion;             /* +0x54 the root-motion flag (verified: anim_update); the same word actor_joint_world_matrix / _position test as "the joint's world pose is the frame's LTM" (verified branch, role inferred) */
-    char unknown_58[0x04];       /* model_group_free frees the group only while this word is 0, and nothing in the image writes it nonzero (inferred: only three functions touch +0x58); role open */
+    int keep_loaded;             /* +0x58 nonzero: model_group_free leaves the group loaded; model_group_load stores 0
+                                  * and nothing stores another value (verified) */
     int user_count;              /* +0x5c instances alive: anim_model_instance adds 1, model_instance_free takes 1 (verified) */
     int load_bytes;              /* +0x60 the bytes the model's load took from memory layer 9 (verified: model_group_load stores the layer's use after the load minus before) */
     float scale;                 /* +0x64 the group's scale (verified: actor_size_from_model, actor_change_model) */
-    char unknown_68[0x0c];
+    char unknown_68[0x0c];       /* +0x68 three floats from the level's model record words 10-12 (model_group_load),
+                                  * copied by model_instance_copy; nothing reads them (verified) */
     void *start_record;          /* +0x74 copied into AnimState.record when anim_bind_clip_hierarchy finishes (verified use; meaning open) */
-    char unknown_78[0x08];
+    char pad_78[0x08];           /* +0x78 unused: brings the matrix to a 16-byte boundary; model_instance_copy does not
+                                  * copy it (verified) */
     float frame[4][4];           /* +0x80 the model's axis matrix (rows of 4 floats, position row at +0xb0): root motion is turned by its first three rows (verified: anim_update) and actor_joint_world_* multiply the pose by it (verified use) */
 } ModelRecord;
 
@@ -125,32 +138,41 @@ typedef struct ModelGroup {
     int frame_anims;             /* +0x04 = record +0x44 */
     int interp;                  /* +0x08 = record +0x48 */
     int multi_morph;             /* +0x0c = record +0x4c multi_morph */
-    char unknown_10[0x04];       /* +0x10 = record +0x50 */
+    char unknown_10[0x04];       /* +0x10 = record +0x50 (verified: offset) */
     int root_motion;             /* +0x14 = record +0x54 root_motion */
-    char unknown_18[0x04];
+    char unknown_18[0x04];       /* +0x18 = record +0x58 keep_loaded (verified: offset) */
     int user_count;              /* +0x1c = record +0x5c */
     int load_bytes;              /* +0x20 = record +0x60 load_bytes */
     float scale;                 /* +0x24 = record +0x64 */
-    char unknown_28[0x0c];
+    char unknown_28[0x0c];       /* +0x28 = record +0x68, three floats nothing reads (verified: offset) */
     void *start_record;          /* +0x34 = record +0x74 */
-    char unknown_38[0x08];
+    char unknown_38[0x08];       /* +0x38 = record +0x78, unused (verified: offset) */
     float frame[3][4];           /* +0x40 = record +0x80 frame (its first three rows) */
-    char unknown_70[0x50];       /* runs on into the next record: only the stride matters */
+    float frame_pos[4];          /* +0x70 = record +0xb0, the frame's position row (verified: offset) */
+    char pad_80[0x40];           /* +0x80 the next record's start: only the stride matters (verified) */
 } ModelGroup;
 extern ModelGroup model_groups[] AT(0x365100);
 
 typedef struct ModelBox {
     RwV3d size;                  /* +0x00 = record +0x20 size */
-    char unknown_0c[0x04];
+    char pad_0c[0x04];           /* +0x0c the vector's unused fourth word */
     RwV3d centre;                /* +0x10 = record +0x30 centre */
-    char unknown_1c[0x04];
-    char unknown_20[0x14];
+    char pad_1c[0x04];           /* +0x1c the vector's unused fourth word */
+    void *clump;                 /* +0x20 = record +0x40 (verified: offset) */
+    int frame_anims;             /* +0x24 = record +0x44 */
+    int interp;                  /* +0x28 = record +0x48 */
+    int multi_morph;             /* +0x2c = record +0x4c */
+    char unknown_30[0x04];       /* +0x30 = record +0x50 */
     int use_frame_ltm;           /* +0x34 = record +0x54 root_motion (actor_joint_world_matrix / _position test it; verified branch, role inferred) */
-    char unknown_38[0x0c];
+    int keep_loaded;             /* +0x38 = record +0x58 (verified: offset) */
+    int user_count;              /* +0x3c = record +0x5c */
+    int load_bytes;              /* +0x40 = record +0x60 */
     float scale;                 /* +0x44 = record +0x64 */
-    char unknown_48[0x18];
+    float vector_48[3];          /* +0x48 = record +0x68, three floats nothing reads (verified: offset) */
+    void *start_record;          /* +0x54 = record +0x74 */
+    char pad_58[0x08];           /* +0x58 = record +0x78, unused */
     float joint_matrix[16];      /* +0x60 = record +0x80 frame (all four rows; position row at +0x90) that actor_joint_world_* multiply the pose by (verified use) */
-    char unknown_a0[0x20];       /* runs on into the next record: only the stride matters */
+    char pad_a0[0x20];           /* +0xa0 = the next record's start: only the stride matters (verified) */
 } ModelBox;
 extern ModelBox model_boxes[] AT(0x3650e0);
 

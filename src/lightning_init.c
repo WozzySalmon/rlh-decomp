@@ -9,7 +9,7 @@
 void lightning_init(Actor *actor)
 {
     LightningData *d = LIGHTNING(actor);
-    float length = *(float *)d->unknown_70;   /* the word at +0x70, a float the header leaves unnamed (open) */
+    float length = d->segment_updates;
     int *word = (int *)d;   /* the colour words are words 14 to 21 */
 
     d->phase = 0;

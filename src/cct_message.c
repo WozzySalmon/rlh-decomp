@@ -22,9 +22,9 @@ int cct_message(Actor *actor, Actor *sender, int message, int *data, void *reply
         break;
     case 0xc:
         if (data[6]) d->row_4 = data[6];
-        if (data[5]) d->flag_b = data[5];
+        if (data[5]) d->security_flag = data[5];
         if (data[4]) d->actor_decl = data[4];
-        if (data[3]) d->flag_a = data[3];
+        if (data[3]) d->ventilation_flag = data[3];
         break;
     case MSG_START:
         break;

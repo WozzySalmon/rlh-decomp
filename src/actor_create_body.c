@@ -27,7 +27,7 @@ void actor_create_body(Actor *actor)
         body_pool_release(actor->body);
     body = (Body *)((void *(*)(int))body_pool_take)(352);
     actor->body = body;
-    actor->field_110 = actor->kind_record->field_40;
+    actor->body_shape = actor->kind_record->body_shape;
     actor_size_from_model(actor);
     body->actor = actor;
 
@@ -35,7 +35,7 @@ void actor_create_body(Actor *actor)
         body->post_cb = 0;
     else if (collision_kind_special(actor))
         body->post_cb = 0;
-    else if (actor->field_100 & 0x20)
+    else if (actor->collide_mask & 0x20)
         body->post_cb = body_collide_walls;
     else
         body->post_cb = 0;
@@ -108,7 +108,7 @@ void actor_create_body(Actor *actor)
         body->bounds_cb = collision_cylinder_bounds;
     if (body->init_cb != 0)
         body->init_cb(body);
-    body->field_110 = 1.0f;
+    body->mass = 1.0f;
     if (actor->kind_record->message != 0)
-        actor->kind_record->message(actor, 0, 0x74, (int)&body->field_110, 0);
+        actor->kind_record->message(actor, 0, 0x74, (int)&body->mass, 0);
 }

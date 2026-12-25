@@ -15,12 +15,13 @@ typedef struct InventoryMenu {
     short weapon_index;          /* +0x02 the weapon list's centre entry, a weapon order number (verified) */
     short part_count;            /* +0x04 combine parts chosen, 0 to 2 (verified: inventory_cursor_reset clears it) */
     short part_index[2];         /* +0x06 each part's list index (verified) */
-    char unknown_0a[0x02];
+    char pad_0a[0x02];           /* +0x0a alignment */
     int part_kind[2];            /* +0x0c each part's kind, 0xc weapon or 0x1c item (verified) */
-    char unknown_14[0x02];
+    char unknown_14[0x02];       /* +0x14 nothing in the game's code touches it (inferred: no use by name or cast
+                                  * found) */
     short item_scroll;           /* +0x16 cleared when there are no items (verified; role open) */
     short weapon_scroll;         /* +0x18 set to the weapon count - 1 when it is too small for weapon_index (verified; role open) */
-    char unknown_1a[0x02];
+    char pad_1a[0x02];           /* +0x1a alignment */
     int items_page;              /* +0x1c nonzero: the cursor is on the item list, set by screen10_cb4 and read by inventory_weapons_refresh (inferred: the port's page flag) */
     float item_slide;            /* +0x20 the items carousel's slide, 1.0 / -1.0 after a move, eased to 0 by 0.1 an update (verified) */
     float weapon_slide;          /* +0x24 the same for the weapons carousel (verified) */
@@ -30,10 +31,11 @@ extern InventoryMenu inventory_menu AT(0x30fbc8);
 /* The menu view (the automap's camera record, automap_show's pointer): the
  * page being shown and the combine choice. */
 typedef struct MenuView {
-    char unknown_00[0x40];
+    RwMatrix matrix;             /* +0x00 the menu panel's placement: identity at z -0.44 (verified:
+                                  * automap_camera_init, inv_quick_slots_draw renders with it) */
     int page;                    /* +0x40 0 map, 1 combine, 2 items, 3 weapons, 4 goals, 5 journal (verified: ingame_menu_input_*, inv_items_input) */
     int choice;                  /* +0x44 the combine choice, -1 none (verified: inventory_cursor_reset) */
-    char unknown_48[0x08];
+    char pad_48[0x08];           /* +0x48 rounds the record to 0x50 bytes, its allocation (inferred) */
 } MenuView;
 /* The view, made on first use (automap_show must be called where the original calls it). */
 #define MENU_VIEW() (*(MenuView **)automap_show())

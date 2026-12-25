@@ -12,7 +12,7 @@
 /* The parts of the movie double buffer (sceGsDBuff, movie_gs_dbuff) this function touches: its first GIF tag and
  * first draw environment (verified: offsets; the rest is open). */
 typedef struct MovieDbuffView {
-    char unknown_00[0x50];       /* open: the two display environments */
+    char disp[0x50];             /* +0x00 the two display environments (inferred: sceGsDBuff's disp[2]) */
     GifTag giftag0;              /* +0x50 */
     char draw01[0x20];           /* +0x60 the first draw environment (sceGsDrawEnv1) */
     unsigned long draw01_word_20;   /* +0x80 cleared after sceGsSetDefDrawEnv (open) */

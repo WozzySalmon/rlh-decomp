@@ -31,45 +31,55 @@ typedef struct LevelTable20 LevelTable20;           /* open */
 typedef struct ItemTemplate ItemTemplate;           /* inventory.h: 0x100 bytes */
 
 typedef struct LevelHeader {
-    int unknown_00;              /* +0x00 open (part of the first 16 bytes) */
-    int unknown_04;              /* +0x04 open */
-    int unknown_08;              /* +0x08 open */
+    int magic;                   /* +0x00 "HOG\0" (verified: all 48 level files on the disc; nothing reads it) */
+    int archive_size;            /* +0x04 the whole level file's bytes (verified: equals the file's length in all 48;
+                                  * nothing reads it) */
+    int version;                 /* +0x08 2 in every level file (inferred: the format's version; nothing reads it) */
     int size;                    /* +0x0c the whole file's size, bytes (verified) */
-    char unknown_10[0x04];
+    char unknown_10[0x04];       /* +0x10 0 in every level file; nothing reads it (verified) */
     int largest_chunk;           /* +0x14 the largest chunk, checked against the stream buffer by level_data_check_buffer_size (verified use; role inferred) */
     ActorDeclaration *decl_table;   /* +0x18 -> decl_table (relocated; verified) */
     int actor_decl_count;        /* +0x1c -> actor_decl_count (verified) */
     LevelTable20 *table_20;      /* +0x20 -> level_table_20 (relocated; role open) */
     int table_20_count;          /* +0x24 -> level_table_20_count (verified copy; role open) */
     Region *region_table;          /* +0x28 -> region_table (relocated) */
-    char unknown_2c[0x04];
+    int region_count;            /* +0x2c 512 in every level file, the region table's entries; the loader's loop has
+                                  * its own 512 (inferred) */
     char *path_points;           /* +0x30 -> path_points (relocated) */
-    char unknown_34[0x04];
+    int path_point_count;        /* +0x34 how many 0x30-byte path points (verified: the table's size in all 48 level
+                                  * files; nothing reads it) */
     Font *font_table;            /* +0x38 -> font_table (relocated) */
     int font_word;               /* +0x3c -> level_font_word (copied; role open) */
-    char unknown_40[0x08];
+    char unknown_40[0x08];       /* +0x40 an offset and a count of 0 (+0x44) in every level file; not relocated,
+                                  * nothing reads them (verified) */
     int spline_table;            /* +0x48 offset of camera_spline_table; 0 none (verified) */
-    char unknown_4c[0x04];
+    int spline_count;            /* +0x4c 512 in every level file, the spline table's entries; the loader's loop has
+                                  * its own 512 (inferred) */
     void *table_50;              /* +0x50 -> level_table_50 (relocated; role open) */
-    char unknown_54[0x04];
-    int word_58;                 /* +0x58 relocated when nonzero, passed to mem_layers_reset_for_level (verified use): the level's layer sizes (mem.h) */
+    int table_50_count;          /* +0x54 0 in every level file (inferred: the count of +0x50's table) */
+    int layer_sizes;             /* +0x58 relocated when nonzero: the level's memory layer sizes, for
+                                  * mem_layers_reset_for_level (verified) */
     int texture_file;          /* +0x5c the texture dictionary's file name; relocated when nonzero (verified) */
     int sound_bank_name;       /* +0x60 the level's sound bank; relocated when nonzero (verified) */
     int model_offset;            /* +0x64 offset of the model records; relocated by level_data_load (verified) */
     int model_count;             /* +0x68 (verified) */
-    char unknown_6c[0x04];
+    int model_largest_chunk;     /* +0x6c the largest model chunk's bytes (verified: the records' maximum in all 48
+                                  * level files; nothing reads it) */
     int bitmap_offset;           /* +0x70 (verified) */
     int bitmap_count;            /* +0x74 (verified) */
     int anim_clip_dummy;         /* +0x78 open */
     int section_offset;          /* +0x7c (verified) */
     int section_count;           /* +0x80 (verified) */
-    char unknown_84[0x04];
+    int section_largest_chunk;   /* +0x84 the largest section chunk's bytes (verified on the disc for 47 of 48; nothing
+                                  * reads it) */
     int anim_offset;             /* +0x88 (verified) */
     int anim_count;              /* +0x8c (verified) */
-    char unknown_90[0x04];
+    int anim_largest_chunk;      /* +0x90 the largest animation chunk's bytes (verified on the disc for 47 of 48;
+                                  * nothing reads it) */
     int effect_offset;           /* +0x94 (verified) */
     int effect_count;            /* +0x98 (verified) */
-    char unknown_9c[0x04];
+    int effect_largest_chunk;    /* +0x9c the largest effect chunk's bytes (verified on the disc for 44 of 48; nothing
+                                  * reads it) */
     int movie_offset;            /* +0xa0 (verified) */
     int movie_count;             /* +0xa4 (verified) */
     int lip_offset;              /* +0xa8 (verified) */
@@ -85,18 +95,20 @@ typedef struct LevelHeader {
     int table_d0_offset;         /* +0xd0 (verified) */
     int table_d0_count;          /* +0xd4 (verified) */
     unsigned int item_template_count : 16;   /* +0xd8 the low half of a word (verified: loaded as one, level_data_load) */
-    unsigned int unknown_da : 16;
+    unsigned int pad_da : 16;    /* +0xda the upper half of the template count's word; 0 in every level file (verified) */
     ItemTemplate *item_templates;   /* +0xdc offset of the item templates (verified) */
     int matanim_offset;          /* +0xe0 (verified) */
-    char unknown_e4[0x04];
-    int word_e8;                 /* +0xe8 relocated (verified; role open) */
-    char unknown_ec[0x04];
-    int word_f0;                 /* +0xf0 relocated; passed to creature_level_data_hook (verified) */
-    int word_f4;                 /* +0xf4 passed to creature_level_data_hook (verified) */
+    char unknown_e4[0x04];       /* +0xe4 0 in most level files, 1 or 4 in five; nothing reads it (verified) */
+    int table_e8_offset;         /* +0xe8 relocated; a table of 0xb0-byte records nothing reads (verified) */
+    int table_e8_count;          /* +0xec how many records +0xe8's table has (inferred: the disc's data) */
+    int creature_data_offset;    /* +0xf0 relocated; passed to creature_level_data_hook, which is empty (verified; name
+                                  * from the hook) */
+    int creature_data_count;     /* +0xf4 the hook's second argument; 0 in every level file (inferred: a count) */
     int paths_offset;            /* +0xf8 offset of the paths block; paths_load takes it (verified) */
     int paths_count;             /* +0xfc (verified) */
-    int word_100;                /* +0x100 relocated, kept in level_header_100 (verified) */
-    char unknown_104[0x04];
+    int table_100_offset;        /* +0x100 relocated, kept in level_header_100; nothing reads it (verified: by name).
+                                  * 81 words of -1 in the files looked at */
+    int table_100_count;         /* +0x104 81 in every level file (inferred: the count of +0x100's words) */
     int triggers_offset;         /* +0x108 (verified) */
     int triggers_count;          /* +0x10c (verified) */
 } LevelHeader;
@@ -142,10 +154,11 @@ extern ActorDeclaration *decl_table AT(0x41014c);   /* header +0x18: the level's
 struct ActorDeclaration {
     float rotation[4];           /* +0x00 the orientation quaternion (quat_to_matrix's input; verified) */
     RwV3d position;              /* +0x10 (verified: passed as actor_create's position) */
-    char unknown_1c[0x04];
+    char pad_1c[0x04];           /* +0x1c the vector's unused fourth word */
     int kind;                    /* +0x20 the actor's kind (verified: actor_create's first argument) */
     unsigned int flags;          /* +0x24 bit 0 set: never created (verified: actor_spawn_level_declarations) */
-    char unknown_28[0x08];
+    char pad_28[0x08];           /* +0x28 0 in every declaration on the disc; brings the template to +0x30 (verified:
+                                  * disc data) */
     char data[0x0c];             /* +0x30 the template's first 0x0c bytes; its address is actor_create's data (verified use) */
     int exclusion;               /* +0x3c the template's type word: actor_init reads template +0x0c as the actor's type when actor_create's type is 0, as the declaration spawner passes it (verified); also the second argument actor_declaration_excluded is given, which the callee ignores */
     char kind_data_rest[0xf0];   /* +0x40 the template's remaining 0xf0 bytes (inferred from the verified use: actor_init's 0x100-byte copy ends at +0x12f) */

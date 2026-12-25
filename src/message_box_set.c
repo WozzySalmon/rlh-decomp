@@ -19,5 +19,5 @@ void message_box_set(int first, int second, int third, int fourth, int fifth)
     message_box.third = third;
     message_box.first_copy = first;
     message_box.zero_54 = 0;
-    message_box.zero_08 = 0;
+    message_box.next_page = 0;
 }

@@ -114,7 +114,7 @@ void egg_spawner_update(Actor *spawner)
         body->size.y -= 1.0f;
         body->step -= 1.0f;
         ACTOR_STATE(spawner) = 4;
-        spawner->field_100 = 0;
+        spawner->collide_mask = 0;
         spawner->class_flags = 0;
         return;
     }

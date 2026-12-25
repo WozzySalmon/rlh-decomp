@@ -125,7 +125,7 @@ void weapon_projectile_first_update(Actor *a)
     case 133: {
         PaddedVec from;
         PaddedVec to;
-        float length = r->f58 < AMMO_WORD88(r) ? r->f58 : AMMO_WORD88(r);
+        float length = r->f58 < AMMO_DISTANCE_FLOWN(r) ? r->f58 : AMMO_DISTANCE_FLOWN(r);
 
         copy_vec3(&from.v, a->attach ? actor_target_position(a->attach) : &a->pos);
         point_behind(&to.v, &from.v, a, length);

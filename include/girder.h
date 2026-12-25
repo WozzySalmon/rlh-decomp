@@ -12,7 +12,8 @@
 
 /* The girder's data block (actor +0x168). */
 typedef struct GirderData {
-    char unknown_00[0x14];
+    char unknown_00[0x14];       /* +0x00..+0x13 the common block head; nothing reads it through this view (verified:
+                                  * no use) */
     int trigger;                 /* +0x14 the trigger that starts the fall (verified: girder_update) */
     int state;                   /* +0x18 0 waiting, 1 falling, 2 landed (verified) */
 } GirderData;
@@ -25,16 +26,17 @@ typedef struct GirderFall {
     RwV3d joint3; float joint3_w;     /* +0x10 joint 3's (verified) */
     RwV3d pivot; float pivot_w;       /* +0x20 the pivot the girder turns about: (0, 0, 2.5) (verified) */
     float floor_height;               /* +0x30 the floor under the girder, 10 down; its own height when none (verified) */
-    char unknown_34[0x0c];
+    char pad_34[0x0c];                /* +0x34 alignment before the vector at +0x40 (inferred) */
     RwV3d zero_scaled; float zero_scaled_w;   /* +0x40 minus the start matrix's x axis scaled by 0.0 (verified; role open, a zero) */
-    char unknown_50[0x04];
+    char unknown_50[0x04];            /* +0x50 before the two turn rates; nothing writes or reads it (inferred: the
+                                       * unused x of a vector of turn rates) */
     float turn_y;                     /* +0x54 80 / steps: turned about y each step in degrees (inferred; port: slot +0x54) */
     float turn_z;                     /* +0x58 degrees about z each step (inferred) */
-    char unknown_5c[0x04];
+    char pad_5c[0x04];                /* +0x5c alignment before start_position (inferred) */
     RwV3d start_position; float start_w;      /* +0x60 where the girder started (verified) */
     RwMatrix start_matrix;                    /* +0x70 its matrix then (verified) */
     int steps;                        /* +0xb0 updates left; the fall is done below 0 (verified) */
-    char unknown_b4[0x0c];
+    char pad_b4[0x0c];                /* +0xb4 rounds the slot to 0xc0 bytes (inferred) */
 } GirderFall;
 
 extern GirderFall girder_falls[4] AT(0x4519e0);

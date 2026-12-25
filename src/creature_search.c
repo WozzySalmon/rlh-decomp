@@ -18,7 +18,7 @@ void creature_search(Creature *creature)
     creature->route_flags &= ~0x20000000u;
     creature->route_node = 0;
     if ((creature->route_flags & 0x40000000) == 0) {
-        if (!path_step_run(self, (PathNode *)&creature->move_target, (float)creature->armor->field_14))
+        if (!path_step_run(self, (PathNode *)&creature->move_target, (float)creature->armor->near_range))
             return;
     }
     creature->state = CREATURE_STATE_IDLE;

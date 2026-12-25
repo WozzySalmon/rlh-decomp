@@ -1,6 +1,6 @@
 /* creature_death_spawn 0x11e560: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its frame is
  * scoped 16-byte vectors with inline helpers, the data block is copied as a struct, and it is built as C++).
- * When a creature with field_234 == 0 and a model scale above 0.125 dies, it leaves up to two smaller copies of
+ * When a creature with gibbed == 0 and a model scale above 0.125 dies, it leaves up to two smaller copies of
  * itself (kind 7, scale x 0.375, health x 0.375 + 1.5) while fewer than 4 creatures are alive: the first behind it
  * (at the floor below, 0.1 of its body size back), the second the other way. Each is created from a copy of the
  * creature's data block (+0x168..+0x268), set to leap to a point one radius further along; if a wall is in the way
@@ -24,11 +24,11 @@ typedef struct SpawnData {
     int health;                  /* +0x14 */
     unsigned int health_max;     /* +0x18 */
     int words_1c[7];
-    int word_38;                 /* +0x38 */
+    int shadow_type;             /* +0x38 (+0x1a0) cleared: the copies have no shadow (verified store) */
     int words_3c[30];
-    int word_b4;                 /* +0xb4 */
+    int regen_percent;           /* +0xb4 (+0x21c) cleared: the copies are never knocked down (verified) */
     int words_b8[5];
-    int word_cc;                 /* +0xcc */
+    int gibbed;                  /* +0xcc (+0x234) nonzero: a gibbed creature makes no copies (verified) */
     int words_d0[5];
     CreatureLink *link;          /* +0xe4 (+0x24c) */
     int words_e8[6];
@@ -109,7 +109,7 @@ void creature_death_spawn(Creature *creature)
     float size;
     Actor *copy;
 
-    if (own->word_cc != 0)
+    if (own->gibbed != 0)
         return;
     if ((double)creature->model_scale < 1e-6)
         creature->model_scale = 1.0f;
@@ -142,7 +142,7 @@ void creature_death_spawn(Creature *creature)
 
         data = *own;
         size = creature->model_scale * 0.375f;
-        data.word_b4 = 0;
+        data.regen_percent = 0;
         if (creature_live_count < 4) {
             {
                 int health = (int)((float)data.health_max * 0.375f + 1.5f);
@@ -150,7 +150,7 @@ void creature_death_spawn(Creature *creature)
                 data.health_max = health;
                 data.health = health;
             }
-            data.word_38 = 0;
+            data.shadow_type = 0;
             copy = actor_create(KIND_CREATURE, creature->type, &pos.v, creature->attach ? (RwMatrix *)path_point_position(creature->attach) : (RwMatrix *)&creature->back_axis, &data, 0, 0);
             actor_scale_to_size(copy, 1, size);
             if (collision_line_hits_world(world_sections[WORLD_BASE].world, &pos.v, &to.v))

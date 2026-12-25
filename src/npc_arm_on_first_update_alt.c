@@ -18,18 +18,18 @@ void npc_arm_on_first_update_alt(Actor *actor)
 
     if (actor->flags & 2) {
         memset(&data, 0, 256);
-        data.word_0c = 306;
-        data.word_00 = 0;
-        data.word_04 = -1;
-        data.word_1c = 32;
-        data.word_20 = 32639;
-        data.word_24 = 10;
+        data.kind = 306;
+        data.model = 0;
+        data.section = -1;
+        data.mode_flags = 32;
+        data.tint = 32639;
+        data.ammo = 10;
         data.damage = 5;
-        data.word_30 = 1;
-        data.word_34 = 100.0f;
-        data.word_40 = 0.5f;
-        data.word_44 = 1;
-        data.word_48 = 1;
+        data.hit_kind = 1;
+        data.lock_range = 100.0f;
+        data.fire_rate = 0.5f;
+        data.capacity = 1;
+        data.burst_limit = 1;
         data.fire_setting = 119;
         pos = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
         at = (RwMatrix *)(actor->attach ? path_point_position(actor->attach) : &actor->right);

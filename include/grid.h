@@ -37,7 +37,7 @@ void actor_grid_link(ActorGrid *grid, Actor *actor, int cell);       /* 0x195bb0
  * at 0x344510 (verified: grid_init's loop runs once, stepping 0x2f0 bytes). No src file reads a member: grid_init steps the array by the cell's
  * size (cell++). */
 typedef struct GridCell {
-    char unknown_00[0x2f0];      /* open: no src file reads a member */
+    char unknown_00[0x2f0];      /* +0x000 no function reads a member (verified: no use found) */
 } GridCell;
 extern GridCell collision_grid_cells[1] AT(0x344510);
 GridCell *grid_cell_init(GridCell *cell);   /* 0x1a9790: static constructor of a cell, returns it (verified) */

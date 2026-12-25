@@ -101,14 +101,14 @@ void creature_init(Creature *creature)
             creature->flags |= 0x40000;
     }
     *(float *)(data + 0x60) = 1.0f;                       /* field_1c8 */
-    *(int *)(data + 0x64) = 0;                            /* field_1cc */
+    *(int *)(data + 0x64) = 0;                            /* stun_buildup */
     *(int **)(data + 0xd4) = 0;                           /* partner */
     if (*(int *)(data + 0xb4))                            /* field_21c */
-        *(int *)(data + 0xd8) = (int)((float)*(unsigned int *)(data + 0x18)     /* field_180 */
+        *(int *)(data + 0xd8) = (int)((float)*(unsigned int *)(data + 0x18)     /* max_health */
                                       * ((float)*(int *)(data + 0xb4) * 0.01f));
     actor_change_model(actor, *(int *)data);              /* template_model */
     creature->state = CREATURE_STATE_IDLE;
     actor_start_clip(actor, 1, 0x11);
-    *(int *)(data + 0xe8) = 0;                            /* field_250 */
+    *(int *)(data + 0xe8) = 0;                            /* cooldown */
     *(int **)(data + 0xe4) = 0;                           /* link */
 }

@@ -75,21 +75,23 @@ static __inline__ void actor_forward(RwV3d *o, Actor *a)
 
 /* The player's data block at actor +0x168, only the word this function reads. */
 typedef struct HandData {
-    char unknown_00[0x74];
+    char unknown_00[0x74];       /* +0x00..+0x73 Player's words before weapon; not read here (verified) */
     Weapon *weapon;              /* +0x74 (+0x1dc) */
 } HandData;
 
 /* A weapon's data block at actor +0x168, only the words this function reads. */
 typedef struct WeaponData {
-    char unknown_00[0x1c];
+    char unknown_00[0x1c];       /* +0x00..+0x1b Weapon.model to pickup_size (weapon.h); not read here (verified) */
     unsigned int mode_flags;     /* +0x1c (+0x184) */
-    char unknown_20[0x20];
+    char unknown_20[0x20];       /* +0x20..+0x3f Weapon.tint to field_1a4 (weapon.h); not read here (verified) */
     float fire_rate;             /* +0x40 (+0x1a8) */
-    char unknown_44[0x04];
+    char unknown_44[0x04];       /* +0x44 Weapon.capacity (weapon.h); not read here (verified) */
     int burst_limit;             /* +0x48 (+0x1b0) */
-    char unknown_4c[0x2c];
+    char unknown_4c[0x2c];       /* +0x4c..+0x77 Weapon.fire_range to alt_fire_rate (weapon.h); not read here
+                                  * (verified) */
     int alt_burst_limit;         /* +0x78 (+0x1e0) */
-    char unknown_7c[0x4c];
+    char unknown_7c[0x4c];       /* +0x7c..+0xc7 Weapon's alt_fire_range to lock_duration and +0x22c (weapon.h); not
+                                  * read here (verified) */
     float wait;                  /* +0xc8 (+0x230) */
     float alt_wait;              /* +0xcc (+0x234) */
     int shots;                   /* +0xd0 (+0x238) */

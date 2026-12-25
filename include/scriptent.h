@@ -16,7 +16,9 @@
 /* The "use" entity's data block (actor +0x168): fires when its trigger
  * flags allow and the player uses it or comes within range. */
 typedef struct ScriptEntData {
-    char unknown_00[0x14];
+    char unknown_00[0x14];       /* +0x00..+0x13 the block's first five words (model, world section, draw flags, type,
+                                  * spawner in the kinds that use them); nothing reads them through this view
+                                  * (verified) */
     int flag_a;                  /* +0x14 trigger that must be set (verified) */
     int flag_b;                  /* +0x18 second trigger that must be set (verified) */
     int output_set;              /* +0x1c trigger set when it fires (verified) */
@@ -31,7 +33,9 @@ typedef struct ScriptEntData {
 /* The one-frame trigger's data block (actor +0x168): the same first fields as
  * ScriptEntData, then the watched actor and a mode. */
 typedef struct OneFrameTriggerData {
-    char unknown_00[0x14];
+    char unknown_00[0x14];       /* +0x00..+0x13 the block's first five words (model, world section, draw flags, type,
+                                  * spawner in the kinds that use them); nothing reads them through this view
+                                  * (verified) */
     int flag_a;                  /* +0x14 must be set; cleared on firing (verified) */
     int flag_b;                  /* +0x18 must be set; cleared on firing (verified) */
     int output;                  /* +0x1c set for one update (verified) */
@@ -59,12 +63,18 @@ typedef struct SpawnSlot {
 } SpawnSlot;
 
 typedef struct SpawnerData {
-    char unknown_00[0x14];
+    char unknown_00[0x14];       /* +0x00..+0x13 the block's first five words (model, world section, draw flags, type,
+                                  * spawner in the kinds that use them); nothing reads them through this view
+                                  * (verified) */
     int trigger_a;               /* +0x14 must be set (verified: the actor-spawn view) */
     int trigger_b;               /* +0x18 must be set (verified: the actor-spawn view) */
-    char unknown_1c[0x04];       /* +0x1c = ScriptEntData.output_set, set when the common update fires (verified) */
+    int output_set;              /* +0x1c trigger set when the common update fires (verified: ScriptEntData.output_set) */
     int trigger_c;               /* +0x20 must be clear (verified: = ScriptEntData.flag_blocked) */
-    char unknown_24[0x14];       /* +0x24..+0x34 = ScriptEntData's output_clear, range, needs_use, user_type and cone (verified) */
+    int output_clear;            /* +0x24 trigger cleared when it fires (verified: ScriptEntData.output_clear) */
+    float range;                 /* +0x28 reach; 0 none (verified: ScriptEntData.range) */
+    int needs_use;               /* +0x2c nonzero: only a use message fires it (verified: ScriptEntData.needs_use) */
+    int user_type;               /* +0x30 actor type that may use it (verified: ScriptEntData.user_type) */
+    unsigned int cone;           /* +0x34 use view cone, degrees (verified: ScriptEntData.cone) */
     int clip_pending;            /* +0x38 nonzero: the next spawn plays clip 0x68 on the spawner once (verified) */
     int template_decl[4];        /* +0x3c declaration index of the actor copied into each slot; -1 none (verified). The actor-spawn view calls these pending: actors kept hidden until used (verified) */
     float delay;                 /* +0x4c respawn delay in seconds; 0: no delay mode (verified). The actor-spawn view calls it limit: unknown */
@@ -74,13 +84,13 @@ typedef struct SpawnerData {
     int at_template;             /* +0x68 nonzero: spawn at the template's position, else at the spawner's (verified) */
     int keep_corpses;            /* +0x6c zero: a slot also counts as gone when its creature's health is 0 or less (inferred) */
     int allowed_decl;            /* +0x70 declaration index of the actor asked (message 0x77) whether spawning is allowed (verified). The actor-spawn view calls it target_decl: an actor told 0x79 when a spawn is sent 0x12 (inferred) */
-    char unknown_74[0x04];       /* +0x74 open */
+    char unknown_74[0x04];       /* +0x74 word 29: nothing reads it (verified: no use) */
     int initialised;             /* +0x78 the first update hid the pending actors (verified: actor_spawn_update) */
     Actor *last_spawn;           /* +0x7c the controlled actor it last spawned; 0 none (inferred: actor_spawn_message reads it and clears it) */
     float countdown;             /* +0x80 seconds to the next respawn; falls by 1/30 per tick (verified) */
     int total;                   /* +0x84 spawns so far (verified: serialized) */
     SpawnSlot *slots;            /* +0x88 the four slots (verified) */
-    char unknown_8c[0x04];       /* +0x8c open */
+    char unknown_8c[0x04];       /* +0x8c word 35: nothing reads it through this type (verified: no use by name) */
     int busy;                    /* +0x90 nonzero: not idle (inferred); the spawn_tick view calls it a second spawn counter (open) */
 } SpawnerData;
 
@@ -102,7 +112,7 @@ void scriptent_far_list_insert(void *scratch, Actor *actor);   /* 0x102cd0 (firs
 void scriptent_free_farthest(void *scratch);               /* 0x102fe0 (argument ignored) */
 void body_sync_to_actor(Actor *actor);                     /* 0x1a9468 */
 
-typedef struct ActorListNode { char unknown_00[0x34]; struct ActorListNode *next; } ActorListNode;
+typedef struct ActorListNode { char unknown_00[0x34];          /* +0x00..+0x33 an Actor's first words, up to next_of_kind (verified) */struct ActorListNode *next; } ActorListNode;
 extern ActorListNode *actor_spawn_list AT_ABS(0x33da64);       /* a linked list (+0x34) spawn_copy counts into spawn_list_length (open) */
 extern int spawn_list_length AT(0x40f540);                 /* scratch: its length (inferred) */
 extern int creature_cap AT(0x40f548);   /* the export names it; was a bare section attribute: AT is the same in the normal build, the assembler macro in the match build */
@@ -119,7 +129,8 @@ extern int one_frame_flag AT(0x40f538);                    /* set by a one-frame
 
 /* The actor-delete entity's data block (actor +0x168). */
 typedef struct ActorDeleteData {
-    char unknown_00[0x38];       /* +0x00..+0x38; +0x14..+0x38 = ScriptEntData.flag_a..cone, read by scriptent_update_common and scriptent_use_message (verified: this kind's update is the first, its other messages the second) */
+    char unknown_00[0x38];       /* +0x00..+0x37 the block's common words and ScriptEntData's flag_a..cone, read
+                                  * through that type by the shared script-entity code (verified) */
     int target_decl;             /* +0x38 declaration index of the actor to delete (verified: actor_delete_fire) */
 } ActorDeleteData;
 
@@ -130,7 +141,8 @@ void actor_delete_ent_init(Actor *actor);                                       
 
 /* The assign-voice-over entity's data block (actor +0x168). */
 typedef struct AssignVoData {
-    char unknown_00[0x38];       /* +0x00..+0x38; +0x14..+0x38 = ScriptEntData.flag_a..cone, read by scriptent_update_common and scriptent_use_message (verified: this kind's update is the first, its other messages the second) */
+    char unknown_00[0x38];       /* +0x00..+0x37 the block's common words and ScriptEntData's flag_a..cone, read
+                                  * through that type by the shared script-entity code (verified) */
     int target_decl;             /* +0x38 declaration index of the actor sent message 0x50 (verified: assign_vo_fire) */
     int values[3];               /* +0x3c three values sent with it; message 0x88 asks whether one equals its query (verified) */
 } AssignVoData;
@@ -143,12 +155,19 @@ void assign_vo_init(Actor *actor);                                              
 /* The door-spawn entity's data block (actor kind 62; actor +0x168). It makes an item-0x2a actor (the "door
  * spawn") and keeps the type-1 actors that answer to it. */
 typedef struct DoorSpawnData {
-    char unknown_00[0x14];
-    int flag_a;                  /* +0x14 trigger: the spawn shows while it and flag_b are set, else it is hidden (verified: door_spawn_update) */
+    char unknown_00[0x14];       /* +0x00..+0x13 the block's first five words (model, world section, draw flags, type,
+                                  * spawner in the kinds that use them); nothing reads them through this view
+                                  * (verified) */
+    int flag_a;                  /* +0x14 trigger: the spawn shows while it and flag_b are set, else it is hidden
+                                  * (verified) */
     int flag_b;                  /* +0x18 second trigger (verified) */
-    char unknown_1c[0x04];       /* +0x1c = ScriptEntData.output_set, set by scriptent_update_common (verified: door_spawn_update calls it) */
+    int output_set;              /* +0x1c trigger set when the common update fires (verified: ScriptEntData.output_set) */
     int flag_blocked;            /* +0x20 trigger that must be clear for message 0x77 to count a use (verified) */
-    char unknown_24[0x14];       /* +0x24..+0x38 = ScriptEntData's output_clear, range, needs_use, user_type and cone (verified: door_spawn_update calls the common update, door_spawn_message the use message) */
+    int output_clear;            /* +0x24 trigger cleared when it fires (verified: ScriptEntData.output_clear) */
+    float range;                 /* +0x28 reach; 0 none (verified: ScriptEntData.range) */
+    int needs_use;               /* +0x2c nonzero: only a use message fires it (verified: ScriptEntData.needs_use) */
+    int user_type;               /* +0x30 actor type that may use it (verified: ScriptEntData.user_type) */
+    unsigned int cone;           /* +0x34 use view cone, degrees (verified: ScriptEntData.cone) */
     int period;                  /* +0x38 seconds (as an int) the timer is set to (verified) */
     int spawn_value;             /* +0x3c sent as the reply argument of message 0x7d to the spawn actor (verified use; role open) */
     int max_count;               /* +0x40 uses allowed before the timer starts (verified) */
@@ -168,26 +187,33 @@ int door_spawn_message(Actor *actor, Actor *sender, int message, int *data, int 
 /* Batch 23 of the matching run: the small scripted entities (fire / message / update / init). Their data blocks sit at
  * actor +0x168; offsets are from there (verified: disassembly) unless marked. */
 typedef struct GoalData {
-    char unknown_00[0x38];       /* +0x00..+0x38; +0x14..+0x38 = ScriptEntData.flag_a..cone, read by scriptent_update_common and scriptent_use_message (verified: this kind's update is the first, its other messages the second) */
+    char unknown_00[0x38];       /* +0x00..+0x37 the block's common words and ScriptEntData's flag_a..cone, read
+                                  * through that type by the shared script-entity code (verified) */
     int number;                  /* +0x38 goal number n: its two bits are n*2 and n*2+1 of journal_goals (verified: goal_fire) */
     int completed;               /* +0x3c zero: set the first bit (assigned); nonzero: the second (completed) (verified use; roles inferred) */
 } GoalData;
 
 typedef struct ResetPatrolidData {
-    char unknown_00[0x38];       /* +0x00..+0x38; +0x14..+0x38 = ScriptEntData.flag_a..cone, read by scriptent_update_common and scriptent_use_message (verified: this kind's update is the first, its other messages the second) */
+    char unknown_00[0x38];       /* +0x00..+0x37 the block's common words and ScriptEntData's flag_a..cone, read
+                                  * through that type by the shared script-entity code (verified) */
     int target_decl;             /* +0x38 declaration index of the actor sent message 0x2b (verified) */
     int patrol_id;               /* +0x3c the value it is sent (verified; role inferred) */
 } ResetPatrolidData;
 
 typedef struct JournalEmailData {
-    char unknown_00[0x38];       /* +0x00..+0x38; +0x14..+0x38 = ScriptEntData.flag_a..cone, read by scriptent_update_common and scriptent_use_message (verified: this kind's update is the first, its other messages the second) */
-    int arg1;                    /* +0x38 journal_add_email's 2nd argument (verified; role open) */
-    int arg0;                    /* +0x3c its 1st argument (verified; role open) */
-    int arg2;                    /* +0x40 its 3rd argument (verified; role open) */
+    char unknown_00[0x38];       /* +0x00..+0x37 the block's common words and ScriptEntData's flag_a..cone, read
+                                  * through that type by the shared script-entity code (verified) */
+    int id;                      /* +0x38 the record's title string id, journal_add_email's 2nd argument (verified:
+                                  * journal_add_record) */
+    int value;                   /* +0x3c journal_add_email's 1st argument: the record's picture number less 44
+                                  * (verified: journal_add_record) */
+    int kind0_extra;             /* +0x40 journal_add_email's 3rd argument, the e-mail record's extra word (verified:
+                                  * journal_add_record) */
 } JournalEmailData;
 
 typedef struct JournalEntryData {
-    char unknown_00[0x38];       /* +0x00..+0x38; +0x14..+0x38 = ScriptEntData.flag_a..cone, read by scriptent_update_common and scriptent_use_message (verified: this kind's update is the first, its other messages the second) */
+    char unknown_00[0x38];       /* +0x00..+0x37 the block's common words and ScriptEntData's flag_a..cone, read
+                                  * through that type by the shared script-entity code (verified) */
     int kind;                    /* +0x38 journal_add_entry's 1st argument (verified) */
     int id;                      /* +0x3c its 3rd (verified) */
     int value;                   /* +0x40 its 2nd (verified) */
@@ -197,7 +223,8 @@ typedef struct JournalEntryData {
 } JournalEntryData;
 
 typedef struct MessageBoxEntData {
-    char unknown_00[0x38];       /* +0x00..+0x38; +0x14..+0x38 = ScriptEntData.flag_a..cone, read by scriptent_update_common and scriptent_use_message (verified: this kind's update is the first, its other messages the second) */
+    char unknown_00[0x38];       /* +0x00..+0x37 the block's common words and ScriptEntData's flag_a..cone, read
+                                  * through that type by the shared script-entity code (verified) */
     int text_id;                 /* +0x38 the string_lookup id of the text shown (verified) */
 } MessageBoxEntData;
 

@@ -22,9 +22,10 @@ typedef struct GifTag {
 
 /* The packet builder's state: 16 bytes (verified: the frame; fields +0x4 read by the caller, the rest open). */
 typedef struct SceDmaPack {
-    int unknown_00;              /* open */
+    int current;                 /* +0x00 where the next word goes (verified: sceGifPkInit, sceGifPkReset) */
     void *tag_start;             /* +0x04 the first tag of the finished packet, which the caller sends (verified: gs_fill_screen_colour) */
-    int unknown_08[2];           /* open */
+    int *dma_tag;                /* +0x08 the open DMA tag, 0 none (verified: close_tag adds the quadwords to it) */
+    int *gif_tag;                /* +0x0c the open GIF tag (verified: begin_gif_tag stores it) */
 } SceDmaPack;
 
 void sce_dma_pack_init(SceDmaPack *pack, void *buffer);   /* 0x278740 */

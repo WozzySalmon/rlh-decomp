@@ -67,7 +67,7 @@ static __inline__ void scale_vec3(RwV3d *dst, RwV3d *v, float k)
 
 /* The player's data block at actor +0x168, only the word this function reads. */
 typedef struct LockonData {
-    char unknown_00[0xa0];
+    char unknown_00[0xa0];       /* +0x00..+0x9f Player's words before armed; not read here (verified) */
     int armed;                   /* +0xa0 (+0x208) */
 } LockonData;
 

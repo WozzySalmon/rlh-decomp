@@ -14,8 +14,8 @@ int movie_audio_pump_to_iop(MovieAudio *m)
 
     switch (m->state) {
     case 1:
-        spans[0] = m->buffer_base + m->field_54 % m->size;
-        spans[1] = m->size - m->field_54;
+        spans[0] = m->buffer_base + m->bytes_sent % m->size;
+        spans[1] = m->size - m->bytes_sent;
         spans[2] = 0;
         spans[3] = 0;
         break;
@@ -41,7 +41,7 @@ int movie_audio_pump_to_iop(MovieAudio *m)
                                                src1, len1, ring, len2);
     }
     m->bytes_written = m->bytes_written - copied;
-    m->field_54 += copied;
+    m->bytes_sent += copied;
     m->read_pos = (m->read_pos + copied) % m->size;
     return copied;
 }

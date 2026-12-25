@@ -77,7 +77,7 @@ void weapon_muzzle_fx(Weapon *weapon, int alt)
         RwV3d from, back, pos, scaled;
         unsigned int tint;
 
-        if (*(int *)(d + WEP_OFF(field_238)) & 1)
+        if (*(int *)(d + WEP_OFF(burst_shots)) & 1)
             return;
         tint = *(unsigned int *)(d + WEP_OFF(tint));
         colour[2] = *(unsigned char *)(d + WEP_OFF(tint));

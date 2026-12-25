@@ -13,7 +13,8 @@
  * node's two children or a sector's geometry arrays; the cast says which. */
 typedef struct ReceiverNode {
     int plane;                        /* +0x00 a byte offset into the clip table (verified) */
-    char unknown_04[0x04];
+    float value;                      /* +0x04 RpPlaneSector.value, the split's position; not read (inferred:
+                                       * RenderWare's public layout) */
     struct ReceiverNode *near_child;  /* +0x08 the child the box's near side takes (verified) */
     struct ReceiverNode *far_child;   /* +0x0c the far side's child, or the one left for later (verified) */
     float high;                       /* +0x10 against the clip table's fourth float (verified) */
@@ -25,21 +26,26 @@ typedef struct ReceiverSector {
     int plane;                        /* +0x00 negative in a sector (verified) */
     void *triangles;                  /* +0x04 8-byte triangle records (verified) */
     void *vertices;                   /* +0x08 the vertex array, 12 bytes each (verified) */
-    char unknown_0c[0x80];
+    signed char (*normals)[4];        /* +0x0c as BspGeometry (verified: offset) */
+    void *texcoords[8];               /* +0x10 (inferred: RpWorldSector) */
+    void *colours;                    /* +0x30 */
+    char unknown_34[0x58];
     unsigned short material_table;    /* +0x8c the sector's material table index (verified) */
 } ReceiverSector;
 
 /* A sector's receiver list: at the sector's plugin offset (0x4110b0). */
 typedef struct ReceiverList {
-    char unknown_00[0x04];
+    int flags;                        /* +0x00 RpCollisionData.flags, not read (inferred: RenderWare's collision
+                                       * plugin) */
     void *group;                      /* +0x04 the first group of receivers (verified) */
-    char unknown_08[0x04];
+    int num_triangles;                /* +0x08 RpCollisionData.numTriangles, not read (inferred: the same) */
     unsigned short *triangle_indices; /* +0x0c what a mesh's triangles are numbered through (verified) */
 } ReceiverList;
 
 /* One group of a sector's receivers, in either of its two forms. */
 typedef struct ReceiverGroup {
-    char unknown_00[0x04];
+    int num_leaf_nodes;               /* +0x00 RpCollBSPTree.numLeafNodes, not read (inferred: RenderWare's collision
+                                       * tree) */
     void *splits;                     /* +0x04 16-byte clip-table splits; 0: a mesh list instead (verified) */
     void *meshes;                     /* +0x08 the 4-byte meshes when +0x04 is 0 (verified) */
 } ReceiverGroup;
@@ -69,9 +75,10 @@ typedef struct ReceiverTriangle {
 
 /* What this walk reads of a RenderWare world. */
 typedef struct ReceiverWorld {
-    char unknown_00[0x10];
+    char unknown_00[0x10];            /* +0x00..+0x0f RenderWare's world header, not read (verified) */
     void *material_tables;            /* +0x10 12-byte records, each starting with a material list (verified) */
-    char unknown_14[0x08];
+    char unknown_14[0x08];            /* +0x14 8 bytes not read; the material list's count and room if +0x10 is
+                                       * RpMaterialList (inferred) */
     ReceiverNode *root;               /* +0x1c the sector tree's first node (verified) */
 } ReceiverWorld;
 

@@ -38,9 +38,13 @@ typedef struct WorldSegmentHit {
 } WorldSegmentHit;
 /* A RenderWare world sector's fields the surface lookup reads (inferred). */
 typedef struct WorldSector {
-    char unknown_00[4];
+    int type;                        /* +0x00 RpWorldSector.type (inferred: RenderWare's public layout) */
     unsigned short (*surfaces)[4];   /* +0x04 table of 8-byte entries; the first halfword is the surface id */
-    char unknown_08[0x84];
+    RwV3d *vertices;                 /* +0x08 (verified: BspGeometry's view) */
+    signed char (*normals)[4];       /* +0x0c (verified: the same) */
+    void *texcoords[8];              /* +0x10 (inferred: RenderWare's public layout) */
+    void *colours;                   /* +0x30 (verified: BspGeometry's view) */
+    char unknown_34[0x58];           /* +0x34 RenderWare's, up to the material list base at +0x8c (inferred) */
     unsigned short surface_base;     /* +0x8c added to the entry's surface id */
 } WorldSector;
 void *world_segment_hit_cb(void *intersection, void *sector, void *triangle, float distance, void *data) AT_FN(0x1b7088);   /* keeps the nearest hit in a WorldSegmentHit (a separate routine the export merged; verified) */
@@ -59,7 +63,8 @@ int hit_surface_word(int *object);                 /* 0x1d33e8: the surface type
 typedef struct LineClearHit {
     RwV3d normal; int pad0;      /* +0x00 the triangle's normal */
     RwV3d point; int pad1;       /* +0x10 the triangle's point */
-    char unknown_20[0x34];       /* +0x20..+0x53 open */
+    char unknown_20[0x34];       /* +0x20..+0x53 neither written nor read (verified: line_clear_hit_cb; no caller
+                                  * passes the record) */
     float distance;              /* +0x54 the hit's distance */
 } LineClearHit;
 void *line_clear_hit_cb(void *intersection, void *sector, void *triangle, float distance, LineClearHit *data) AT_FN(0x1a79e0);   /* sets line_hit_seen and returns 0 (stops the walk); copies the triangle's normal and point and the distance to data when data is set (written in collision_update.c) */
@@ -135,7 +140,8 @@ extern FrameWalls frame_walls AT(0x342150);
 typedef struct SphereIntersection {
     RwV3d centre;
     float radius;                    /* +0x0c */
-    float unknown_10[2];
+    float pad_10[2];                 /* +0x10 the rest of RpIntersection's union, which a sphere does not use
+                                      * (inferred: RenderWare's public layout) */
     int type;                        /* +0x18: 3 */
 } SphereIntersection;
 
@@ -157,7 +163,7 @@ typedef struct SweepQuery {
     float best;                      /* +0x0c the nearest hit's fraction; 1e37 before (verified) */
     RwV3d hit; float pad_hit;        /* +0x10 where the nearest hit was (verified) */
     RwV3d from; float pad_from;      /* +0x20 the sweep's start (verified) */
-    char unknown_30[0x10];           /* +0x30 open */
+    char unknown_30[0x10];           /* +0x30 nothing in the sweep reads or writes it (verified: by name) */
     int flag;                        /* +0x40 the caller's flag (verified, meaning open) */
     WallList *walls;                 /* +0x44 the wall list (verified) */
 } SweepQuery;

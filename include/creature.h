@@ -15,96 +15,180 @@
  * `(Actor *)creature` to call actor functions); only the fields some
  * decompiled function uses are named. */
 typedef struct Creature {
-    char unknown_00[0x08];
+    int unknown_00;              /* +0x00 open (Actor.unknown_00) */
+    int turn_mode;               /* +0x04 Actor.turn_mode */
     unsigned int flags;          /* +0x08 actor flags (verified) */
     unsigned int flags2;         /* +0x0c actor flags2; CREATURE2_SHAKE_QUEUED (verified) */
-    char unknown_10[0x04];
+    unsigned int tint;           /* +0x10 the Actor's tint, a packed colour (verified: same offset) */
     float model_scale;           /* +0x14 the Actor's model_scale (verified: creature_choose_attack scales a reach by it when above 1e-6) */
-    float field_18;              /* +0x18 with field_1c: summed and clamped to 0..1 as the blood-spray tint of creature_on_hit (verified use; role open) */
-    float field_1c;              /* +0x1c see field_18 (verified use; role open) */
-    char unknown_20[0x04];
+    float tone_a;                /* +0x18 the Actor's tone_a: with tone_b summed and clamped to 0..1 as the blood-spray
+                                  * tint of creature_on_hit (verified use; role open) */
+    float tone_b;                /* +0x1c see tone_a (verified use; role open) */
+    int kind;                    /* +0x20 the Actor's kind, 7 for a creature (verified: same offset) */
     int type;                    /* +0x24 creature type; keys every table below (verified) */
-    char unknown_28[0x38];
+    int serial;                  /* +0x28 Actor.serial */
+    int field_2c;                /* +0x2c Actor.decl_index */
+    char prev_of_kind[0x04];     /* +0x30 Actor.prev_of_kind */
+    struct Actor *next_of_kind;  /* +0x34 the next creature of the kind list */
+    char unknown_38[0x08];       /* +0x38 open */
+    struct Actor *prev_child;    /* +0x40 Actor.prev_child */
+    struct Actor *next_child;    /* +0x44 Actor.next_child */
+    struct Actor *grid_next;     /* +0x48 Actor.grid_next */
+    int grid_cell;               /* +0x4c Actor.grid_cell */
+    float speed;                 /* +0x50 Actor.speed */
+    int fx_mode;                 /* +0x54 Actor.fx_mode */
+    char unknown_58[0x08];       /* +0x58 open */
     RwV3d back_axis;             /* +0x60 an axis creature_dodge_space steps along, negated (verified use; meaning open) */
-    char unknown_6c[0x24];
+    char unknown_6c[0x04];       /* +0x6c the right row's unused fourth word */
+    RwV3d up;                    /* +0x70 Actor.up */
+    char unknown_7c[0x04];       /* +0x7c unused fourth word */
+    RwV3d forward;               /* +0x80 Actor.forward */
+    char unknown_8c[0x04];       /* +0x8c unused fourth word */
     RwV3d pos;                   /* +0x90 (verified) */
-    char unknown_9c[0x08];
+    char unknown_9c[0x04];       /* +0x9c the position's unused fourth word */
+    Actor *owner;                /* +0xa0 Actor.owner */
     void *attach;                /* +0xa4 (verified: creature_side_hit_clip) */
-    char unknown_a8[0x28];
+    int children_head;           /* +0xa8 Actor.children_head */
+    struct Actor *first_child;   /* +0xac Actor.first_child */
+    char unknown_b0[0x08];       /* +0xb0 open */
+    void (*pre_update)(struct Actor *);   /* +0xb8 Actor.pre_update */
+    void (*update)(struct Actor *);   /* +0xbc Actor.update */
+    int (*message)(struct Actor *, struct Actor *, int, int, void *);   /* +0xc0 Actor.message */
+    void *on_contact;            /* +0xc4 Actor.on_contact */
+    void (*free_hook)(struct Actor *);   /* +0xc8 Actor.free_hook */
+    void (*destroy)(struct Actor *);   /* +0xcc Actor.destroy */
     AnimState *anim;             /* +0xd0 (verified) */
-    char unknown_d4[0x8c];
+    ModelGroupId model;          /* +0xd4 Actor.model */
+    char unknown_d8[0x08];       /* +0xd8 open */
+    RwV3d last_pos;              /* +0xe0 Actor.last_pos */
+    char unknown_ec[0x04];       /* +0xec open */
+    RwV3d velocity;              /* +0xf0 Actor.velocity */
+    char unknown_fc[0x04];       /* +0xfc open */
+    unsigned int field_100;      /* +0x100 Actor.collide_mask */
+    unsigned int class_flags;    /* +0x104 Actor.class_flags */
+    char unknown_108[0x08];      /* +0x108 open */
+    int field_110;               /* +0x110 Actor.body_shape */
+    char unknown_114[0x0c];      /* +0x114 open */
+    float box_centre_x;          /* +0x120 Actor.box_centre_x */
+    float field_124;             /* +0x124 Actor.box_centre_y */
+    float box_centre_z;          /* +0x128 Actor.box_centre_z */
+    char unknown_12c[0x04];      /* +0x12c open */
+    float bounding_radius;       /* +0x130 Actor.bounding_radius */
+    char unknown_134[0x0c];      /* +0x134 open */
+    float box_size_x;            /* +0x140 Actor.box_size_x */
+    float height;                /* +0x144 Actor.height */
+    float box_size_z;            /* +0x148 Actor.box_size_z */
+    char unknown_14c[0x04];      /* +0x14c open */
+    RwV3d wall_point;            /* +0x150 Actor.wall_point */
+    char unknown_15c[0x04];      /* +0x15c open */
     int *held;                   /* +0x160 a record whose word +0x14 death clears (verified); meaning open */
-    char unknown_164[0x04];
+    struct ActorKindRecord *kind_record;   /* +0x164 the Actor's kind record (verified: same offset) */
     int template_model;          /* +0x168 the model group, given to actor_change_model by creature_init (verified); the data block the type record is applied to starts here */
-    int field_16c;               /* +0x16c -1 with field_184 over 1000: creature_on_hit ignores every hit (verified use; role open) */
+    int section;                 /* +0x16c the world section it is in, -1 none: with -1 and an armour amount over 1000
+                                  * creature_on_hit ignores every hit (verified) */
     unsigned int life_flags;     /* +0x170 bit 0x10000000: creature_timeout_delete runs each update (creature_update; verified use, role inferred) */
     int template_type;           /* +0x174 the type word creature_init switches on (copy of the template's word 12; verified use, role inferred) */
     void *spawner;               /* +0x178 the spawn that made it; 0 none (verified: ch1-rules.md) */
-    int field_17c;               /* +0x17c saved by creature_serialize (open) */
-    unsigned int field_180;      /* +0x180 saved; creature_init scales it by field_21c (open) */
-    int field_184;               /* +0x184 saved (open) */
+    int spawn_health;            /* +0x17c declaration word 5: the hit points creature_apply_type_record gives it;
+                                  * saved (verified) */
+    unsigned int max_health;     /* +0x180 declaration word 6: the maximum hit points copied to the armour record's
+                                  * first short; knockdown_health is a share of it (verified) */
+    int armor_value;             /* +0x184 declaration word 7: the damage its armour takes off each hit, copied to the
+                                  * armour record's armor; saved (verified) */
     float sight;                 /* +0x188 copied into the stat block's +0x20 (verified: creature_apply_type_record; the name is npc.h's, inferred) */
-    int field_18c;               /* +0x18c saved (open) */
+    int route_index;             /* +0x18c declaration word 9: the path node it routes to, -1 none; message 0x2b sets
+                                  * it (verified) */
     int weapon_decl;             /* +0x190 declaration index of the actor it holds as its weapon; -1 none (creature_first_update_vermin, _armed_decl; verified use) */
-    int field_194;               /* +0x194 saved; copied to the armour record's +0x14 (open) */
-    int field_198;               /* +0x198 saved; copied to the armour record's +0x1c (open) */
-    char unknown_19c[0x0c];
+    int near_range;              /* +0x194 declaration word 11: how far it sees, copied to the armour record's +0x14;
+                                  * saved (verified) */
+    int far_range;               /* +0x198 declaration word 12: the sight range scaled by the target's movement answer,
+                                  * copied to the armour record's +0x1c; saved (verified) */
+    unsigned int spray_colour;   /* +0x19c declaration word 13: 0x00RRGGBB of its blood spray (verified:
+                                  * creature_on_hit) */
+    int shadow_type;             /* +0x1a0 declaration word 14: 1 or 3 gives it a shadow; 0 for split copies (verified:
+                                  * shadow_add_spawned reads it) */
+    float mass;                  /* +0x1a4 declaration word 15: the body mass it answers message 0x74 with (verified:
+                                  * creature_message) */
     int death_effect;            /* +0x1a8 an effect id creature_self_destruct starts instead of its explosion when nonzero (verified use; role inferred) */
-    int field_1ac;               /* +0x1ac an effect id creature_on_hit starts when a type-4 death swaps the model (verified use; role open) */
+    int burst_effect;            /* +0x1ac an effect id: started by a type-4 death that swaps the model, and by
+                                  * creature_death_blast in place of its explosion; 0 none (verified) */
     int swap_model;              /* +0x1b0 the model group a type-4 death swaps to; 0 gibs it instead (verified use; role inferred) */
     int override_state;          /* +0x1b4 nonzero: creature_set_state always sets CREATURE_STATE_ACTIONS (verified; role open) */
     int actions_count;           /* +0x1b8 actions in the script list at +0x1b4 (script_run_actions' count; creature_update, verified) */
     int actions_cursor;          /* +0x1bc the cursor script_run_actions advances (verified) */
     unsigned int actions_mask;   /* +0x1c0 script_run_actions' mask; bit 0 also runs the route goal's actions when the list ends (verified use) */
     int attack_cache;            /* +0x1c4 cleared by creature_start_death_clip (verified); meaning open */
-    float field_1c8;             /* +0x1c8 creature_init sets 1.0 (open) */
-    int field_1cc;               /* +0x1cc creature_init sets 0 (open) */
-    int field_1d0;               /* +0x1d0 a float copied from a state command (cts_change_actor_state command 14; open) */
+    float field_1c8;             /* +0x1c8 1.0 at init and on death; hit type 9 takes damage / 3000 off it while
+                                  * armor_value is under 60; no reader found (verified writes; role open) */
+    float stun_buildup;          /* +0x1cc hit type 10's damage / 100, summed: at 1.0 the creature is sent message 0x66
+                                  * and it starts again at 0 (verified: creature_on_hit) */
+    float move_range;            /* +0x1d0 the radius or distance the current walk, keep-away or watch state uses
+                                  * (verified: creature_update; cts command 14) */
     int weapon_type;             /* +0x1d4 the held gun-fire actor's type (+0x24), set by creature_first_update_gun_alt (verified; role open) */
     Actor *watched;              /* +0x1d8 the actor a state command (14) names, 0 if none or it has no health (verified; role open) */
     Actor *weapon;               /* +0x1dc the weapon it holds; creature_delete deletes it (verified) */
-    char unknown_1e0[0x04];
+    Actor *listener;             /* +0x1e0 the actor its footsteps are passed to, set by MSG_SET_LISTENER (verified:
+                                  * creature_message) */
     Actor *held_item;            /* +0x1e4 the weapon/prop a pick-up state (CREATURE_STATE_USE_ITEM, _ALT, WEAPON_USE) acts on (creature_update; verified use, role inferred) */
-    float field_1e8;             /* +0x1e8 set by state command 10 (open) */
+    float trigger_wait;          /* +0x1e8 the wait of CREATURE_STATE_WAIT_TRIGGER (seconds, or negative updates) and
+                                  * clip 0xd0's loop count in CREATURE_STATE_WAIT (verified: creature_update) */
     int hold_trigger;            /* +0x1ec nonzero: CREATURE_STATE_WAIT_TRIGGER also waits on this trigger (creature_update; verified use, role inferred) */
-    char unknown_1f0[0x04];
-    int field_1f4;               /* +0x1f4 saved (open) */
+    int hold_flags;              /* +0x1f0 flags of the voice or trigger wait; bit 1: message 0x89 cannot cut it short
+                                  * (verified: creature_message) */
+    int route_mode;              /* +0x1f4 how CREATURE_STATE_ROUTE follows its route (path_follow_step's argument: 1
+                                  * walk, 0 run); message 0x3a sets it; saved (verified) */
     int last_hit_type;           /* +0x1f8 the hit type of the latest creature_on_hit (verified) */
-    char unknown_1fc[0x08];
+    char unknown_1fc[0x08];      /* +0x1fc declaration words 37 and 38: no function reads or writes them (verified by
+                                  * name, cast and view) */
     int voice_handle;            /* +0x204 the voice-over CREATURE_STATE_VOICE waits on (verified use) */
     int enable_flag;             /* +0x208 trigger that must be set or the creature is held in clip 1 (creature_update; verified use) */
     float gun_damage_scale;      /* +0x20c multiplies a gun's attack damage in creature_first_update_gun_alt (verified use; role open) */
-    int field_210;               /* +0x210 saved (open) */
-    int field_214;               /* +0x214 saved (open) */
-    int field_218;               /* +0x218 saved (open) */
-    int field_21c;               /* +0x21c percentage creature_init applies to field_180 (open) */
-    int regen_amount;            /* +0x220 added to field_240 every 30 updates (creature_update; verified use, role inferred) */
-    int field_224;               /* +0x224 creature_on_hit converts it to a float into field_244 on a knock-down (verified use; role open) */
-    int field_228;               /* +0x228 the same into field_248 (verified use; role open) */
-    char unknown_22c[0x04];
+    int voice_line_0;            /* +0x210 voice line 0 it can answer with (message 0x2c), 0 none; saved (verified:
+                                  * creature_message) */
+    int voice_line_1;            /* +0x214 voice line 1 it can answer with (message 0x2c), 0 none; saved (verified:
+                                  * creature_message) */
+    int voice_line_2;            /* +0x218 voice line 2 it can answer with (message 0x2c), 0 none; saved (verified:
+                                  * creature_message) */
+    int regen_percent;           /* +0x21c percent of max_health: its regeneration limit and what knockdown_health
+                                  * starts at; 0 never knocks it down (verified) */
+    int regen_amount;            /* +0x220 added to knockdown_health every 30 updates (creature_update; verified use, role inferred) */
+    int down_duration;           /* +0x224 seconds a knock-down lasts at most (into down_timer); 0 no limit (verified:
+                                  * creature_on_hit, creature_reaction_update) */
+    int down_hit_duration;       /* +0x228 the same, started again by a further hit while down (into state_timer)
+                                  * (verified: creature_on_hit) */
+    int always_update;           /* +0x22c nonzero: MSG_TICK_VETO never lets its update be skipped (verified:
+                                  * creature_message) */
     int formation_index;         /* +0x230 index in its formation; negative when in none (creature_delete; verified) */
-    unsigned int field_234;      /* +0x234 open */
+    unsigned int gibbed;         /* +0x234 set when a type-4 death gibs it: creature_death_spawn then makes no copies
+                                  * and its vermin die at once (verified) */
     unsigned int ai_flags;       /* +0x238 bits 0x11: creature_target_valid accepts any target (verified use; role open) */
     int *partner;                /* +0x23c a record whose word +0xc creature_delete clears in CREATURE_STATE_DEAD_FADE; creature_init clears it (verified; role open) */
-    int field_240;               /* +0x240 creature_init: field_180 * field_21c / 100 (open) */
-    float field_244;             /* +0x244 set from field_224 by creature_on_hit's knock-down (verified use; role open) */
-    float field_248;             /* +0x248 set from field_228 / 0.5 by creature_on_hit (verified use; role open) */
+    int knockdown_health;        /* +0x240 a second hit-point pool: hits drain it and at 0 the creature is knocked
+                                  * down; starts at max_health x regen_percent / 100 (verified) */
+    float down_timer;            /* +0x244 seconds left of the knock-down, from down_duration (verified:
+                                  * creature_reaction_update) */
+    float state_timer;           /* +0x248 a countdown in seconds shared by the states: knock-down (from
+                                  * down_hit_duration), flee, wait before attack (verified: creature_update,
+                                  * creature_reaction_update) */
     struct CreatureLink *link;   /* +0x24c creature_delete spawns a death effect when link->actor has CREATURE2_SHAKE_QUEUED; creature_init clears it (verified; role open) */
-    int field_250;               /* +0x250 creature_init clears it (open) */
+    float cooldown;              /* +0x250 seconds counted down by 1/30 each update: the pause after a flee or dodge,
+                                  * the self-destruct fuse, an ambush's wait (verified: creature_update) */
     Actor *ambush_target;        /* +0x254 creature_ambush_run stores its target here before walking (verified store; role open) */
     int boss_phase;              /* +0x258 boss 0x57's melee / gun phase state (boss57_update sets 15 on a stage change; verified use) */
     float lost_sight_timer;      /* +0x25c seconds a chase has gone without sight of the target, counted in 1/30 steps (verified use in creature_chase_check; role inferred) */
-    float field_260;             /* +0x260 creature_sight: a timer counted in 1/30 steps while an upper clip plays (verified use; role inferred) */
+    float pause_timer;           /* +0x260 creature_sight counts it up to 1.0 while an upper clip plays;
+                                  * creature_patrol_attack counts it down to its next shot (verified) */
     int charge_effect_handle;    /* +0x264 boss 0x58's charge-up effect handle; 0 none (verified use: boss58_phase_attack) */
     ActorArmor *armor;           /* +0x268 the armour / type record (verified: creature_apply_type_record, creature_serialize) */
     short health;                /* +0x26c (verified) */
-    char unknown_26e[0x02];
+    char pad_26e[0x02];          /* +0x26e alignment */
     unsigned int state;          /* +0x270 AI state, one of CREATURE_STATE_* (verified: creature_is_down); unsigned: creature_dodge matches only so (verified) */
     unsigned int prev_state;     /* +0x274 the state to return to (cts_change_actor_state; verified use, role inferred) */
-    char unknown_278[0x04];
+    Actor *attached_child;       /* +0x278 ACTOR_ATTACHED_CHILD: the actor attach_to_joint put on it (verified macro;
+                                  * role inferred) */
     Actor *target;               /* +0x27c the actor it attacks / watches; 0 none (verified: creature_attack_target) */
     RwV3d move_target;           /* +0x280 a point it walks to (creature_idle_update copies the route goal's position here; verified) */
-    char unknown_28c[0x04];
+    char pad_28c[0x04];          /* +0x28c the vector's unused fourth word */
     void *route_node;            /* +0x290 the path node it runs to; creature_idle_update clears it (verified) */
     RwV3d *route_goal;           /* +0x294 the goal node of its route (a PathNode: position first); 0 none (verified use) */
     void *route_prev;            /* +0x298 the node it left; creature_patrol_attack stores the goal node here before choosing the next one (path.h's ACTOR_ROUTE_PREV; verified use) */
@@ -129,16 +213,16 @@ typedef struct Creature {
 #define CREATURE_STATE_TURN_BACK 0x15            /* the same turn negated, with clip 0x11 (message 0x73 bit 0x20; verified) */
 #define CREATURE_STATE_TURN_TO_POINT 0x16        /* turns toward move_target, then idles (creature_update; verified) */
 #define CREATURE_STATE_TURN_TO_TARGET 0x17       /* turns toward its target, then clip 1 and idle (message 0x3b; verified) */
-#define CREATURE_STATE_WAIT_ATTACK 0x18          /* plays clip 1, waits out field_248, then attacks (creature_update; verified) */
+#define CREATURE_STATE_WAIT_ATTACK 0x18          /* plays clip 1, waits out state_timer, then attacks (creature_update; verified) */
 #define CREATURE_STATE_VOICE 0x19                /* waits for its voice-over to end, then returns to prev_state (creature_update; verified) */
 #define CREATURE_STATE_WAIT 0x1a                 /* waits for its clip, counting clip 0xd0's loops, then returns to prev_state (creature_update; verified) */
-#define CREATURE_STATE_WAIT_TRIGGER 0x1b         /* waits for hold_trigger or the field_1e8 timer, then returns to prev_state (creature_update; verified) */
+#define CREATURE_STATE_WAIT_TRIGGER 0x1b         /* waits for hold_trigger or the trigger_wait timer, then returns to prev_state (creature_update; verified) */
 #define CREATURE_STATE_GUARD_ENTER 0x1c          /* waits out clip 0xae, then plays 0xa9 and reaches GUARD_READY (cts command 2; verified) */
 #define CREATURE_STATE_USE_ITEM 0x1d             /* plays clip 0x7b and sends message 1 to its held item (message 0x36; verified) */
 #define CREATURE_STATE_USE_ITEM_ALT 0x1e         /* the same with 1 as the message's data (message 0x36; verified) */
-#define CREATURE_STATE_MOVE_DIRECT 0x1f          /* moves straight to move_target within field_1d0, then idles (message 0x1c; verified) */
+#define CREATURE_STATE_MOVE_DIRECT 0x1f          /* moves straight to move_target within move_range, then idles (message 0x1c; verified) */
 #define CREATURE_STATE_AMBUSH 0x21               /* ambush: springs as soon as the player is seen or near (creature_ambush_wait; verified) */
-#define CREATURE_STATE_AMBUSH_COVER 0x22         /* ambush cover post: waits out field_250, then rises to COVER_SHOOT (creature_ambush_wait; verified) */
+#define CREATURE_STATE_AMBUSH_COVER 0x22         /* ambush cover post: waits out cooldown, then rises to COVER_SHOOT (creature_ambush_wait; verified) */
 #define CREATURE_STATE_AMBUSH_BEHIND 0x23        /* ambush: springs only when the player faces away (creature_ambush_wait; verified) */
 #define CREATURE_STATE_LOOK_AROUND 0x29          /* creature_look_around: idle head turns; cts command 0x2e asks for it (verified use) */
 #define CREATURE_STATE_LIE_DOWN 0x2a             /* lies down, with clip 19 or cts command 26's clip 0x13; no update (verified use) */
@@ -146,11 +230,11 @@ typedef struct Creature {
 /* The walking states: the walk bit with a number. creature_alert_level
  * answers alert 1 while the bit is set (verified use). */
 #define CREATURE_STATE_WALK 0x40000000           /* walks: message 0x73's direction bit 8 sets it; it is also the walk class bit */
-#define CREATURE_STATE_ROUTE 0x40000001          /* follows its patrol route, walking when field_1f4 asks (creature_update; verified) */
+#define CREATURE_STATE_ROUTE 0x40000001          /* follows its patrol route, walking when route_mode asks (creature_update; verified) */
 #define CREATURE_STATE_SEARCH 0x40000002         /* creature_search: follows the route to an alarm's point (message 0x14; verified) */
 #define CREATURE_STATE_WALK_CLIP 0x40000003      /* walks with clip 0x29 (actor_step_walk_clip; message 0x73's bit 4; verified) */
 #define CREATURE_STATE_ROUTE_WALK 0x40000004     /* follows its route walking (message 0x1b; verified) */
-#define CREATURE_STATE_WALK_TO_POINT 0x40000005  /* walks to move_target until within field_1d0 (message 0x3e; verified) */
+#define CREATURE_STATE_WALK_TO_POINT 0x40000005  /* walks to move_target until within move_range (message 0x3e; verified) */
 #define CREATURE_STATE_WALK_PATH 0x40000006      /* walks its path to move_target (messages 0x3d and 0x1c; verified) */
 
 /* The action states: the combat bit with a number. A light hit starts no
@@ -200,9 +284,11 @@ typedef struct Creature {
 
 /* The record at Creature.link: only the actor at +8 is known. */
 typedef struct CreatureLink {
-    char unknown_00[0x08];
+    int type;                    /* +0x00 AiRecord.type */
+    int group;                   /* +0x04 AiRecord.group */
     Actor *actor;                /* +0x08 (verified) */
-    int word_0c;                 /* +0x0c creature_fire tests its sign (verified; role open) */
+    int mode;                    /* +0x0c AiRecord's mode word: creature_fire uses the alternate fire only when it is
+                                  * not negative (verified) */
 } CreatureLink;
 
 #define CREATURE2_NOT_COUNTED 0x10000000   /* flags2: not in the live-creature count (inferred) */
@@ -221,9 +307,11 @@ typedef struct AttackRow {
  * rest is open here. */
 typedef struct AttackRecord {
     int clip;                    /* +0x00 (verified) */
-    char unknown_04[0x04];       /* +0x04..+0x07 open */
+    int frames;                  /* +0x04 the two frames that strike, low byte and next byte; negative: a ranged attack
+                                  * (verified: creature_melee_hit) */
     float stat_08;               /* +0x08 a creature stat the tweaker sets as a float (inferred: tweaker_set_creature_stat) */
-    char unknown_0c[0x08];       /* +0x0c..+0x13 open */
+    char unknown_0c[0x08];       /* +0x0c two words no function reads (checked by name, index and cast) (verified: no
+                                  * use found) */
     int kind;                    /* +0x14 the attack's kind; 6 is a lunge that does not miss-check and picks clip
                                   * 0x401 (verified use: creature_melee_hit, creature_update); the tweaker sets it as
                                   * its stat 2 (tweaker_set_creature_stat) */
@@ -236,11 +324,16 @@ typedef struct AiRecord {
     int type;                    /* +0x00; 0 ends the table */
     int group;                   /* +0x04 */
     struct AiInfo *info;         /* +0x08 the type's behaviour record (verified: creature_choose_attack) */
-    int word_0c;                 /* +0x0c tested against -1 and 0 by creature_sight (verified use; role open) */
+    int mode;                    /* +0x0c the AI mode: 3 is a boss with its own behaviour; -1, negative and above 0 are
+                                  * also tested (verified: creature_update, creature_sight) */
 } AiRecord;
 /* The record at AiRecord.info: only the flags are known. */
 typedef struct AiInfo {
-    char unknown_00[0x0c];
+    int help_health;             /* +0x00 below this many hit points a reaction calls for help (verified:
+                                  * creature_reaction_update) */
+    int help_sign;               /* +0x04 message 0x55 makes it positive or negative; nothing reads it (verified store;
+                                  * the port's ChangeCallForHelpState) */
+    char unknown_08[0x04];       /* +0x08 open */
     unsigned int flags;          /* +0x0c bit 0 melee-ish fallback attack table, bit 1 ranged, bit 2 approach attack, bit 3 uses the 0x2b4578 table; bit 31 widens the range (verified use in creature_choose_attack; roles inferred) */
 } AiInfo;
 #define AIINFO_FIELD_14(info) (*(int *)((char *)(info) + 0x14))   /* creature_sight passes it to actor_find_target (verified use; role open) */
@@ -312,7 +405,8 @@ extern FormationNode formation_nodes[64] AT(0x2b5a30);
 typedef struct SquadSlot { float x, y; } SquadSlot;   /* a member's place in the formation (verified) */
 typedef struct SquadRecord {
     SquadSlot slot[17];          /* +0x00 the places by rank: rank 0 is the leader's (verified use up to rank 32 is read through the mask) */
-    int unknown_88;              /* +0x88 open */
+    int unknown_88;              /* +0x88 never written or read; squad_load copies 8 name characters to +0x80
+                                  * (slot[16]), so it is likely the rest of that name (inferred) */
     unsigned int slots_used;     /* +0x8c bit n set: rank n has a place (verified) */
 } SquadRecord;
 
@@ -327,12 +421,14 @@ typedef enum StateCommandKind {
 } StateCommandKind;
 
 typedef struct StateCommand {
-    char unknown_00[0x0c];
+    char unknown_00[0x0c];       /* +0x00 the script action's words before the command; no function reads them
+                                  * (verified: no use found) */
     StateCommandKind command;    /* +0x0c which change (2..46; verified) */
-    char unknown_10[0x04];
+    char weapon_type[0x04];      /* +0x10 a word, the weapon type as in NpcCommand and the player's command; no
+                                  * creature function reads it, message 0x87 writes 0 (verified) */
     int decl_index;              /* +0x14 command 14: the declaration index of the actor to watch, -1 none (verified) */
-    float value;                 /* +0x18 command 14: copied to Creature.field_1d0; must be above 0 (verified) */
-    unsigned int amount;         /* +0x1c command 10: stored as a float in Creature.field_1e8 (verified) */
+    float value;                 /* +0x18 command 14: copied to Creature.move_range; must be above 0 (verified) */
+    unsigned int amount;         /* +0x1c command 10: stored as a float in Creature.trigger_wait (verified) */
 } StateCommand;
 
 /* The actor type names, 8 bytes each: name, id (0x3c3f48; verified: cts_change_actor_state indexes it by type). */
@@ -341,9 +437,12 @@ extern ActorTypeName actor_type_names[] AT(0x3c3f48);
 
 typedef struct CreatureTrack {
     int active;                  /* +0x00 (open) */
-    char unknown_04[0x0c];
+    unsigned int step;           /* +0x04 LipSync.step */
+    unsigned int length;         /* +0x08 LipSync.length */
+    int handle;                  /* +0x0c LipSync.handle, the voice line's sound */
     Creature *creature;          /* +0x10 (verified) */
-    int word_14;                 /* +0x14 a word of the voice message (creature_message; verified store, role open) */
+    int talk_flag;               /* +0x14 the voice message's fourth word (id[5]), where TalkLine has active; nothing
+                                  * reads it for a creature (inferred) */
     float scale;                 /* +0x18 the line's jaw scale (LipSync; verified) */
 } CreatureTrack;
 
@@ -372,9 +471,9 @@ typedef struct JumpRecord {
     float floor_y;               /* +0x0c the floor below it (collision_floor_height_below), refreshed while it is above it (verified) */
     float roll;                  /* +0x10 a roll in degrees: 180 when it started upside down, else 0; creature_jump_update turns it back (verified use; role inferred) */
     float gravity;               /* +0x14 19.6132 = 2 x 9.8066 (verified) */
-    char unknown_18[0x08];
+    char pad_18[0x08];           /* +0x18 pads velocity to 16 bytes (inferred) */
     RwV3d velocity;              /* +0x20 per-update move; gravity pulls its y (verified) */
-    char unknown_2c[0x04];
+    char pad_2c[0x04];           /* +0x2c the vector's unused fourth word */
 } JumpRecord;
 extern JumpRecord creature_jumps[32] AT(0x4118d0);
 extern int creature_jump_next AT(0x40f660);   /* the next record to take, round the 32 (verified) */
@@ -409,25 +508,26 @@ int actor_hit_side(Actor *actor, RwV3d *from, int two_way);
  * 0x70 bytes (inferred from the offsets those use). */
 typedef struct SegmentQuery {
     Actor *current;              /* +0x00 the actor under test (verified: 0x1975c8) */
-    char unknown_04[0x0c];
+    char pad_04[0x0c];           /* +0x04 pads from to 16 bytes (inferred) */
     RwV3d from;                  /* +0x10 (verified: segment_query_init) */
-    char unknown_1c[0x04];
+    char pad_1c[0x04];           /* +0x1c the vector's unused fourth word */
     RwV3d to;                    /* +0x20 (verified) */
-    char unknown_2c[0x04];
+    char pad_2c[0x04];           /* +0x2c the vector's unused fourth word */
     char kind_type_tests[0x10];  /* +0x30 four words, 0 = no test: kind it must be, kind it must not be, type it must be, type it must not be (verified: actor_segment_test; segment_query_set_field_34 writes +0x34) */
     unsigned int categories;     /* +0x40 actor categories (+0x104) it must share (verified) */
     unsigned int excluded;       /* +0x44 categories it must not share (verified; segment_query_set_field_44) */
     float fraction;              /* +0x48 where along the segment the hit is, 0..1 (inferred) */
-    char unknown_4c[0x04];
+    char pad_4c[0x04];           /* +0x4c pads hit to 16 bytes (inferred) */
     RwV3d hit;                   /* +0x50 the hit point (verified) */
-    char unknown_5c[0x04];       /* +0x5c open */
-    int field_60;                /* +0x60 segment_query_set_field_60 (verified store; meaning open) */
+    char pad_5c[0x04];           /* +0x5c the vector's unused fourth word */
+    int skip_type_102;           /* +0x60 nonzero: actors of type 0x66 with a box shape are skipped (verified:
+                                  * actor_segment_test); line_of_sight passes flags2 0x800 */
     Actor *ignore;               /* +0x64 (verified: segment_query_set_ignore) */
     unsigned int mode;           /* +0x68 bit 1: skip an actor whose body +0x154 is negative; bit 3: the first hit ends the walk (inferred) */
     int done;                    /* +0x6c (verified) */
     GridQuery grid_state;        /* +0x70 the actor-grid box walk's state (verified: passed to
                                   * actor_grid_query_box and actor_grid_next) */
-    char unknown_7c[0x04];
+    char pad_7c[0x04];           /* +0x7c rounds the record to 16 bytes (inferred) */
 } SegmentQuery;
 SegmentQuery *segment_query_init(SegmentQuery *query, RwV3d *from, RwV3d *to);
 void segment_query_set_categories(SegmentQuery *query, int categories);
@@ -465,32 +565,39 @@ void creature_dead_fade_step(Creature *creature);   /* 0x11d040 */
 /* The creation data for a gun-fire actor (kind 12, 256 bytes zeroed first;
  * creature_first_update_gun_alt). Unlisted words stay 0. */
 typedef struct GunFireData {
-    int word_00;                 /* +0x00 0 (verified) */
-    int word_04;                 /* +0x04 -1 (verified; role open) */
-    char unknown_08[0x04];
-    int word_0c;                 /* +0x0c 306 (verified; role open) */
-    char unknown_10[0x0c];
-    int word_1c;                 /* +0x1c 32 (verified; role open) */
-    int word_20;                 /* +0x20 32639 (verified; role open) */
-    int word_24;                 /* +0x24 10 (verified; role open) */
-    char unknown_28[0x04];
+    int model;                   /* +0x00 the weapon's model, 0: none drawn (verified: Weapon.model) */
+    int section;                 /* +0x04 the world section, -1 none (inferred: data word 1 is ACTOR_WORLD_SECTION) */
+    char unknown_08[0x04];       /* +0x08 data word 2, left 0 (verified: no use found) */
+    int kind;                    /* +0x0c the weapon type, 306 (verified: Weapon.kind) */
+    char unknown_10[0x0c];       /* +0x10 data words 4 to 6, left 0 (verified: no use found) */
+    int mode_flags;              /* +0x1c Weapon.mode_flags, 32 (verified) */
+    int tint;                    /* +0x20 Weapon.tint: the shot and muzzle colour (verified) */
+    int ammo;                    /* +0x24 Weapon.ammo, rounds loaded (verified) */
+    int cost;                    /* +0x28 Weapon.cost, rounds one shot spends; left 0, so it never runs dry (verified:
+                                  * memset; inferred role) */
     int damage;                  /* +0x2c attack damage x the creature's scale x the type's damage factor (verified) */
-    int word_30;                 /* +0x30 0 (verified) */
-    float word_34;               /* +0x34 100.0 (verified; role open) */
-    float word_38;               /* +0x38 1.0 in boss57_arm (verified; role open) */
-    float word_3c;               /* +0x3c 1.0 in boss57_arm (verified; role open) */
-    float word_40;               /* +0x40 0.5 (verified; role open) */
-    int word_44;                 /* +0x44 1 (verified; role open) */
-    int word_48;                 /* +0x48 1 (verified; role open) */
-    char unknown_4c[0x04];
+    int hit_kind;                /* +0x30 Weapon.hit_kind: 0 keeps the projectile's own (verified:
+                                  * weapon_spawn_projectile) */
+    float lock_range;            /* +0x34 Weapon.lock_range, 100.0 (verified) */
+    float inner_radius;          /* +0x38 Weapon.inner_radius: the shot's inner blast radius (verified:
+                                  * weapon_spawn_projectile to AmmoRecord.f30, ammo_detonate) */
+    float falloff;               /* +0x3c Weapon.falloff: damage lost per unit past the inner radius (verified: to
+                                  * AmmoRecord.w34, ammo_detonate) */
+    float fire_rate;             /* +0x40 Weapon.fire_rate, shots a second (verified) */
+    int capacity;                /* +0x44 Weapon.capacity (verified) */
+    int burst_limit;             /* +0x48 Weapon.burst_limit (verified) */
+    float fire_range;            /* +0x4c Weapon.fire_range; left 0, which means 30 (verified: memset) */
     int fire_setting;            /* +0x50 0x77 (creature_first_update_gun) or 0x7b (the alt) (verified; role open) */
-    char unknown_54[0x4c];
-    int word_a0;                 /* +0xa0 315 in creature_gun_shoot's record (verified; role open) */
-    char unknown_a4[0x08];
-    int word_ac;                 /* +0xac 402 in npc_arm_on_first_update (verified; role open) */
-    char unknown_b0[0x04];
-    int word_b4;                 /* +0xb4 405 in npc_arm_on_first_update (verified; role open) */
-    char unknown_b8[0x48];
+    char unknown_54[0x4c];       /* +0x54 the alternate fire's words (Weapon +0x1bc to +0x207), all left 0 by every
+                                  * maker (verified: no use found) */
+    int fire_sound;              /* +0xa0 Weapon.fire_sound (verified) */
+    int alt_fire_sound;          /* +0xa4 Weapon.alt_fire_sound; left 0 */
+    int reload_sound;            /* +0xa8 Weapon.reload_sound; left 0 */
+    int hit_sound;               /* +0xac Weapon.hit_sound, the world-hit sound (verified) */
+    int alt_hit_sound;           /* +0xb0 Weapon.alt_hit_sound; left 0 */
+    int creature_hit_sound;      /* +0xb4 Weapon.creature_hit_sound: the sound of a hit on a character (verified:
+                                  * weapon_spawn_projectile to AmmoRecord.wa4, ammo_update) */
+    char unknown_b8[0x48];       /* +0xb8 Weapon +0x220 to +0x267, all left 0 (verified: no use found) */
 } GunFireData;
 RwV3d *creature_clip_travel_offset(RwV3d *out, AnimState *anim, int clip);   /* 0x1c1660: the displacement of the clip's tracked bone across it, into out (args verified from boss57_update; return open) */
 float creature_clip_travel_length(AnimState *anim, int clip);   /* 0x1c1428: the length of the tracked bone's displacement across the clip (the port's notes: inferred) */
@@ -544,19 +651,23 @@ void anim_pose_bounds(AnimState *anim, RwV3d *min, RwV3d *max);   /* 0x19dc90 */
 /* The creation data for the blast actor (kind 0x19, 52 bytes zeroed first;
  * creature_self_destruct). Unlisted words stay 0. */
 typedef struct BlastData {
-    int word_00;                 /* +0x00 0 */
+    int model;                   /* +0x00 data word 0, the model slot: 0 (inferred) */
     int section;                 /* +0x04 the creature's world section (verified) */
-    char unknown_08[0x04];
-    int word_0c;                 /* +0x0c 99 (verified; role open) */
-    char unknown_10[0x04];
-    int word_14;                 /* +0x14 0x131234 (verified; role open) */
-    int word_18;                 /* +0x18 255 (verified; role open) */
-    float word_1c;               /* +0x1c 0.0 */
-    float word_20;               /* +0x20 0.1 (verified; role open) */
-    int word_24;                 /* +0x24 0 */
-    float word_28;               /* +0x28 1.0 (verified; role open) */
-    int word_2c;                 /* +0x2c 0x3ada740e, a float 0.00104 (verified; role open) */
-    float word_30;               /* +0x30 1.0 (verified; role open) */
+    char unknown_08[0x04];       /* +0x08 data word 2, left 0 (verified: no use found) */
+    int template_type;           /* +0x0c the declaration's type word, 99 (verified: as ExplosionData.template_type) */
+    char unknown_10[0x04];       /* +0x10 data word 4, left 0 (verified: no use found) */
+    int colour;                  /* +0x14 the puddle's colour bytes red, green, blue: 0x34, 0x12, 0x13 (verified:
+                                  * footprint.h PUDDLE_COLOUR_R/G/B) */
+    int alpha;                   /* +0x18 the colour's alpha, 255 (verified: PUDDLE_COLOUR_A) */
+    float print_fade;            /* +0x1c what each footprint loses per update, 0: they stay (verified: copied to
+                                  * FootprintTrail.fade_rate) */
+    float step_wetness;          /* +0x20 the wetness one footstep uses up, 0.1 (verified: copied to
+                                  * FootprintTrail.step) */
+    int region;                  /* +0x24 a region that wets whoever is inside it, 0 none (verified: PUDDLE_REGION) */
+    float range;                 /* +0x28 reach around the puddle that wets creatures; creature_self_destruct then sets
+                                  * the actor's copy to the creature's radius (verified: PUDDLE_RANGE) */
+    float decay;                 /* +0x2c wetness lost each update, 1/600 (verified: PUDDLE_DECAY) */
+    float wetness;               /* +0x30 wetness left, 1.0 at start (verified: PUDDLE_WETNESS) */
 } BlastData;
 
 RwV3d *actor_body_point_at_height(RwV3d *out, Actor *actor, RwV3d *point);   /* 0x194350 */
@@ -591,13 +702,13 @@ extern AiRecord creature_ai_alt_b AT(0x2b3d50);
 extern AiRecord creature_ai_alt_c AT(0x2b3d70);
 /* An ambush point (kind 0x38): its data from +0x168 (creature_ambush_pose, creature_go_to_ambush). */
 typedef struct AmbushPointData {
-    char unknown_00[0x14];
+    char unknown_00[0x14];       /* +0x00 declaration words 0 to 4; no function reads them (verified: no use found) */
     int pose;                    /* +0x14 which pose the creature takes: 1 CREATURE_STATE_AMBUSH_COVER, 2 CREATURE_STATE_AMBUSH, 3 CREATURE_STATE_AMBUSH_BEHIND, 0 one of them at random (verified) */
     float wait_min;              /* +0x18 low end of the random pause creature_cover_shoot takes between volleys (verified use; role inferred) */
     float wait_max;              /* +0x1c high end of the pause (verified use) */
     float sight_range;           /* +0x20 creature_ambush_wait: a creature in an ambush attacks when the target is nearer than this (verified use; role inferred) */
     int node_index;              /* +0x24 the path node it sends the creature to, -1 for the nearest one (verified) */
-    char unknown_28[0x04];
+    char unknown_28[0x04];       /* +0x28 declaration word 10; no function reads it (verified: no use found) */
     RwV3d *spot;                 /* +0x2c the path node (position first) the creature walks to; set by creature_go_to_ambush (verified) */
 } AmbushPointData;
 #define AMBUSH_POINT_DATA(actor) ((AmbushPointData *)((char *)(actor) + 0x168))
@@ -636,10 +747,13 @@ typedef struct CreatureTypeRecord {
     float run;                   /* +0x08 run speed per update */
     float walk_alt;              /* +0x0c the walk speed, or the alternate speed when one is given (the constructor's last float argument) */
     float turn;                  /* +0x10 turn, degrees per update */
-    int unknown_14;              /* +0x14 */
+    int near_range;              /* +0x14 ActorArmor's near range; not copied (declaration word 11 is used), but
+                                  * creature_init reads it for type 0x1f (inferred name: same layout) */
     int alarm_radius;            /* +0x18 */
-    int unknown_1c;              /* +0x1c */
-    float unknown_20;            /* +0x20 */
+    int far_range;               /* +0x1c ActorArmor's far range; not copied, declaration word 12 is used (inferred:
+                                  * same layout) */
+    float view_angle;            /* +0x20 ActorArmor's view cone in degrees, 60 to 120; not copied, declaration word 8
+                                  * is used (inferred: same layout) */
     short reaction_rate_frames;  /* +0x24 frames of the hit-reaction clip that play at reaction_rate; then rate 1.0 (verified use: creature_reaction_update) */
     short pad_26;
     float reaction_rate;         /* +0x28 the hit-reaction clip's playback rate a knock-down starts it at (verified: creature_on_hit, as anim->rate) */
@@ -667,7 +781,7 @@ typedef struct TweakerEntry {   /* 32 bytes, from command +0x10 */
     int key;                     /* +0x04 the clip of the attack record to change, or for a damage factor the new factor's bits (verified) */
     int table;                   /* +0x08 index into creature_attack_tables, 0..7 (verified) */
     int value;                   /* +0x0c the new value, an int or a float's bits (verified) */
-    char unknown_10[0x10];
+    char unknown_10[0x10];       /* +0x10 the entry's last 16 bytes; nothing reads them (verified: no use found) */
 } TweakerEntry;
 /* The tweaker's template types, as its name table 2 lists them ("Template Type"; the names and values are open).
  * An enum, not an int (inferred): tweaker_set_creature_stat's int stores do not stop GCC hoisting the load of
@@ -675,7 +789,8 @@ typedef struct TweakerEntry {   /* 32 bytes, from command +0x10 */
 typedef enum TweakerTemplateType { TWEAKER_TEMPLATE_TYPE_0 } TweakerTemplateType;
 
 typedef struct TweakerCommand {
-    char unknown_00[0x04];
+    int kind;                    /* +0x00 which command: 0 creature stats, 1 special effect table (verified:
+                                  * tweaker_dispatch_command) */
     TweakerTemplateType type;    /* +0x04 creature type to change (verified) */
     int group;                   /* +0x08 model group (verified) */
     int count;                   /* +0x0c entries (verified) */

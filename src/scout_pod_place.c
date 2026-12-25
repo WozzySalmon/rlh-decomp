@@ -14,8 +14,16 @@
 
 /* The pod's own record from +0x168, of which this function reads one word. */
 typedef struct ScoutPodRecord {
-    char unknown_00[0x24];
-    int land_node;               /* +0x24 is the creature's +0x18c (Creature.field_18c), the path node the pod
+    int template_model;          /* +0x00 (+0x168) Creature.template_model */
+    int section;                 /* +0x04 (+0x16c) Creature.section */
+    unsigned int life_flags;     /* +0x08 (+0x170) Creature.life_flags */
+    int template_type;           /* +0x0c (+0x174) Creature.template_type */
+    int spawner;                 /* +0x10 (+0x178) Creature.spawner */
+    int start_health;            /* +0x14 (+0x17c) Creature.spawn_health */
+    unsigned int max_health;     /* +0x18 (+0x180) Creature.max_health */
+    int armor_value;             /* +0x1c (+0x184) Creature.armor_value */
+    float sight;                 /* +0x20 (+0x188) Creature.sight */
+    int land_node;               /* +0x24 is the creature's +0x18c (Creature.route_index), the path node the pod
                                     lands on, negative for none (verified: scout_spawner_update copies the
                                     spawner's land_node here) */
 } ScoutPodRecord;

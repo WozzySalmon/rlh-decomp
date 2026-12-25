@@ -28,27 +28,28 @@ static __inline__ void v3neg_copy(RwV3d *d, RwV3d *s)
 
 typedef struct ShellFrame {
     RwV3d pos;              /* +0x00 */
-    char unknown_0c[0x04];
+    char pad_0c[0x04];          /* +0x0c the vector's unused fourth word */
     struct {
-        int word0;
-        int word1;              /* -1 */
+        int model;              /* +0x00 CartridgeRecord's model word, left 0; the model is set after (inferred) */
+        int section;            /* +0x04 -1: the world section, none yet (verified) */
         int word2, word3, word4;
         float velocity_x;       /* +0x14 */
         float velocity_y;       /* +0x18 */
         float velocity_z;       /* +0x1c */
-        float word8;
+        float word8;            /* +0x20 0; ammo_cartridge_update does not read it (verified) */
         float spin;             /* +0x24 */
         float floor_height;     /* +0x28 */
-        int word11;             /* -1 */
+        int bounces;            /* +0x2c -1: CartridgeRecord.bounces, negative is a delay counted up to 0 before it
+                                 * falls (verified: ammo_cartridge_update) */
         int model_id;           /* +0x30 */
     } t;                        /* cleared (0x34 bytes) at +0x10 */
-    char unknown_44[0x0c];
+    char pad_44[0x0c];          /* +0x44 alignment before the 16-byte vector at +0x50, never written (verified) */
     RwV3d forward;          /* +0x50 */
-    char unknown_5c[0x04];
+    char pad_5c[0x04];          /* +0x5c the vector's unused fourth word */
     RwV3d neg_right;        /* +0x60 */
-    char unknown_6c[0x04];
+    char pad_6c[0x04];          /* +0x6c the vector's unused fourth word */
     RwV3d probe;            /* +0x70 */
-    char unknown_7c[0x04];
+    char pad_7c[0x04];          /* +0x7c the vector's unused fourth word */
 } ShellFrame;
 
 void bfg_eject_shell(Actor *actor, int model, int bone)
@@ -96,8 +97,8 @@ void bfg_eject_shell(Actor *actor, int model, int bone)
     L.probe.y = L.pos.y;
     L.probe.z = L.pos.z;
     L.t.floor_height = collision_floor_height_below(&L.probe, 0, 10.0f);
-    L.t.word11 = -1;                /* emitted in this order: the original stores +0x3c before +0x14 */
-    L.t.word1 = -1;
+    L.t.bounces = -1;                /* emitted in this order: the original stores +0x3c before +0x14 */
+    L.t.section = -1;
 
     shell = actor_create(KIND_AMMO_CARTRIDGE, 0, &L.pos, actor->attach ? (void *)path_point_position(actor->attach) : (void *)&actor->right, &L.t, 0, 0);
     actor_change_model(shell, model);
