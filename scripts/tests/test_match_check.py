@@ -3,7 +3,7 @@
     RLH_DATA=... python3 -m unittest scripts/tests/test_match_check.py
 
 A file that matches is a MATCH; a wrong OWN address is a WRONG ADDRESS though every word matches; a changed
-instruction is NO MATCH; a constant table's trailing zero element is compared; and the match build's assembler
+instruction is NO MATCH; every entry of a jump table is compared; a constant table's trailing zero element is compared; and the match build's assembler
 (SN's ps2eeas) has the game's delay-slot rule.
 Needs the toolchain (`compilers/`) and Wine.
 """
@@ -24,6 +24,7 @@ import match_check as mc  # noqa: E402
 import swap_check as sc  # noqa: E402
 
 SCREEN05 = os.path.join(HERE, "fixtures", "screen05_enter.c")
+LOADING_IMAGE = os.path.join(os.path.dirname(SCRIPTS), "src", "loading_image.c")
 HUD_HEALTH = os.path.join(os.path.dirname(SCRIPTS), "src", "hud_health_draw.c")
 
 
@@ -99,6 +100,18 @@ class Verdicts(unittest.TestCase):
                 g.write(text.replace("{ 48, 255, 0, 64 }", "{ 48, 255, 0, 0 }"))
             ok, lines = mc.check((bad, False))
         self.assertFalse(ok)
+        self.assertIn("WRONG ADDRESS", lines[0])
+
+    def test_every_entry_of_a_jump_table(self):
+        with open(LOADING_IMAGE) as f:
+            text = f.read()
+        self.assertIn("case 25:", text)
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "loading_image.c")
+            with open(p, "w") as f:
+                f.write(text.replace("case 25:", "case 26:"))      # the same words, another table
+            ok, lines = mc.check((p, False))
+        self.assertFalse(ok, lines)
         self.assertIn("WRONG ADDRESS", lines[0])
 
     def test_a_routine_left_out(self):

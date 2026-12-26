@@ -402,7 +402,8 @@ def rodata_refs(obj):
             out.setdefault(sym, set()).add(sext16(w) + obj.gp0)
     for sec in READ_ONLY:
         for o, kind, sym in obj.relocs.get(sec, ()):
-            out.setdefault(sec, set()).add(o)                  # a table entry starts here
+            # An entry of a jump table is no start of its own: with each one here, only a table's first entry was
+            # compared (2026-12-26: loading_image had four wrong case numbers and said MATCH; build_game.py found it)
             if sym in READ_ONLY and kind == "R_MIPS_32":
                 out.setdefault(sym, set()).add(struct.unpack_from("<I", obj.bytes[sec], o)[0])
     return out
@@ -458,6 +459,54 @@ def check(job):
         return False, [f"{job[0]}: BROKEN ({str(e)[:200]})"]
 
 
+def function_blocks(obj):
+    """Where OBJ's functions go in the game: ([(our .text start, size, function, its address, the address where the next
+    block starts or None)], {function: (our start, our end, address)}, the names placed). scripts/build_game.py puts
+    them there; check_one compares them there."""
+    mine, blocks, fns, compared = [], {}, obj.functions, set()
+    for k, (v, z, n) in enumerate(fns):
+        if n not in SYMBOLS.function:
+            continue
+        # a file-local (static) function right after this one, inside its export range: the original's own
+        # routine there (one the export folds into this function's range, reached by a jump from it), so it is
+        # compared word for word as part of this function, and a jump into it resolves to that address
+        # (2026-11-13: screen_sprite_draw's sibling at 0x1d1160). Outside the range it stays unchecked, as before.
+        compared.add(n)
+        holder = SYMBOLS.function[n]
+        last = range_end(holder, n)
+        cur = [v, v + z, n, holder]          # the block being built: our start, end, its first function, its address
+
+        def close(stop=None):        # STOP: the game address where the next block starts
+            blocks[cur[2]] = (cur[0], cur[1], cur[3])
+            mine.append((cur[0], cur[1] - cur[0], cur[2], cur[3], stop))
+
+        for lv, lz, ln in fns[k + 1:]:
+            # the assembler aligns each function to 8 bytes, as the game's did: one nop word of padding
+            # may sit between them (2026-11-18: the AT_FN callbacks)
+            pad = lv - cur[1]
+            if ln in SYMBOLS.function or pad not in (0, 4):
+                break
+            if pad and any(obj.text_words(cur[1], pad)):
+                break
+            at = SYMBOLS.ours.get(ln)
+            if at is not None and at != cur[3] + lv - cur[0]:
+                # its header puts it further on: the original has dead words before it that ours lacks
+                # (2026-11-18: an unreachable lwc1 after model_group_measure, before model_scale_atomic_cb).
+                # The block so far ends here; this function starts the next, compared at its own address
+                if at < cur[3] + lv - cur[0] or at + lz > last:
+                    break
+                close(at)
+                cur = [lv, lv + lz, ln, at]
+                compared.add(ln)
+                continue
+            if cur[3] + lv + lz - cur[0] > last:
+                break
+            cur[1] = lv + lz
+            compared.add(ln)
+        close()
+    return mine, blocks, compared
+
+
 def check_one(job):
     src, show = job
     if SYMBOLS is None:
@@ -482,47 +531,8 @@ def check_one(job):
         obj = Obj(obj_path)
         addrs = Addresses(obj, SYMBOLS, own, ORIG)
         addrs.rodata_refs = rodata_refs(obj)
-        mine, fns, compared = [], obj.functions, set()
-        for k, (v, z, n) in enumerate(fns):
-            if n not in SYMBOLS.function:
-                continue
-            # a file-local (static) function right after this one, inside its export range: the original's own
-            # routine there (one the export folds into this function's range, reached by a jump from it), so it is
-            # compared word for word as part of this function, and a jump into it resolves to that address
-            # (2026-11-13: screen_sprite_draw's sibling at 0x1d1160). Outside the range it stays unchecked, as before.
-            compared.add(n)
-            holder = SYMBOLS.function[n]
-            last = range_end(holder, n)
-            cur = [v, v + z, n, holder]          # the block being built: our start, end, its first function, its address
-
-            def close(stop=None):        # STOP: the game address where the next block starts
-                addrs.blocks[cur[2]] = (cur[0], cur[1], cur[3])
-                mine.append((cur[0], cur[1] - cur[0], cur[2], cur[3], stop))
-
-            for lv, lz, ln in fns[k + 1:]:
-                # the assembler aligns each function to 8 bytes, as the game's did: one nop word of padding
-                # may sit between them (2026-11-18: the AT_FN callbacks)
-                pad = lv - cur[1]
-                if ln in SYMBOLS.function or pad not in (0, 4):
-                    break
-                if pad and any(obj.text_words(cur[1], pad)):
-                    break
-                at = SYMBOLS.ours.get(ln)
-                if at is not None and at != cur[3] + lv - cur[0]:
-                    # its header puts it further on: the original has dead words before it that ours lacks
-                    # (2026-11-18: an unreachable lwc1 after model_group_measure, before model_scale_atomic_cb).
-                    # The block so far ends here; this function starts the next, compared at its own address
-                    if at < cur[3] + lv - cur[0] or at + lz > last:
-                        break
-                    close(at)
-                    cur = [lv, lv + lz, ln, at]
-                    compared.add(ln)
-                    continue
-                if cur[3] + lv + lz - cur[0] > last:
-                    break
-                cur[1] = lv + lz
-                compared.add(ln)
-            close()
+        fns = obj.functions
+        mine, addrs.blocks, compared = function_blocks(obj)
         if not mine:
             return False, [f"{src}: BROKEN (defines none of the export's functions)"]
         for v, z, n in fns:
