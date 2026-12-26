@@ -11,8 +11,8 @@ It exists to make the port easier: the native Rust/Bevy port in
 original's rules, and checked C with real structure layouts is easier to
 read than Ghidra's output.
 
-**This repository holds the game's code. It stays private.** Nothing here
-goes into the port's repository or anywhere public.
+**Keep this code separate from the port.** Never copy C from this repository
+into `../run_like_hell_bevy` or its docs.
 
 ## Layout
 

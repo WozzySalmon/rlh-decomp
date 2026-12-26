@@ -10,9 +10,9 @@ to the original's code byte for byte and builds the whole game. How to build:
   which are 2, 4 and 5 instructions off (`research/matching/open/`).
 - **Game code only.** RenderWare, Sony's libraries, libc, libpng and zlib
   stay as they are.
-- **Private.** This repository is the game's code. Never copy its C into
-  the port (`../run_like_hell_bevy`), its docs or anywhere public. The
-  port may cite what a function does, as it always has.
+- **Separate from the port.** Never copy C from this repository into the
+  port (`../run_like_hell_bevy`) or its docs. The port may cite what a
+  function does, as it always has.
 
 ## Changing the code
 
