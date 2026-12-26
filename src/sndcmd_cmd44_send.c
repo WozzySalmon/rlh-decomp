@@ -2,7 +2,7 @@
  * about a channel, parent or SPU channel out of range. */
 #include "sound.h"
 #include "system.h"
-OWN(0x40facc, int sndcmd_stream_limit);   /* reached gp-relative in the original (own_fix.py) */
+OWN(0x40facc, int sndcmd_stream_limit);   /* reached gp-relative in the original */
 
 void sndcmd_cmd44_send(unsigned int channel, unsigned int parent, unsigned int spu, int a, int b, int c, unsigned int d)
 {

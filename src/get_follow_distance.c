@@ -1,9 +1,9 @@
 /* get_follow_distance 0x19a7a8: Reads back the four stored follow distances (verified). */
 #include "npc.h"
-OWN(0x410168, float follow_move_on_distance);   /* reached gp-relative in the original (own_fix.py) */
-OWN(0x41016c, float follow_stand_distance);   /* reached gp-relative in the original (own_fix.py) */
-OWN(0x410170, float follow_run_distance);   /* reached gp-relative in the original (own_fix.py) */
-OWN(0x410174, float follow_walk_distance);   /* reached gp-relative in the original (own_fix.py) */
+OWN(0x410168, float follow_move_on_distance);   /* reached gp-relative in the original */
+OWN(0x41016c, float follow_stand_distance);   /* reached gp-relative in the original */
+OWN(0x410170, float follow_run_distance);   /* reached gp-relative in the original */
+OWN(0x410174, float follow_walk_distance);   /* reached gp-relative in the original */
 
 void get_follow_distance(float *a, float *b, float *c, float *d)
 {

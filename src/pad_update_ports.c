@@ -10,7 +10,7 @@
 #include "screen.h"
 #include "weapon.h"
 
-/* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
+/* the original reaches these gp-relative: this file's own data (OWN) */
 OWN(0x4102ec, int pad_failed_reads);
 
 /* the port being updated */

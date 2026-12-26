@@ -1,7 +1,7 @@
 /* screen33_enter 0x169ae0: Entering the main menu: clears the idle clock and the sub-mode, and shows the labels
  * (verified). */
 #include "screen.h"
-OWN(0x40fc1c, unsigned int menu_idle_start);   /* reached gp-relative in the original (own_fix.py) */
+OWN(0x40fc1c, unsigned int menu_idle_start);   /* reached gp-relative in the original */
 
 void screen33_enter(void)
 {

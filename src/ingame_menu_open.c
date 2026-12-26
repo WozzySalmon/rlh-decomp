@@ -2,7 +2,7 @@
  * 0x11, starts the black tint (10 frames), plays sound 0x15b and sets the pause mode 2 (verified). */
 #include "screen.h"
 #include "player.h"
-OWN(0x40fc30, unsigned char black_tint[4]);   /* reached gp-relative in the original (own_fix.py) */
+OWN(0x40fc30, unsigned char black_tint[4]);   /* reached gp-relative in the original */
 
 void ingame_menu_open(void)
 {

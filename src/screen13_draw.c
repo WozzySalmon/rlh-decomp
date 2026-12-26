@@ -3,8 +3,8 @@
  * model (355) at the picked row's height, then the overlay pass ends. */
 #include "cct.h"
 #include "ui_draw.h"
-OWN(0x40fbe8, unsigned char cct_colour_row[4]);   /* reached gp-relative in the original (own_fix.py) */
-OWN(0x40fbf0, unsigned char cct_colour_invalid[4]);   /* reached gp-relative in the original (own_fix.py) */
+OWN(0x40fbe8, unsigned char cct_colour_row[4]);   /* reached gp-relative in the original */
+OWN(0x40fbf0, unsigned char cct_colour_invalid[4]);   /* reached gp-relative in the original */
 
 void screen13_draw(void)
 {

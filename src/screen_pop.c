@@ -1,7 +1,7 @@
 /* screen_pop 0x16f018: Pops the top screen (exit, then enter of the one below); resumes the sounds when one screen is
  * left (verified). */
 #include "screen.h"
-OWN(0x40fc7c, unsigned char screen_count);   /* reached gp-relative in the original (own_fix.py) */
+OWN(0x40fc7c, unsigned char screen_count);   /* reached gp-relative in the original */
 
 void screen_pop(void)
 {

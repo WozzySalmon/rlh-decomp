@@ -6,7 +6,7 @@
  * copy, and the -1 of the stream test in a local set twice, which the loop pass leaves in place. */
 #include "sound.h"
 
-/* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
+/* the original reaches these gp-relative: this file's own data (OWN) */
 OWN(0x40fb20, void (*sound_listener_cb)(int arg, RwV3d *listener));
 OWN(0x40fb24, int sound_listener_cb_arg);
 

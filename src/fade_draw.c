@@ -8,7 +8,7 @@
 #include "shadow.h"
 #include "renderware.h"
 
-OWN(0x41063c, float fade_time_left);   /* reached gp-relative in the original (own_fix.py) */
+OWN(0x41063c, float fade_time_left);   /* reached gp-relative in the original */
 OWN(0x410640, int fade_out);
 OWN(0x4112c4, float fade_total);
 

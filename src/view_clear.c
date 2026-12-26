@@ -5,7 +5,7 @@
 #include "screenfx.h"
 #include "camera.h"
 #include "renderware.h"
-OWN(0x410628, RwRGBA view_clear_colour);   /* the original's own clear colour, read gp-relative here (own_fix.py) */
+OWN(0x410628, RwRGBA view_clear_colour);   /* the original's own clear colour, read gp-relative here */
 OWN(0x410630, unsigned char fog_colour[3]);   /* the original's own fog colour (its bare reference is gp-relative; the bytes in the ELF are 0, 0, 0, 255) */
 
 void view_clear(void)

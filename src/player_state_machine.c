@@ -20,7 +20,7 @@
 #include "creature.h"
 #include "maths.h"
 
-/* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
+/* the original reaches these gp-relative: this file's own data (OWN) */
 OWN(0x40f74c, float player_stun_timer);
 OWN(0x40f750, int player_down_flag);
 OWN(0x40f754, float player_cooldown);

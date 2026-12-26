@@ -2,7 +2,7 @@
  * 0x12, switches the player to the remembered weapon if it differs, plays sound 0x15c (verified). */
 #include "screen.h"
 #include "inventory_menu.h"
-OWN(0x40fc30, unsigned char black_tint[4]);   /* reached gp-relative in the original (own_fix.py) */
+OWN(0x40fc30, unsigned char black_tint[4]);   /* reached gp-relative in the original */
 
 void ingame_menu_close(void)
 {

@@ -14,7 +14,7 @@
 #include "input.h"
 #include "inventory.h"
 
-/* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
+/* the original reaches these gp-relative: this file's own data (OWN) */
 OWN(0x40f730, PlayerAimSwitch player_aim_flag_730);
 OWN(0x40f750, int player_down_flag);
 OWN(0x40f7b8, int player_fine_move_enabled);

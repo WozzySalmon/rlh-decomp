@@ -8,7 +8,7 @@
 #include "camera_blend.h"
 #include "sound.h"
 
-/* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
+/* the original reaches these gp-relative: this file's own data (OWN) */
 OWN(0x40f5e8, int camera_blend_finish);
 OWN(0x40f5f0, int camera_blend_flag_a);
 OWN(0x40f5f4, int camera_blend_flag_b);

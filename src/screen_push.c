@@ -1,6 +1,6 @@
 /* screen_push 0x16eff0: Pushes a screen on the stack without calling exit or enter (verified). */
 #include "screen.h"
-OWN(0x40fc7c, unsigned char screen_count);   /* reached gp-relative in the original (own_fix.py) */
+OWN(0x40fc7c, unsigned char screen_count);   /* reached gp-relative in the original */
 
 void screen_push(int screen)
 {

@@ -1,5 +1,5 @@
 /* stick_set 0x1ace90: Stores a port's stick x/y as truncated ints (+0x120/+0x124) and their dead-zoned float values
- * (+0x1a0/+0x1a4) (verified from the words; from the matching trial). */
+ * (+0x1a0/+0x1a4) (verified from the words). */
 #include "input.h"
 
 void stick_set(int port, float x, float y)

@@ -1,5 +1,5 @@
 /* cutscene_draw_subtitle 0x161328: Draws the current cutscene subtitle at the bottom of the screen, or a placeholder
- * when it has none, while the speaking actor's voice line is alive (verified: disassembly, matching trial). Uses font
+ * when it has none, while the speaking actor's voice line is alive (verified: disassembly). Uses font
  * 0, the clip box 10, 15, 450, 750, white text; a line of 43 characters or more starts 7 pixels higher (y 393 instead
  * of 400). The first read of the subtitle number is lui + lw and the later ones gp-relative: the later ones sit in
  * branch delay slots, where the game's assembler (SN's ps2eeas) writes another file's small global gp-relative

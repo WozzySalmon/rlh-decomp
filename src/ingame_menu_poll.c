@@ -2,7 +2,7 @@
  * and returns 1, else 0 (verified). */
 #include "screen.h"
 #include "state.h"
-OWN(0x40fc58, int menu_request);   /* reached gp-relative in the original (own_fix.py) */
+OWN(0x40fc58, int menu_request);   /* reached gp-relative in the original */
 
 int ingame_menu_poll(void)
 {

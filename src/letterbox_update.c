@@ -2,8 +2,8 @@
  * to 0 while it is 2); at 0 it ends the mode. */
 #include "screenfx.h"
 #include "camera_actor.h"
-OWN(0x41061c, int cinematic_mode);   /* reached gp-relative in the original (own_fix.py) */
-OWN(0x410620, float letterbox_amount);   /* reached gp-relative in the original (own_fix.py) */
+OWN(0x41061c, int cinematic_mode);   /* reached gp-relative in the original */
+OWN(0x410620, float letterbox_amount);   /* reached gp-relative in the original */
 
 void letterbox_update(void)
 {

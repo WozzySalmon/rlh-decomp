@@ -12,7 +12,7 @@
 #include "save.h"
 #include "system.h"
 
-/* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */
+/* the original reaches these gp-relative: this file's own data (OWN) */
 OWN(0x410334, char *card_region_prefix);
 OWN(0x410338, char *card_game_code);
 

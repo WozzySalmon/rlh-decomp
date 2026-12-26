@@ -7,7 +7,7 @@
 #include "system.h"
 #include "renderware.h"
 
-OWN(0x410244, void *game_view);   /* gp-relative in the original (own_fix.py) */
+OWN(0x410244, void *game_view);   /* gp-relative in the original */
 
 void camera_set_view_window(Camera *camera, WindowRect *rect, float fov_x, float fov_y, float aspect)
 {

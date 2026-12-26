@@ -438,7 +438,9 @@ def jump_table_cases():
     cases = {}
     path = os.path.join(os.path.dirname(HERE), "research", "status-notes.tsv")
     if os.path.exists(path):
-        for line in open(path):
+        with open(path) as f:
+            lines = f.readlines()
+        for line in lines:
             cols = line.rstrip("\n").split("\t")
             m = re.match(r"a case of (\w+)'s jump table", cols[2]) if len(cols) > 2 else None
             if m:

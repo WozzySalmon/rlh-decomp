@@ -70,7 +70,7 @@ A try is not a file for `src/`: it is the preprocessed file, one function, in th
 comments gone. It shows which change makes the code match, among others that do nothing:
 `python3 scripts/permuter/minimise.py NAME` drops every change the match doesn't need and prints what is left as a
 diff. **That change is then made in `src/NAME.c` by hand** and `scripts/check.sh` judges it like any other change. The permuter's changes are often odd (a temporary nobody would write): keep the code a correct, readable
-reading of the function, and say in the file's comment what the odd part is for, as the brief asks of a pin.
+reading of the function, and say in the file's comment what the odd part is for.
 
 ## Running it
 
@@ -107,7 +107,7 @@ Rows are in `build/permuter/results.tsv`: the words differing before and at best
   `scratchpad_restore_from_ram`, `scratchpad_save_to_ram`, `scriptent_make_room_under_cap`, `spawner_update`,
   `sway_build_spline`, `wave_pool_init`.
 - **All 23 are in `src/` and MATCH** (the owner's "do the fix and then submit the 23", 2026-11-10): every word
-  and every address, `gate.py check` passed (1311 of 1503 match), one commit a function. How: `minimise.py`
+  and every address, every check passed (1311 of 1503 matched then), one commit a function. How: `minimise.py`
   cut each try down to the changes the match needs (one to four; `automap_free_room_buffers` eleven), and those
   were written into the src file by hand, each with a comment saying what it is for. 22 matched as first
   written; `inventory_relink` needed the try's exact form (`(&model_records[i])->clump`, not
@@ -117,7 +117,7 @@ Rows are in `build/permuter/results.tsv`: the words differing before and at best
     matched the four scratchpad copies; `memcard_string_to_sjis` is void (and still returns a value);
     `spawner_update` calls `actor_spawn_from_record` as a function that returns something.
   - **An empty or wrapping `do { } while (0)`**, seven: `anim_frames_pose_to_keys`, `capture_create`,
-    `grid_cell_init` (the 8-byte alignment the brief had open), `npc_state_keep_away`, `npc_muzzle_position`,
+    `grid_cell_init` (an 8-byte alignment), `npc_state_keep_away`, `npc_muzzle_position`,
     `crt_run_global_ctors`, `footprint_set_quad`. A macro's leftover in the original, presumably.
   - **A value through a local**, eight: `inventory_clear`, `card_read_file`, `pad_open_port`, `sway_build_spline`,
     `wave_pool_init`, `automap_free_room_buffers`, `inventory_relink` (the other way: without the local),

@@ -261,7 +261,9 @@ def read_layout():
     """{src: {(section, start): address}} of research/game-layout.tsv."""
     out = collections.defaultdict(dict)
     if os.path.exists(LAYOUT):
-        for line in open(LAYOUT):
+        with open(LAYOUT) as f:
+            lines = f.readlines()
+        for line in lines:
             p = line.rstrip("\n").split("\t")
             if len(p) == 4 and p[0] != "file":
                 out[p[0]][(p[1], int(p[2], 16))] = int(p[3], 16)

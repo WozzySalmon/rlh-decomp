@@ -1,6 +1,6 @@
 /* path_node_by_index 0x1cb6e0: The level's path node number `index` (0-based; no range check; verified). */
 #include "path.h"
-OWN(0x410594, PathNodeTable *path_nodes);   /* reached gp-relative in the original (own_fix.py) */
+OWN(0x410594, PathNodeTable *path_nodes);   /* reached gp-relative in the original */
 
 PathNode *path_node_by_index(int index)
 {

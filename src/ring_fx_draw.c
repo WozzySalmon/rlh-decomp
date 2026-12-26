@@ -4,7 +4,7 @@
  * Written this way to match: the slot index and a separate mask bit that is shifted each pass. */
 #include "screenfx.h"
 
-OWN(0x410678, int ring_fx_mask);   /* reached gp-relative in the original (own_fix.py) */
+OWN(0x410678, int ring_fx_mask);   /* reached gp-relative in the original */
 
 void ring_fx_draw(void)
 {

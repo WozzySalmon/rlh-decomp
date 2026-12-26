@@ -15,7 +15,7 @@
 #include "camera_actor.h"
 #include "actor_kind.h"
 
-OWN(0x40f60c, float camera_follow_eased);   /* gp-relative here (own_fix.py) */
+OWN(0x40f60c, float camera_follow_eased);   /* gp-relative here */
 
 float camera_follow_distance(CameraActor *camera, RwV3d *look, RwV3d *eye, RwV3d *trail)
 {

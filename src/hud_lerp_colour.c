@@ -16,7 +16,7 @@
 #include "hud.h"
 #include "system.h"
 
-/* The pulse state is this file's own gp-relative data (scripts/own_fix.py). */
+/* The pulse state is this file's own gp-relative data. */
 OWN(0x40feac, int hud_pulse_phase);
 OWN(0x40feb0, int hud_pulse_step);
 

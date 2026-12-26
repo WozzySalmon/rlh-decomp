@@ -1,6 +1,6 @@
 /* screen02_exit 0x16ef28: Clears the load-menu word and closes the banner panel's screen (verified). */
 #include "screen.h"
-OWN(0x40fc4c, int pause_banner_screen);   /* reached gp-relative in the original (own_fix.py) */
+OWN(0x40fc4c, int pause_banner_screen);   /* reached gp-relative in the original */
 
 void screen02_exit(void)
 {

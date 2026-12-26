@@ -6,7 +6,7 @@
  * reloads per case), the clamps are conditional expressions and the stop block shares one float zero. */
 #include "input.h"
 
-/* this file's own gp-relative data (scripts/own_fix.py) */
+/* this file's own gp-relative data */
 OWN(0x4102f0, int rumble_profile_set);
 OWN(0x4112b0, RumbleEnvelope *rumble_profile);
 

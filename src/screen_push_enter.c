@@ -2,8 +2,8 @@
  * but the ambience (verified). */
 #include "screen.h"
 #include "sound.h"
-OWN(0x40fc7c, unsigned char screen_count);   /* reached gp-relative in the original (own_fix.py) */
-OWN(0x40fc80, int screen_top);   /* reached gp-relative in the original (own_fix.py) */
+OWN(0x40fc7c, unsigned char screen_count);   /* reached gp-relative in the original */
+OWN(0x40fc80, int screen_top);   /* reached gp-relative in the original */
 
 
 void screen_push_enter(int screen, int a1)
