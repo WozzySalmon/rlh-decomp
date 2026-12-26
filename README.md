@@ -96,3 +96,8 @@ Debian's `binutils-mips-linux-gnu` and `python3-numpy` are needed.
 This project relies on many open-source tools, preserved PS2 compiler archives,
 and community resources. See [`CREDITS.md`](CREDITS.md) for the full list and
 acknowledgments.
+
+## License
+
+This project's own work is dedicated to the public domain under CC0 1.0 (see
+[`LICENSE`](LICENSE)). No copyrighted game assets or binaries are included.
