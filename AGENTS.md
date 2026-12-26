@@ -82,7 +82,7 @@ to the original's code byte for byte and builds the whole game. How to build:
 - **Notes never live only in `build/`** (the owner, 2026-12-23): git ignores
   it, and it was deleted once with notes in it. `build/` holds only what can
   be made again or lost.
-- **Shared decomp Obsidian vault:** `../decomp-vault` (start from `_Index.md`
+- **Shared decomp Obsidian vault:** `../../decomp-vault` (start from `_Index.md`
   or search on demand with `rg`; never auto-load the whole vault). Put
   reusable cross-game notes there (EE GCC, `ps2eeas`, MIPS R5900, PS2
   replays). Never copy this repository's C into a public repo.

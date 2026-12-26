@@ -62,6 +62,9 @@ batches' results, briefs, attempts, scripts and the old diary of this file.
 `git show before-cleanup:HANDOFF.md` prints one; `git checkout before-cleanup
 -- research/lead` brings a folder back.
 
+**The write-up** (what worked, what didn't, the hard functions, how the game is built) is in the vault:
+`../../decomp-vault/Games/Run-Like-Hell/`.
+
 ## Backups
 
 - What no git repository holds is copied to NasPool every night, under
