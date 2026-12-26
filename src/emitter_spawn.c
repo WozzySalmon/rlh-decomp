@@ -6,8 +6,8 @@
  * holds it as a float). Each then gets a place, on a sphere or in a box, and a velocity, both in the effect's frame,
  * its flipbook, lifetime, size, spin and random flips, joins the instance's particles and takes the part of a step it
  * is already old. The run's timer counts down by the step.
- * Counted as forced for its volatile vectors, but they are probably the original's own (inferred: all of them are
- * written and read again at every use, as maths.h's helpers do with theirs). Marked so, 2026-12-24. */
+ * The volatile vectors are probably the original's own (inferred; GPT-6.3 Astra's ruling, 2026-12-26): all of them are
+ * written and read again at every use, as maths.h's helpers do with theirs, and each is needed on its own. */
 /* the locals of sibling inline helpers share stack slots, as only C++ does it */
 #define BUILT_AS_CXX
 #include "effect.h"

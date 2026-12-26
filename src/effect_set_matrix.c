@@ -3,8 +3,8 @@
  * Sets a live effect's matrix (each row's fourth word 0, the last one's 1), after keeping
  * the position it had (verified). When the position differs from the kept one it asks for the world section it is in,
  * with the last as a hint. The first time, the position itself is what is kept. Returns 0, or 2 for a dead handle.
- * Counted as forced for its volatile vectors, but they are probably the original's own (inferred: every word is stored
- * and loaded again in the order written, as in emitter_spawn and maths.h's helpers). Marked so, 2026-12-24. */
+ * The volatile vectors are probably the original's own (inferred; GPT-6.3 Astra's ruling, 2026-12-26): every word is
+ * stored and loaded again in the order written, as in emitter_spawn and maths.h's helpers. */
 /* the locals of sibling inline helpers share stack slots, as only C++ does it */
 #define BUILT_AS_CXX
 #include "effect.h"

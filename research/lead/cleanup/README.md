@@ -29,8 +29,14 @@ same. Run them from anywhere; they keep their files in `/tmp/rlh-cleanup/` (make
 - **Look at what the checker leaves out.** `match_check.py` said MATCH for a file whose second routine had grown too long to
   be compared. It fails now.
 
-## The 18 that are left
+## The 18 that were left
 
-Each has a `volatile` that is probably the original's own (inferred): packets built on the stack, the VU0 blocks, a local
-nothing reads, the effects' matrices. Without it none matches, and a search of thousands of versions of five of them came no
-closer. Whether they count as plain C is the owner's to say.
+Each had a `volatile` that is probably the original's own (inferred). The owner had GPT-6.3 Astra rule on them (2026-12-26,
+`research/lead/astra/volatile_ruling.md`): 17 count as plain C, and `translucent_draw_section` stays forced, since four words
+are too little to tell by. What the ruling changed in the code:
+
+- **Packets:** only the 32-bit words of `PacketQuad` are volatile (`packet.h`), not the whole quad. That one declaration
+  replaced the volatile quads of six renderers, `VOLATILE_QUAD` and particle_upload's own view.
+- **vec3_normalize_xyzw_inline** needs no `volatile`: a 16-byte word that its asm says it reads and writes also matches.
+- **Comments that gave a wrong reason are corrected.** "An empty slot after a jump shows a volatile store" holds in
+  static_bridge and particle_upload. In four others the slot is the same without `volatile`, or isn't empty (actor_draw_pass).

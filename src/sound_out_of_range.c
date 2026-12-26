@@ -4,8 +4,8 @@
  * Works out how loud the voice is at the listener, 0..1, from its distance against its
  * audible range (its own, or the system's default) and the way it falls off, and returns 1 when that is 0 (too far to
  * hear) or for a null voice (verified). Full volume lasts to a tenth of the range (a fifth on the straight line).
- * Counted as forced for its volatile distance vector, but that is probably the original's own (inferred: it loads the
- * distance again at every use, as maths.h's vector helpers do with theirs). Marked so, 2026-12-24. */
+ * The volatile distance vector is probably the original's own (inferred; GPT-6.3 Astra's ruling, 2026-12-26): the
+ * distance is loaded nine times with nothing writing it in between. */
 #include "sound.h"
 #include "system.h"
 

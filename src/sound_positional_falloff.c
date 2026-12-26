@@ -5,8 +5,8 @@
  * volume, its distance from the listener and, with output_mode 1 (the surround table) or 2 (by the cosine to the
  * listener's side), the way it lies (verified). A voice with no place in the world is panned by its own pan and
  * spread instead, or, when that is off, gets one loudness for all, which its pan now takes too.
- * Counted as forced for its one volatile vector (across), but that is probably the original's own (inferred: it loads
- * the cosine again at every use, as maths.h's vector helpers do with theirs). Marked so, 2026-12-24. */
+ * The one volatile vector (across) is probably the original's own (inferred; GPT-6.3 Astra's ruling, 2026-12-26): the
+ * cosine is loaded again at every use, as maths.h's vector helpers do with theirs. */
 #include "sound.h"
 #include "system.h"
 #include "renderware.h"

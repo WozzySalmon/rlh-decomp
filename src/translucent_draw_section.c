@@ -29,7 +29,9 @@ void translucent_draw_section(void *world)
     draw.eye = &frame->modelling.pos;
     /* The matrix goes to the effects as four rows of four floats, its fourth column (0, 0, 0, 1): the frame's word at
      * +0x0c is its RenderWare flags. `volatile` as the effects' own matrices and vectors are (effect_set_matrix,
-     * emitter_spawn; inferred: the four stores keep their order here too, where the scheduler would move two of them). */
+     * emitter_spawn; inferred: the four stores keep their order here too, where the scheduler would move two of them). Still counted as forced:
+     * four words are all it changes, and nothing reads the matrix twice, so GPT-6.3 Astra could not tell whether the
+     * original had it (2026-12-26). */
     *(AlignedMatrix *)view = *modelling;
     view[0][3] = 0.0f;
     view[1][3] = 0.0f;

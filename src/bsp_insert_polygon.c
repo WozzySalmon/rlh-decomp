@@ -10,8 +10,8 @@
  * (the node starts with its plane, so it is passed as the plane) and the triangle becomes two pieces (a corner on the plane)
  * or three (every corner off it), each inserted below its side. The local copy of the triangle is the source of every piece.
  * Finally the node's list is walked, checking that no polygon appears twice and the count stays at or below 1000; a failure only
- * stores 4 in a local nothing reads (verified). That local is volatile here, so the match counts as forced; the volatile is
- * probably the original's own (inferred: without it, this compiler drops the stores in every form tried). Returns the node. */
+ * stores 4 in a local nothing reads (verified). That local's volatile is probably the original's own (inferred; GPT-6.3
+ * Astra's ruling, 2026-12-26): an ordinary variable's stores are dropped, and an array's are moved. Returns the node. */
 #include "bsp.h"
 #include "system.h"
 

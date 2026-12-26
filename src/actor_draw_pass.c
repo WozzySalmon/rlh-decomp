@@ -12,9 +12,9 @@
  * (and pass 1's ONE/ONE actors) put the states back. Pass 2 ends with the ring waves, the shield flash and the
  * capture. The order, the states and the offsets are the words' (verified); the flag roles are inferred from the two
  * uses here.
- * Counted as forced for its one volatile local, but that is the original's own (inferred: the 4 it stores is never read,
- * and it leaves a branch's slot empty beside the store, which GCC does only for a volatile one there). Marked so,
- * 2026-12-24. */
+ * The one volatile local is probably the original's own (inferred; GPT-6.3 Astra's ruling, 2026-12-26): the 4 is stored
+ * and never read, so an ordinary variable disappears, and an array keeps the store but moves it into the jump's slot.
+ * bsp_insert_polygon's checks store the same 4 the same way. */
 #include "actor.h"
 #include "actor_kind.h"
 #include "actor_create.h"

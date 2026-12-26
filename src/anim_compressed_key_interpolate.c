@@ -1,9 +1,9 @@
-/* anim_compressed_key_interpolate 0x1d2578: byte for byte the original's (match_check.py: MATCH, 2026-12-24, forced:
- * since the block on the stack is volatile, probably the original's own, plain statements give every word).
+/* anim_compressed_key_interpolate 0x1d2578: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since
+ * the block on the stack is volatile and plain statements give every word).
  * Blends two compressed keys at time `t` on VU0 (shorter arc, quaternion normalised) and packs the
  * result with the time into `out`: the two keys are widened into a block on the stack, where the VU0 code reads them and
- * leaves the result. The block is `volatile` (so the count calls the match forced, but probably the original's own:
- * with it the plain statements give every word). */
+ * leaves the result. The block is `volatile`, probably the original's own (inferred; GPT-6.3 Astra's ruling,
+ * 2026-12-26): seven of its words are read back whole for a halfword each, which GCC narrows when it is not. */
 #include "animkey.h"
 
 void anim_compressed_key_interpolate(CompressedKey *out, CompressedKey *a, CompressedKey *b, float t)

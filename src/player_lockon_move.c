@@ -25,7 +25,9 @@ typedef struct LockonData {
     int armed;                   /* +0xa0 (+0x208) */
 } LockonData;
 
-/* o = the unit vector of (x, y, z), worked out in the scratch vector v (volatile, as maths.h's helpers' is). */
+/* o = the unit vector of (x, y, z), worked out in the scratch vector v. It is volatile as maths.h's helpers' is,
+ * probably the original's own (inferred; GPT-6.3 Astra's ruling, 2026-12-26): x and z are stored straight back where
+ * they were read from. */
 static __inline__ void set_unit(RwV3d *o, RwV3d *v, float x, float y, float z)
 {
     volatile float *p = (volatile float *)v;

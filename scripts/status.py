@@ -9,7 +9,8 @@ A function's state comes from two things the repository already has: match_check
     match        its C compiles to the original's words, every address right: every path is proven
     match-forced the same, but only with a compiler trick in its file (forced(): a register pin, an empty or
                  move-only asm statement, a volatile local, or a volatile view of a variable, `*(volatile T *)&x`,
-                 outside a busy-wait's loop condition), so its C shows what GCC did, not what was written
+                 outside a busy-wait's loop condition, unless RULED_ORIGINAL has it), so its C shows what GCC did,
+                 not what was written
     replays-all  no match, but the replays run every instruction of it and every branch both ways (swap_check.py
                  found it SAME): every path is proven
     replays-part SAME on the paths the replays reach; part of it never runs, so that part is unproven
@@ -64,16 +65,23 @@ FORCED = re.compile(
     r'register[^;=]*\b(?:__asm__|asm)\s*\(\s*"\$'            # a variable pinned to a register: register int x asm("$5")
     + '|' + ASM + '""'                                            # an empty asm statement: writes nothing, but GCC may not
                                                                   # move code across it or fold the values it names
-    + '|' + ASM + r'"(?:\s*(?:move|mov\.s)\s[^"\\]*(?:\\n\\t)?)+"'  # asm that only copies one register to another
-    + r'|^[ \t]+(?:const\s+)?volatile\s+[A-Za-z_]'                # a volatile local: its loads and stores keep their order
-    + r'|\bVOLATILE_QUAD\(',                                      # the same, by packet.h's macro
+    + '|' + ASM + r'"(?:\s*(?:move|mov\.s)\s[^"\\]*(?:\\n\\t)?)+"',  # asm that only copies one register to another
     re.M)
+VOLATILE_LOCAL = re.compile(r'^[ \t]+(?:const\s+)?volatile\s+[A-Za-z_]', re.M)   # its loads and stores keep their order
 # a volatile view of a variable or field, `*(volatile T *)&x` (2026-11-21, the Gemini 4 Neon audit: 23 files steer
 # GCC's order with one, as a volatile local does), but not of a constant address (a hardware register) and not
 # in a loop's condition (a busy-wait on a flag something else sets: the original's code needs it as much)
 VOLATILE_VIEW = re.compile(r'\(\s*(?:const\s+)?volatile\s+(?:const\s+)?[A-Za-z_][\w\s]*?\*+\s*\)'
                            r'\s*(?!\(?\s*(?:0x[0-9A-Fa-f]+|\d+)\b)')
 LOOP_CONDITION = re.compile(r'\b(?:while|for)\s*\([^;{}]*$')     # the line up to the view
+# The files whose volatile is the original's own, so no trick: GPT-6.3 Astra's ruling, which the owner asked for on
+# 2026-12-26 (research/lead/astra/volatile_ruling.md: the evidence for each). A volatile anywhere else counts until it
+# is ruled on too. The packet renderers aren't here: the same ruling put theirs in packet.h's PacketQuad.
+RULED_ORIGINAL = {
+    "actor_draw_pass", "anim_compressed_key_add", "anim_compressed_key_interpolate", "bsp_insert_polygon",
+    "effect_set_matrix", "emitter_spawn", "player_lockon_move", "sound_out_of_range", "sound_positional_falloff",
+    "water_surface_rebuild",
+}
 SOFT = re.compile(r'\bnudge\b', re.I)
 
 
@@ -86,6 +94,10 @@ def forced(path):
     except OSError:
         return False
     if FORCED.search(text):
+        return True
+    if os.path.splitext(os.path.basename(path))[0] in RULED_ORIGINAL:
+        return False
+    if VOLATILE_LOCAL.search(text):
         return True
     code = re.sub(r"/\*.*?\*/|//[^\n]*", lambda m: re.sub(r"[^\n]", " ", m.group(0)), text, flags=re.S)
     for m in VOLATILE_VIEW.finditer(code):
@@ -224,7 +236,8 @@ def markdown(table):
     softer = [r for r in by["match"] if r["file"] and soft(r["file"])]
     lines += ["", f"A forced match builds the same game, but its C shows what GCC did, not what the original's "
                   "programmers wrote: a register pin (`register ... asm(\"$n\")`), an empty or move-only `asm` "
-                  "statement, or a volatile local steers the compiler by force (allowed as a last resort, the owner "
+                  "statement, or a volatile local not ruled the original's own (`RULED_ORIGINAL`) steers the compiler by "
+                  "force (allowed as a last resort, the owner "
                   "2026-11-12; a later pass replaces them with plain C, after the rest match: the owner 2026-11-19). "
                   f"Of the {len(by['match'])} plain-C matches, {len(softer)} carry a comment naming a softer nudge "
                   "(a block or a variable of its own, chosen for the compiler): plausible code, worth a look in that pass."

@@ -1,5 +1,5 @@
-/* anim_compressed_key_add 0x1d2048: byte for byte the original's (match_check.py: MATCH, 2026-12-24, forced: since
- * the blend's block on the stack is volatile, probably the original's own, as in anim_compressed_key_interpolate).
+/* anim_compressed_key_add 0x1d2048: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the
+ * blend's block on the stack is volatile, probably the original's own, as in anim_compressed_key_interpolate).
  * Decodes two compressed keys to float keys (quaternions normalised), adds them with RenderWare's key add and
  * packs the result back. */
 #include "animkey.h"
@@ -105,7 +105,7 @@ void anim_compressed_key_add(CompressedKey *out, CompressedKey *a, CompressedKey
  * (anim_register_compressed_key_scheme): anim_compressed_key_interpolate's VU0 blend with the weight t given
  * directly (no divide by the keys' time span): the shorter-arc blend of the two rotations, normalised, and the
  * blend of the translations, packed back into out's rotation and translation; out's time is left as it is
- * (verified from the words). The block is `volatile` as there (the match is forced by the count's rule). */
+ * (verified from the words). The block is `volatile` as there. */
 void anim_compressed_key_blend(CompressedKey *out, CompressedKey *a, CompressedKey *b, float t)
 {
     volatile KeyBlend v;

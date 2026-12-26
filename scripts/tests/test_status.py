@@ -77,15 +77,31 @@ class Forced(unittest.TestCase):
                      '    __asm__ __volatile__("" ::: "memory");', '    __asm__("" : "=r"(pa) : "0"(t));',
                      '    __asm__ __volatile__("move %0, %1" : "=r"(t) : "r"(pos));',
                      '    __asm__ __volatile__("move $21, %0\\n\\tmove $22, %1" : : "r"(a), "r"(b));',
-                     '    __asm__ __volatile__("mov.s %0, $f20" : "=f"(inner));',
-                     '    volatile RwV3d dir;']:
+                     '    __asm__ __volatile__("mov.s %0, $f20" : "=f"(inner));']:
             self.assertTrue(status.FORCED.search(text), text)
+        self.assertTrue(status.VOLATILE_LOCAL.search('    volatile RwV3d dir;'))
 
     def test_real_asm_and_plain_c_are_not(self):
         for text in ['    __asm__ __volatile__("vmul.xyz %0, %1, %2" : "=j"(a) : "j"(b), "j"(c));',
                      '    __asm__ __volatile__("sq $0, %0" : "=m"(x));', '    register int i;',
                      '    *(volatile unsigned int *)0x10000000 = 0;', 'volatile int frame_count;']:
             self.assertFalse(status.FORCED.search(text), text)
+            self.assertFalse(status.VOLATILE_LOCAL.search(text), text)
+
+    def test_a_volatile_ruled_the_originals_own_is_no_trick_but_a_pin_beside_it_is(self):
+        ruled = "int f(void) { return *(volatile int *)&x; }\nvoid g(void)\n{\n    volatile int a;\n}\n"
+        with tempfile.TemporaryDirectory() as folder:
+            for name, code, trick in [("sound_out_of_range", ruled, False), ("another_function", ruled, True),
+                                      ("sound_out_of_range", ruled + '    register int x asm("$5");\n', True)]:
+                path = os.path.join(folder, name + ".c")
+                with open(path, "w") as f:
+                    f.write(code)
+                self.assertEqual(status.forced(path), trick, name)
+
+    def test_the_ruled_files_are_there(self):
+        for name in status.RULED_ORIGINAL:
+            with open(os.path.join(status.ROOT, "src", name + ".c")) as f:
+                self.assertIn("volatile", f.read(), name)
 
 
 class Markdown(unittest.TestCase):

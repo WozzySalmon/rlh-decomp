@@ -8,8 +8,8 @@
  * (x + scale column / columns, z + scale row / rows) (verified). The eye (the camera's position first, then the
  * water's, relative to the plane's normal for a plane) is only handed to uv mode 1's step, which loads it and does
  * not use it.
- * Counted as forced for its two volatile scratch vectors, but they are probably the original's own (inferred: maths.h's
- * vector helpers have the same, and without either the function is two loads short). Marked so, 2026-12-24. */
+ * The two volatile scratch vectors are probably the original's own (inferred; GPT-6.3 Astra's ruling, 2026-12-26):
+ * maths.h's vector helpers have the same, and without either the function is two loads short. */
 #include "water.h"
 #include "model.h"
 

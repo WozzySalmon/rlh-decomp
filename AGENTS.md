@@ -34,6 +34,11 @@ behaves the same as the original's. How to build: `README.md`.
 - When no plain C matches, keep the plain C as close as it gets, and mark
   it the way any function that doesn't match is marked: how far off, in its
   comment and its commit. Don't keep the trick to keep the match.
+- **A `volatile` the original's programmers probably wrote is plain C.** The
+  owner left the last 18 to GPT-6.3 Astra (2026-12-26): 17 are, with the
+  shared helpers' in `maths.h`; `translucent_draw_section` stays forced
+  (`research/lead/astra/volatile_ruling.md`). A new `volatile` counts as a
+  trick until it is ruled on too (`RULED_ORIGINAL` in `status.py`).
 
 ## The functions the replays never reach (the owner, 2026-11-08)
 

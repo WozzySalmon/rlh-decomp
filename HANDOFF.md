@@ -641,8 +641,11 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
   `subtitles_on`, `BLEND_FUNCTION` is `GS_TEX1_FILTER`, `shell_kind` is `projectile_type`, `ActiveSound` is 24 bytes.
   Conventions: `include/rlh.h`, top. Scripts: `research/lead/naming/`. Function names stay the export's.
 - **The compiler tricks: 34 down to 18 (2026-12-25), with none lost.** 16 match in plain C, or with a variable's own true type.
-  The 18 left each keep one `volatile` that is probably the original's own; whether they count as plain C is the owner's to
-  say. How, and what the compiler does: `research/lead/cleanup/README.md`.
+  How, and what the compiler does: `research/lead/cleanup/README.md`.
+- **Then 18 down to 1 (2026-12-26): a ruling, not new matches.** The 18 each kept one `volatile`; the owner had GPT-6.3 Astra
+  rule on them (`research/lead/astra/volatile_ruling.md`). 17 count as plain C, since the original's programmers probably wrote
+  it: seven through `PacketQuad`'s volatile words in `packet.h` (one declaration where there were three ways), ten by name in
+  `status.py`'s `RULED_ORIGINAL`. `translucent_draw_section` stays forced: too little to tell by.
 - **Tidied the same day, every file's code unchanged:** about 600 copies of small vector helpers are one each in `maths.h`
   (`attach.h`, `body.h`), 60 of `PaddedVec` too; 11 files' own VU0 distance, which wrote past the end of a variable, is
   `maths.h`'s; 12 variables with two or three names have one (`next_serial`, `text_clip`, `pad_sticks` ...); comments about
