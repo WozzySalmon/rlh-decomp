@@ -90,10 +90,8 @@ typedef struct ShotData {
     float lock_timer;            /* +0xf4 */
 } ShotData;
 
-typedef struct { RwMatrix m; } __attribute__((aligned(16))) AlignedMatrix;
-
 /* The actor holding the weapon: the one it is attached to, else its owner. */
-static __inline__ Actor *holder_of(Actor *a)
+static __inline__ Actor *holder_or_owner(Actor *a)
 {
     if (a->attach)
         return ((Attach *)a->attach)->parent;
@@ -139,7 +137,7 @@ Actor *weapon_spawn_projectile(Weapon *weapon, Actor *target, RwV3d *position, R
         int met;
 
         weapon_muzzle_position(weapon, &muzzle.v);
-        owner = holder_of(&weapon->actor);
+        owner = holder_or_owner(&weapon->actor);
         shooter = owner ? owner : &weapon->actor;
         copy_vec3(&from.v, owner ? (owner->attach ? actor_target_position(owner->attach) : &owner->pos)
                                  : (weapon->actor.attach ? actor_target_position(weapon->actor.attach) : &weapon->actor.pos));
@@ -159,7 +157,7 @@ Actor *weapon_spawn_projectile(Weapon *weapon, Actor *target, RwV3d *position, R
             return 0;
     }
     if (dir) {
-        matrix_from_direction(&aim.m, dir);
+        matrix_from_direction(&aim.matrix, dir);
     } else if (target && position == 0) {
         PaddedVec at;
         PaddedVec way;
@@ -175,7 +173,7 @@ Actor *weapon_spawn_projectile(Weapon *weapon, Actor *target, RwV3d *position, R
             else
                 copy_vec3(&f.v, &weapon->actor.forward);
             if (way.v.x * f.v.x + way.v.y * f.v.y + way.v.z * f.v.z > 0.96f)
-                matrix_from_direction(&aim.m, &way.v);
+                matrix_from_direction(&aim.matrix, &way.v);
             else
                 matrix_copy(&aim, weapon->actor.attach ? path_point_position(weapon->actor.attach) : (RwMatrix *)&weapon->actor.right);
         }
@@ -188,23 +186,23 @@ Actor *weapon_spawn_projectile(Weapon *weapon, Actor *target, RwV3d *position, R
         AlignedMatrix wave;
 
         do {   /* RenderWare's set-to-identity, a do / while macro (inferred: the scheduler stops at it) */
-            rows.m.right.x = rows.m.up.y = rows.m.at.z = 1.0f;
-            rows.m.right.y = rows.m.right.z = rows.m.up.x = 0.0f;
-            rows.m.up.z = rows.m.at.x = rows.m.at.y = 0.0f;
-            rows.m.pos.x = rows.m.pos.y = rows.m.pos.z = 0.0f;
-            rows.m.flags |= 0x20003;
+            rows.matrix.right.x = rows.matrix.up.y = rows.matrix.at.z = 1.0f;
+            rows.matrix.right.y = rows.matrix.right.z = rows.matrix.up.x = 0.0f;
+            rows.matrix.up.z = rows.matrix.at.x = rows.matrix.at.y = 0.0f;
+            rows.matrix.pos.x = rows.matrix.pos.y = rows.matrix.pos.z = 0.0f;
+            rows.matrix.flags |= 0x20003;
         } while (0);
-        rows.m.right = wave_row_right.v;
-        rows.m.up = wave_row_up.v;
-        rows.m.at = wave_row_at.v;
+        rows.matrix.right = wave_row_right.v;
+        rows.matrix.up = wave_row_up.v;
+        rows.matrix.at = wave_row_at.v;
         wave = aim;
         place = muzzle.v;
-        wave.m.pos = place;
-        RwMatrixMultiply(&wave.m, &rows.m, &wave.m);
+        wave.matrix.pos = place;
+        RwMatrixMultiply(&wave.matrix, &rows.matrix, &wave.matrix);
         if (alt == 0)
-            wave_add_near(&wave.m);
+            wave_add_near(&wave.matrix);
         else
-            wave_add_near_alt(&wave.m);
+            wave_add_near_alt(&wave.matrix);
     }
     if (burst >= 2) {
         float spread = (float)data->counter / 5.0f;
@@ -212,10 +210,10 @@ Actor *weapon_spawn_projectile(Weapon *weapon, Actor *target, RwV3d *position, R
         int yaw = (int)(spread * rand_bell() * 2048.0f / 360.0f);
         AlignedMatrix turned;
 
-        matrix_turn_y(&turned.m, weapon->actor.attach ? path_point_position(weapon->actor.attach) : (RwMatrix *)&weapon->actor.right, yaw);
-        matrix_turn_x(&aim.m, &turned.m, pitch);
+        matrix_turn_y(&turned.matrix, weapon->actor.attach ? path_point_position(weapon->actor.attach) : (RwMatrix *)&weapon->actor.right, yaw);
+        matrix_turn_x(&aim.matrix, &turned.matrix, pitch);
     }
-    shot = ammo_create(type, &muzzle.v, &aim.m);
+    shot = ammo_create(type, &muzzle.v, &aim.matrix);
     r = &((Ammo *)shot)->r;
     r->sound_loop = actor_play_sound(r->flight_sound, shot, 0, 0.0f, 0.0f, 0);
     if (tmpl) {
@@ -289,7 +287,7 @@ Actor *weapon_spawn_projectile(Weapon *weapon, Actor *target, RwV3d *position, R
         AMMO_TARGET(shot) = target;
     }
     actor_send_message(shot, &weapon->actor, MSG_START, 0, 0);
-    shot->owner = holder_of(&weapon->actor);
+    shot->owner = holder_or_owner(&weapon->actor);
     if (hit) {
         PaddedVec place;
 

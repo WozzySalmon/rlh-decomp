@@ -12,8 +12,8 @@ OWN(0x41049c, int loading_progress_last);      /* the step drawn last (inferred)
 
 void loading_progress_draw(int step, int total)
 {
-    BarColour fill;
-    BarColour outline;
+    Colour4 fill;
+    Colour4 outline;
     float right;
     int limit;
 

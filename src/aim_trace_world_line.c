@@ -8,13 +8,11 @@
  * address of aim_trace_infinity in v1 rather than v0 (verified: the match). */
 #include "aim_trace.h"
 
-typedef struct AimVec { float x, y, z, w; } AimVec;   /* the original's vector temporaries take 16 bytes of stack each (verified: frame layout) */
-
 void *aim_trace_world_line(void *camera, void *world, int x, int y, RwV3d *point_out, void *ignore)
 {
     float screen[2];
     AimTrace trace;
-    AimVec a, b, p, s, d;
+    RwV4d a, b, p, s, d;
 
     screen[0] = (float)x;
     screen[1] = (float)y;

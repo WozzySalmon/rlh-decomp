@@ -15,12 +15,6 @@ OWN(0x40f5f4, int camera_blend_flag_b);
 
 #define POSITION(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
 
-/* Whether two points are the same one. */
-static __inline__ int same_point(RwV3d *a, RwV3d *b)
-{
-    return a->x == b->x && a->y == b->y && a->z == b->z;
-}
-
 void camera_apply(CameraActor *actor_in, RwV3d *look, RwMatrix *matrix, int lag)
 {
     CameraWords *w = &actor_in->words;
@@ -66,7 +60,7 @@ void camera_apply(CameraActor *actor_in, RwV3d *look, RwMatrix *matrix, int lag)
                     camera_blend_look.v.y = y;
                     camera_blend_look.v.z = z;
                 }
-                camera_rotation(&game_camera, &camera_blend_rotation.m);
+                camera_rotation(&game_camera, &camera_blend_rotation.matrix);
             }
             w->blend_time = w->blend_time + 0.033333335f;
             if (w->blend_time > w->blend_used)
@@ -80,14 +74,14 @@ void camera_apply(CameraActor *actor_in, RwV3d *look, RwMatrix *matrix, int lag)
                 } else {
                     camera_look_at(&game_camera, &look_point.v);
                     look = 0;
-                    camera_rotation(&game_camera, &current.m);
-                    matrix = &current.m;
+                    camera_rotation(&game_camera, &current.matrix);
+                    matrix = &current.matrix;
                 }
             }
             if (matrix) {
-                vec3_lerp(&rows.m.right, s, &camera_blend_rotation.m.right, &matrix->right);
-                vec3_lerp(&rows.m.up, s, &camera_blend_rotation.m.up, &matrix->up);
-                vec3_lerp(&rows.m.at, s, &camera_blend_rotation.m.at, &matrix->at);
+                vec3_lerp(&rows.matrix.right, s, &camera_blend_rotation.matrix.right, &matrix->right);
+                vec3_lerp(&rows.matrix.up, s, &camera_blend_rotation.matrix.up, &matrix->up);
+                vec3_lerp(&rows.matrix.at, s, &camera_blend_rotation.matrix.at, &matrix->at);
             }
             {
                 float now = camera_fov(&game_camera);
@@ -127,7 +121,7 @@ void camera_apply(CameraActor *actor_in, RwV3d *look, RwMatrix *matrix, int lag)
             }
         }
     }
-    if (!same_point(&dest.v, &eye.v)) {
+    if (!same_vec3(&dest.v, &eye.v)) {
         w->eye_section = camera_place_at_point(&game_camera, &dest.v);
         if (w->forced_section != -1) {
             w->eye_section = w->forced_section;
@@ -137,5 +131,5 @@ void camera_apply(CameraActor *actor_in, RwV3d *look, RwMatrix *matrix, int lag)
     if (look)
         camera_look_at(&game_camera, &look_point.v);
     if (matrix)
-        camera_set_view_rows(&game_camera, &rows.m);
+        camera_set_view_rows(&game_camera, &rows.matrix);
 }

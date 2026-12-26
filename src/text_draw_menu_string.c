@@ -8,7 +8,7 @@ OWN(0x410410, unsigned char font_current);
 
 void text_draw_menu_string(const char *text, int x, int y, int a3)
 {
-    TextColour local;
+    ColourRgba local;
 
     font_current = 1;
     text_set_clip(10, 10, 438, 630);

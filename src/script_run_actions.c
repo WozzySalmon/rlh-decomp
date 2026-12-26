@@ -61,14 +61,6 @@ typedef enum ScriptFlags { SCRIPT_FLAGS_0, SCRIPT_FLAGS_MAX = 100000 } ScriptFla
 #define ACTION_ID (((ScriptAction *)act)->id)
 
 typedef struct ScriptHit { int a, b, c; } ScriptHit;
-typedef struct ScriptPoint { float x, y; } ScriptPoint;
-
-static __inline__ void set_rows(Actor *a, RwMatrix *m)
-{
-    copy_vec3(&a->right, &m->right);
-    copy_vec3(&a->up, &m->up);
-    copy_vec3(&a->forward, &m->at);
-}
 
 int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cursor)
 {
@@ -260,7 +252,7 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
                 vec3_normalize_inline(&d);
                 RwMatrix m;
                 matrix_from_direction(&m, &d);
-                set_rows(e0, &m);
+                actor_set_rows(e0, &m);
                 continue;
             }
             SEND(0x3b, e1);
@@ -627,7 +619,7 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
             copy_vec3(&dir, &stick_dir);
             set_vec3(&up, 0.0f, 1.0f, 0.0f);
             actor_face_direction(&m, &dir, &up);
-            set_rows(t, &m);
+            actor_set_rows(t, &m);
             break;
         }
         case 63:
@@ -731,18 +723,18 @@ int script_run_actions(Actor *owner, void *actions, int count, int mask, int *cu
             player_idle_frozen = args[2];
             break;
         case 90: {
-            ScriptPoint a;
+            RwV2d a;
             {
-                ScriptPoint t;
+                RwV2d t;
 
                 memset(&t, 0, sizeof(t));
                 t.x = PF(5);
                 t.y = PF(4);
                 a = t;
             }
-            ScriptPoint b;
+            RwV2d b;
             {
-                ScriptPoint t;
+                RwV2d t;
 
                 memset(&t, 0, sizeof(t));
                 t.x = PF(7);

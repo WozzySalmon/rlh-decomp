@@ -34,30 +34,6 @@
             : "=f"(r) : "r"(t) : "memory");             \
     }
 
-static __inline__ void scale_add(RwV3d *out, RwV3d *a, float s, RwV3d *b)
-{
-    RwV3d prod __attribute__((aligned(16)));
-
-    prod.x = a->x * s;
-    prod.y = a->y * s;
-    prod.z = a->z * s;
-    out->x = prod.x + b->x;
-    out->y = prod.y + b->y;
-    out->z = prod.z + b->z;
-}
-
-static __inline__ void move_step(RwV3d *pos, RwV3d *ax, float speed)
-{
-    RwV3d prod __attribute__((aligned(16)));
-
-    prod.x = speed * ax->x;
-    prod.y = speed * ax->y;
-    prod.z = speed * ax->z;
-    pos->x = pos->x + prod.x;
-    pos->y = pos->y + prod.y;
-    pos->z = pos->z + prod.z;
-}
-
 int swarm_attack(Actor *actor)
 {
     char *d = ACTOR_DATA(actor);
@@ -93,7 +69,7 @@ int swarm_attack(Actor *actor)
     }
     if (dir.x * axis.x + dir.y * axis.y + dir.z * axis.z < 0.0f)
         return 1;
-    scale_add(&face, &axis, 10.0f, &dir);
+    swarm_point(&face, &axis, 10.0f, &dir);
     vec3_normalize_inline(&face);
     {
         RwMatrix mat;
@@ -107,7 +83,7 @@ int swarm_attack(Actor *actor)
     {
         float speed = *(float *)(d + 0x30);
 
-        move_step(&cur, &axis, speed);
+        swarm_step(&cur, &axis, speed);
     }
     actor_set_body_position(actor, &cur);
     return 0;

@@ -1,7 +1,6 @@
-/* text_layout_measure 0x1b1f30: How much of `text` fits a line of `limit`
- * pixels: adds words' widths into *width; returns where the next line starts
- * (a word that does not fit but would fit alone starts it; one wider than the
- * line is taken whole).
+/* text_layout_measure 0x1b1f30: How much of `text` fits a line of `limit` pixels: adds words' widths into *width;
+ * returns where the next line starts (a word that does not fit but would fit alone starts it; one wider than the line
+ * is taken whole).
  * Written this way to match: the empty-text test is the while condition inside an if (*text != 0) guard with start =
  * text after it, and the overflow test is if (limit < word) with the take-the-word arm first. */
 #include "text.h"

@@ -14,8 +14,8 @@
  *     else turns to the player at the armour's rate; when the clip is done
  *     plays clips 1 and 113 and goes to 13.
  * 13, 15: 15 plays clip 100 first; when the clip is done, 18.
- * The switch's bodies are in the original's order, so 13 is last and 15 repeats
- * its two lines: GCC merges the two ends into the one block the original has.
+ * The switch's bodies are in the original's order, so 13 is last and 15 repeats its two lines: GCC merges the two ends
+ * into the one block the original has.
  * The original's locals are one set reused across the cases (far_point is case
  * 11's copy and case 12's muzzle position, `a` is case 18's first vector, its
  * second far point and case 12's direction), and it keeps the two position

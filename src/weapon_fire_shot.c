@@ -2,28 +2,12 @@
  * point / normal handed to the trail and sparks; a4 the target actor, 0 none). Spends the rounds and plays the
  * feedback; then, for a weapon whose mode_flags bit 5 (0x20) is set (bit 6 for the alternate fire, mode_flags bit 31)
  * it spawns a projectile along the unit vector from `from` to `to`; else with a target it does a lock-on shot; else a
- * plain
- * shot: the trail and a burst of sparks at `to` (verified from the words; the roles of a3 and the flags inferred).
+ * plain shot: the trail and a burst of sparks at `to` (verified from the words; the roles of a3 and the flags
+ * inferred).
  * The two flag tests are one `||` with a shared `projectile = 1`: written as nested ifs the compiler turns them
  * into a `sltu` and the original's two branch-likely stores are lost. */
 #include "weapon.h"
 #include "fx.h"
-
-/* v must be 16-byte aligned with 16 bytes of room (lqc2 / sqc2 move all four words). */
-static inline void unit_vector(RwV3d *v)
-{
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%0)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vrsqrt Q, $vf0w, $vf4x\n\t"
-        "vwaitq\n\t"
-        "vmulq.xyz $vf5, $vf5, Q\n\t"
-        "vnop\n\t"
-        "sqc2 $vf5, 0(%0)\n\t"
-        : : "r"(v) : "memory");
-}
 
 void weapon_fire_shot(Weapon *weapon, void *a1, void *a2, void *a3, int a4)
 {
@@ -49,7 +33,7 @@ void weapon_fire_shot(Weapon *weapon, void *a1, void *a2, void *a3, int a4)
         pn = &n;
         pn->y = dir.y;
         pn->z = dir.z;
-        unit_vector(pn);
+        vu0_normalize_in_place(pn);
         dir.x = n.x;
         dir.y = pn->y;
         dir.z = pn->z;

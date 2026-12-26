@@ -1,6 +1,5 @@
-/* inventory_serialize 0x1b4790: Saves or loads the weapon table (each held
- * weapon: its index, the actor, its ammo reserve; ended by index 20), then
- * the item table (index, actor; ended by 40). Returns the bytes used.
+/* inventory_serialize 0x1b4790: Saves or loads the weapon table (each held weapon: its index, the actor, its ammo
+ * reserve; ended by index 20), then the item table (index, actor; ended by 40). Returns the bytes used.
  * Written this way to match: the three tables are one record cast afresh at each access (the second loop's base then
  * comes from the kept high half), n is unsigned, and a second copy of the buffer pointer (start) is made from p. */
 #include "save.h"

@@ -1,6 +1,5 @@
 /* particle_burst_set 0x1bcfb8: Updates a live burst: position, the four rates, and for each of its particles the size,
- * velocity (per second /
- * 30) and life (seconds x 30); a null argument leaves that part alone.
+ * velocity (per second / 30) and life (seconds x 30); a null argument leaves that part alone.
  * Written this way to match: the scaled velocity is stored through chained assignments into a second, unused vector,
  * and the particle loop works from a pointer to each particle's velocity. */
 #include "burst.h"

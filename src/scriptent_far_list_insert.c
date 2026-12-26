@@ -8,14 +8,7 @@
 #include "gameplay.h"
 #include "system.h"
 
-/* An inline function, not a macro: the compiler expands every call of an expression before its arithmetic, as the
- * original's order shows (all twelve position lookups first). */
-static inline RwV3d *world_pos(Actor *a)
-{
-    return a->attach ? actor_target_position(a->attach) : &a->pos;
-}
-
-#define WORLD_POS(a) world_pos(a)
+#define WORLD_POS(a) actor_place(a)
 #define SQ_DIFF(axis) ((WORLD_POS(actor)->axis - WORLD_POS(controlled_actor)->axis) \
                        * (WORLD_POS(actor)->axis - WORLD_POS(controlled_actor)->axis))
 

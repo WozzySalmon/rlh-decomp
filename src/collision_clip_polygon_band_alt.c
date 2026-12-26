@@ -6,16 +6,6 @@
  * walks, and the segment is measured from *b. */
 #include "collision.h"
 
-/* 0 below the band, 1 in it, 2 above */
-static __inline__ int band_side(float y, float low, float high)
-{
-    if (y < low)
-        return 0;
-    if (y > high)
-        return 2;
-    return 1;
-}
-
 /* The point where the edge from `from` crosses the height `plane`; the original keeps t, at and step for all of them. */
 #define EDGE_CROSS(o, from, edge, plane) \
     t = (-(from)->y + (plane)) / (edge)->y; \
@@ -24,17 +14,6 @@ static __inline__ int band_side(float y, float low, float high)
     step.z = t * (edge)->z; \
     add_vec3(&at, &step, (from)); \
     copy_vec3((o), &at)
-
-static __inline__ void vector_all(RwV3d *o, RwV3d *v)
-{
-    float x = v->x;
-    float y = v->y;
-    float z = v->z;
-
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
 
 static __inline__ void flatten(PaddedV3 *v, int i)
 {
@@ -101,10 +80,10 @@ int collision_clip_polygon_band_alt(PaddedV3 *vertices, int count, float low, fl
             points--;
             flatten(out, points);
             if (found == 0) {
-                vector_all(a, &out[points].v);
+                copy_vec3(a, &out[points].v);
                 found = 1;
             } else if (found == 1) {
-                vector_all(b, &out[points].v);
+                copy_vec3(b, &out[points].v);
                 sub_vec3(&at, b, a);
                 copy_vec3(&along, &at);
                 t = dot_vec3(&along, &along);
@@ -113,11 +92,11 @@ int collision_clip_polygon_band_alt(PaddedV3 *vertices, int count, float low, fl
             } else {
                 sub_vec3(&at, &out[points].v, a);
                 if (dot_vec3(&at, &along) < 0.0f) {
-                    vector_all(a, &out[points].v);
+                    copy_vec3(a, &out[points].v);
                 } else {
                     sub_vec3(&step, &out[points].v, b);
                     if (dot_vec3(&step, &along) > 0.0f)
-                        vector_all(b, &out[points].v);
+                        copy_vec3(b, &out[points].v);
                 }
             }
         }

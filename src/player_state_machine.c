@@ -26,9 +26,6 @@ OWN(0x40f750, int player_down_flag);
 OWN(0x40f754, float player_cooldown);
 OWN(0x40f764, float player_timer_764);
 
-/* A matrix as the original keeps one: on 16 bytes. */
-typedef struct { RwMatrix m; } __attribute__((aligned(16))) AlignedMatrix;
-
 #define FRAME_STEP 0.033333335f
 
 /* The player's own data block at actor +0x168, only the words this function reads (player.h names them). */
@@ -86,14 +83,7 @@ typedef struct PlayerStats {
 } PlayerStats;
 #define STATS(p) ((PlayerStats *)(p)->stats)
 
-/* His breathing: the words player.h names breath_on, _interval, _jitter and _next, as the one record they are. */
-typedef struct Breath {
-    int on;
-    int interval;
-    int jitter;
-    int next;
-} Breath;
-#define BREATH ((Breath *)&breath_on)
+#define BREATH ((BreathState *)&breath_on)
 
 /* The talk record: the words player.h names talk_active and talk_voice. */
 typedef struct Talk {
@@ -527,7 +517,7 @@ void player_state_machine(Player *p)
     if (BREATH->on && BREATH->next == (int)update_counter) {
         AlignedMatrix head;
 
-        if (actor_joint_world_matrix(actor, 3000, &head.m) && effect_container)
+        if (actor_joint_world_matrix(actor, 3000, &head.matrix) && effect_container)
             effect_start(actor, effect_container->breath_effect, 0, 1, 0.0f, 3000);
         BREATH->next = BREATH->next + (rand_index(BREATH->jitter << 1) - BREATH->jitter + BREATH->interval);
         if (BREATH->next <= (int)update_counter)

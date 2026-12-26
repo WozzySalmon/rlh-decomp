@@ -1,8 +1,7 @@
 /* mem_layers_reset_for_level 0x1bbd68: Gives layers 7..12 their sizes for a level (inferred from the words). With the
  * level's size table (level_sizes[7..12], each x1000) and the heap ready, it creates each layer's heap from the main
  * heap (reporting a failure with debug_printf) or leaves a layer of size 0 empty. Without either it instead reuses the
- * 32 MB
- * texture area: first use finds and claims it in the main heap, later uses free its texture chain, and layers
+ * 32 MB texture area: first use finds and claims it in the main heap, later uses free its texture chain, and layers
  * 7..12 all point at it with size 0. Last, resets the high-water marks.
  * Written this way to match: MemBlock.data is unsigned int and its two messages end in a newline. */
 #include "mem.h"

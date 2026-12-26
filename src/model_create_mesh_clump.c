@@ -16,27 +16,9 @@
 #include "system.h"
 #include "renderware.h"
 
-typedef struct MeshVertex16 { float x, y, z, w; } MeshVertex16;   /* a position: 16 bytes a slot */
-
-/* v must be 16-byte aligned with 16 bytes of room (lqc2 / sqc2 move all four words). */
-static inline void unit_vector(RwV3d *v)
+void *model_create_mesh_clump(int vertex_count, float *positions, int triangle_count, short *indices, float *uvs, int texture, Colour4 cb, int one, int donor)
 {
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%0)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vrsqrt Q, $vf0w, $vf4x\n\t"
-        "vwaitq\n\t"
-        "vmulq.xyz $vf5, $vf5, Q\n\t"
-        "vnop\n\t"
-        "sqc2 $vf5, 0(%0)\n\t"
-        : : "r"(v) : "memory");
-}
-
-void *model_create_mesh_clump(int vertex_count, float *positions, int triangle_count, short *indices, float *uvs, int texture, MeshColour cb, int one, int donor)
-{
-    MeshVertex16 *position = (MeshVertex16 *)positions;
+    RwV4d *position = (RwV4d *)positions;
     void *material;
     void *geometry;
     void *clump, *frame, *child;
@@ -155,7 +137,7 @@ void *model_create_mesh_clump(int vertex_count, float *positions, int triangle_c
         unit.x = normals[i].x;
         u->y = normals[i].y;
         u->z = normals[i].z;
-        unit_vector(&unit);
+        vu0_normalize_in_place(&unit);
         normals[i].x = unit.x;
         normals[i].y = u->y;
         normals[i].z = u->z;

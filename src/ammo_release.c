@@ -14,17 +14,6 @@
 
 #define START_EFFECT(a, e, s, p, f, j) effect_start((a), (e), (p), (f), (s), (j))
 
-/* The 64 bytes of a matrix, 8-aligned, so its copy is ld/sd pairs. */
-typedef struct { long align8[0]; RwMatrix m; } AlignedMatrix;
-
-/* An actor's three rows from a matrix. */
-static __inline__ void actor_set_rows(Actor *actor, RwMatrix *m)
-{
-    copy_vec3(&actor->right, &m->right);
-    copy_vec3(&actor->up, &m->up);
-    copy_vec3(&actor->forward, &m->at);
-}
-
 void ammo_release(Actor *actor)
 {
     AmmoRecord *r = (AmmoRecord *)ACTOR_DATA(actor);
@@ -79,9 +68,9 @@ void ammo_release(Actor *actor)
                 RwV3d *pos;
 
                 m = *src;
-                m.m.right.x = m.m.up.y = m.m.at.z = 1.0f;
-                m.m.right.y = m.m.right.z = m.m.up.x = m.m.up.z = m.m.at.x = m.m.at.y = 0.0f;
-                actor_set_rows(actor, &m.m);
+                m.matrix.right.x = m.matrix.up.y = m.matrix.at.z = 1.0f;
+                m.matrix.right.y = m.matrix.right.z = m.matrix.up.x = m.matrix.up.z = m.matrix.at.x = m.matrix.at.y = 0.0f;
+                actor_set_rows(actor, &m.matrix);
                 pos = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
                 START_EFFECT(actor, *(int *)(data + 0x6c), 0.5f, pos, 0, 0);
                 break;

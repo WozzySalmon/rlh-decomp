@@ -1,6 +1,5 @@
-/* sound_duck_release 0x156150: A sound of group `slot` ends: the reverse of
- * sound_duck_apply: duck -= duck_amount, and the other groups' sounds get
- * volume min(duck, 0) + 6 over release_ramp/30 s (verified).
+/* sound_duck_release 0x156150: A sound of group `slot` ends: the reverse of sound_duck_apply: duck -= duck_amount, and
+ * the other groups' sounds get volume min(duck, 0) + 6 over release_ramp/30 s (verified).
  * Written this way to match: the mask shift is a signed one, as the original's srav. */
 #include "sound.h"
 

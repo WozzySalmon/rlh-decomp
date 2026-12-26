@@ -39,15 +39,6 @@ static __inline__ void fire_burn_down(char *d)
     }
 }
 
-/* o = p + v x k. */
-static __inline__ void point_along(RwV3d *o, RwV3d *p, RwV3d *v, float k)
-{
-    RwV3d d;
-
-    times_vec3_each(&d, v, k);
-    add_vec3_each(o, p, &d);
-}
-
 void fire_update(Actor *actor)
 {
     char *d = ACTOR_DATA(actor);

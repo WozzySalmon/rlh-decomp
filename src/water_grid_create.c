@@ -16,13 +16,7 @@
 #include "system.h"
 #include "actor_create.h"
 
-/* A layer's colour word: copied four bytes at a time (byte alignment). */
-typedef struct WaterColour { unsigned char c[4]; } WaterColour;
-
-/* One point of the grid's mesh (16 bytes; the fourth word is not written here). */
-typedef struct WaterPoint { float x, y, z, w; } WaterPoint;
-
-OWN(0x410928, WaterColour water_default_colour);   /* the colour of a layer given none (verified use; value open) */
+OWN(0x410928, Colour4 water_default_colour);   /* the colour of a layer given none (verified use; value open) */
 
 /* The grid being made, and its layer i. The original works both out again at each use. */
 #define GRID (water_grids + slot)
@@ -169,9 +163,9 @@ int water_grid_create(int shape, RwV3d *a, RwV3d *b, RwV3d *c, int columns, int 
         else
             LAYER->uv_mode = 0;
         if (colours)
-            *(WaterColour *)LAYER->colour = ((WaterColour *)colours)[i];
+            *(Colour4 *)LAYER->colour = ((Colour4 *)colours)[i];
         else
-            *(WaterColour *)LAYER->colour = water_default_colour;
+            *(Colour4 *)LAYER->colour = water_default_colour;
         if (uv_scales)
             LAYER->uv_scale = uv_scales[i];
         else
@@ -234,9 +228,9 @@ int water_grid_create(int shape, RwV3d *a, RwV3d *b, RwV3d *c, int columns, int 
                 y = a->y + b->y * fv;
                 z = a->z + b->x * sin_table[t];
             }
-            ((WaterPoint *)GRID->positions)[total].x = x;
-            ((WaterPoint *)GRID->positions)[total].y = y;
-            ((WaterPoint *)GRID->positions)[total].z = z;
+            ((RwV4d *)GRID->positions)[total].x = x;
+            ((RwV4d *)GRID->positions)[total].y = y;
+            ((RwV4d *)GRID->positions)[total].z = z;
             for (i = 0; i < layer_count; i++) {
                 ((RwV2d *)LAYER->uvs)[total].x = u * uv_scales[i];
                 ((RwV2d *)LAYER->uvs)[total].y = fv * uv_scales[i];
@@ -270,7 +264,7 @@ int water_grid_create(int shape, RwV3d *a, RwV3d *b, RwV3d *c, int columns, int 
 
     mem_layer_push(9, 0);
     {
-        MeshColour colour = *(MeshColour *)colours;
+        Colour4 colour = *(Colour4 *)colours;
 
         clump = model_create_mesh_clump(GRID->vertex_count, GRID->positions, GRID->triangles, indices,
                                         GRID->layers->uvs, *textures, colour, 1, 0);

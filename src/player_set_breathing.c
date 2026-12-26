@@ -7,17 +7,6 @@
 #include "screen.h"
 #include "rand.h"
 
-/* The four breath globals (breath_on to breath_next, header: player.h) are consecutive words at 0x2b85c0 and the original
- * reaches all four off one base register (one address built, then 4(s0), 8(s0), 12(s0)): they are one record in its
- * source (inferred from the words). The file's cast of &breath_on to that record gives the same code; the header keeps
- * the four names. */
-typedef struct BreathState {
-    int on;       /* breath_on */
-    int interval; /* breath_interval */
-    int jitter;   /* breath_jitter */
-    int next;     /* breath_next */
-} BreathState;
-
 void player_set_breathing(int on, int interval, int jitter)
 {
     BreathState *breath = (BreathState *)&breath_on;

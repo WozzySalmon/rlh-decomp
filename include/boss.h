@@ -160,4 +160,97 @@ static __inline__ float boss_vu0_vec3_length(RwV3d *v)
     return r;
 }
 
+/* The boss's own data block at actor +0x168, only the word this function reads. */
+typedef struct BossData {
+    int template_model;          /* +0x00 (+0x168) Creature.template_model */
+    int section;                 /* +0x04 (+0x16c) Creature.section */
+    unsigned int life_flags;     /* +0x08 (+0x170) Creature.life_flags */
+    int template_type;           /* +0x0c (+0x174) Creature.template_type */
+    int spawner;                 /* +0x10 (+0x178) Creature.spawner */
+    int start_health;            /* +0x14 (+0x17c) Creature.spawn_health */
+    unsigned int max_health;     /* +0x18 (+0x180) Creature.max_health */
+    int armor_value;             /* +0x1c (+0x184) Creature.armor_value */
+    float sight;                 /* +0x20 (+0x188) Creature.view_angle */
+    int route_index;             /* +0x24 (+0x18c) Creature.route_index */
+    int weapon_decl;             /* +0x28 (+0x190) Creature.weapon_decl */
+    unsigned int near_range;     /* +0x2c (+0x194) Creature.near_range */
+    unsigned int far_range;      /* +0x30 (+0x198) Creature.far_range */
+    unsigned int spray_colour;   /* +0x34 (+0x19c) Creature.spray_colour */
+    int shadow_type;             /* +0x38 (+0x1a0) Creature.shadow_type */
+    float mass;                  /* +0x3c (+0x1a4) Creature.mass */
+    int death_effect;            /* +0x40 (+0x1a8) Creature.death_effect */
+    int burst_effect;            /* +0x44 (+0x1ac) Creature.burst_effect */
+    int swap_model;              /* +0x48 (+0x1b0) Creature.swap_model */
+    void *actions;               /* +0x4c (+0x1b4) Creature.actions */
+    int actions_count;           /* +0x50 (+0x1b8) Creature.actions_count */
+    int actions_cursor;          /* +0x54 (+0x1bc) Creature.actions_cursor */
+    int actions_mask;            /* +0x58 (+0x1c0) Creature.actions_mask */
+    AttackRecord *attack;        /* +0x5c (+0x1c4) Creature.attack */
+    char unknown_60[0x04];       /* +0x60 not read here */
+    float stun_buildup;          /* +0x64 (+0x1cc) Creature.stun_buildup */
+    float move_range;            /* +0x68 (+0x1d0) Creature.move_range */
+    int weapon_type;             /* +0x6c (+0x1d4) Creature.weapon_type */
+    Actor *watched;              /* +0x70 (+0x1d8) Creature.watched */
+    Actor *weapon;               /* +0x74 (+0x1dc) Creature.weapon */
+    Actor *listener;             /* +0x78 (+0x1e0) Creature.listener */
+    Actor *held_item;            /* +0x7c (+0x1e4) Creature.held_item */
+    float trigger_wait;          /* +0x80 (+0x1e8) Creature.trigger_wait */
+    int hold_trigger;            /* +0x84 (+0x1ec) Creature.hold_trigger */
+    int hold_flags;              /* +0x88 (+0x1f0) Creature.hold_flags */
+    int route_mode;              /* +0x8c (+0x1f4) Creature.route_mode */
+    int last_hit_type;           /* +0x90 (+0x1f8) Creature.last_hit_type */
+    char unknown_94[0x08];       /* +0x94 not read here */
+    int voice_handle;            /* +0x9c (+0x204) Creature.voice_handle */
+    int enable_flag;             /* +0xa0 (+0x208) Creature.enable_flag */
+    float gun_damage_scale;      /* +0xa4 (+0x20c) Creature.gun_damage_scale */
+    int voice_line_0;            /* +0xa8 (+0x210) Creature.voice_line_0 */
+    int voice_line_1;            /* +0xac (+0x214) Creature.voice_line_1 */
+    int voice_line_2;            /* +0xb0 (+0x218) Creature.voice_line_2 */
+    int regen_percent;           /* +0xb4 (+0x21c) Creature.regen_percent */
+    int regen_amount;            /* +0xb8 (+0x220) Creature.regen_amount */
+    int down_duration;           /* +0xbc (+0x224) Creature.down_duration */
+    int down_hit_duration;       /* +0xc0 (+0x228) Creature.down_hit_duration */
+    int always_update;           /* +0xc4 (+0x22c) Creature.always_update */
+    int formation_index;         /* +0xc8 (+0x230) Creature.formation_index */
+    int gibbed;                  /* +0xcc (+0x234) Creature.gibbed */
+    unsigned int ai_flags;       /* +0xd0 (+0x238) Creature.ai_flags */
+    int partner;                 /* +0xd4 (+0x23c) Creature.state_data */
+    int knockdown_health;        /* +0xd8 (+0x240) Creature.knockdown_health */
+    float down_timer;            /* +0xdc (+0x244) Creature.down_timer */
+    float state_timer;           /* +0xe0 (+0x248) Creature.state_timer */
+    AiRecord *ai;                /* +0xe4 (+0x24c) Creature.ai */
+    float cooldown;              /* +0xe8 (+0x250) Creature.cooldown */
+    Actor *ambush_target;        /* +0xec (+0x254) Creature.ambush_target */
+    int phase;                   /* +0xf0 */
+} BossData;
+
+/* The distance between two points on VU0, through the caller's own slots s0, s1 and the aligned block t. */
+static __inline__ float distance_slots(RwV3d *frame_a, RwV3d *frame_b, RwV3d *s0, RwV3d *s1, float *t)
+{
+    float *tb = t + 4;
+    float r;
+    int q;   /* the root's bits on their way to the FPU: an output tied to t ("1"(t)), so cfc2 writes into t's own
+                register as the original does (a separate early-clobber output took another register; a read-write
+                operand on t made GCC 2.9's reload fail in the normal build when the header text above it changed,
+                2026-11-09) */
+
+    s0->x = frame_a->x; s0->y = frame_a->y; s0->z = frame_a->z;
+    s1->x = frame_b->x; s1->y = frame_b->y; s1->z = frame_b->z;
+    t[0] = s0->x; t[1] = s0->y; t[2] = s0->z;
+    t[4] = s1->x; t[5] = s1->y; t[6] = s1->z;
+    __asm__ __volatile__(
+        "lqc2 $vf4, 0(%1)\n\t"
+        "lqc2 $vf5, 0(%3)\n\t"
+        "vsub.xyz $vf5, $vf5, $vf4\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vsqrt Q, $vf4x\n\t"
+        "vwaitq\n\t"
+        "cfc2 %1, $vi22\n\t"
+        "mtc1 %1, %0"
+        : "=f"(r), "=r"(q) : "1"(t), "r"(tb) : "memory");
+    return r;
+}
+
 #endif

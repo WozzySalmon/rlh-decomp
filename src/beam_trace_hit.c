@@ -1,8 +1,7 @@
 /* beam_trace_hit 0x12a048: Traces a beam from `from` to `to`. If an actor is met first (actor_segment_query, limit 2,
  * mode 26; stored in *hit_actor, the hit point in hit_point) it checks for a wall between `from` and that point: none
  * gives 1, a wall clears *hit_actor and is classed below. With no actor it traces the world; no wall gives 0. The
- * wall's surface
- * class: type 2 gives 3, type 0 gives 4, any other 2.
+ * wall's surface class: type 2 gives 3, type 0 gives 4, any other 2.
  * The vectors are three locals copied component by component (`lwc1`/`swc1`), the hit point's twice: the first
  * copy's words are never read (verified in the words), and the two arms use different ones (the actor arm traces
  * a -> c, the world arm b -> a).

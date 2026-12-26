@@ -22,13 +22,10 @@
 OWN(0x40fd70, int minigame_choice_shown);
 OWN(0x40fd6c, int minigame_button_frames);
 
-typedef struct { unsigned char c[4]; } Rgba;   /* a 4-byte copy of the colour (the game copies it with lwl/lwr) */
-
-
 /* The 4-byte colour copies: an inlined helper keeps each load/store pair together. */
-static __inline__ void copy_colour(Rgba *dst, unsigned char *src)
+static __inline__ void copy_colour(Colour4 *dst, unsigned char *src)
 {
-    *dst = *(Rgba *)src;
+    *dst = *(Colour4 *)src;
 }
 
 void hud_minigame_draw(void)
@@ -36,14 +33,14 @@ void hud_minigame_draw(void)
     Actor *act = controlled_actor;
 
     if (act != 0) {
-        Rgba colour;              /* the outline's and the fills' colour: the stages' frame, the struggle's track */
+        Colour4 colour;              /* the outline's and the fills' colour: the stages' frame, the struggle's track */
         int choose = 0;
 
         if ((act->kind == KIND_PLAYER && ACTOR_STATE(act) == 0x3a)
             || (act->kind == KIND_NPC && ACTOR_STATE(act) == 0xe))
             choose = 1;
         if (scene_mgr_current != 0) {
-            Rgba frame;
+            Colour4 frame;
             int *w;
             int width;
             int x;
@@ -60,8 +57,8 @@ void hud_minigame_draw(void)
             text_set_colour(0);
             text_layout(strings_res + 0x6a89, 1, 4, 1, 0, 1.0f);
             w = (int *)(ACTOR_DATA(scene_mgr_current));   /* the declaration's words, the block after the actor */
-            colour = *(Rgba *)minigame_track_colour;
-            frame = *(Rgba *)minigame_frame_colour;
+            colour = *(Colour4 *)minigame_track_colour;
+            frame = *(Colour4 *)minigame_frame_colour;
             width = w[17];                  /* the bar's width (SceneMgr.struggle_bar_width) */
             progress = w[41];               /* the meter */
             goal = w[16];                   /* the meter's goal */
@@ -93,11 +90,11 @@ void hud_minigame_draw(void)
             gs_reg_set(1, 1);
         } else if (scene_bars_current != 0 && screen_top == 0) {
             SceneMgr *mgr = scene_bars_current;
-            Rgba zone;
-            Rgba black;
-            Rgba track;
-            Rgba cursor;
-            Rgba shadow;
+            Colour4 zone;
+            Colour4 black;
+            Colour4 track;
+            Colour4 cursor;
+            Colour4 shadow;
             unsigned char *shadow_colour;
             float *zone_start;
             float *zone_length;
@@ -112,8 +109,8 @@ void hud_minigame_draw(void)
             black_colour = black.c;
             memset(black_colour, 0, 4);
             black.c[3] = 128;
-            track = *(Rgba *)minigame_track_colour;
-            cursor = *(Rgba *)minigame_cursor_colour;
+            track = *(Colour4 *)minigame_track_colour;
+            cursor = *(Colour4 *)minigame_cursor_colour;
             shadow_colour = shadow.c;
             zone_start = mgr->bar_zone_start;
             zone_length = mgr->bar_zone_length;

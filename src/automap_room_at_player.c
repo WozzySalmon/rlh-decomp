@@ -6,13 +6,6 @@
 #include "path.h"
 #include "attach.h"
 
-static inline RwV3d *player_position(void)
-{
-    Actor *player = controlled_actor;
-
-    return player->attach ? actor_target_position(player->attach) : &player->pos;
-}
-
 void automap_room_at_player(void)
 {
     RwV3d pos;
@@ -25,11 +18,11 @@ void automap_room_at_player(void)
     do {
     } while (--n != -1);
 
-    pos.x = player_position()->x;
-    pos.z = player_position()->z;
+    pos.x = actor_place(controlled_actor)->x;
+    pos.z = actor_place(controlled_actor)->z;
     pos.x -= 256.0f;
     pos.z = -(pos.z - 256.0f);
-    pos.y = player_position()->y;   /* read, never used (verified) */
+    pos.y = actor_place(controlled_actor)->y;   /* read, never used (verified) */
 
     if (pos.x < automap_floor_table.floor->min_x)
         return;

@@ -1,8 +1,6 @@
-/* inventory_combine_page_draw 0x176840: Draws the combine page after its
- * models: the item list rows, the draw message 0x24 to each part chosen
- * (stacked down the page, bigger when the part is tall), and the refusal
- * or failure text (verified from the disassembly; roles from the port's
- * combine-rules.md).
+/* inventory_combine_page_draw 0x176840: Draws the combine page after its models: the item list rows, the draw message
+ * 0x24 to each part chosen (stacked down the page, bigger when the part is tall), and the refusal or failure text
+ * (verified from the disassembly; roles from the port's combine-rules.md).
  * Written this way to match: the two combine flags are the file's own gp-relative data (OWN), and the tall-part scale
  * is one local set to 0.025 then 0.05 and stored once, which gives the original's branch-likely. */
 #include "ui_draw.h"

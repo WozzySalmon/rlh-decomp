@@ -11,12 +11,6 @@
 #include "actor_create.h"
 #include "anim.h"
 
-/* The same 64 bytes as a RwMatrix, 8-aligned, so a copy is ld/sd pairs as in the original (actor_change_model's). */
-typedef struct AlignedMatrix {
-    long align8[0];
-    RwMatrix matrix;
-} AlignedMatrix;
-
 void actor_build_model_instance(Actor *actor, void *clump)
 {
     RwV3d start;

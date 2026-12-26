@@ -7,8 +7,8 @@
  * The player's weapon type and weapon and the weapon's cost, limits and counters are named in the headers;
  * this file takes each field's address from its struct and subtracts the data-block base, which keeps the
  * original's loads.
- * Written this way to match: player_fire_button_state taking the Player it is passed; in plain
- * C: the armed-flag load's $2 pin is not needed with actor_send_message declared void. */
+ * Written this way to match: player_fire_button_state taking the Player it is passed; in plain C: the armed-flag
+ * load's $2 pin is not needed with actor_send_message declared void. */
 #include "strings.h"
 #include "player.h"
 #include "screen.h"

@@ -11,8 +11,6 @@
 #include "renderware.h"
 #include "system.h"
 
-/* A pair or a point in a 16-byte slot of its own, as the original keeps them. */
-typedef struct { float x, y; } __attribute__((aligned(16))) PaddedPair;
 #define WHITE 0xffffff00u     /* red, green, blue, alpha from the top byte down */
 
 /* A colour's four bytes, red first. */
@@ -34,15 +32,15 @@ void debug_draw_cylinder(RwV3d *at, float height, float radius)
     int i;
 
     for (i = 0; i < 20; i++) {
-        PaddedPair spot;
+        RwV2d spot;
 
         vertex = &vertices[n];
         {
-            PaddedPair work;             /* the way scaled, then the colour */
-            PaddedPair way;
-            PaddedPair centre;
+            RwV2d work;             /* the way scaled, then the colour */
+            RwV2d way;
+            RwV2d centre;
             PaddedVec point;
-            PaddedPair uv;
+            RwV2d uv;
 
             int angle = i * 2048 / 20;
 
@@ -63,9 +61,9 @@ void debug_draw_cylinder(RwV3d *at, float height, float radius)
             debug_line_vertex_set(vertex, (unsigned char *)&work, &point.v, &uv.x);
         }
         {
-            PaddedPair work;
+            RwV2d work;
             PaddedVec point;
-            PaddedPair uv;
+            RwV2d uv;
 
             point.v.x = spot.x;
             point.v.y = at->y + height;

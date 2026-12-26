@@ -7,16 +7,12 @@
 #include "shrapnel.h"
 #include "ammo.h"
 #include "system.h"
-
-/* a colour as four bytes (r, g, b, a); copied whole like the original (verified) */
-typedef struct ShrapnelColour {
-    unsigned char c[4];
-} ShrapnelColour;
+#include "colour.h"
 
 void shrapnel_init(Actor *actor)
 {
     ShrapnelData *d = SHRAPNEL(actor);
-    ShrapnelColour first, t1, last, t2;
+    Colour4 first, t1, last, t2;
     float count, brightness;
     unsigned int colour;
     int length, red, green, blue;

@@ -1,9 +1,7 @@
 /* npc_arm_on_first_update 0x131860: First update of an armed character (flag 2 of Actor.flags; verified: disassembly,
- * roles inferred): creates a gun-fire actor (kind 12,
- * 306) from a 256-byte data block (damage 75, fire setting 120, three more words at +0xa0, +0xac, +0xb4), holds it as
- * the weapon
- * (data +0x74, held type +0x6c from its type), makes it owned by the character, installs npc_update as the update hook
- * and runs it. */
+ * roles inferred): creates a gun-fire actor (kind 12, 306) from a 256-byte data block (damage 75, fire setting 120,
+ * three more words at +0xa0, +0xac, +0xb4), holds it as the weapon (data +0x74, held type +0x6c from its type), makes
+ * it owned by the character, installs npc_update as the update hook and runs it. */
 #include "npc.h"
 #include "actor_kind.h"
 #include "creature.h"

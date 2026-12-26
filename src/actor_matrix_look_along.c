@@ -3,13 +3,6 @@
  * up = new up, at = forward. Returns 0 (nothing written) when forward or the side is under 1e-7 long (verified). */
 #include "maths.h"
 
-static __inline__ void v3_cross_det(RwV3d *out, RwV3d *a, RwV3d *b)
-{
-    out->x = a->y * b->z - b->y * a->z;
-    out->y = -(a->x * b->z - b->x * a->z);
-    out->z = a->x * b->y - b->x * a->y;
-}
-
 int actor_matrix_look_along(RwMatrix *m, RwV3d *forward, RwV3d *up)
 {
     float len, len2;
@@ -28,7 +21,7 @@ int actor_matrix_look_along(RwMatrix *m, RwV3d *forward, RwV3d *up)
     s.x /= len2;
     s.y /= len2;
     s.z /= len2;
-    v3_cross_det(&t, &s, forward);
+    cross_vec3_det(&t, &s, forward);
     /* nudge: z, y, x store order matches the original */
     up->z = t.z;
     up->y = t.y;

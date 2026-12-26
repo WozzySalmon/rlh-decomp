@@ -271,6 +271,27 @@ static __inline__ SoundVoice *sound_voice_of_handle(int handle)
     return v->active ? v : 0;
 }
 
+/* The same check for the files that own sound_voices themselves (OWN), so it is written out after that: VOICE_LOOKUP
+ * defines NAME(handle). The result has a variable of its own, as the original's words show (verified). */
+#define VOICE_LOOKUP(NAME) \
+static __inline__ SoundVoice *NAME(int handle) \
+{ \
+    unsigned int index = handle & 0xffff; \
+    int serial = (int)((unsigned int)handle >> 16); \
+    SoundVoice *found; \
+    SoundVoice *v; \
+ \
+    if (sound_system.voice_count * 176 < index) { \
+        found = 0; \
+    } else { \
+        v = sound_voices + index; \
+        found = 0; \
+        if (v != 0 && v->serial == serial) \
+            found = v->active ? v : 0; \
+    } \
+    return found; \
+}
+
 int sound_handle_lip_data(int handle);                /* 0x1605e0 */
 int sound_handle_lip_frame(int handle);               /* 0x160678 */
 int sound_handle_set_volume(int handle, int db, int ramp);   /* ramp: stored as a halfword in the voice (+0x38, +0x3a); 0 = fail with -2 (verified) */   /* 0x160710 */
@@ -690,6 +711,18 @@ extern int sndcmd_channel_w1[] AT(0x522c60);     /* per channel, words (open) */
 extern int sndcmd_channel_w2[] AT(0x522ba0);     /* per channel, words (open) */
 
 int sound_voice_get_state(int voice);                     /* 0x15b660: sndcmd_voice_state[voice], or -1 when voice > 48 (verified: disassembly) */
+
+/* four floats, moved as two doublewords */
+typedef struct SoundVec { float x, y, z, w; } __attribute__((aligned(8))) SoundVec;
+
+/* The four floats as a SoundVec, by value. */
+static __inline__ SoundVec sound_vec(float x, float y, float z, float w)
+{
+    SoundVec v = { x, y, z, w };
+
+    return v;
+}
+
 #endif
 
 extern char sound_slot_pool[75][24] AT(0x413f80);   /* the 75 sound records active_sounds points into: 24 bytes each, sizeof(ActiveSound) (verified: sound_slots_reset's stride) */

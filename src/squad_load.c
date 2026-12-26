@@ -1,9 +1,9 @@
 /* squad_load 0x126020: Resets the 32 formation rows (squad 0, spacing and speed 1.0, no members) and the 64 member
- * nodes (verified), and when no table is loaded yet reads
- * the squad text: from the level's table at level_table_d0 word 0 when there is one, else the disc file "squad.txt"
- * through a 4096-byte buffer that is freed before it is parsed (verified from the words; the original reads it after
- * the free). Text: a count, then per squad a name (8 bytes kept at +0x80), a mask (slots_used) and 16 x/y pairs, split
- * at "\n " (the delimiter string at 0x40f6b0 is the file's own; inferred). Records are 0x90 bytes (verified). */
+ * nodes (verified), and when no table is loaded yet reads the squad text: from the level's table at level_table_d0
+ * word 0 when there is one, else the disc file "squad.txt" through a 4096-byte buffer that is freed before it is
+ * parsed (verified from the words; the original reads it after the free). Text: a count, then per squad a name (8
+ * bytes kept at +0x80), a mask (slots_used) and 16 x/y pairs, split at "\n " (the delimiter string at 0x40f6b0 is the
+ * file's own; inferred). Records are 0x90 bytes (verified). */
 #include "creature.h"
 #include "level_data.h"
 #include "renderware.h"

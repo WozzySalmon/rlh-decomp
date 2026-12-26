@@ -1,9 +1,8 @@
 /* actor_take_damage 0x192eb0: Takes `amount` of hit points off the actor and returns what was taken (0 when it can't
  * be hurt). Types 0xb and 0xd are spread over updates (actor_damage_share_per_update), 0xe and hits from an actor
  * attached to it are taken whole, the rest lose the actor's armour (doubled by flag2 0x200) unless the hitter has flag
- * 0x80 and the actor isn't type 0x19. The shared branch applies its own damage
- * and returns there: the original's arm loads the health right after the
- * call and jumps into the shared store.
+ * 0x80 and the actor isn't type 0x19. The shared branch applies its own damage and returns there: the original's arm
+ * loads the health right after the call and jumps into the shared store.
  * Written this way to match: armour is a fifth argument (the original's t0, kept when there is no armour record), and
  * the type 0xb/0xd branch applies the damage and returns there, which is the original's health load after the call and
  * its jump into the shared store. */

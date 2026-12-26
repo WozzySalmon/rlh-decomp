@@ -7,8 +7,8 @@
  * a copy of it; the wrap is a helper writing through its pointer, which
  * stores the result and then stores it again when it is negative; and the
  * brightest channel is MAX(MAX(red, green), blue) written out, so the
- * compiler makes the red-green test twice. The mono stores are written b, g,
- * r: that order is what the compiler turns into the original's r, b, g.
+ * compiler makes the red-green test twice. The mono stores are written b, g, r: that order is what the compiler turns
+ * into the original's r, b, g.
  * Written this way to match: the wrap is a static inline writing through its pointer (a store, and a second store when
  * the result is negative), the mode test is a switch, a mode-3 colour goes through two 16-byte locals, and the
  * brightest channel is MAX(MAX(red, green), blue) written out. */

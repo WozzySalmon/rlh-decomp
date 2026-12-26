@@ -9,13 +9,11 @@
 #include "journal.h"
 #include "ui_draw.h"
 
-typedef struct { unsigned char c[4]; } Rgba;   /* a 4-byte copy of the colour (the game copies it with lwl/lwr) */
-
 void journal_list_draw(void)
 {
     int picture_rect[4];
     int text_rect[4];
-    Rgba colour = *(Rgba *)journal_heading_colour;
+    Colour4 colour = *(Colour4 *)journal_heading_colour;
     JournalNode *highlight;
 
     font_current = 0;

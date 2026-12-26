@@ -21,9 +21,7 @@
 #include "rand.h"
 #include "ammo.h"
 #include "shield.h"
-
-/* The 4-byte colour impact_set_spray_colour takes by value (the original copies it into a word, verified at 0x13eea4). */
-typedef struct { unsigned char c[4]; } Colour4;
+#include "colour.h"
 
 /* Nick's data block at actor +0x168, the fields this function reads (offsets from the block; the Player member's
  * offset in the comment). */
@@ -62,22 +60,6 @@ OWN(0x40f7e0, float armour_flash_c);
 OWN(0x40f7e8, float hit_rumble_scale);
 OWN(0x40f7ec, float hit_rumble_seconds);
 
-/* Normalises xyz of a 16-byte vector with VU0's vrsqrt, no guard (verified: the inline expansion at 0x13f1d0 and 0x13f2ec). */
-static __inline__ void normalize_rsqrt(float *v)
-{
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%0)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vrsqrt Q, $vf0w, $vf4x\n\t"
-        "vwaitq\n\t"
-        "vmulq.xyz $vf5, $vf5, Q\n\t"
-        "vnop\n\t"
-        "sqc2 $vf5, 0(%0)"
-        : : "r"(v) : "memory");
-}
-
 /* The rumble strength: damage x a scale plus a spread, held to 60..255 (verified). */
 static __inline__ int rumble_strength(int damage)
 {
@@ -86,16 +68,6 @@ static __inline__ int rumble_strength(int damage)
     f = (255.0f < f) ? 255.0f : f;
     f = (f < 60.0f) ? 60.0f : f;
     return (int)f;
-}
-
-/* The actor a hit is blamed on: the one the attacker is attached to, else its owner, else the attacker. */
-static __inline__ Actor *hit_source(Actor *attacker)
-{
-    if (attacker->attach && ((Attach *)attacker->attach)->parent)
-        return ((Attach *)attacker->attach)->parent;
-    if (attacker->owner)
-        return attacker->owner;
-    return attacker;
 }
 
 void player_on_hit(Player *p, Actor *attacker, int *hit, int *given_side)
@@ -217,7 +189,7 @@ void player_on_hit(Player *p, Actor *attacker, int *hit, int *given_side)
                 vb[0] = va[0];
                 pa[1] = va[1];
                 pa[2] = va[2];
-                normalize_rsqrt(pa);
+                vu0_normalize_in_place(pa);
                 va[0] = vb[0];
                 va[1] = pa[1];
                 va[2] = pa[2];
@@ -251,7 +223,7 @@ void player_on_hit(Player *p, Actor *attacker, int *hit, int *given_side)
                 vb[0] = va[0];
                 pa[1] = va[1];
                 pa[2] = va[2];
-                normalize_rsqrt(pa);
+                vu0_normalize_in_place(pa);
                 va[0] = vb[0];
                 va[1] = pa[1];
                 va[2] = pa[2];

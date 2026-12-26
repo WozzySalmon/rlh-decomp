@@ -1,9 +1,8 @@
 /* effects_init_pools 0x17cc40: Inside memory layer 11 it builds the particle pipeline and the effect system's pools,
- * each chained into
- * its free list: particles (96 bytes each, the first argument of them) with a sort array of 16 bytes a
- * particle, emitter runs (32 bytes, the second argument), instances (112 bytes, the third); then clears the
- * active list, fills the sine table and seeds the random numbers with the float 3.3415899 passed as its bit
- * pattern (verified from the words; argument roles from level_world_load's call, inferred). */
+ * each chained into its free list: particles (96 bytes each, the first argument of them) with a sort array of 16 bytes
+ * a particle, emitter runs (32 bytes, the second argument), instances (112 bytes, the third); then clears the active
+ * list, fills the sine table and seeds the random numbers with the float 3.3415899 passed as its bit pattern (verified
+ * from the words; argument roles from level_world_load's call, inferred). */
 #include "effect.h"
 #include "mem.h"
 #include "level_data.h"

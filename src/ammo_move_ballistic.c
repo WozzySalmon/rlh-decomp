@@ -17,9 +17,6 @@
 #include "spline.h"
 #include "weapon.h"
 
-/* Stays here: only lays out this function's 16-byte stack slots (a vector and a word each). */
-typedef struct Slot { RwV3d v; float pad; } Slot;
-
 #define TICK 0.03333333507180214f   /* 1/30 */
 #define AMMO_SPIN(r) (*(float *)&(r)->spin)   /* +0x7c degrees of spin per update about X, 2048 steps to a turn (verified use; role inferred) */
 
@@ -41,7 +38,7 @@ void ammo_move_ballistic(Actor *a)
 {
     AmmoRecord *r = &((Ammo *)a)->r;
     /* the original's 160-byte block: S[0] the step then its direction, S[1] from, S[2] to, S[3] the hit point, S[4] the hit normal, S[5..8] scratch, S[9] the hit actor */
-    Slot S[10] __attribute__((aligned(16)));
+    PaddedV3 S[10] __attribute__((aligned(16)));
     RwV3d *p, *cp;
     float vy;
     float bx;
@@ -52,7 +49,7 @@ void ammo_move_ballistic(Actor *a)
     float sz;
     float px, py, pz;
     float s3x, s3y;
-    Slot *q;
+    PaddedV3 *q;
     int owner_is_kind7, flag;
     Actor *hit;
 

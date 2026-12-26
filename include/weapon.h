@@ -214,11 +214,10 @@ void rumble_large(int pad, int strength, float seconds, float f13);   /* 0x1ac99
 /* Three 16-byte rows (a vector and a pad) weapon_spawn_projectile hands to
  * RwMatrixMultiply as the right, up and at of a type 128 shot's wave
  * matrix (verified addresses; meaning open). */
-typedef struct WaveRow { RwV3d v; float pad; } WaveRow;
 /* Three globals, not an array: the original builds each address (verified: weapon_area_fire). */
-extern WaveRow wave_row_right AT(0x2b8bc0);
-extern WaveRow wave_row_up AT(0x2b8bd0);
-extern WaveRow wave_row_at AT(0x2b8be0);
+extern PaddedV3 wave_row_right AT(0x2b8bc0);
+extern PaddedV3 wave_row_up AT(0x2b8bd0);
+extern PaddedV3 wave_row_at AT(0x2b8be0);
 void weapon_aim_trace(void *data);                                   /* 0x1481d0 */
 /* The aim record weapon_aim_trace fills (message 0x64's data; layout from its words, roles inferred). */
 typedef struct AimRecord {
@@ -268,5 +267,16 @@ typedef struct MuzzleFlashRecord {
 void muzzle_flash_update(Actor *actor);   /* 0x14f9e0: counts the flash down; follows the attach point; on expiry flags itself and its linked actor 0xc */
 void lock_marker_set(Actor *actor, unsigned char *colour, int add, float radius, float turn);   /* 0x1dfbf8: gives an actor the lock marker (colour RGBA bytes, radius, turn rate in degrees a second) when `add` is nonzero, or finds it; called by actor_draw in pass 0 (args from that call) */
 
+/* d = -s, z first. */
+static __inline__ void shell_direction(RwV3d *d, RwV3d *s)
+{
+    float x = s->x;
+    float y = s->y;
+    float z = s->z;
+
+    d->z = -z;
+    d->x = -x;
+    d->y = -y;
+}
 
 #endif

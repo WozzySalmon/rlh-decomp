@@ -7,49 +7,19 @@
  * locals before its stores, and the position's own copy of it adds the parent's position vector. */
 #include "attach.h"
 
-/* o = v scaled by s, through float locals as the original's inline does
- * (verified: the products' stores in attach_world_matrix). */
-static __inline__ void attach_scale(RwV3d *o, float s, RwV3d *v)
-{
-    float x, y, z;
-
-    x = s * v->x;
-    y = s * v->y;
-    z = s * v->z;
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
-
 /* A direction: its three products through the parent's matrix, added. */
 static __inline__ void attach_direction(RwV3d *out, RwV3d *c, RwMatrix *p)
 {
     RwV3d r, s, px, py, pz;
 
-    attach_scale(&px, c->x, &p->right);
-    attach_scale(&py, c->y, &p->up);
+    times_vec3(&px, &p->right, c->x);
+    times_vec3(&py, &p->up, c->y);
     add_vec3(&s, &px, &py);
-    attach_scale(&pz, c->z, &p->at);
+    times_vec3(&pz, &p->at, c->z);
     add_vec3(&r, &s, &pz);
     out->x = r.x;
     out->y = r.y;
     out->z = r.z;
-}
-
-/* A point: the same, plus the parent's position. */
-static __inline__ void attach_point(RwV3d *out, RwV3d *c, RwMatrix *p)
-{
-    RwV3d o, r, s, px, py, pz;
-
-    attach_scale(&px, c->x, &p->right);
-    attach_scale(&py, c->y, &p->up);
-    add_vec3(&s, &px, &py);
-    attach_scale(&pz, c->z, &p->at);
-    add_vec3(&r, &s, &pz);
-    add_vec3(&o, &r, &p->pos);
-    out->x = o.x;
-    out->y = o.y;
-    out->z = o.z;
 }
 
 void attach_world_matrix(Attach *attach)

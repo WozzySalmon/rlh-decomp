@@ -669,4 +669,17 @@ int rw_stream_write_raw(void *stream, void *buffer, int size);            /* 0x2
 void *RpWorldStreamRead(void *stream);   /* 0x21b350: reads a world from the stream and returns it (inferred) */
 void *rw_world_calculate_bounding_box(void *world, RwBBox *box);   /* 0x223e98: works out the bounding box of a world into box (inferred; the result is not used) */
 
+/* The first four words of RwVideoMode: the original's frame has only these,
+ * its window rectangle right after them, though the library fills the whole
+ * 0x18 bytes, over the words that follow (verified: the target's sp offsets,
+ * which this call's buffer sizes). */
+typedef struct VideoModeHead { int width, height, depth, flags; } VideoModeHead;
+
+/* r = a x b, then RenderWare's update of the matrix's flags. */
+static __inline__ void compose_and_update(RwMatrix *r, RwMatrix *a, RwMatrix *b)
+{
+    compose_matrix(r, a, b);
+    RwMatrixUpdate(r);
+}
+
 #endif

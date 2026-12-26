@@ -2,6 +2,7 @@
 #ifndef SMOKE_STREAK_H
 #define SMOKE_STREAK_H
 #include "rlh.h"
+#include "maths.h"
 
 #define SMOKE_STREAK_SLOTS 0x60       /* the slot counter runs 0x10 to 0x5f then back to 0x10 (verified) */
 
@@ -21,18 +22,13 @@ typedef struct SmokeStreakQuad {
     SmokeStreakVertex vertices[6];   /* triangles (0,1,2) and (3,4,5) (verified) */
 } SmokeStreakQuad;
 
-typedef struct SmokeStreakVelocity {
-    RwV3d v;                     /* how the corner moves each update, scaled by growth / life (verified) */
-    float pad;
-} SmokeStreakVelocity;
-
 /* A streak's record (0x90 bytes), one per slot at 0x4ce940. */
 typedef struct SmokeStreak {
     SmokeStreakQuad *quad;       /* +0x00 (verified) */
     void *texture;               /* +0x04 the particle texture's first word (verified; role inferred) */
     int life;                    /* +0x08 updates: seconds times 30, rounded (verified; role inferred) */
     int delay;                   /* +0x0c updates before it shows (inferred) */
-    SmokeStreakVelocity velocity[6];   /* +0x10 one per vertex (verified) */
+    PaddedV3 velocity[6];   /* +0x10 one per vertex (verified) */
     float alpha;                 /* +0x70 the colour's alpha as a float (verified) */
     float alpha_rate;            /* +0x74 the argument over 30 (inferred: alpha change per update) */
     float angle;                 /* +0x78 a lock marker's turn so far, degrees 0 to 360 (verified in lock_marker_set and fx_quads_update; the slots 0 to 15 are the lock markers') */

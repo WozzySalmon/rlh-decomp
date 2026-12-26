@@ -1,5 +1,5 @@
-/* vec3_angle_between 0x1b72d8: The angle in radians between two unit
- * vectors: acos of their dot product, pi when it is below -1, 0 above 1. */
+/* vec3_angle_between 0x1b72d8: The angle in radians between two unit vectors: acos of their dot product, pi when it is
+ * below -1, 0 above 1. */
 #include "system.h"
 
 float vec3_angle_between(RwV3d *a, RwV3d *b)

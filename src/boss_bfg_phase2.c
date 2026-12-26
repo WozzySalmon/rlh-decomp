@@ -6,8 +6,8 @@
  * the armour's count it tells the world message 140 {3}, goes idle and restarts at state 0 (verified). 0   clears flag
  * 0x1000000, target = the player, move timer 5 s, phase timer 30 s, health floor = health - 1500,
  *      aim mode 1 or 2 by the sign of rand_bell(), tells the weapon 141, then runs state 16.
- * 16  moves toward the target (run, speed 30). When the phase timer has run out or the health is not above the
- *      floor: state 25. When the move timer has run out: idle, state 17 and the move target is the target's
+ * 16  moves toward the target (run, speed 30). When the phase timer has run out or the health is not above the floor:
+ * state 25. When the move timer has run out: idle, state 17 and the move target is the target's
  *      position (or, with the target out of sight, the point round the nearest target, boss_bfg_aim_at).
  *      Else turns toward the target (idle first when the clip is 41).
  * 17  turns to the move target; then aim mode 2: clip 91, state 26, repeats = the weapon's data word 25; else
@@ -20,8 +20,8 @@
  * 39  turns to the player; on the event frame hits him (message 10 {2, 12, 0}) when within 4; else asks him 113
  *      and, within 4, pushes him back; state 22 (run timer 2 s) or 17 when the clip is done.
  * 22  moves toward the target (walk) for the run timer, then state 17.
- * 25  clip 229 (flag 0x1000000, health floor again, phase timer 10 s), turning toward the target; when the phase
- *      timer runs out: state 0.
+ * 25  clip 229 (flag 0x1000000, health floor again, phase timer 10 s), turning toward the target; when the phase timer
+ * runs out: state 0.
  * Written this way to match: the move target is copied by an inline helper and the length is written out where it is
  * used, as in boss_bfg_phase3. */
 #include "creature_update.h"
@@ -55,36 +55,6 @@ OWN(0x411134, int boss_bfg2_aim_mode);
  * v0 right after the call, which GCC does only for a void callee); the cast keeps the one prototype. */
 #define send_message ((void (*)(Actor *, Actor *, int, int, void *))actor_send_message)
 #define POSITION_OF(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
-
-/* maths.h's vu0_distance with the by-value copies (s0, s1) in frame slots, then both operands in one aligned
- * array t, the second four floats on (verified: the original stores both through one base register). */
-static __inline__ float distance_slots(RwV3d *frame_a, RwV3d *frame_b, RwV3d *s0, RwV3d *s1, float *t)
-{
-    float *tb = t + 4;
-    float r;
-    int q;   /* the root's bits on their way to the FPU: an output tied to t ("1"(t)), so cfc2 writes into t's own
-                register as the original does (a separate early-clobber output took another register; a read-write
-                operand on t made GCC 2.9's reload fail in the normal build when the header text above it changed,
-                2026-11-09) */
-
-    s0->x = frame_a->x; s0->y = frame_a->y; s0->z = frame_a->z;
-    s1->x = frame_b->x; s1->y = frame_b->y; s1->z = frame_b->z;
-    t[0] = s0->x; t[1] = s0->y; t[2] = s0->z;
-    t[4] = s1->x; t[5] = s1->y; t[6] = s1->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%3)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 %1, $vi22\n\t"
-        "mtc1 %1, %0"
-        : "=f"(r), "=r"(q) : "1"(t), "r"(tb) : "memory");
-    return r;
-}
 
 #define LENGTH_AT(OUT, PA) \
     __asm__ __volatile__( \

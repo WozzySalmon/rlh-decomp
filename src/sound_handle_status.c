@@ -12,28 +12,7 @@
 OWN(0x40fb28, SoundVoice *sound_voices);
 
 /* sound.h's check of a handle, with the result in its own variable (see above). */
-static __inline__ SoundVoice *voice_of_handle(int handle)
-{
-    unsigned int index = handle & 0xffff;      /* the handle's low half */
-    unsigned int serial = (unsigned int)handle >> 16;
-    SoundVoice *t;
-    SoundVoice *found;
-
-    if (sound_system.voice_count * 176 < index) {
-        found = 0;
-        goto out;
-    }
-    t = sound_voices + index;
-    found = 0;
-    if (t == 0)
-        goto out;
-    if (t->serial != (int)serial)
-        goto out;
-    if (t->active)
-        found = t;
-out:
-    return found;
-}
+VOICE_LOOKUP(voice_of_handle)
 
 int sound_handle_status(int handle)
 {

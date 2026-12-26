@@ -1,11 +1,11 @@
-/* save_game_to_memory 0x1ccdc0: checkpoint_size is the file's own gp-relative data (OWN), the loop index is unsigned
- * (sltiu), and card_get's body is written out.
- * Builds a save in memory. Mode 0x49 is the
- * automatic checkpoint (marker 0x68, inventory, the persistent data; its
- * size kept in checkpoint_size; returns 1). Any other mode is the card
+/* save_game_to_memory 0x1ccdc0: Builds a save in memory. Mode 0x49 is the automatic checkpoint (marker 0x68,
+ * inventory, the persistent data; its size kept in checkpoint_size; returns 1). Any other mode is the card
  * save: a copy of the last checkpoint, then each persistence slot that
  * holds data (index, state, size, bytes), then the terminator 6, handed to
- * the card object to write; returns its result. */
+ * the card object to write; returns its result.
+ * Written this way to match: card.h's CardInitEntry.fn returns a value, which gives the card's virtual call the
+ * original's registers; checkpoint_size is the file's own gp-relative data (OWN), the loop index is unsigned (sltiu),
+ * and card_get's body is written out. */
 #include "save.h"
 #include "card.h"
 

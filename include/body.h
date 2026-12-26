@@ -90,4 +90,15 @@ static __inline__ int body_iter_more(Pool *pool, Body **cursor)
     return cursor <= (Body **)POOL_ITEMS(pool) + last;
 }
 
+/* out = v carried through m, by way of the caller's own temporaries (the original keeps each in a slot of its own). */
+static __inline__ void body_transform(RwV3d *out, RwMatrix *m, RwV3d *v, RwV3d *r, RwV3d *sum, RwV3d *t1, RwV3d *t2, RwV3d *t3)
+{
+    times_vec3(t1, &m->right, v->x);
+    times_vec3(t2, &m->up, v->y);
+    add_vec3(sum, t1, t2);
+    times_vec3(t3, &m->at, v->z);
+    add_vec3(r, sum, t3);
+    copy_vec3(out, r);
+}
+
 #endif

@@ -34,14 +34,6 @@ static __inline__ void take_plain(RwV3d *d, RwV3d *v)
 typedef void (*ContactCb)(Actor *, Actor *);
 #define CONTACT_CB(a)     ACTOR_FIELD(a, ContactCb, 0xc4)   /* the kind's contact callback (+0xc4; verified) */
 
-/* Who an actor is attached to, 0 if nobody. */
-static __inline__ Actor *holder_of(Actor *a)
-{
-    if (a->attach)
-        return ((Attach *)a->attach)->parent;
-    return 0;
-}
-
 /* Whether the two actors may touch at all: not the same, not hidden, both with a body, masks meeting, and neither
  * the other's owner or attached parent. */
 static __inline__ int pair_allowed(Actor *a, Actor *b)

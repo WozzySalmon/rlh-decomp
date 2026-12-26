@@ -7,13 +7,6 @@
 #include "ammo.h"
 #include "maths.h"
 
-static inline void v3_copy(RwV3d *d, RwV3d *s)
-{
-    d->x = s->x;
-    d->y = s->y;
-    d->z = s->z;
-}
-
 void weapon_orient_to_direction(Actor *actor, RwV3d *direction)
 {
     RwV3d cross, side;
@@ -44,7 +37,7 @@ void weapon_orient_to_direction(Actor *actor, RwV3d *direction)
     side.y = -side.y;
     side.z = -side.z;
     matrix_from_axes(&m, &side, &cross, direction);
-    v3_copy(&actor->right, &m.right);
-    v3_copy(&actor->up, &m.up);
-    v3_copy(&actor->forward, &m.at);
+    copy_vec3(&actor->right, &m.right);
+    copy_vec3(&actor->up, &m.up);
+    copy_vec3(&actor->forward, &m.at);
 }

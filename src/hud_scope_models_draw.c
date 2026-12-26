@@ -16,8 +16,6 @@ OWN(0x40fdcc, int scope_ring_geometry);
 OWN(0x40fdd0, unsigned char scope_transparent_colour[4]);
 OWN(0x40fdd8, unsigned char scope_opaque_colour[4]);
 
-typedef struct { unsigned char c[4]; } Rgba;
-
 void hud_scope_models_draw(void)
 {
     void *clump = MODEL_CLUMP(372);
@@ -50,9 +48,9 @@ void hud_scope_models_draw(void)
             scope_ring_geometry = (int)geometry;
             scope_ring_material = material;
         } else if (strcasecmp(name, "Transparent") == 0) {
-            *(Rgba *)scope_transparent_colour = *(Rgba *)&((RpMaterial *)material)->color;
+            *(Colour4 *)scope_transparent_colour = *(Colour4 *)&((RpMaterial *)material)->color;
         } else if (strcasecmp(name, "Opaque") == 0) {
-            *(Rgba *)scope_opaque_colour = *(Rgba *)&((RpMaterial *)material)->color;
+            *(Colour4 *)scope_opaque_colour = *(Colour4 *)&((RpMaterial *)material)->color;
         }
     }
 }

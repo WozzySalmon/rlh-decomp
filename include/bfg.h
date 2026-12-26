@@ -57,12 +57,6 @@ typedef struct BfgData {
 } BfgData;
 #define BFG(a) ((BfgData *)((char *)(a) + 0x168))
 
-/* The same 64 bytes as a RwMatrix, 8-aligned, so a copy is ld/sd pairs as in the original (the trial's rule). */
-typedef struct BfgAlignedMatrix {
-    long align8[0];
-    RwMatrix matrix;
-} BfgAlignedMatrix;
-
 /* The creation data of the beam, a Prop (kind 21, 0xac bytes zeroed first; bfg_make_beam). Unlisted words stay 0.
  * The words are the Prop's own (the port's numbering: word N at +4N). */
 typedef struct BfgBeamCreate {

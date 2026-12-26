@@ -3,10 +3,9 @@
  * when the fill (times 8, less i) is below 0, 255 when it is 1 or more, else 32 + 222 times it; the segment's colour
  * bytes are kept (verified from the words; roles inferred). */
 #include "hud.h"
+#include "colour.h"
 
 OWN(0x40fdc4, int scope_power_geometry);
-
-typedef struct { unsigned char r, g, b, a; } Rgba;
 
 void scope_ready_bar(float fill)
 {
@@ -16,7 +15,7 @@ void scope_ready_bar(float fill)
         for (i = 0; i < 8; i++) {
             unsigned char *material = scope_power_materials[i];
             unsigned char *colour;
-            Rgba c;
+            ColourRgba c;
             int alpha;
             float level = fill * 8.0f - (float)i;
 
@@ -31,7 +30,7 @@ void scope_ready_bar(float fill)
             else
                 alpha = (int)(level * 222.0f) + 32;
             c.a = alpha;
-            *(Rgba *)&((RpMaterial *)material)->color = c;
+            *(ColourRgba *)&((RpMaterial *)material)->color = c;
         }
     }
 }

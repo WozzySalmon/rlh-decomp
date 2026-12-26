@@ -39,36 +39,6 @@ OWN(0x40f5bc, float boss_bfg_side);
  * (verified: the offsets of the disassembly). */
 #define V(off) ((RwV3d *)((char *)frame + (off)))
 
-/* maths.h's vu0_distance with the by-value copies (s0, s1) in frame slots, then both operands in one aligned array t, the
- * second four floats on (verified: the original stores both through one base register). */
-static __inline__ float distance_slots(RwV3d *frame_a, RwV3d *frame_b, RwV3d *s0, RwV3d *s1, float *t)
-{
-    float *pa;
-    float *tb = t + 4;
-    float r;
-    int q;   /* the root's bits on their way to the FPU, tied to t's register (the original's cfc2 v0: v0 is the
-                freed t base there) */
-
-    pa = t;
-    s0->x = frame_a->x; s0->y = frame_a->y; s0->z = frame_a->z;
-    s1->x = frame_b->x; s1->y = frame_b->y; s1->z = frame_b->z;
-    pa[0] = s0->x; pa[1] = s0->y; pa[2] = s0->z;
-    pa[4] = s1->x; pa[5] = s1->y; pa[6] = s1->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%3)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 %1, $vi22\n\t"
-        "mtc1 %1, %0"
-        : "=f"(r), "=r"(q) : "1"(pa), "r"(tb) : "memory");
-    return r;
-}
-
 /* The same distance, for state 39 (the original's a->x load lands in f0 there; in states 19 and 23 it is f3 or
  * f0 of another block's allocation), so this one reads a->x once into a local and stores it in both places;
  * everything else is as above. */

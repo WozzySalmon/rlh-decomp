@@ -6,18 +6,6 @@
  * three values before storing them, and param has a working copy. */
 #include "spline.h"
 
-/* The walker through `looped`, the part the probe holds: 0x60 bytes (the
- * original's frame puts the first local after the probe at +0x60: verified). */
-typedef struct SplineProbe {
-    Spline *spline;
-    char pad_04[0x0c];           /* +0x04 pads control to 16 bytes, as SplineWalker (inferred) */
-    ControlPoint control[4];
-    float t;
-    int segment;
-    int segments;
-    int looped;
-} SplineProbe;
-
 /* spline_walker_point's blend for a two-point spline, with the two points it
  * blends held as pointers: the original keeps their addresses in registers
  * across the loop (verified). */

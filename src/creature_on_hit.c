@@ -118,7 +118,7 @@ typedef struct FlagBits {
 #define SOFT_STATE(s) ((s) != CREATURE_STATE_KNOCKED && (s) != CREATURE_STATE_SIDE_HIT)
 
 /* The actor to blame for a hit: the one that struck, or who it is attached to or belongs to. */
-static __inline__ Actor *hit_source(Actor *attacker)
+static __inline__ Actor *hit_blame(Actor *attacker)
 {
     if (attacker->kind == KIND_PLAYER || attacker->kind == KIND_NPC || attacker->kind == KIND_CREATURE)
         return attacker;
@@ -225,7 +225,7 @@ void creature_on_hit(Creature *c, Actor *source, CreatureHit *hit)
     sub_vec3(&way.v, POSITION(source), &place.v);
     vec3_normalize_inline(&way.v);
     info = data->ai->info;
-    blame = hit_source(source);
+    blame = hit_blame(source);
     if (HIT_TYPE(hit) == 9) {
         if (data->full_armor < 60)
             data->fade_in -= (float)hit->damage * 0.033333335f * 0.01f;

@@ -12,14 +12,12 @@
 #include "container.h"
 #include "weapon.h"
 
-typedef struct HudColour { unsigned char c[4]; } HudColour;
-
 void hud_weapon_draw(float y)
 {
     RwMatrix m;
     float data[6];
     char text[16];
-    HudColour colour;
+    Colour4 colour;
     char *record;        /* the player's own record (+0x168): his held weapon is +0x74 (Player.weapon, +0x1dc) */
     char *weapon_data;   /* the weapon's own record (+0x168): its ammo is +0x24 (Weapon.ammo, +0x18c) */
     Weapon *weapon;
@@ -39,7 +37,7 @@ void hud_weapon_draw(float y)
     data[5] = 0.0f;
     actor_send_message(&weapon->actor, 0, MSG_SHOW, (int)data, 0);
     weapon_data = ACTOR_DATA(weapon);
-    colour = *(HudColour *)hud_ammo_colour;
+    colour = *(Colour4 *)hud_ammo_colour;
     text_set_colour(colour.c);
     colour.c[3] = hud_weapon_flash(337);
     font_current = 0;

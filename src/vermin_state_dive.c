@@ -1,5 +1,5 @@
 /* vermin_state_dive 0x143018: The three matrix rows are copied by one inlined component-wise helper whose x and y are
- * read into temps first (v3_set). A diving vermin. The timer counts down 1/30 a update; while the player
+ * read into temps first (copy_vec3). A diving vermin. The timer counts down 1/30 a update; while the player
  * (controlled_actor) is in sight the vermin steps `speed` units straight at it and faces along that direction
  * (matrix_from_direction); within 1.5 of it, the speed is zeroed and the timer set to 0.25. The vermin is deleted once
  * the timer is 0 or below (verified from the disassembly).
@@ -10,39 +10,6 @@
 #include "cone.h"
 #include "player.h"
 #include "system.h"
-
-/* length of a vector on VU0 as the original does inline (verified): the caller passes the frame's 16-byte-aligned
- * step block through a pointer, the root comes back through cfc2 v0. The block pointer's local live range in the
- * caller and the missing $2 clobber are what give the pointer v0 without a register pin. */
-static inline float vu0_length(float *v, RwV3d *a)
-{
-    float *pa;   /* the caller's pointer local reaches the block through v0 */
-    float r;
-
-    pa = v;
-    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%1)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa) : "memory");
-    return r;
-}
-
-/* d = *s, one component at a time: the original's vector copies are lwc1/swc1 pairs, not a struct move; x and
- * y are read first, so the two stores come after both loads as in the original. */
-static __inline__ void v3_set(RwV3d *d, RwV3d *s)
-{
-    float x = s->x, y = s->y;
-
-    d->x = x; d->y = y;
-    d->z = s->z;
-}
 
 /* Stays here: the original's stack frame (sp offsets in the comments). */
 /* the vermin's own record (+0x168) as this function reads it (verified offsets) */
@@ -103,7 +70,7 @@ void vermin_state_dive(Actor *self)
         F.delta.y = F.to.y - F.from.y;
         F.delta.z = F.to.z - F.from.z;
         pa = F.step;
-        len = vu0_length(pa, &F.delta);
+        len = vermin_length(pa, &F.delta);
         F.delta.x = F.delta.x / len;
         F.delta.y = F.delta.y / len;
         F.delta.z = F.delta.z / len;
@@ -115,9 +82,9 @@ void vermin_state_dive(Actor *self)
         F.from.z += F.step[2];
         actor_set_body_position(actor, &F.from);
         matrix_from_direction(&F.m, &F.delta);
-        v3_set(&actor->right, &F.m.right);
-        v3_set(&actor->up, &F.m.up);
-        v3_set(&actor->forward, &F.m.at);
+        copy_vec3(&actor->right, &F.m.right);
+        copy_vec3(&actor->up, &F.m.up);
+        copy_vec3(&actor->forward, &F.m.at);
         if (len <= 1.5f) {
             d->speed = 0.0f;
             d->timer = 0.25f;

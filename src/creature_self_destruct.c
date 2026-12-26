@@ -8,34 +8,32 @@
 #include "creature.h"
 #include "maths.h"
 #include "collision.h"
+#include "colour.h"
 
 OWN(0x40f67c, int creature_blast_next);   /* creature.h names it */
 
-typedef struct { unsigned char c[4]; } Colour4;
 typedef void (*ExplosionSpawn4)(float, float, float, RwV3d *, int, RwV3d *, RwV3d *,
                                 Colour4, Colour4, RwV3d *, Actor *, int);
-typedef struct Col4 { unsigned char b[4]; } Col4;   /* alignment 1: a 4-byte struct copy is lwl/lwr */
-typedef struct Mat8 { long align8[0]; RwMatrix matrix; } Mat8;   /* RwMatrix as 8-aligned: the copy is ld/sd */
 /* F holds the original's 368-byte frame. The padding members keep its RwV3d and colour fields
  * 16 bytes apart, so every named field sits at the original offset. */
 typedef struct {
     RwV3d pmin; float pad_min;
     RwV3d pmax; float pad_max;
     RwV3d pos; float pad_pos;
-    Mat8 matrix;
+    AlignedMatrix matrix;
     PuddleData data; char pad_data[12];
     RwV3d floor_at; float pad_floor;
     RwV3d v1; float pad_v1;
     RwV3d v2; float pad_v2;
-    Col4 colour; char pad_colour[12];
-    Col4 faded_colour; char pad_faded_colour[12];
+    Colour4 colour; char pad_colour[12];
+    Colour4 faded_colour; char pad_faded_colour[12];
     RwV3d src_pos; float pad_src_pos;
     RwV3d blast_pos; float pad_blast_pos;
     RwV3d v1_copy; float pad_v1_copy;
     RwV3d v2_copy; float pad_v2_copy;
     RwV3d v3_copy; float pad_v3_copy;
-    Col4 colour_copy; char pad_colour_copy[12];
-    Col4 faded_copy; char pad_faded_copy[12];
+    Colour4 colour_copy; char pad_colour_copy[12];
+    Colour4 faded_copy; char pad_faded_copy[12];
 } Frame;
 
 /* d is creature's data block (+0x168); get the creature back from it to name its fields. */
@@ -50,7 +48,7 @@ void creature_self_destruct(Creature *creature)
     DeadFade *fade;
     RwV3d *src;
     RwV3d *src2;
-    Mat8 *m;
+    AlignedMatrix *m;
     float zero;
     float one;
     float tenth;
@@ -81,7 +79,7 @@ void creature_self_destruct(Creature *creature)
     F.pos.y = src->y;
     F.pos.z = src->z;
     actor_joint_world_position((Actor *)creature, 1094, &F.pos);
-    m = creature->attach ? (Mat8 *)path_point_position(creature->attach) : (Mat8 *)&creature->right;
+    m = creature->attach ? (AlignedMatrix *)path_point_position(creature->attach) : (AlignedMatrix *)&creature->right;
     F.matrix = *m;
     memset((char *)&F.data, 0, 52);
     zero = 0.0f;
@@ -140,10 +138,10 @@ void creature_self_destruct(Creature *creature)
         F.v1.x = zero; F.v1.y = third; F.v1.z = zero;
         F.v2.x = zero; F.v2.y = tenth; F.v2.z = zero;
         mid_colour = 0x28; high_colour = 0xc0;
-        F.colour.b[2] = mid_colour; F.colour.b[3] = high_colour;
-        F.colour.b[1] = 5; F.colour.b[0] = 5;
+        F.colour.c[2] = mid_colour; F.colour.c[3] = high_colour;
+        F.colour.c[1] = 5; F.colour.c[0] = 5;
         F.faded_colour = F.colour;
-        F.faded_colour.b[3] = 0x80;
+        F.faded_colour.c[3] = 0x80;
         src2 = creature->attach ? actor_target_position(creature->attach) : &creature->pos;
         px = src2->x;
         F.src_pos.x = px;

@@ -7,11 +7,6 @@
  * through moved (the translate vector's slot) and the packed colour reads x + (y << 8) + (z << 16). */
 #include "light.h"
 
-static inline int light_pos_same(RwV3d *a, RwV3d *b)
-{
-    return a->x == b->x && a->y == b->y && a->z == b->z;
-}
-
 void light_update(Actor *actor)
 {
     LightData *d = (LightData *)(ACTOR_DATA(actor));
@@ -30,8 +25,7 @@ void light_update(Actor *actor)
     }
 
     if (d->world_light) {
-        if (!light_pos_same(actor->attach ? actor_target_position(actor->attach) : &actor->pos,
-                           &actor->last_pos)) {
+        if (!same_vec3(actor->attach ? actor_target_position(actor->attach) : &actor->pos, &actor->last_pos)) {
             RwV3d *at = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
             moved.x = at->x;
             moved.y = at->y;

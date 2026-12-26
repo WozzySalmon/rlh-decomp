@@ -92,16 +92,6 @@ typedef struct ShotData {
 #define BODY(a) ((Creature *)(a))->body
 #define POSITION(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
 
-/* The actor to blame for a hit: who the one that struck is attached to or belongs to, or itself. */
-static __inline__ Actor *hit_source(Actor *attacker)
-{
-    if (attacker->attach && ((Attach *)attacker->attach)->parent)
-        return ((Attach *)attacker->attach)->parent;
-    if (attacker->owner)
-        return attacker->owner;
-    return attacker;
-}
-
 /* The three kinds 12 to 14. */
 #define KIND_GUARD(k) ((k) >= 12 && (k) <= 14)
 

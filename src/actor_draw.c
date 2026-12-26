@@ -58,27 +58,6 @@ OWN(0x410118, int actor_draw_debug_cubes);
 #define KIND_DATA_STATE_20 0x1u
 #define KIND_DATA_NO_CULL 0x2u
 
-/* The same, then RenderWare's update of the matrix's flags. */
-static __inline__ void compose_and_update(RwMatrix *r, RwMatrix *a, RwMatrix *b)
-{
-    compose_matrix(r, a, b);
-    RwMatrixUpdate(r);
-}
-
-/* A matrix copied 64 bits at a time (verified: the copy's ld and sd). */
-typedef struct { long words[8]; } __attribute__((aligned(16))) AlignedMatrix;
-
-/* The actor's model scale on all three axes. */
-static __inline__ RwV3d scale_of(Actor *actor)
-{
-    RwV3d r = {0.0f, 0.0f, 0.0f};
-
-    r.x = actor->model_scale;
-    r.y = actor->model_scale;
-    r.z = actor->model_scale;
-    return r;
-}
-
 /* The kind's data block at actor +0x168, only the word this function reads. */
 typedef struct DrawData {
     int unknown_00[2];           /* +0x00 the block's model and world section words; actor_draw does not read them here
@@ -196,7 +175,7 @@ void actor_draw(Actor *actor, int pass)
                             actor_fx_pipeline_set(clump, ACTOR_FIELD(actor, float, 0x2ac), ACTOR_FIELD(actor, int, 0x2a8));
                         }
                         if ((double)actor->model_scale > 1e-6) {
-                            RwV3d scale = scale_of(actor);
+                            RwV3d scale = actor_scale_vector(actor);
 
                             RwMatrixScale(&pose, &scale, 1);
                         }
@@ -224,7 +203,7 @@ void actor_draw(Actor *actor, int pass)
                     frame_copy_matrix(&pose, &turned);
                 }
                 if ((double)actor->model_scale > 1e-6) {
-                    RwV3d scale = scale_of(actor);
+                    RwV3d scale = actor_scale_vector(actor);
 
                     RwMatrixScale(&pose, &scale, 1);
                 }

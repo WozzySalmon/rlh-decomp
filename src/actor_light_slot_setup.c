@@ -10,8 +10,6 @@
 #include "attach.h"
 #include "renderware.h"
 
-typedef struct { long align8[0]; RwMatrix m; } AlignedMatrix;
-
 float actor_light_slot_setup(int slot, Actor *actor, unsigned int tint)
 {
     LightData *data;
@@ -30,7 +28,7 @@ float actor_light_slot_setup(int slot, Actor *actor, unsigned int tint)
     matrix = *source;
     data = (LightData *)ACTOR_DATA(actor);
     frame_matrix = (char *)actor_light_slots[slot].frame + 16;
-    frame_set_matrix(&matrix.m, frame_matrix);
+    frame_set_matrix(&matrix.matrix, frame_matrix);
     RwFrameTransform(actor_light_slots[slot].frame, frame_matrix, 0);
     switch (data->type) {
     case 0x54:

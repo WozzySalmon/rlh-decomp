@@ -1,8 +1,6 @@
 /* creature_follow_path_target 0x11c828: Update of a creature following its target. (inferred: roles; verified: the
- * branches)
- * Target of kind 0x37: follows its path; at the end of the route (route flag 0x40000000 clear) runs to its move target
- * at the
- * radius in word +0x1d0, then idles and goes to CREATURE_STATE_HEAL; with the flag set it goes to
+ * branches) Target of kind 0x37: follows its path; at the end of the route (route flag 0x40000000 clear) runs to its
+ * move target at the radius in word +0x1d0, then idles and goes to CREATURE_STATE_HEAL; with the flag set it goes to
  * CREATURE_STATE_IDLE.
  * Any other target: takes a point (the move target when it has none, the target's attach position when it has one,
  * else its position)

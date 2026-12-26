@@ -4,9 +4,8 @@
  * lists are the 80th model and the 72nd text of the automap page's tables (the pages' tables are one array: 20 models
  * and 6 texts of 12 bytes apart; the game indexes it so). The pen loop steps a pointer 8 bytes into each 12-byte line
  * record (verified from the words: the string loads at -8, x at -4 and y at 0 from it; a pointer at the record itself
- * makes this compiler step the biv without the game's -8/-4/0 offsets). The labels' font is cleared
- * once before the loop: the game's store in the loop's branch delay slot is the compiler's copy of it (verified: the
- * body has none).
+ * makes this compiler step the biv without the game's -8/-4/0 offsets). The labels' font is cleared once before the
+ * loop: the game's store in the loop's branch delay slot is the compiler's copy of it (verified: the body has none).
  * Written this way to match: the pages are read through menu_page_models and the loop test assigns the page number. */
 #include "ui_draw.h"
 #include "ingame_menu.h"

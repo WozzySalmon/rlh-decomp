@@ -4,9 +4,6 @@
  * original does. */
 #include "maths.h"
 
-/* The same 64 bytes, 8-aligned: the original copies them with ld/sd pairs. */
-typedef struct { long align8[0]; RwMatrix m; } AlignedMatrix;
-
 void matrix_translate(RwMatrix *out, RwMatrix *in, float x, float y, float z)
 {
     if (out != in) {

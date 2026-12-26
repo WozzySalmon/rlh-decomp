@@ -1,7 +1,6 @@
-/* portals_update 0x1e94c8: For each registered door portal, reads its trigger and swaps the two sections it
- * joins: the set trigger flags the portal's own pair SECTION_SWAPPED (hidden by a portal swap) unless that section is
- * also the alternate pair's; the alternate pair is cleared (verified from the code; the roles of the pairs are
- * inferred). */
+/* portals_update 0x1e94c8: For each registered door portal, reads its trigger and swaps the two sections it joins: the
+ * set trigger flags the portal's own pair SECTION_SWAPPED (hidden by a portal swap) unless that section is also the
+ * alternate pair's; the alternate pair is cleared (verified from the code; the roles of the pairs are inferred). */
 #include "portal.h"
 
 OWN(0x410964, int door_portal_count);    /* gp-0x65f4: entries in door_portals (verified) */

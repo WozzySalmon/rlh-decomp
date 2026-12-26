@@ -1,7 +1,7 @@
 /* npc_target_in_range 0x134970: 1 when the character's target is alive and within reach, 0 otherwise.
- * Alive: not null, not flagged 0xc or flags2 bit 0 (read as one 64-bit mask over flags and flags2), health above
- * 0. Within reach: the 3D distance, on VU0, is at most the near range, or at most the far range scaled by the
- * target's answer to message 0x39.
+ * Alive: not null, not flagged 0xc or flags2 bit 0 (read as one 64-bit mask over flags and flags2), health above 0.
+ * Within reach: the 3D distance, on VU0, is at most the near range, or at most the far range scaled by the target's
+ * answer to message 0x39.
  * The height test compares the actor's own height with itself (always 0), so it never rejects (verified from the
  * disassembly).
  * No goto is left: the early return 0s and the final return 1 are what the original's shared return-0 and

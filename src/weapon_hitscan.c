@@ -1,11 +1,9 @@
 /* weapon_hitscan 0x148f10: Fires one shot along `direction` from `from` (500 units long). Spends the rounds and plays
  * the feedback; a weapon whose mode bit (0x20 primary, 0x40 alternate) says so spawns a projectile
- * (weapon_spawn_projectile) and returns what that returns. Otherwise traces
- * from the holder: an actor hit locks on (weapon_lock_on); a miss leaves a
- * shot trail and 8 sparks. Returns 0 in those cases (inferred). `hit` starts
- * as `target`: the same stack word holds the projectile path's target and the
- * trace's output slot (verified from the words), so the projectile path
- * passes it on.
+ * (weapon_spawn_projectile) and returns what that returns. Otherwise traces from the holder: an actor hit locks on
+ * (weapon_lock_on); a miss leaves a shot trail and 8 sparks. Returns 0 in those cases (inferred). `hit` starts as
+ * `target`: the same stack word holds the projectile path's target and the trace's output slot (verified from the
+ * words), so the projectile path passes it on.
  * Written this way to match: one `||` for the two mode bits sharing `projectile = 1` (nested ifs give a sltu), the
  * scaled direction written straight into the trace's actor-point slot, and `hit` starting as `target` so one stack
  * word serves both. */

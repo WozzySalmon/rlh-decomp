@@ -4,8 +4,8 @@
  * The local `e`/`p`/point vectors are the original's stack slots and the quad's statement order is its schedule.
  * In the quad one scratch local carries right.z and then at.y, and the at.x scratch is the later centre-y local;
  * that sharing plus a fresh local for each scaled extent gives the original's float registers without a pin.
- * The corner y values are this file's `pos.y +- e.y +- p.y` where src/ writes 0.0f, as in the earlier files of
- * this batch: collision_add_wall_segment reads only a point's x and z, so the stored y never reaches anything.
+ * The corner y values are this file's `pos.y +- e.y +- p.y` where src/ writes 0.0f, as in the earlier files of this
+ * batch: collision_add_wall_segment reads only a point's x and z, so the stored y never reaches anything.
  * No store moves across a call.
  * Written this way to match: the quad's right.z/at.y scratch is shared and each scaled extent keeps its own
  * temporary. */

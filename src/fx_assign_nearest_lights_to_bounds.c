@@ -12,13 +12,6 @@
 #include "water.h"
 #include "system.h"
 
-/* One of the four lights kept: the Light actor and its score (the squared distance from the box's centre), lower
- * first (verified: the comparison, the insert and the memmove below). */
-typedef struct LitNear {
-    Actor *light;                /* +0x00 the Light actor */
-    float score;                 /* +0x04 its squared distance from the box's centre */
-} LitNear;
-
 /* The Light actor's four skip kinds, the words from its data block +0x88: the actor kinds it does not light. The
  * fourth (word 37, +0x94) at 0x30 also skips the room ambient's multiply (verified: actor_select_lights' list and
  * the test below). */
@@ -26,22 +19,15 @@ typedef struct LitSkip {
     int kinds[4];                /* +0x00 the four skip kinds, -1... (see actor_select_lights) */
 } LitSkip;
 
-/* The original's one 16-byte scratch slot at sp+0xa0: the vector to the light while the lights are scored, then
- * the colour the slots are cleared with (verified: the stores through it and the memset). */
-typedef union LitScratch {
-    RwV3d offset;
-    RwRGBAReal colour;
-} LitScratch;
-
 void fx_assign_nearest_lights_to_bounds(RpWorld *world)
 {
     RwBBox *box = &world->bounding_box;
     float radius;
     RwV3d centre;
     RwV3d reach;
-    LitNear near[4];
+    LightNear near[4];
     ActorQuery query;
-    LitScratch scratch;
+    LightScratch scratch;
     LitSkip *skip;
     LightData *data;
     RwV3d *mid;
@@ -103,7 +89,7 @@ void fx_assign_nearest_lights_to_bounds(RpWorld *world)
         for (i = 0; i < 4; i++) {
             if (score < near[i].score) {
                 if (i < 3)
-                    memmove(&near[i + 1], &near[i], (3 - i) * sizeof(LitNear));
+                    memmove(&near[i + 1], &near[i], (3 - i) * sizeof(LightNear));
                 near[i].light = cand;
                 near[i].score = score;
                 break;

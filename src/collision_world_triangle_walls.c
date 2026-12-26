@@ -8,17 +8,6 @@
  * last-row clip read is indexed off poly, and the xz copy loads both components before storing them. */
 #include "collision.h"
 
-/* the original computes each magnitude through a helper it inlines twice (a branch, not abs.s: verified) */
-static __inline__ float abs_y(float v)
-{
-    return v >= 0.0f ? v : -v;
-}
-
-static __inline__ void point_from_row(RwV3d *pt, float *row)
-{
-    pt->x = row[0]; pt->y = row[1]; pt->z = row[2];
-}
-
 static __inline__ void xz_from_row(XzPoint *xz, float *row)
 {
     float x = row[0];
@@ -58,14 +47,14 @@ void *collision_world_triangle_walls(void *intersection, void *sector, void *tri
         threshold = 0.5f;
     counted = 0;
     ny = tri->normal.y;
-    if (abs_y(ny) < 0.001f) {
+    if (abs_by_test(ny) < 0.001f) {
         if (collision_clip_polygon_band_alt((PaddedV3 *)corners, 3, q->low, q->high, (RwV3d *)cp, (RwV3d *)&point) > 0) {
             counted = 1;
             prev.x = last.x; prev.z = last.z;
             next.x = point.x; next.z = point.z;
             wall_list_add(q->walls, &prev, &next);
         }
-    } else if (abs_y(ny) < threshold) {
+    } else if (abs_by_test(ny) < threshold) {
         float poly[40][4];
         XzPoint cur, at;
         int count;
@@ -73,10 +62,10 @@ void *collision_world_triangle_walls(void *intersection, void *sector, void *tri
         for (n = 39; n != -1; n--)
             ;
         if (collision_clip_polygon_band((PaddedV3 *)corners, 3, (PaddedV3 *)poly, &count, q->low, q->high) > 0) {
-            point_from_row(&last, &poly[count - 1][0]);
+            vec3_from_floats(&last, &poly[count - 1][0]);
             xz_from_row(&prev, &poly[count - 1][0]);
             for (i = 0; i < count; i++) {
-                point_from_row(&point, &poly[i][0]);
+                vec3_from_floats(&point, &poly[i][0]);
                 xz_from_row(&at, &poly[i][0]);
                 cur = at;
                 if (collision_circle_crosses_segment((RwV3d *)cp, &point, &q->from, q->radius))

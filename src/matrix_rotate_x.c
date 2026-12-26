@@ -3,12 +3,6 @@
  * input is copied to the scratch matrix first (verified from the disassembly). */
 #include "maths.h"
 
-/* a matrix as an 8-byte aligned block, so the copy is a plain ld / sd run (the original's; inferred) */
-typedef struct AlignedMatrix {
-    RwMatrix m;
-    long align8[0];
-} AlignedMatrix;
-
 void matrix_rotate_x(RwMatrix *out, RwMatrix *in, float angle)
 {
     int step = (int)(angle * 2048.0f / 6.2831855f) & TURN_MASK;

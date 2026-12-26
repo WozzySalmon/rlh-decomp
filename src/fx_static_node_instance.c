@@ -16,27 +16,6 @@
 #include "renderware.h"
 #include "maths.h"
 
-
-/* The atomic's instance words as one record: the original builds the base
- * (atomic + 0x4c) once and reads all three fields off it (verified). */
-typedef struct AtomicInstanceWords {
-    unsigned int flags;          /* atomic->instance_flags */
-    short a;                     /* atomic->start_morph_target */
-    short b;                     /* atomic->end_morph_target */
-} AtomicInstanceWords;
-
-/* The mesh cache's change record as this function walks it: the original
- * builds the record's +0x18 base once and reads the fields off it (verified;
- * the header's MeshInstanceData names the same fields at its own offsets). */
-typedef struct MeshChangeRecord {
-    char unknown_18[0x10];       /* record +0x18..+0x27: the packet pointer, vertex count and RenderWare's words; not
-                                  * read here (inferred) */
-    unsigned int packed;         /* record +0x28 */
-    char unknown_2c[0x10];       /* record +0x2c..+0x3b: batch size and RenderWare's words; not read here (inferred) */
-    int start_morph_target;      /* record +0x3c the atomic's start_morph_target when last drawn (verified use) */
-    int end_morph_target;        /* record +0x40 the atomic's end_morph_target when last drawn (verified use) */
-} MeshChangeRecord;
-
 int fx_static_node_instance(ModelInstance *instance, RwMatrix **matrix_out)
 {
     FxStaticInstance *growth;

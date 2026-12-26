@@ -1,6 +1,5 @@
-/* girder_start_fall 0x1b31d8: Takes the next of 4 fall slots for the girder
- * and works out its fall: the drop from joint 3 to the floor (at most 5), the
- * number of updates it takes (sqrt(2 x drop / 9.8066) x 15 + 0.5) and the two
+/* girder_start_fall 0x1b31d8: Takes the next of 4 fall slots for the girder and works out its fall: the drop from
+ * joint 3 to the floor (at most 5), the number of updates it takes (sqrt(2 x drop / 9.8066) x 15 + 0.5) and the two
  * turn rates (80 / steps about y, the change of asin over the drop about z).
  * Verified: the fields it writes and the two attach ternaries.
  * Written this way to match: the negated vector is filled through a three-float helper (the original batches the
@@ -12,13 +11,6 @@
 #include "maths.h"
 #include "system.h"
 #include "collision.h"
-
-/* The same 64 bytes as a RwMatrix, 8-aligned, so the copy is ld/sd pairs as in
- * the original. */
-typedef struct {
-    long align8[0];
-    RwMatrix matrix;
-} AlignedMatrix;
 
 /* The original's own global, reached gp-relative. */
 OWN(0x410440, int girder_next_slot);

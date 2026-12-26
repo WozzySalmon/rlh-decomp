@@ -3,7 +3,7 @@
  * set and the player is near and facing it); 9 sets it locked or unlocked; 0x12 deletes it; 0x1d plays a clip; 0x47
  * changes state; 0x51 answers whether it can be opened by hand; 0x59 sets the requested state; 0x69 unlocks it; 0x74,
  * 0x7e and 0x84 hand out values.
- * Written this way to match: no gotos: every case breaks to one shared return 1 after the switch, with door_position
+ * Written this way to match: no gotos: every case breaks to one shared return 1 after the switch, with actor_place
  * inline, the original's case-body order and case 9's arms in the original's order. */
 #include "door.h"
 #include "screen.h"
@@ -14,12 +14,6 @@
 #include "actor_kind.h"
 #include "anim.h"
 #include "cone.h"
-
-
-static inline RwV3d *door_position(Actor *actor)
-{
-    return actor->attach ? actor_target_position(actor->attach) : &actor->pos;
-}
 
 int door_message(Actor *actor, Actor *sender, int message, int data, void *reply)
 {
@@ -47,7 +41,7 @@ int door_message(Actor *actor, Actor *sender, int message, int data, void *reply
         break;
     case 5:
         if (d->requested == 0x10) {
-            automap_add_lock(door_position(actor));
+            automap_add_lock(actor_place(actor));
             if (sender->kind != DOOR_KIND_PLAYER)
                 break;
             if (!trigger_get(d->lock_flag))
@@ -60,7 +54,7 @@ int door_message(Actor *actor, Actor *sender, int message, int data, void *reply
             if (!actor_in_view_cone(sender, actor, 90.0f, 0))
                 break;
             if (inventory_find_item(d->key_item) || inventory_find_weapon(d->key_item)) {
-                automap_remove_lock(door_position(actor));
+                automap_remove_lock(actor_place(actor));
                 d->requested = 0;
                 actor_send_message(actor, actor, MSG_START, 0, 0);
                 break;
@@ -136,7 +130,7 @@ int door_message(Actor *actor, Actor *sender, int message, int data, void *reply
         break;
     }
     case 0x69:
-        automap_remove_lock(door_position(actor));
+        automap_remove_lock(actor_place(actor));
         d->requested = 0;
         actor_send_message(actor, actor, MSG_START, 0, 0);
         break;

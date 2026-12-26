@@ -5,17 +5,6 @@
 #include "collision.h"
 #include "maths.h"
 
-static __inline__ void vector_times(RwV3d *o, float s, RwV3d *v)
-{
-    float x = s * v->x;
-    float y = s * v->y;
-    float z = s * v->z;
-
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
-
 static __inline__ float absolute(float x)
 {
     if (x >= 0.0f)
@@ -79,12 +68,12 @@ int collision_triangle_sphere_test(SphereTestTriangle *tri, SpherePush *sphere, 
                 float gap;
 
                 along /= dot_vec3(&v, &v);
-                vector_times(&part, along, &v);
+                times_vec3(&part, &v, along);
                 sub_vec3(&away, &d[j].v, &part);
                 gap = dot_vec3(&away, &away);
                 if (gap <= sphere->radius * sphere->radius && gap > 1e-05f) {
                     gap = vu0_sqrt(gap);
-                    vector_times(&part, 1.0f / gap, &away);
+                    times_vec3(&part, &away, 1.0f / gap);
                     copy_vec3(out_normal, &part);
                     *out_depth = sphere->radius - gap;
                     return 1;
@@ -99,7 +88,7 @@ int collision_triangle_sphere_test(SphereTestTriangle *tri, SpherePush *sphere, 
     if (inside == 3) {
         float sign = distance >= 0.0f ? 1.0f : -1.0f;
 
-        vector_times(&v, sign, &tri->normal.v);
+        times_vec3(&v, &tri->normal.v, sign);
         copy_vec3(out_normal, &v);
         *out_depth = sphere->radius - absolute(distance);
         return 1;
@@ -116,7 +105,7 @@ int collision_triangle_sphere_test(SphereTestTriangle *tri, SpherePush *sphere, 
         }
         if (distance <= sphere->radius * sphere->radius && distance > 1e-05f) {
             distance = vu0_sqrt(distance);
-            vector_times(&v, 1.0f / distance, &d[j].v);
+            times_vec3(&v, &d[j].v, 1.0f / distance);
             copy_vec3(out_normal, &v);
             *out_depth = sphere->radius - distance;
             return 1;

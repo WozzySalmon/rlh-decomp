@@ -11,9 +11,6 @@
 #include "renderware.h"
 #include "player.h"      /* atan2f */
 
-/* four floats, moved as two doublewords */
-typedef struct SoundVec { float x, y, z, w; } __attribute__((aligned(8))) SoundVec;
-
 /* the voice's flags: the original reads the two words at +0x80 as one of 64 bits (verified: ld) */
 #define FLAGS64(voice) (*(unsigned long *)&(voice)->bits_80)
 /* how the sound falls off: 1 a straight line, 0 by powers of two, else the same turned round */
@@ -22,13 +19,6 @@ typedef struct SoundVec { float x, y, z, w; } __attribute__((aligned(8))) SoundV
 #define OWN_RANGE(voice) ((unsigned int)(FLAGS64(voice) >> 62) & 1)
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
-
-static __inline__ SoundVec sound_vec(float x, float y, float z, float w)
-{
-    SoundVec v = { x, y, z, w };
-
-    return v;
-}
 
 #define CLAMP01(v) ((v) < 0.0f ? 0.0f : (v) > 1.0f ? 1.0f : (v))
 
@@ -201,8 +191,7 @@ void sound_positional_falloff(SoundVoice *voice)
                     voice->surround_angle = angle;
                 } else {
                     volatile SoundVec across = sound_vec(sound_listener.row0.x, sound_listener.row0.y, sound_listener.row0.z, 0.5f);
-                    SoundVec ahead = sound_vec(sound_listener.row2_negated.x, sound_listener.row2_negated.y,
-                        sound_listener.row2_negated.z, 1.0f);      /* never used */
+                    SoundVec ahead = sound_vec(sound_listener.row2_negated.x, sound_listener.row2_negated.y, sound_listener.row2_negated.z, 1.0f);      /* never used */
 
                     sound_dot((SoundVec *)&across, &way);
                     right = sqrtf((across.x + 1.0f) * 0.5f);

@@ -7,23 +7,6 @@
 #include "camera_track.h"
 #include "anim.h"
 
-/* The unit vector of *v on VU0, worked on in place in its own memory (lqc2 and
- * sqc2 off the vector's address, no copy), as prop_update's words have it. */
-static __inline__ void prop_vu0_normalize(RwV3d *v)
-{
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%0)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vrsqrt Q, $vf0w, $vf4x\n\t"
-        "vwaitq\n\t"
-        "vmulq.xyz $vf5, $vf5, Q\n\t"
-        "vnop\n\t"
-        "sqc2 $vf5, 0(%0)"
-        : : "r"(v) : "memory");
-}
-
 void prop_update(Actor *actor)
 {
     PropData *p = (PropData *)(ACTOR_DATA(actor));
@@ -111,7 +94,7 @@ void prop_update(Actor *actor)
         t->x = dir.x;
         t->y = dir.y;
         t->z = dir.z;
-        prop_vu0_normalize(&step);
+        vu0_normalize_in_place(&step);
         dir.x = t->x;
         dir.y = t->y;
         dir.z = t->z;

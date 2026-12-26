@@ -1,9 +1,8 @@
 /* boss58_phase_hide 0x109b60: Boss 0x58's hide phase (the port's note, inferred). Each update the first timer
- * (boss58_point_x) falls and the second (boss58_point_y) rises by 1/30. When the first is under 0 the boss
- * leaves its phase: in CREATURE_STATE_BOSS58_RETREAT it goes idle (sub-phase
- * 5, with a new 7 to 9 timer, CREATURE_STATE_IDLE) or starts clip 11 (new 1
- * to 2 timer, sub-phase 5); in any state but CREATURE_STATE_MELEE it calls
- * boss58_enter_retreat. Outside the retreat state it returns 0.
+ * (boss58_point_x) falls and the second (boss58_point_y) rises by 1/30. When the first is under 0 the boss leaves its
+ * phase: in CREATURE_STATE_BOSS58_RETREAT it goes idle (sub-phase 5, with a new 7 to 9 timer, CREATURE_STATE_IDLE) or
+ * starts clip 11 (new 1 to 2 timer, sub-phase 5); in any state but CREATURE_STATE_MELEE it calls boss58_enter_retreat.
+ * Outside the retreat state it returns 0.
  * Otherwise it works from the ground-plane direction to the player and its own forward axis, through the sub-phase
  * in the data word at +0x258: 0 turns to the player and starts clip 112 (clears the second timer), 1 waits for the
  * clip and starts clip 95, 2 moves along the forward axis at the armour's speed scaled by boss58_phase_value until
@@ -28,24 +27,6 @@
 
 OWN(0x40f590, float boss58_point_x);
 OWN(0x40f594, float boss58_point_y);
-
-/* o += v x k. */
-static __inline__ void add_scaled(RwV3d *o, RwV3d *v, float k)
-{
-    RwV3d p;
-
-    times_vec3_each(&p, v, k);
-    add_vec3_each(o, o, &p);
-}
-
-/* o = v x k + w. */
-static __inline__ void scale_add(RwV3d *o, RwV3d *v, float k, RwV3d *w)
-{
-    RwV3d p;
-
-    times_vec3_each(&p, v, k);
-    add_vec3_each(o, &p, w);
-}
 
 /* Sets the creature's three axes from the way it faces. */
 static __inline__ void face_along(Creature *creature, RwV3d *direction)
@@ -142,7 +123,7 @@ int boss58_phase_hide(Creature *creature)
             scale_add(&scratch.v, &forward, 15.0f, &dir);
             vec3_normalize_inline(&scratch.v);
             face_along(creature, facing);
-            add_scaled(&c_pos, &scratch.v, creature->armor->run_speed * 0.8f * value);
+            point_along(&c_pos, &c_pos, &scratch.v, creature->armor->run_speed * 0.8f * value);
             copy_vec3(&((Actor *)creature)->last_pos, creature->attach ? actor_target_position(creature->attach) : &creature->pos);
             actor_set_body_position((Actor *)creature, &c_pos);
             creature->flags2 |= 0x40000;

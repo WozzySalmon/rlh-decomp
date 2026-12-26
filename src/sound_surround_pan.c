@@ -5,14 +5,11 @@
  * delay slot), a separate 360 constant, the p-only and p+q negate arms written as two if/else arms, and next as a byte
  * offset so the scale precedes the wrap's movz. */
 #include "sound.h"
-
-/* A table row: two floats, copied as one 8-byte block (verified: the
- * original's ldl/ldr copy of the two rows). */
-typedef struct PanPair { float x, y; } PanPair;
+#include "renderware.h"
 
 void sound_surround_pan(int flip, float angle, float *out_a, float *out_b)
 {
-    PanPair p, q;
+    RwV2d p, q;
     float a, frac;
     unsigned int i, next;
 
@@ -31,8 +28,8 @@ void sound_surround_pan(int flip, float angle, float *out_a, float *out_b)
     /* next as a byte offset: the original scales the index before the wrap
      * choice (its sll ahead of the movz; verified from the disassembly). */
     next = (i + 1 == 360) ? 0 : (i + 1) * 8;
-    p = *(PanPair *)sound_pan_table[i];
-    q = *(PanPair *)((char *)sound_pan_table + next);
+    p = *(RwV2d *)sound_pan_table[i];
+    q = *(RwV2d *)((char *)sound_pan_table + next);
     if (flip) {
         if (i == 359) {
             p.x = -p.x;

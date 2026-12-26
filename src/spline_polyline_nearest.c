@@ -13,11 +13,6 @@ static __inline__ void v3_sub(RwV3d *o, RwV3d *p, RwV3d *q)
     o->z = pz - q->z;
 }
 
-static __inline__ float v3_dot(RwV3d *p, RwV3d *q)
-{
-    return (p->x * q->x + p->y * q->y) + p->z * q->z;
-}
-
 float spline_polyline_nearest(SplineWalker *w)
 {
 /* points are 0x20 bytes each, position first (verified) */
@@ -29,22 +24,22 @@ float spline_polyline_nearest(SplineWalker *w)
     copy_vec3(&prev, PT(0));
     v3_sub(&seg, &w->target, &prev);
     copy_vec3(&a, &seg);
-    best = v3_dot(&seg, &seg);
+    best = dot_vec3(&seg, &seg);
     for (i = 1; i <= w->segments; i++) {
         float dot, d2;
 
         copy_vec3(&c, PT(i % w->spline->count));
         v3_sub(&b, &w->target, &c);
         v3_sub(&seg, &c, &prev);
-        dot = v3_dot(&a, &seg);
-        d2 = v3_dot(&b, &b);
-        if (0.0f <= dot && v3_dot(&b, &seg) <= 0.0f) {
-            float s = dot / v3_dot(&seg, &seg);
+        dot = dot_vec3(&a, &seg);
+        d2 = dot_vec3(&b, &b);
+        if (0.0f <= dot && dot_vec3(&b, &seg) <= 0.0f) {
+            float s = dot / dot_vec3(&seg, &seg);
             float rd;
 
             times_vec3_each(&t, &seg, s);
             v3_sub(&r, &a, &t);
-            rd = v3_dot(&r, &r);
+            rd = dot_vec3(&r, &r);
             if (rd < best) {
                 bestp = (float)(i - 1) + s;
                 best = rd;

@@ -26,8 +26,6 @@ typedef struct ReactionData {
     struct AiRecord *ai;
 } ReactionData;
 
-typedef struct { float f; } FloatWord;  /* nudge: a whole-word struct store gets its own alias set */
-
 void creature_reaction_update(Creature *creature, int knocked, int get_up)
 {
     Actor *self = (Actor *)creature;

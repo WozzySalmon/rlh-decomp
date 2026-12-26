@@ -7,13 +7,6 @@
  * path_point_position argument, and the 64-byte copy goes through an 8-aligned twin of RwMatrix (ld/sd pairs). */
 #include "attach.h"
 
-/* The same 64 bytes as a RwMatrix, 8-aligned, so the copy is ld/sd pairs as
- * in the original. */
-typedef struct AlignedMatrix {
-    long align8[0];
-    RwMatrix matrix;
-} AlignedMatrix;
-
 void attach_matrix(Attach *attach)
 {
     AlignedMatrix *src;

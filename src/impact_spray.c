@@ -10,11 +10,6 @@
 #include "rand.h"
 #include "system.h"
 
-/* A vector in a 16-byte slot, as this function's vectors are: the original's frame holds rnd (4 floats), a, b and the
- * normalise buffer at 16-byte steps, and it normalises the buffer with lqc2/sq, which needs the alignment (verified:
- * the whole function matches, so every slot is the original's). */
-typedef struct Slot { RwV3d v; float pad; } Slot;
-
 /* a 16-byte vector normalised on VU0 in place (lqc2, vmul, vaddy/vaddz, vrsqrt, vmulq, sqc2), as the original does inline (verified) */
 #define NORMALISE(p) \
     __asm__ __volatile__( \
@@ -36,7 +31,7 @@ void impact_spray(float degrees, RwV3d *position, RwV3d *dir, int count)
     float rnd[4] __attribute__((aligned(16)));
     RwV3d a __attribute__((aligned(16)));
     RwV3d b __attribute__((aligned(16)));
-    Slot buf __attribute__((aligned(16)));   /* the VU0 normalise buffer, then the burst's acceleration */
+    PaddedV3 buf __attribute__((aligned(16)));   /* the VU0 normalise buffer, then the burst's acceleration */
     Vec4f colour;                            /* the spray colour, then the flash burst's zero vector */
     RwV3d vel;
     float len2, scale, zf;

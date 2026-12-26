@@ -2,10 +2,9 @@
  * * r / 4 from the blade directions), a sixth ring of 30 on a square frame of the door (radius by radius *
  * ellipse_ratio), triangle indices between neighbouring rings (900 per face), then the same vertices, texture
  * coordinates and reversed triangles again for the back face (360 vertices, 600 triangles in all), and makes a clump
- * from them (texture
- * 54) and builds the actor's model instance from it (inferred: function-notes; the allocation sizes, constants
- * and calls verified from the words). The
- * third argument is truncated to a byte (the original's `andi` on it, verified); the header still declares it int.
+ * from them (texture 54) and builds the actor's model instance from it (inferred: function-notes; the allocation
+ * sizes, constants and calls verified from the words). The third argument is truncated to a byte (the original's
+ * `andi` on it, verified); the header still declares it int.
  * Written this way to match: its loops are written plainly, over the arrays by index, and the vertex count is doubled
  * at the end. */
 #include "iris_door.h"
@@ -15,8 +14,6 @@
 #include "actor_create.h"
 #include "system.h"
 
-typedef struct MeshCorner { float x, y, z, w; } MeshCorner;
-
 /* The direction of a ring's point: deform->blades[point], reached from the record's start (verified: the original's
  * one pointer walks from there, with the fields at +0x20 on). */
 #define BLADE(deform, point) (((IrisDoorDeform *)((char *)(deform) + (point) * 16))->blades[0])
@@ -25,13 +22,13 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
 {
     unsigned short *indices;
     float *vertices;
-    MeshCorner *corners;            /* the vertices, four floats each */
+    RwV4d *corners;            /* the vertices, four floats each */
     float *uvs;
     RwV2d *coords;                  /* the same as pairs */
     unsigned char colour[4];
     unsigned char a = alpha;
     unsigned char *colour_bytes;
-    MeshColour mesh_colour;
+    Colour4 mesh_colour;
     int ring;
     int point;
     int vertex;
@@ -44,7 +41,7 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
 
     indices = mem_alloc_tracked(3600);
     vertices = mem_alloc_tracked(5760);
-    corners = (MeshCorner *)vertices;
+    corners = (RwV4d *)vertices;
     uvs = mem_alloc_tracked(2880);
     coords = (RwV2d *)uvs;
     colour_bytes = colour;
@@ -188,7 +185,7 @@ void iris_door_build_mesh(Actor *actor, IrisDoorDeform *deform, int alpha)
     }
     vertex *= 2;   /* the original has it too (inferred): nothing reads it, but it decides which register the count gets */
     mem_layer_push(9, 0);
-    mesh_colour = *(MeshColour *)colour;
+    mesh_colour = *(Colour4 *)colour;
     clump = model_create_mesh_clump(360, vertices, 600, (short *)indices, uvs, 54, mesh_colour, 0, 0);
     mem_layer_pop(9);
     actor_build_model_instance(actor, clump);

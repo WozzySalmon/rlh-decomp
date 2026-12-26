@@ -10,14 +10,7 @@
 #include "system.h"
 #include "actor_create.h"
 
-
 #define ACTOR_FLAGS_LIVE 0xf0000000u   /* the flags the original tests before making a body (meaning open) */
-
-/* The same 64 bytes as a RwMatrix, 8-aligned, so a copy is ld/sd pairs as in the original. */
-typedef struct AlignedMatrix {
-    long align8[0];
-    RwMatrix matrix;
-} AlignedMatrix;
 
 void actor_change_model(Actor *actor, int model)
 {

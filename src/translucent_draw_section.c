@@ -9,12 +9,6 @@
 #include "fx_light.h"
 #include "model_instance.h"
 
-/* The same 64 bytes as an RwMatrix, 8-aligned, so the copies are ld/sd pairs as in the original (the trial's rule). */
-typedef struct AlignedMatrix {
-    long align8[0];
-    RwMatrix matrix;
-} AlignedMatrix;
-
 void translucent_draw_section(void *world)
 {
     char *data = fx_geometry_plugin_data(world);

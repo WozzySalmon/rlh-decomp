@@ -1,12 +1,11 @@
 /* card_settings_load 0x1afef0:
  * Applies the settings record of save number `index` (0..7) in the card object (CardSettings at card +0xc10 + index *
- * 0x28, copied to the stack first)
- * to the live game: display brightness, sound output mode, master volume (volume / 10), the pad's control-scheme byte
- * and vibration word,
- * the open toggle word at 0x40fd04 and player_arm_toggle (both kept as 0 or 1). An index of 8 or more resets every one
- * to its default (brightness 128, output mode 1, volume 1.0, the rest 0). All of this is verified from the words; the
- * roles of the fields are inferred (see CardSettings in card.h). The return value is not set by the original (its
- * caller ignores it; verified: screen58_input), so there is no return statement.
+ * 0x28, copied to the stack first) to the live game: display brightness, sound output mode, master volume (volume /
+ * 10), the pad's control-scheme byte and vibration word, the open toggle word at 0x40fd04 and player_arm_toggle (both
+ * kept as 0 or 1). An index of 8 or more resets every one to its default (brightness 128, output mode 1, volume 1.0,
+ * the rest 0). All of this is verified from the words; the roles of the fields are inferred (see CardSettings in
+ * card.h). The return value is not set by the original (its caller ignores it; verified: screen58_input), so there is
+ * no return statement.
  * Written this way to match: the vibration word stored through a pointer view, so the two pad stores keep the source
  * order. */
 #include "card.h"

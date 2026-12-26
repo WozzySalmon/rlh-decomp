@@ -6,13 +6,6 @@
  * and dot inlines as spline_polyline_nearest. */
 #include "spline.h"
 
-/* p . q, the first two terms added before the third (the original's order:
- * verified). */
-static __inline__ float v3_dot(RwV3d *p, RwV3d *q)
-{
-    return (p->x * q->x + p->y * q->y) + p->z * q->z;
-}
-
 float segment_nearest_point(SplineWalker *w, float *share)
 {
     RwV3d pa, pb, d, r, t;
@@ -21,19 +14,19 @@ float segment_nearest_point(SplineWalker *w, float *share)
     sub_vec3(&pa, &w->target, &w->control[1].pos);
     sub_vec3(&pb, &w->target, &w->control[2].pos);
     sub_vec3(&d, &w->control[2].pos, &w->control[1].pos);
-    along = v3_dot(&pa, &d);
+    along = dot_vec3(&pa, &d);
     if (0.0f <= along) {
-        if (v3_dot(&pb, &d) <= 0.0f) {
-            float s = along / v3_dot(&d, &d);
+        if (dot_vec3(&pb, &d) <= 0.0f) {
+            float s = along / dot_vec3(&d, &d);
 
             *share = s;
             times_vec3_each(&t, &d, s);
             sub_vec3(&r, &pa, &t);
-            return v3_dot(&r, &r);
+            return dot_vec3(&r, &r);
         }
         *share = 1.0f;
-        return v3_dot(&pb, &pb);
+        return dot_vec3(&pb, &pb);
     }
     *share = 0.0f;
-    return v3_dot(&pa, &pa);
+    return dot_vec3(&pa, &pa);
 }

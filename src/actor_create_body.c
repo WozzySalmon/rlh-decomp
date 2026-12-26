@@ -10,14 +10,6 @@
 #include "effect.h"
 #include "gameplay.h"
 
-/* A position copied member by member through a pointer (inferred: the original's stores are x off the actor, y and z off a pointer to it). */
-static inline void pos_copy(RwV3d *dst, RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 void actor_create_body(Actor *actor)
 {
     Body *body;
@@ -86,13 +78,13 @@ void actor_create_body(Actor *actor)
         if ((unsigned int)(actor->type - 0x19) < 2) {
             if (hit != 0) {
                 at.y = floor;
-                pos_copy(&actor->pos, &at);
+                copy_vec3(&actor->pos, &at);
                 actor->flags = actor->flags | ACTOR_MOVED;
             }
             BODY_CONTACT_CB(body) = body_ground_probe;
         } else if (at.y - floor <= 0.5f && hit != 0 && actor->type != 0x29) {
             at.y = floor;
-            pos_copy(&actor->pos, &at);
+            copy_vec3(&actor->pos, &at);
             actor->flags = actor->flags | ACTOR_MOVED;
             BODY_CONTACT_CB(body) = body_ground_probe;
         } else {

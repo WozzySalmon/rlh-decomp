@@ -1,10 +1,9 @@
 /* pad_init_ports 0x1ab5e0: Clears the two pad ports (1024 bytes), initialises libpad (scePadInit; on failure logs
- * "Can't init module pad #%d" and exits to the kernel), then
- * for each port: clears its connection state, opens it (scePadPortOpen with the port's record as the buffer; a failure
- * logs and sets the disabled
- * flag), clears the button and analog state, sets the mode-changed byte, resets the rumble cue, the status words and
- * the motor timers, and opens the port's actuator record (pad_open_port, value 30); last it waits for the ports to
- * settle (a tail call). Verified from the words. */
+ * "Can't init module pad #%d" and exits to the kernel), then for each port: clears its connection state, opens it
+ * (scePadPortOpen with the port's record as the buffer; a failure logs and sets the disabled flag), clears the button
+ * and analog state, sets the mode-changed byte, resets the rumble cue, the status words and the motor timers, and
+ * opens the port's actuator record (pad_open_port, value 30); last it waits for the ports to settle (a tail call).
+ * Verified from the words. */
 #include "input.h"
 #include "system.h"
 

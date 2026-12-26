@@ -17,11 +17,9 @@
 #include "pad_input.h"
 #include "input.h"
 
-typedef struct { unsigned char c[4]; } Rgba;   /* a 4-byte copy of the colour (the game copies it with lwl/lwr) */
-
 void controls_rows_draw(void)
 {
-    Rgba colour = *(Rgba *)hud_ammo_colour;
+    Colour4 colour = *(Colour4 *)hud_ammo_colour;
     char line[24];
 
     int row;

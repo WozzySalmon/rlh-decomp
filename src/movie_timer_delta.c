@@ -1,8 +1,7 @@
 /* movie_timer_delta 0x162798: Reads the movie clock (movie_timer_update) and stores it in *last; an if/else whose two
  * arms end up storing the same value (the original's source, inferred) leaves the dead `sltu now < before` the
  * original computes before the subtract, and returns the change since the value that was there (verified: disassembly;
- * the unsigned compare
- * feeds nothing: open, a leftover of the source).
+ * the unsigned compare feeds nothing: open, a leftover of the source).
  * Written this way to match: the else arm stores in a once-run do-while and again after it. */
 #include "movie_timer.h"
 

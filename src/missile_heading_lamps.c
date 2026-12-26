@@ -4,25 +4,25 @@
  * Written this way to match: the two levels are one record, missile_lamp_alpha, and the dim case comes first in one
  * if/else-if chain, each arm storing the alpha byte. */
 #include "hud.h"
+#include "colour.h"
 
 OWN(0x40fe58, MissileLampAlpha missile_lamp_alpha);   /* hud.h names it */
 
-typedef struct { unsigned char r, g, b, a; } Rgba;
 void missile_heading_lamps(int selected, float blend)
 {
     int i;
-    Rgba c;
+    ColourRgba c;
 
     for (i = 0; i < 3; i++) {
         if (missile_spinners[i]) {
-            c = *(Rgba *)(missile_spinners[i] + 4);
+            c = *(ColourRgba *)(missile_spinners[i] + 4);
             if (selected >= 4 || selected != i)
                 c.a = missile_lamp_alpha.dim;
             else if (1.0f < blend)
                 c.a = missile_lamp_alpha.bright;
             else
                 c.a = (int)((float)missile_lamp_alpha.dim + blend * (float)(missile_lamp_alpha.bright - missile_lamp_alpha.dim));
-            *(Rgba *)(missile_spinners[i] + 4) = c;
+            *(ColourRgba *)(missile_spinners[i] + 4) = c;
         }
     }
 }

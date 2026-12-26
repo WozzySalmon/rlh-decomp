@@ -3,17 +3,9 @@
  * vrsqrt, inline), the up vector is its cross product with the direction, matrix_from_axes builds the rows from the
  * negated side, the up and the direction, and they replace the actor's right, up and forward (verified from the
  * disassembly). The third argument is passed by the one caller and never read (verified).
- * Written this way to match: the three actor rows are copied through an inline v3_copy, as
+ * Written this way to match: the three actor rows are copied through an inline copy_vec3, as
  * weapon_orient_to_direction's matched source does. */
 #include "player.h"
-
-static inline void v3_copy(RwV3d *d, RwV3d *s)
-{
-    d->x = s->x;
-    d->y = s->y;
-    d->z = s->z;
-}
-
 
 void player_orient_to_direction(Actor *actor, RwV3d *direction, RwV3d *up)
 {
@@ -55,7 +47,7 @@ void player_orient_to_direction(Actor *actor, RwV3d *direction, RwV3d *up)
     side.y = -side.y;
     side.z = -side.z;
     matrix_from_axes(&m, &side, &cross, &d);
-    v3_copy(&actor->right, &m.right);
-    v3_copy(&actor->up, &m.up);
-    v3_copy(&actor->forward, &m.at);
+    copy_vec3(&actor->right, &m.right);
+    copy_vec3(&actor->up, &m.up);
+    copy_vec3(&actor->forward, &m.at);
 }

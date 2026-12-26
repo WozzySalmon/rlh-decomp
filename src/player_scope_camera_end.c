@@ -1,7 +1,6 @@
-/* player_scope_camera_end 0x13cf80: The original's own copies of the three vectors are
- * written out: forward and up are copied member by member into fwd and upv and the call passes the three
- * addresses, the flag resets are in the original's order, and an integer clear of forward.y gives its last two
- * stores.
+/* player_scope_camera_end 0x13cf80: The original's own copies of the three vectors are written out: forward and up are
+ * copied member by member into fwd and upv and the call passes the three addresses, the flag resets are in the
+ * original's order, and an integer clear of forward.y gives its last two stores.
  * Ends the scope view: puts the saved camera, view matrix and view window back,
  * stands the player up facing the saved heading, and resets the shot light and ambient colour. The shape is the
  * original's own (verified by the instruction compare): the flags and the vectors are written in its order, and

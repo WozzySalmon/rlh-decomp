@@ -10,28 +10,7 @@
 
 OWN(0x40fb28, SoundVoice *sound_voices);
 
-static __inline__ SoundVoice *lip_voice_of_handle(int handle)
-{
-    unsigned int index = handle & 0xffff;
-    unsigned int serial = (unsigned int)handle >> 16;
-    SoundVoice *v;
-    SoundVoice *p;
-
-    if (sound_system.voice_count * 176 < index) {
-        v = 0;
-        goto done;
-    }
-    p = sound_voices + index;
-    v = 0;
-    if (p == 0)
-        goto done;
-    if (p->serial != (int)serial)
-        goto done;
-    if (p->active)
-        v = p;
-done:
-    return v;
-}
+VOICE_LOOKUP(voice_of_handle)
 
 int sound_handle_lip_data(int handle)
 {
@@ -39,7 +18,7 @@ int sound_handle_lip_data(int handle)
 
     if (!(sound_system.flags & 1))
         return -4;
-    v = lip_voice_of_handle(handle);
+    v = voice_of_handle(handle);
     if (v != 0 && v->state != 6) {
         v->flags |= 0x80;
         return 0;

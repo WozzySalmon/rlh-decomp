@@ -3,17 +3,17 @@
  * the original shared one variable there is inferred. Found by GPT-6.3 Astra, 2026-12-25).
  * Builds the GS packet for one line of subtitle text (verified: disassembly; roles inferred, see the prototype's
  * comment in movie_subtitle.h). Units are sixteenths of a pixel. With `flag` set it first writes a ten-quadword
- * header: the scissor (the box x .. x + box_width, y .. y + box_height, clipped to 0 and the screen's size),
- * test, alpha, tex1 and prim settings, the font's TEX0 (texture block, width, log2 size, PSMT4, palette at the display
- * base) and the colour in RGBAQ, then leaves a quadword for the REGLIST giftag. Then for each character: after one
- * that is not a control or space (code above 32) and before another, adds the kerning-table entry scaled by the x
- * scale to the pen (unless the font has no table); a code of 32 or less advances the pen by the font's space width;
- * any other draws a glyph (when `flag` is set: two vertices, UV and XYZ2, at the pen plus the glyph's scaled offsets,
- * y shifted down by the vshift) and advances by the glyph's scaled advance. Then (flag set) aligns the glyphs:
- * 'C' and 'R' shift them by half or all of the box's remaining width, 'J' spreads the remaining width over the gaps
- * between the characters (character i moves by i gaps; a space counts but has no vertices), 'L' or anything else
- * leaves them. Finally fills in the giftag (NLOOP = glyph count, REGLIST UV, XYZ2, UV, XYZ2), appends a trailer
- * that restores the full scissor and returns the packet's end address. Returns 0 when `flag` is 0. */
+ * header: the scissor (the box x .. x + box_width, y .. y + box_height, clipped to 0 and the screen's size), test,
+ * alpha, tex1 and prim settings, the font's TEX0 (texture block, width, log2 size, PSMT4, palette at the display base)
+ * and the colour in RGBAQ, then leaves a quadword for the REGLIST giftag. Then for each character: after one that is
+ * not a control or space (code above 32) and before another, adds the kerning-table entry scaled by the x scale to the
+ * pen (unless the font has no table); a code of 32 or less advances the pen by the font's space width; any other draws
+ * a glyph (when `flag` is set: two vertices, UV and XYZ2, at the pen plus the glyph's scaled offsets, y shifted down
+ * by the vshift) and advances by the glyph's scaled advance. Then (flag set) aligns the glyphs: 'C' and 'R' shift them
+ * by half or all of the box's remaining width, 'J' spreads the remaining width over the gaps between the characters
+ * (character i moves by i gaps; a space counts but has no vertices), 'L' or anything else leaves them. Finally fills
+ * in the giftag (NLOOP = glyph count, REGLIST UV, XYZ2, UV, XYZ2), appends a trailer that restores the full scissor
+ * and returns the packet's end address. Returns 0 when `flag` is 0. */
 #include "movie_subtitle.h"
 #include "system.h"
 

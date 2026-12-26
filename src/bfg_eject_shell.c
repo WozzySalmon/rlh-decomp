@@ -13,18 +13,6 @@
 
 #define TICK 0.03333333507180214f   /* 1/30 */
 
-/* *d = -*s: the three loads first, then the negations and the stores (as in weapon_eject_shell). */
-static __inline__ void v3neg_copy(RwV3d *d, RwV3d *s)
-{
-    float x = s->x;
-    float y = s->y;
-    float z = s->z;
-
-    d->z = -z;
-    d->x = -x;
-    d->y = -y;
-}
-
 typedef struct ShellFrame {
     RwV3d pos;              /* +0x00 */
     char pad_0c[0x04];          /* +0x0c the vector's unused fourth word */
@@ -82,10 +70,10 @@ void bfg_eject_shell(Actor *actor, int model, int bone)
     L.forward.z = v->z;
     if (actor->attach) {
         v = path_point_position(actor->attach);
-        v3neg_copy(&L.neg_right, v);
+        neg_vec3(&L.neg_right, v);
     } else {
         v = &actor->right;
-        v3neg_copy(&L.neg_right, v);
+        neg_vec3(&L.neg_right, v);
     }
 
     x = (L.neg_right.x + rand_float_range(-0.5f, 0.5f)) * 0.5f * TICK;  /* nudge: x reused, set before angle */

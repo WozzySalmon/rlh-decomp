@@ -26,31 +26,13 @@
 OWN(0x40fdbc, int scope_ready);
 OWN(0x40fdd8, unsigned char scope_opaque_colour[4]);
 
-/* unit vector on VU0 (vrsqrt), as the original does inline, in place on a 16-byte aligned vector (verified) */
-static inline void unit_vector(RwV3d *v)
-{
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%0)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vrsqrt Q, $vf0w, $vf4x\n\t"
-        "vwaitq\n\t"
-        "vmulq.xyz $vf5, $vf5, Q\n\t"
-        "vnop\n\t"
-        "sqc2 $vf5, 0(%0)\n\t"
-        : : "r"(v) : "memory");
-}
-
-typedef struct { RwV3d v; } Aligned3 __attribute__((aligned(16)));
-
 void hud_scope_draw(void)
 {
     RwMatrix place;
     unsigned char colour[4];
     unsigned char red[4];
     char line[80];
-    Aligned3 to_target, forward, side, work;
+    PaddedVec to_target, forward, side, work;
     int rounds[2];
     struct Actor *target;
     struct Actor *aim;
@@ -138,21 +120,21 @@ void hud_scope_draw(void)
         w->x = to_target.v.x;
         w->y = to_target.v.y;
         w->z = to_target.v.z;
-        unit_vector(w);
+        vu0_normalize_in_place(w);
         to_target.v.x = w->x;
         to_target.v.y = w->y;
         to_target.v.z = w->z;
         w->x = forward.v.x;
         w->y = forward.v.y;
         w->z = forward.v.z;
-        unit_vector(w);
+        vu0_normalize_in_place(w);
         forward.v.x = w->x;
         forward.v.y = w->y;
         forward.v.z = w->z;
         w->x = side.v.x;
         w->y = side.v.y;
         w->z = side.v.z;
-        unit_vector(w);
+        vu0_normalize_in_place(w);
         side.v.x = w->x;
         side.v.y = w->y;
         side.v.z = w->z;

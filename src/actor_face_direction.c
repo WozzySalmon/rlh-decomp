@@ -4,13 +4,6 @@
  * axis or the side is shorter than 1e-7 (verified from the two guarded exits). */
 #include "maths.h"
 
-static __inline__ void v3_cross_det(RwV3d *out, RwV3d *a, RwV3d *b)
-{
-    out->x = a->y * b->z - b->y * a->z;
-    out->y = -(a->x * b->z - b->x * a->z);
-    out->z = a->x * b->y - b->x * a->y;
-}
-
 int actor_face_direction(RwMatrix *out, RwV3d *direction, RwV3d *up)
 {
     float len, len2;
@@ -29,7 +22,7 @@ int actor_face_direction(RwMatrix *out, RwV3d *direction, RwV3d *up)
     side.x /= len2;
     side.y /= len2;
     side.z /= len2;
-    v3_cross_det(&tmp, up, &side);
+    cross_vec3_det(&tmp, up, &side);
     /* nudge: z, y, x store order matches the original */
     direction->z = tmp.z;
     direction->y = tmp.y;

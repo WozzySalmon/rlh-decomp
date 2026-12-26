@@ -8,13 +8,6 @@
 #include "spline.h"
 #include "maths.h"
 
-/* p . q, the first two terms added before the third (the original's order:
- * verified). */
-static __inline__ float v3_dot(RwV3d *p, RwV3d *q)
-{
-    return (p->x * q->x + p->y * q->y) + p->z * q->z;
-}
-
 int segment_radius_crossing(SplineWalker *w, float *share)
 {
     RwV3d d, e;
@@ -24,12 +17,12 @@ int segment_radius_crossing(SplineWalker *w, float *share)
     float length2, c, half_b, disc, t_far, t_near;
 
     sub_vec3(&d, &w->control[2].pos, &w->control[1].pos);
-    length2 = v3_dot(&d, &d);
+    length2 = dot_vec3(&d, &d);
     if (length2 < 0.0001f)
         return 0;
     sub_vec3(&e, &w->control[1].pos, &w->target);
-    c = v3_dot(&e, &e) - w->radius * w->radius;
-    half_b = v3_dot(&e, &d);
+    c = dot_vec3(&e, &e) - w->radius * w->radius;
+    half_b = dot_vec3(&e, &d);
     disc = half_b * half_b - length2 * c;
     if (disc < 0.0f)
         return 0;

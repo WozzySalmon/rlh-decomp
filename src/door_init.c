@@ -7,20 +7,6 @@
 #include "portal.h"
 #include "path.h"
 
-static __inline__ void vec_copy(RwV3d *dst, const RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-static __inline__ void vec_add(RwV3d *out, const RwV3d *a, const RwV3d *b)
-{
-    out->x = a->x + b->x;
-    out->y = a->y + b->y;
-    out->z = a->z + b->z;
-}
-
 static __inline__ void vec_sub(RwV3d *out, const RwV3d *a, const RwV3d *b)
 {
     out->x = a->x - b->x;
@@ -55,7 +41,7 @@ void door_init(Actor *actor)
         trigger_set(d->open_flag, 0);
     if (d->world_section_ahead == -1 || d->world_section_behind == -1) {
         pos2 = actor->attach ? actor_target_position(actor->attach) : &actor->pos;
-        vec_copy(&p, pos2);
+        copy_vec3(&p, pos2);
         p.y += actor->height * 0.5f;
         /* nudge: writing dir in both arms lets GCC cross-jump the y/z copies while reloading dir for off */
         if (actor->attach) {
@@ -72,8 +58,8 @@ void door_init(Actor *actor)
             dir.y = fwd->y;
             dir.z = fwd->z;
         }
-        vec_copy(&off, &dir);
-        vec_add(&q, &p, &off);
+        copy_vec3(&off, &dir);
+        add_vec3_each(&q, &p, &off);
         d->world_section_ahead = world_section_at_fn(&q, -1);
         vec_sub(&q, &p, &off);
         d->world_section_behind = world_section_at_fn(&q, -1);

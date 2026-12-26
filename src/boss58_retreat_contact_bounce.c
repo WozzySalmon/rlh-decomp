@@ -1,6 +1,6 @@
 /* boss58_retreat_contact_bounce 0x109790: The three matrix rows are copied by a file-local copy_vec3 inline on the
- * fields' own addresses, creature_jump_land's
- * helper: lwc1/swc1 per component, the first store folded off the actor base (verified: the words).
+ * fields' own addresses, creature_jump_land's helper: lwc1/swc1 per component, the first store folded off the actor
+ * base (verified: the words).
  * Boss 0x58's contact callback while it retreats (installed at Actor.on_contact by boss58_enter_retreat): when
  * `other` is within its body radius + 0.5 of the boss on the ground plane, turns the boss to its forward axis
  * reflected off the line between them (the boss's three axis rows are rebuilt from that heading) and sets its

@@ -1,8 +1,7 @@
-/* fx_sort_pairs_by_key_desc 0x18a0b8: Sorts `count` depth/particle pairs by depth, descending, with the last pair
- * as the pivot: walks the pairs from the front, moving each pair whose depth is below the pivot to the back and
- * leaving the ones at or above it in place, puts the pivot between the two parts and sorts each part (inferred
- * from the words; a quicksort, and the order of equal depths is the original's own). Returns nothing (the words
- * keep no result).
+/* fx_sort_pairs_by_key_desc 0x18a0b8: Sorts `count` depth/particle pairs by depth, descending, with the last pair as
+ * the pivot: walks the pairs from the front, moving each pair whose depth is below the pivot to the back and leaving
+ * the ones at or above it in place, puts the pivot between the two parts and sorts each part (inferred from the words;
+ * a quicksort, and the order of equal depths is the original's own). Returns nothing (the words keep no result).
  * Written this way to match: a local pointer p = &pairs[j] set after the pivot store and a local n = j + 1 for the
  * second call's count. */
 #include "effect.h"

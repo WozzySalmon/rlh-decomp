@@ -1,6 +1,5 @@
-/* player_chase_run 0x194d10: Runs the player along a spline camera's stick
- * frame: faces him along it (flat), then, when steering is on, steps him
- * sideways by the stick (or the pad's left / right) and turns him.
+/* player_chase_run 0x194d10: Runs the player along a spline camera's stick frame: faces him along it (flat), then,
+ * when steering is on, steps him sideways by the stick (or the pad's left / right) and turns him.
  * Written this way to match: the matrix rows and the new position use vec3_from_floats, the nine vector stores and the
  * step words are in the statement order whose float registers come out as the original's, &up goes through a pointer
  * (so up.y stores as 4(v1)), the steering body sits in one if so both exits share the epilogue's return 1. */

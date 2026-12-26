@@ -5,12 +5,10 @@
 #include "hud.h"
 #include "screen.h"
 
-typedef struct { unsigned char c[4]; } Rgba;   /* a 4-byte copy of the colour (the game copies it with lwl/lwr) */
-
 void video_slider_draw(void)
 {
     RwMatrix place;
-    Rgba colour;
+    Colour4 colour;
     RwV3d right_axis;
     RwV3d up_axis;
     RwV3d *axis;
@@ -19,7 +17,7 @@ void video_slider_draw(void)
 
     ui_camera_begin(0, 0, 0, 1, 1);
     matrix_identity(&place);
-    colour = *(Rgba *)slider_tick_colour;
+    colour = *(Colour4 *)slider_tick_colour;
     place.pos.x = 0.1f;
     place.pos.y = 0.032f;
     place.pos.z = -0.44f;

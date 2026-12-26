@@ -89,4 +89,16 @@ static __inline__ float fpu_abs(float x)
     return r;
 }
 
+/* The walker through `looped`, the part the probe holds: 0x60 bytes (the
+ * original's frame puts the first local after the probe at +0x60: verified). */
+typedef struct SplineProbe {
+    Spline *spline;
+    char pad_04[0x0c];           /* +0x04 pads control to 16 bytes, as SplineWalker (inferred) */
+    ControlPoint control[4];
+    float t;
+    int segment;
+    int segments;
+    int looped;
+} SplineProbe;
+
 #endif

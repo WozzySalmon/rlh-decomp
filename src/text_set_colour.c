@@ -5,16 +5,16 @@
  * caller's record. */
 #include "ui_draw.h"
 
-OWN(0x410418, TextColour text_current_colour);
+OWN(0x410418, ColourRgba text_current_colour);
 
 void text_set_colour(const unsigned char *colour)
 {
-    TextColour local;
+    ColourRgba local;
 
     if (colour == 0) {
         local = text_default_colour;
         text_current_colour = local;
     } else {
-        text_current_colour = *(const TextColour *)colour;
+        text_current_colour = *(const ColourRgba *)colour;
     }
 }

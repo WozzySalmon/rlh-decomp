@@ -400,6 +400,18 @@ extern RwV3d scope_start_velocity AT(0x412c50);   /* zeroed once, then copied to
 extern RwMatrix scope_base_view AT(0x412c70);    /* the scope view's starting orientation, from the player's (or his target's) facing; the view turns from it by the yaw and pitch (verified use: player_fire_shot) */
 RwV3d *camera_right_vector(RwV3d *out, Camera *camera);   /* 0x1a0648 */
 void light_set_shot_flag(void);                          /* 0x152160 */
+
+/* The four breath globals (breath_on to breath_next, header: player.h) are consecutive words at 0x2b85c0 and the original
+ * reaches all four off one base register (one address built, then 4(s0), 8(s0), 12(s0)): they are one record in its
+ * source (inferred from the words). The file's cast of &breath_on to that record gives the same code; the header keeps
+ * the four names. */
+typedef struct BreathState {
+    int on;       /* breath_on */
+    int interval; /* breath_interval */
+    int jitter;   /* breath_jitter */
+    int next;     /* breath_next */
+} BreathState;
+
 #endif
 
 void player_init_tuning_tables(void);                    /* 0x136700 */

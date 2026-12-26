@@ -1,19 +1,16 @@
 /* scope_offset_gauge 0x170cd0: Lights the scope HUD's 12-segment offset gauge (scope_bearing_materials) once the model
  * is filed (scope_bearing_geometry), for an aiming offset of -1 to 1. Each segment's colour bytes are those of segment
- * 0's material (as the original
- * reads them: the colour pointer is taken once, before the loop) and its alpha is: 32 when the offset is beyond +-1;
- * when its
- * six-fold is within +-1 (on target), 255 and white for segments 5 and 6, else 32; otherwise 128 for the segments
- * between the centre (6) and the one the offset reaches (6 - 6 * offset), else 32 (verified from the words; roles
- * inferred).
+ * 0's material (as the original reads them: the colour pointer is taken once, before the loop) and its alpha is: 32
+ * when the offset is beyond +-1; when its six-fold is within +-1 (on target), 255 and white for segments 5 and 6, else
+ * 32; otherwise 128 for the segments between the centre (6) and the one the offset reaches (6 - 6 * offset), else 32
+ * (verified from the words; roles inferred).
  * Written this way to match: segments 5 and 6 share one test, so the 255 is used half as often and takes the
  * original's register. */
 #include "hud.h"
 #include "maths.h"
+#include "colour.h"
 
 OWN(0x40fdc8, int scope_bearing_geometry);
-
-typedef struct { unsigned char r, g, b, a; } Rgba;
 
 void scope_offset_gauge(float offset)
 {
@@ -28,7 +25,7 @@ void scope_offset_gauge(float offset)
 
         for (i = 0; i < 12; i++) {
             unsigned char *material = scope_bearing_materials[i];
-            Rgba c;
+            ColourRgba c;
             int alpha;
 
             c.r = base[0];
@@ -57,7 +54,7 @@ void scope_offset_gauge(float offset)
                     alpha = 128;
             }
             c.a = alpha;
-            *(Rgba *)&((RpMaterial *)material)->color = c;
+            *(ColourRgba *)&((RpMaterial *)material)->color = c;
         }
     }
 }

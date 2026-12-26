@@ -58,4 +58,19 @@ void cheat_bolt_thrower_mod_chips(void);           /* 0x1ad200 */
 void cheat_play_movies(void);                      /* 0x1ad258: plays fmv/Ch0/PROBB.pss (verified) */
 void cheat_play_credits(void);                     /* 0x1ad288: plays fmv/Ch0/PROCRDTS.pss (verified) */
 
+/* The weapon's data block from +0x168, which the mod chip cheats reach through a pointer to it: field offsets are relative to the block, the Weapon offset in the comment (verified). */
+typedef struct WeaponBlock {
+    char unknown_00[0x2c];       /* +0x00 Weapon's fields (include/weapon.h) +0x168 to +0x193, not used here (verified) */
+    int damage;                  /* +0x2c = Weapon.damage */
+    char unknown_30[0x14];       /* +0x30 Weapon's fields (include/weapon.h) +0x198 to +0x1ab, not used here (verified) */
+    int capacity;                /* +0x44 = Weapon.capacity */
+    int burst_limit;             /* +0x48 = Weapon.burst_limit */
+    char unknown_4c[0x10];       /* +0x4c Weapon's fields (include/weapon.h) +0x1b4 to +0x1c3, not used here (verified) */
+    int alt_damage;              /* +0x5c = Weapon.alt_damage */
+    char unknown_60[0x2c];       /* +0x60 Weapon's fields (include/weapon.h) +0x1c8 to +0x1f3, not used here (verified) */
+    int max_damage;              /* +0x8c = Weapon.max_damage */
+    int max_capacity;            /* +0x90 = Weapon.max_capacity */
+    int max_burst_limit;         /* +0x94 = Weapon.max_burst_limit */
+} WeaponBlock;
+
 #endif

@@ -10,17 +10,17 @@ void bfg_fire_beam(Actor *actor)
 {
     BfgData *d = BFG(actor);
     RwV3d pos;
-    BfgAlignedMatrix matrix;
-    BfgAlignedMatrix *src;
+    AlignedMatrix matrix;
+    AlignedMatrix *src;
     Actor *beam;
 
     if (!(d->charge < 1.0f)) {
         d->overcharge = 0.0f;
         bfg_bone_position(&pos, actor, 2);
         if (actor->attach)
-            src = (BfgAlignedMatrix *)path_point_position(actor->attach);
+            src = (AlignedMatrix *)path_point_position(actor->attach);
         else
-            src = (BfgAlignedMatrix *)&actor->right;
+            src = (AlignedMatrix *)&actor->right;
         matrix = *src;
         beam = d->beam;
         copy_vec3(&beam->right, &matrix.matrix.right);

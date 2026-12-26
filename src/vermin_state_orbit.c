@@ -1,9 +1,9 @@
 /* vermin_state_orbit 0x142800: An orbiting vermin. On its first update (flag 2) it shares its creature's clump texture
- * (once ever). The timer counts up 1/30 a update; until 5 s its health is timer / 5 x max_health (at least
- * 2) and its scale timer / 5 x scale, after that max_health and 1. It steps to the orbit offset from its own
- * position (vermin_orbit_offset, speed x its scale, along the creature-side axes), pulled back to within 1.25 x
- * the creature's bounding radius of the creature, turns to face along its flat step, then runs vermin_update
- * (verified from the disassembly).
+ * (once ever). The timer counts up 1/30 a update; until 5 s its health is timer / 5 x max_health (at least 2) and its
+ * scale timer / 5 x scale, after that max_health and 1. It steps to the orbit offset from its own position
+ * (vermin_orbit_offset, speed x its scale, along the creature-side axes), pulled back to within 1.25 x the creature's
+ * bounding radius of the creature, turns to face along its flat step, then runs vermin_update (verified from the
+ * disassembly).
  * Written this way to match: the axes, the matrix rows and the sums go through inline copy, negate, add and subtract
  * helpers. */
 #include "vermin.h"
@@ -13,24 +13,6 @@
 #include "maths.h"
 
 OWN(0x40f84c, int vermin_texture_shared);
-
-/* the vermin's own record (+0x168) as this function reads it (verified offsets) */
-typedef struct OrbitData {
-    int model_swap;              /* +0x00 (+0x168) Vermin.model_swap */
-    int section;                 /* +0x04 (+0x16c) Vermin.section */
-    char unknown_08[0x04];       /* +0x08 not read here */
-    int template_type;           /* +0x0c (+0x174) Vermin.template_type */
-    char unknown_10[0x04];       /* +0x10 not read here */
-    int start_health;            /* +0x14 (+0x17c) Vermin.start_health */
-    unsigned int max_health;     /* +0x18 */
-    int armour;                  /* +0x1c */
-    float timer;                 /* +0x20 */
-    Actor *owner_creature;       /* +0x24 */
-    float orbit_angle;           /* +0x28 */
-    float orbit_step;            /* +0x2c */
-    float speed;                 /* +0x30 */
-    float scale;                 /* +0x34 */
-} OrbitData;
 
 typedef struct OrbitFrame {
     RwV3d cur; unsigned int pad_0c;
@@ -46,31 +28,9 @@ typedef struct OrbitFrame {
     float speed;
 } OrbitFrame;
 
-/* length of a vector on VU0, filling the frame's aligned step block through the block's pointer; the asm leaves
- * $2 out of its clobbers so that pointer can use v0, as the original's code has it */
-static inline float vu0_length(float *v, RwV3d *a)
-{
-    float *pa;
-    float r;
-
-    pa = v;
-    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%1)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 $2, $vi22\n\t"
-        "mtc1 $2, %0"
-        : "=f"(r) : "r"(pa) : "memory");
-    return r;
-}
-
 void vermin_state_orbit(Actor *actor)
 {
-    OrbitData *d = (OrbitData *)ACTOR_DATA(actor);
+    VerminData *d = (VerminData *)ACTOR_DATA(actor);
     Actor *owner;
     RwV3d *p;
     RwV3d *fwd;
@@ -142,7 +102,7 @@ void vermin_state_orbit(Actor *actor)
     sptr = &F.step;
     add_vec3_each(&F.cur, &F.cur, &F.off);
     sub_vec3_each(&F.delta, &F.cur, &F.ownerpos);
-    len = vu0_length(sptr, &F.delta);
+    len = vermin_length(sptr, &F.delta);
     if (reach < len) {
         float k = reach / len;
 

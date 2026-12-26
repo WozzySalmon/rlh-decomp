@@ -15,13 +15,6 @@
 #define ACTOR2_MOVE_LEN  0x00400000   /* root motion is a length that scales the velocity (inferred) */
 #define ACTOR2_ADD_MOVE  0x00800000   /* add root motion to velocity instead of setting it (verified use) */
 
-static __inline__ void v3_zero(RwV3d *o)
-{
-    o->x = 0.0f;
-    o->y = 0.0f;
-    o->z = 0.0f;
-}
-
 /* length on VU0 (vmul, vaddy, vaddz, vsqrt) of a 16-byte aligned vector (verified) */
 static __inline__ float vu0_length(RwV3d *v)
 {
@@ -120,7 +113,7 @@ void actor_anim_tick(Actor *actor)
         }
     } else if (report & 2) {
         if (!(actor->flags2 & ACTOR2_ADD_MOVE))
-            v3_zero(&actor->velocity);
+            zero_vec3(&actor->velocity);
     }
     if (report & 4)
         actor->flags &= ~ACTOR_CLIP_ONCE;

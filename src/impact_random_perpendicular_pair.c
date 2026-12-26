@@ -4,21 +4,6 @@
 #include "fx.h"
 #include "system.h"
 
-static inline void vu0_normalize_at(float *v)
-{
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%0)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vrsqrt Q, $vf0w, $vf4x\n\t"
-        "vwaitq\n\t"
-        "vmulq.xyz $vf5, $vf5, Q\n\t"
-        "vnop\n\t"
-        "sqc2 $vf5, 0(%0)\n\t"
-        : : "r"(v) : "memory");
-}
-
 void impact_random_perpendicular_pair(RwV3d *axis, RwV3d *a, RwV3d *b)
 {
     RwV3d r;
@@ -40,9 +25,9 @@ void impact_random_perpendicular_pair(RwV3d *axis, RwV3d *a, RwV3d *b)
     b->z = axis->x * a->y - axis->y * a->x;
     d = t;
     d[0] = b->x; d[1] = b->y; d[2] = b->z;
-    vu0_normalize_at(t);
+    vu0_normalize_in_place(t);
     b->x = d[0]; b->y = d[1]; b->z = d[2];
     d[0] = a->x; d[1] = a->y; d[2] = a->z;
-    vu0_normalize_at(t);
+    vu0_normalize_in_place(t);
     a->x = d[0]; a->y = d[1]; a->z = d[2];
 }

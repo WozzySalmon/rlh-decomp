@@ -5,12 +5,6 @@
  * 8-aligned twin of RwMatrix so it is ld/sd pairs. */
 #include "maths.h"
 
-/* a matrix as an 8-byte aligned block, so the copy is a plain ld / sd run (the original's; inferred) */
-typedef struct AlignedMatrix {
-    RwMatrix m;
-    long align8[0];
-} AlignedMatrix;
-
 void matrix_turn_x(RwMatrix *out, RwMatrix *in, int angle)
 {
     float c = cos_table[angle & TURN_MASK], s = sin_table[angle & TURN_MASK];

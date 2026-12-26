@@ -1,9 +1,8 @@
 /* movie_audio_copy_spans_to_iop 0x156b20: Copies the ring's two source ranges (src1 of len1 bytes, then src2 of len2
  * bytes) into the IOP's two destination spans (p1 of n1 bytes, then p2 of n2 bytes) with sif_dma_copy_wait, and
  * returns the number of bytes it covers (verified: disassembly). When the sources are longer than the spans together,
- * the excess is cut from the end (len2 first, then len1). The copy is split at the boundary between the
- * spans: three transfers when the first span ends inside src1 or src2 (the cases below). The last four
- * arguments are in t0-t3. */
+ * the excess is cut from the end (len2 first, then len1). The copy is split at the boundary between the spans: three
+ * transfers when the first span ends inside src1 or src2 (the cases below). The last four arguments are in t0-t3. */
 #include "movie_audio.h"
 
 int movie_audio_copy_spans_to_iop(int p1, int n1, int p2, int n2, int src1, int len1, int src2, int len2)

@@ -1,9 +1,9 @@
-/* camera_light_setup 0x1e8fd0: Run once the level's world sections are loaded: makes sure the base world (section
- * 31) is built (building the first named section when it is not), points collision_world at it, sets the actor grid up
- * for its box, clears the door portals, and adds the extra world light (a RenderWare light of type 0x80, black, radius
- * 50, in a new frame that is a child of the camera's) to that world (created the first time only). Then resets the
- * room ambient to black with radius 20 and flags 1, applies it to every section, and pops memory layer 8 (verified from
- * the code; what the light is for is open).
+/* camera_light_setup 0x1e8fd0: Run once the level's world sections are loaded: makes sure the base world (section 31)
+ * is built (building the first named section when it is not), points collision_world at it, sets the actor grid up for
+ * its box, clears the door portals, and adds the extra world light (a RenderWare light of type 0x80, black, radius 50,
+ * in a new frame that is a child of the camera's) to that world (created the first time only). Then resets the room
+ * ambient to black with radius 20 and flags 1, applies it to every section, and pops memory layer 8 (verified from the
+ * code; what the light is for is open).
  * Written this way to match: the colour word's store of 0 is written through a `void *', a different alias set from
  * the other ambient int stores, so the memory chain no longer carries the scheduler's store above the swap load's rule). */
 #include "level_data.h"

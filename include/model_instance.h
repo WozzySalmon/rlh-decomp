@@ -65,4 +65,24 @@ int model_instance_setup(ModelInstance *instance, RwMatrix **matrix_out);   /* 0
 int fx_instance_setup(ModelInstance *instance, RwMatrix **matrix_out);      /* 0x17f518: the effects pipeline's version (it sets two render states first and applies no world lights) */
 void atomic_apply_world_lights(int unused0, RpAtomic *atomic, int unused2);   /* 0x1521a0 */
 
+/* The atomic's instance words as one record: the original builds the base
+ * (atomic + 0x4c) once and reads all three fields off it (verified). */
+typedef struct AtomicInstanceWords {
+    unsigned int flags;          /* atomic->instance_flags */
+    short a;                     /* atomic->start_morph_target */
+    short b;                     /* atomic->end_morph_target */
+} AtomicInstanceWords;
+
+/* The mesh cache's change record as this function walks it: the original
+ * builds the record's +0x18 base once and reads the fields off it (verified;
+ * the header's MeshInstanceData names the same fields at its own offsets). */
+typedef struct MeshChangeRecord {
+    char unknown_18[0x10];       /* record +0x18..+0x27: the packet pointer, vertex count and RenderWare's words; not
+                                  * read here (inferred) */
+    unsigned int packed;         /* record +0x28 */
+    char unknown_2c[0x10];       /* record +0x2c..+0x3b: batch size and RenderWare's words; not read here (inferred) */
+    int start_morph_target;      /* record +0x3c the atomic's start_morph_target when last drawn (verified use) */
+    int end_morph_target;        /* record +0x40 the atomic's end_morph_target when last drawn (verified use) */
+} MeshChangeRecord;
+
 #endif

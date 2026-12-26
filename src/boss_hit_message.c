@@ -11,22 +11,6 @@
 #include "camera_actor.h"
 #include "fx.h"
 
-/* v must be 16-byte aligned with 16 bytes of room (lqc2 / sqc2 move all four words). */
-static inline void unit_vector(RwV3d *v)
-{
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%0)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vrsqrt Q, $vf0w, $vf4x\n\t"
-        "vwaitq\n\t"
-        "vmulq.xyz $vf5, $vf5, Q\n\t"
-        "vnop\n\t"
-        "sqc2 $vf5, 0(%0)\n\t"
-        : : "r"(v) : "memory");
-}
-
 int boss_hit_message(Creature *creature, int stage, Actor *sender, int message, void *data, void *reply)
 {
     RwV3d joint_pos, dir, *p;
@@ -56,7 +40,7 @@ int boss_hit_message(Creature *creature, int stage, Actor *sender, int message, 
         pn = &n;
         pn->y = dir.y;
         pn->z = dir.z;
-        unit_vector(pn);
+        vu0_normalize_in_place(pn);
         dir.x = n.x;
         dir.y = pn->y;
         dir.z = pn->z;

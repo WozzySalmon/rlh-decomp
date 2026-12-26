@@ -180,4 +180,18 @@ void world_lights_create(void);                             /* 0x129008: makes t
 void world_lights_destroy(void);                            /* 0x129150: destroys them (verified) */
 void world_lights_for_atomic(RwMatrix *inverse, void *sphere, float scale, float inverse_scale);   /* 0x128f48: applies the world lights to an atomic (arguments from atomic_apply_world_lights; roles inferred) */
 
+/* One of the four lights kept: the Light actor and its score (for a box, the squared distance from its
+ * centre), lower first (verified: the comparison, the insert and the memmove below). */
+typedef struct LightNear {
+    Actor *light;                /* +0x00 the Light actor */
+    float score;                 /* +0x04 lower is nearer */
+} LightNear;
+
+/* The original's one 16-byte scratch slot: the vector to the light while the
+ * lights are scored, then the light colour the slots are cleared with. */
+typedef union LightScratch {
+    RwV3d offset;
+    RwRGBAReal colour;
+} LightScratch;
+
 #endif

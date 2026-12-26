@@ -1,8 +1,7 @@
 /* decal_add 0x1deb98: Puts a decal (a square of `size`, from the 4x4 sheet cell `kind`) on the surface at `position`,
  * facing `normal`, in the next slot of the round-robin decal pool. Nothing before the particle texture has loaded
- * (bitmap_slots[1], fx.h's
- * particle_texture: the pointer itself is tested, then its first word taken; verified). Random axes in the surface
- * plane orient it; the square sits 0.01 along the normal.
+ * (bitmap_slots[1], fx.h's particle_texture: the pointer itself is tested, then its first word taken; verified).
+ * Random axes in the surface plane orient it; the square sits 0.01 along the normal.
  * Written this way to match: each corner works out its own edge, centre plus or minus the up axis, and the colour and
  * the position of a vertex are macros of their own. */
 #include "decal.h"
@@ -10,17 +9,6 @@
 #include "bitmap.h"
 
 OWN(0x4107a0, int decal_next);   /* decal.h's decal_next: this file's own, reached gp-relative (verified) */
-
-static __inline__ void v3_copy(RwV3d *o, RwV3d *v)
-{
-    float x = v->x;
-    float y = v->y;
-    float z = v->z;
-
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
 
 /* The four corners of the square: centre minus and plus `up`, each minus and plus `side`. */
 static __inline__ void quad_corners(RwV3d *a, RwV3d *b, RwV3d *c, RwV3d *d, RwV3d *centre, RwV3d *up, RwV3d *side)
@@ -80,7 +68,7 @@ void decal_add(RwV3d *position, int kind, RwV3d *normal, unsigned char *colour_a
     col = kind % 4;
     row = kind / 4 % 4;
     decal->alpha = colour_a[3];
-    v3_copy(&n, normal);
+    copy_vec3(&n, normal);
     random_cross_axes(normal, &axis_u, &axis_v);
     cell_u = (float)col;
     cell_v = (float)row;

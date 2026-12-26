@@ -26,11 +26,6 @@
  * changing the shared header (r698/r912). */
 typedef void (*VertexSet)(ShadowBorderVertex *, RwRGBA, float, float, float, float, float);
 
-typedef struct BlobMatrix {
-    long align8[0];
-    RwMatrix matrix;
-} BlobMatrix;
-
 int shadow_draw_blob(Actor *actor)
 {
     RwV3d target;        /* sp+0x00 the actor's target position, copied */
@@ -38,10 +33,10 @@ int shadow_draw_blob(Actor *actor)
     RwV3d delta;         /* sp+0x20 eye - target */
     RwV3d position;      /* sp+0x30 the target position, copied again */
     RwV3d centre;        /* sp+0x40 (position.x, position.y + 0.2, position.z) */
-    BlobMatrix matrix;   /* sp+0x50 the actor's (or its attachment's) matrix */
+    AlignedMatrix matrix;   /* sp+0x50 the actor's (or its attachment's) matrix */
     void *first;         /* nudge: a named local for the texture's first word is the original's load-before-store order */
     RwV3d *point;
-    BlobMatrix *source;
+    AlignedMatrix *source;
     RwRGBA colour;       /* sp+0x90 black with a 255 alpha byte */
     RwRGBA word;         /* the colour copied again per vertex; its 16-byte-aligned copy temp is sp+0xa0 */
     unsigned char *colour_bytes;   /* nudge: a pointer destination keeps the memset a call, as the original's is, so
@@ -81,7 +76,7 @@ int shadow_draw_blob(Actor *actor)
     py = point->y;
     position.y = py;
     position.z = point->z;
-    source = actor->attach ? (BlobMatrix *)path_point_position(actor->attach) : (BlobMatrix *)&actor->right;
+    source = actor->attach ? (AlignedMatrix *)path_point_position(actor->attach) : (AlignedMatrix *)&actor->right;
     matrix = *source;
     radius = actor->bounding_radius;
     ax = matrix.matrix.right.x * radius;

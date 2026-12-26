@@ -8,8 +8,8 @@
  * level), 1 and 2 push screens 0x27 / 0x28 then 0x3e, 3 screen 6, 4 and 5 fade the slider colour then push screens
  * 4 / 3, 6 screen 5; any other row pops (verified; names of rows inferred). */
 #include "save_list.h"
+#include "colour.h"
 
-typedef struct { unsigned char c[4]; } Rgba;   /* a 4-byte copy of the colour (the game copies it with lwl/lwr) */
 /* This cast puts the float after the integers, as the original does. The header's prototype
  * moves mov.s $f12 ahead of the integer argument moves, which differs in eight words. */
 typedef void (*LerpColourFn)(unsigned char *from, unsigned char *to, int object, float amount, int pulse, int update_sprite, unsigned char *out);
@@ -28,11 +28,11 @@ static __inline__ void skip_rows(int state)
 
 static __inline__ void fade_slider_colour(void)
 {
-    Rgba colour;
+    Colour4 colour;
     float amount = 0.0f;
     amount = -1.0f;
 
-    colour = *(Rgba *)slider_tick_colour_dim;
+    colour = *(Colour4 *)slider_tick_colour_dim;
     ((LerpColourFn)hud_lerp_colour)(colour.c, colour.c, 0x16d, amount, 0, 1, 0);
     colour.c[3] = 0x40;
     ((LerpColourFn)hud_lerp_colour)(colour.c, colour.c, 0x16e, amount, 0, 1, 0);

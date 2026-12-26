@@ -3,6 +3,7 @@
  * from the disassembly (verified) unless marked. */
 #ifndef LEVEL_DATA_H
 #define LEVEL_DATA_H
+#include "colour.h"
 #include "rlh.h"
 #include "stream.h"
 #include "save.h"
@@ -224,9 +225,8 @@ extern const char *loading_image_name AT(0x4112b4);
 extern const char *loading_default_images[4] AT(0x35e718);
 const char *loading_image(void);   /* 0x1b6580: picks the loading picture for the game state: chapter openers 13, 16, 19, 26, 33, 40, 47, 59 have their own, any other state one of the four defaults by the update counter's low two bits; returns its file name (verified) */
 /* The loading bar's colours, 4 bytes each (loading_progress_draw 0x1b67a0 copies them to its stack; roles inferred from which draw call gets which). */
-typedef struct BarColour { unsigned char c[4]; } BarColour;   /* 4 bytes, byte-aligned: copied with lwl/lwr */
-extern BarColour loading_bar_fill_colour AT_ABS(0x4104a0);
-extern BarColour loading_bar_outline_colour AT_ABS(0x4104a8);
+extern Colour4 loading_bar_fill_colour AT_ABS(0x4104a0);
+extern Colour4 loading_bar_outline_colour AT_ABS(0x4104a8);
 
 /* The level's texture dictionary (texture_dictionary_load and _unload; the load's tail also holds the unnamed 0x1e0b60, below). */
 void *RwTexDictionaryForAllTextures(void *dictionary, void *(*callback)(void *texture, void *data), void *data);   /* library 0x247f90 */

@@ -2,8 +2,8 @@
  * buffer and prints it: each layer's bytes in use in megabytes, each followed by "+" when the layer's high mark passed
  * its size and by " " otherwise, then the bytes tracked as in use, the heap area's low address and the highest end
  * address it has reached (verified from the words and the format string's labels; the "+" reading is inferred). The
- * counter is this file's own data (gp-relative) and every call clears it again, so the report's
- * code never runs: this function holds the only four words in the game's code that touch 0x4104dc (verified). */
+ * counter is this file's own data (gp-relative) and every call clears it again, so the report's code never runs: this
+ * function holds the only four words in the game's code that touch 0x4104dc (verified). */
 #include "mem.h"
 #include "system.h"
 

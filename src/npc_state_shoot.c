@@ -14,15 +14,6 @@
 /* a field of the gun's data block (+0x168 on), read through that base pointer */
 #define WD(field) (DATA_OWNER(Weapon, wd)->field)
 
-/* o = b - a, worked out in a vector of its own. */
-static __inline__ void direction_to(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    RwV3d d;
-
-    sub_vec3_each(&d, b, a);
-    copy_vec3(o, &d);
-}
-
 void npc_state_shoot(Actor *actor)
 {
     Npc *npc = (Npc *)actor;

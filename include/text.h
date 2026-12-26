@@ -3,6 +3,7 @@
  * apart). Offsets from the disassembly (verified); roles inferred. */
 #ifndef TEXT_H
 #define TEXT_H
+#include "colour.h"
 #include "rlh.h"
 
 /* A glyph record, 0x20 bytes: the port reads u0, v0, u1, v1 as floats and
@@ -91,12 +92,11 @@ void text_layout_lines(char c, int a1, float scale);   /* 0x1b1668: called here 
 void text_draw_aligned(char *text, void *raster, int mode);   /* 0x1b1d60: draws one line: mode 0 at the pen, 1 ending at it, 2 centred on it, 3 from the clip's left, 4 centred in the clip, 5 ending at the clip's right; with no raster it only advances the pen (inferred); then moves the pen down a line (verified) */
 /* The default text colour, 4 bytes (r, g, b, a), that text_set_colour selects for a null colour (verified: the bytes
  * text_draw_menu_string and text_draw_hud_string copy to a local). */
-typedef struct TextColour { unsigned char r, g, b, a; } TextColour;
-extern TextColour text_default_colour AT_ABS(0x410420);
+extern ColourRgba text_default_colour AT_ABS(0x410420);
 /* The colours a laid-out glyph's quad is drawn with (4 bytes, r, g, b, a): the plain one is white, the held
  * one grey (0xc8 in every byte); verified data, and text_layout_lines takes their addresses as the colour. */
-extern TextColour text_current_colour AT(0x410418);      /* the colour text_set_colour sets and text_layout_lines draws a plain glyph quad with (gp-relative in both: each file OWNs it) */
-extern TextColour text_layout_held_colour AT_ABS(0x410430);  /* the colour of the glyph after a `\_N` pad code (copied to a local; verified use) */
+extern ColourRgba text_current_colour AT(0x410418);      /* the colour text_set_colour sets and text_layout_lines draws a plain glyph quad with (gp-relative in both: each file OWNs it) */
+extern ColourRgba text_layout_held_colour AT_ABS(0x410430);  /* the colour of the glyph after a `\_N` pad code (copied to a local; verified use) */
 
 /* The pen position as text_draw_run takes it, by value in one register: the pen's two words, x then y
  * (verified: text_layout passes the 4 bytes of text_pen, text_draw_run reads +0). */

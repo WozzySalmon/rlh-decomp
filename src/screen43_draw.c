@@ -4,18 +4,16 @@
  * The digit table's block starts after the matrix stores because the original emits the table's
  * copy there, between the entered count and ui_camera_begin (verified: the 20 bytes' ldl/ldr copy).
  * Written this way to match: the digit table initialised in a block starting after the matrix stores (the original's
- * copy is emitted there), the colour copied from a 4-byte Rgba, model_records for all seven clumps (offset 0x40 in the
+ * copy is emitted there), the colour copied from a 4-byte Colour4, model_records for all seven clumps (offset 0x40 in the
  * load), rest = rest / 10 after the render call (gives the second divide's check), and a ModelRecord pointer before
  * the loop's render (the clump base in a1, the quotient in a3). */
 #include "ui_draw.h"
 #include "hud.h"
 #include "keypad.h"
 
-typedef struct { unsigned char c[4]; } Rgba;   /* the 4-byte colour copy the game makes with lwl/lwr */
-
 void screen43_draw(void)
 {
-    Rgba colour = *(Rgba *)keypad_text_colour;
+    Colour4 colour = *(Colour4 *)keypad_text_colour;
     unsigned int rest;
     int index = 0;
 

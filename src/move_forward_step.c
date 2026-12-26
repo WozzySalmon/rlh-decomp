@@ -1,16 +1,8 @@
 /* move_forward_step 0x198748: Adds step x the actor's facing axis (the path point's, when attached) to its per-update
- * velocity (+0xf0). delta is
- * declared before dir: the original's frame has them in that order.
+ * velocity (+0xf0). delta is declared before dir: the original's frame has them in that order.
  * Written this way to match: the facing vector is copied whole by an inline helper in both arms of the attach test
  * (GCC merges the y and z tails, and x lands in $f1). */
 #include "npc.h"
-
-static __inline__ void vec_scale(RwV3d *dst, const RwV3d *src, float s)
-{
-    dst->x = s * src->x;
-    dst->y = s * src->y;
-    dst->z = s * src->z;
-}
 
 static __inline__ void vec_add(RwV3d *dst, const RwV3d *src)
 {
@@ -28,6 +20,6 @@ void move_forward_step(Actor *actor, float step)
         copy_vec3(&dir, &((RwMatrix *)path_point_position(actor->attach))->at);
     else
         copy_vec3(&dir, &actor->forward);
-    vec_scale(&delta, &dir, step);
+    times_vec3_each(&delta, &dir, step);
     vec_add(&actor->velocity, &delta);
 }

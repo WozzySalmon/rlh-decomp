@@ -7,18 +7,6 @@
  * spline_bisect_outside uses. */
 #include "spline.h"
 
-/* The walker through `looped`, the part the trial holds: 0x60 bytes (the
- * original's frame puts the first local after it at +0x60: verified). */
-typedef struct SplineProbe {
-    Spline *spline;
-    char pad_04[0x0c];           /* +0x04 pads control to 16 bytes, as SplineWalker (inferred) */
-    ControlPoint control[4];
-    float t;
-    int segment;
-    int segments;
-    int looped;
-} SplineProbe;
-
 /* spline_walker_point's blend for a two-point spline (the probe's version;
  * spline.h's inline is the walker's own). */
 static __inline__ void probe_point(SplineProbe *probe, RwV3d *out)

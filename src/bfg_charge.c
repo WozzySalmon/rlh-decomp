@@ -27,20 +27,6 @@ void bfg_charge(Actor *actor)
     bfg_glow(actor);
 }
 
-static __inline void bfg_v3_copy(RwV3d *d, RwV3d *s)
-{
-    d->x = s->x;
-    d->y = s->y;
-    d->z = s->z;
-}
-
-static __inline void bfg_v3_set(RwV3d *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
 /* bfg_beam_update 0x106218 (no export entry: the export folds it into bfg_charge's range, so it is written here,
  * right after it, and compared as part of it). BFG state 2, the beam firing. While the charge is above 0 it drains
  * it by 1/30 s over beam_time, keeps clip 0x98 running at twice the charge and updates the glow. Once the charge is
@@ -69,13 +55,13 @@ void bfg_beam_update(Actor *actor)
         } else {
             bfg_bone_position(&pos, actor, 2);
             if (actor->attach)
-                bfg_v3_copy(&dir, (RwV3d *)((char *)path_point_position(actor->attach) + 32));
+                copy_vec3(&dir, (RwV3d *)((char *)path_point_position(actor->attach) + 32));
             else
-                bfg_v3_copy(&dir, &actor->forward);
-            bfg_v3_set(&up, 0.0f, 1.0f, 0.0f);
+                copy_vec3(&dir, &actor->forward);
+            set_vec3(&up, 0.0f, 1.0f, 0.0f);
             dir.y = 0.0f;
             p = t;
-            bfg_v3_copy((RwV3d *)p, &dir);
+            copy_vec3((RwV3d *)p, &dir);
             __asm__ __volatile__(
                 "lqc2 $vf5, 0(%2)\n\t"
                 "vmul.xyz $vf4, $vf5, $vf5\n\t"
@@ -87,14 +73,14 @@ void bfg_beam_update(Actor *actor)
                 "vnop\n\t"
                 "sqc2 $vf5, 0(%2)\n\t"
                 : "=m"(*(Vec4f *)t) : "0"(*(Vec4f *)t), "r"(p));
-            bfg_v3_copy(&dir, (RwV3d *)p);
+            copy_vec3(&dir, (RwV3d *)p);
             actor_matrix_look_along(&m, &dir, &up);
             beam = d->beam;
-            bfg_v3_copy(&beam->right, &m.right);
+            copy_vec3(&beam->right, &m.right);
             beam->flags |= 0x2000000;
-            bfg_v3_copy(&beam->up, &m.up);
-            bfg_v3_copy(&beam->forward, &m.at);
-            bfg_v3_copy(&beam->pos, &pos);
+            copy_vec3(&beam->up, &m.up);
+            copy_vec3(&beam->forward, &m.at);
+            copy_vec3(&beam->pos, &pos);
         }
     }
 }

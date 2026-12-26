@@ -13,13 +13,6 @@ static __inline__ void vec_scale(RwV3d *out, float s, const RwV3d *v)
     out->z = z;
 }
 
-static __inline__ void vec_add(RwV3d *out, const RwV3d *a, const RwV3d *b)
-{
-    out->x = a->x + b->x;
-    out->y = a->y + b->y;
-    out->z = a->z + b->z;
-}
-
 static __inline__ void vec_sub(RwV3d *out, const RwV3d *a, const RwV3d *b)
 {
     float x = a->x - b->x;
@@ -44,7 +37,7 @@ void spline_newton_crossing(SplineWalker *w, float tolerance)
             float t = w->t;
             vec_scale(&a, 1.0f - t, &w->control[1].pos);
             vec_scale(&b, t, &w->control[2].pos);
-            vec_add(&p, &a, &b);
+            add_vec3_each(&p, &a, &b);
         } else {
             spline_point(&p, &w->control[0].pos, &w->control[1].pos, &w->control[2].pos, &w->control[3].pos, w->t);
         }

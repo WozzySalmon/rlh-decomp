@@ -6,16 +6,6 @@
  * and its t is one variable of the function. */
 #include "collision.h"
 
-/* 0 below the band, 1 in it, 2 above */
-static __inline__ int band_side(float y, float low, float high)
-{
-    if (y < low)
-        return 0;
-    if (y > high)
-        return 2;
-    return 1;
-}
-
 /* The point where the edge from `from` crosses the height `plane`; the original keeps t, at and step for all of them. */
 #define EDGE_CROSS(o, from, edge, plane) \
     t = (-(from)->y + (plane)) / (edge)->y; \

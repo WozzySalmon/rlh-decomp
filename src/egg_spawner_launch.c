@@ -10,9 +10,6 @@
 #include "actor_create.h"
 #include "attach.h"
 
-/* A matrix both 8-byte aligned sides copy with ld/sd (inferred from the original's copy). */
-typedef struct { long align8[0]; RwMatrix m; } AlignedMatrix;
-
 int egg_spawner_launch(Actor *spawner, int slot)
 {
     char *d = ACTOR_DATA(spawner);
@@ -46,7 +43,7 @@ int egg_spawner_launch(Actor *spawner, int slot)
     else
         src = (AlignedMatrix *)&spawner->right;
     mat = *src;
-    egg = actor_create(proto->kind, 0, &pos, &mat.m, ACTOR_DATA(proto), 0, 0);
+    egg = actor_create(proto->kind, 0, &pos, &mat.matrix, ACTOR_DATA(proto), 0, 0);
     actor_start_clip(egg, 20, 1);
     actor_anim_tick(egg);
     flags = egg->flags | 0x80000;

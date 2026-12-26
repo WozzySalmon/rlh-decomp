@@ -1,7 +1,7 @@
 /* ingame_menu_draw 0x16a4e0: Draws the in-game menu: the UI camera, the panel, the tab bar, then the page the view is
  * on (automap 0, combine 1, items 2, weapons 3, goals 4, journal 5); every page but the automap's (which ends the pass
- * itself) turns dithering back on and ends the pass (verified from the disassembly). Each case ends the pass
- * itself: the original repeats the dithering and the end of the pass in every case (it has no shared tail).
+ * itself) turns dithering back on and ends the pass (verified from the disassembly). Each case ends the pass itself:
+ * the original repeats the dithering and the end of the pass in every case (it has no shared tail).
  * Written this way to match: every case ends with return, so the dithering and hud_end are a sibling call in each one,
  * as the original repeats them. */
 #include "ui_draw.h"

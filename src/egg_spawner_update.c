@@ -4,7 +4,7 @@
  * from the egg toward the controlled actor along the floor (the flat unit direction times 3), the spawner shrinks by 1
  * (its height, and its body's size y and step), the egg loses flags2 bits 4 and 0x10000, and the spawner goes to state
  * 4 with its class flags and word +0x100 cleared. The distance is the VU0 normalise of the aim buffer (inline asm,
- * unit_vector), and the throw point is that direction scaled by 3 and added to the start point. */
+ * vu0_normalize_in_place), and the throw point is that direction scaled by 3 and added to the start point. */
 #include "egg.h"
 #include "gameplay.h"
 #include "camera_actor.h"
@@ -12,23 +12,6 @@
 #include "body.h"
 
 #define EGG (*(Actor **)(d + 0x24))   /* the egg it launched */
-
-/* v must be 16-byte aligned with 16 bytes of room (lqc2 / sqc2 move all four words); as creature_fire's.
- * The address goes in a register operand: the original reaches the buffer as 0(v0), not by a stack offset. */
-static inline void unit_vector(RwV3d *v)
-{
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%0)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vrsqrt Q, $vf0w, $vf4x\n\t"
-        "vwaitq\n\t"
-        "vmulq.xyz $vf5, $vf5, Q\n\t"
-        "vnop\n\t"
-        "sqc2 $vf5, 0(%0)\n\t"
-        : : "r"(v) : "memory");
-}
 
 void egg_spawner_update(Actor *spawner)
 {
@@ -80,7 +63,7 @@ void egg_spawner_update(Actor *spawner)
         ap->x = dir.x;
         ap->y = dir.y;
         ap->z = dir.z;
-        unit_vector(ap);
+        vu0_normalize_in_place(ap);
         /* The order of these nine statements is shaping only (each component is independent): it is the one
          * whose scheduling gives the original's reloads of the aim buffer and its float registers in this block. */
         k = 3.0f;

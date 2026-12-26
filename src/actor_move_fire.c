@@ -9,21 +9,15 @@
 #include "system.h"
 #include "screen.h"
 
-/* The same 64 bytes as a RwMatrix, 8-aligned, so the copy is ld/sd pairs as in the original. */
-typedef struct MoveFireMatrix {
-    long align8[0];
-    RwMatrix matrix;
-} MoveFireMatrix;
-
 void actor_move_fire(Actor *actor)
 {
     char *d = ACTOR_DATA(actor);
     Actor *target = actor_by_decl_index(OFS(d, int, 0x38));
     RwV3d pos;
-    MoveFireMatrix matrix;
+    AlignedMatrix matrix;
     RwV3d probe;
     RwV3d *p;
-    MoveFireMatrix *m;
+    AlignedMatrix *m;
     float *r;
     float y;
     int ok;
@@ -33,7 +27,7 @@ void actor_move_fire(Actor *actor)
     pos.x = p->x;
     pos.y = p->y;
     pos.z = p->z;
-    m = actor->attach ? (MoveFireMatrix *)path_point_position(actor->attach) : (MoveFireMatrix *)&actor->right;
+    m = actor->attach ? (AlignedMatrix *)path_point_position(actor->attach) : (AlignedMatrix *)&actor->right;
     matrix = *m;
     td = ACTOR_DATA(target);
     actor_send_message(target, actor, 0x2e, (int)&pos, 0);

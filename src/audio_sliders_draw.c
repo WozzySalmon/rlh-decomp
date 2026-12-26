@@ -9,7 +9,6 @@
 #include "screen.h"
 #include "save_list.h"
 
-typedef struct { unsigned char c[4]; } Rgba;   /* a 4-byte copy of the colour (the game copies it with lwl/lwr) */
 /* hud_lerp_colour with its float (the amount) as the FOURTH parameter, after the object: the match needs that argument order (verified: the
  * float first, last and in other places all schedule differently); hud.h declares it first; the ABI passes both alike. */
 typedef void (*LerpColourFn)(unsigned char *from, unsigned char *to, int object, float amount, int pulse, int update_sprite, unsigned char *out);
@@ -18,8 +17,8 @@ typedef void (*LerpColourFn)(unsigned char *from, unsigned char *to, int object,
 void audio_sliders_draw(void)
 {
     RwMatrix place;
-    Rgba colour;
-    Rgba dim;
+    Colour4 colour;
+    Colour4 dim;
     RwV3d right_axis;
     RwV3d up_axis;
     RwV3d *axis;
@@ -29,8 +28,8 @@ void audio_sliders_draw(void)
 
     ui_camera_begin(0, 0, 0, 1, 1);
     matrix_identity(&place);
-    colour = *(Rgba *)slider_tick_colour;
-    dim = *(Rgba *)slider_tick_colour_dim;
+    colour = *(Colour4 *)slider_tick_colour;
+    dim = *(Colour4 *)slider_tick_colour_dim;
     place.pos.x = 0.1f;
     place.pos.y = -0.002f;
     place.pos.z = -0.44f;

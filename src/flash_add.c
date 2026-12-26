@@ -8,12 +8,10 @@
 #include "burst.h"
 #include "screen.h"
 #include "bitmap.h"
+#include "colour.h"
 
 OWN(0x4104f4, int particle_system_ready);
 OWN(0x4104fc, int flash_next);
-
-/* Stays here: a four-byte copy of the colour (a helper type; the compiler copies it as a word). */
-typedef struct Rgba { unsigned char c[4]; } Rgba;
 
 void flash_add(float strength, Actor *actor, RwV3d *at, unsigned char *colour)
 {
@@ -46,7 +44,7 @@ void flash_add(float strength, Actor *actor, RwV3d *at, unsigned char *colour)
     pos->y = at->y;
     pos->z = at->z;
     flash->strength = strength;
-    *(Rgba *)flash->colour = *(Rgba *)colour;
+    *(Colour4 *)flash->colour = *(Colour4 *)colour;
     /* The six stores from here are in the order that comes out as the original's: GCC reorders independent stores. */
     flash->tex_u0 = 0;
     flash->tex_v0 = 0;

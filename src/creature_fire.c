@@ -18,15 +18,6 @@
 #define WEAPON (*(Weapon **)(d + 0x74))
 #define GUN_AT(off, type) (*(type *)(w + (off)))
 
-/* o = b - a, worked out in a vector of its own. */
-static __inline__ void direction_to(RwV3d *o, RwV3d *a, RwV3d *b)
-{
-    RwV3d d;
-
-    sub_vec3_each(&d, b, a);
-    copy_vec3(o, &d);
-}
-
 /* How far the creature's centre is from the point. */
 static __inline__ float distance_to_point(Creature *creature, RwV3d *point)
 {

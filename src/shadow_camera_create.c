@@ -4,16 +4,15 @@
  * uses. */
 #include "shadow.h"
 #include "light.h"
-
-typedef struct ClearColourBytes { unsigned char b[4]; } ClearColourBytes;   /* the first four bytes of shadow_clear_colour */
+#include "colour.h"
 
 void shadow_camera_create(void)
 {
-    ClearColourBytes colour;
+    Colour4 colour;
 
     shadow_state.camera = RwCameraCreate();
     rw_object_set_frame(shadow_state.camera, RwFrameCreate());
-    colour = *(ClearColourBytes *)shadow_clear_colour;
+    colour = *(Colour4 *)shadow_clear_colour;
     shadow_state.camera->raster = shadow_state.target_a;
     shadow_state.camera->depth_raster = 0;   /* no z-buffer */
     RwCameraSetProjection(shadow_state.camera, 2);

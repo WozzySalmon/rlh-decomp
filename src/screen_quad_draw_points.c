@@ -4,15 +4,10 @@
  * (verified from the words; the pass-through reading inferred from the callee's prototype). */
 #include "ui_draw.h"
 
-typedef struct QuadPoint {
-    float x, y, z;
-    float unused;                /* the fourth float of each 16-byte slot; never written (verified) */
-} QuadPoint;
-
 void screen_quad_draw_points(int *texture, RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV3d *p3, const unsigned char *colour,
                              float u0, float v0, float u1, float v1)
 {
-    QuadPoint q[4];
+    RwV4d q[4];
     int raster = 0;
 
     q[0].x = p0->x;

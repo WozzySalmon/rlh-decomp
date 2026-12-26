@@ -1,6 +1,5 @@
 /* spawn_allowed 0x1034a0: Asks the actor named by the spawner's +0x1d8 (message 0x77, a flag preset to 1) whether
- * spawning is allowed. Returns
- * the flag: 1 when there is no such actor or it leaves it set.
+ * spawning is allowed. Returns the flag: 1 when there is no such actor or it leaves it set.
  * Written this way to match: the flag is set after the lookup call, not at its declaration. */
 #include "scriptent.h"
 

@@ -10,8 +10,7 @@
  * keeps the fade step in a1 and the other loop values in the original's registers (verified: match_check).
  * Written this way to match: next and alpha are written as field expressions instead of named locals. */
 #include "screen.h"
-
-typedef struct { unsigned char c[4]; } Rgba;   /* the colour word the store copies */
+#include "colour.h"
 
 void hud_death_hide_objects(void)
 {
@@ -41,13 +40,13 @@ void hud_death_hide_objects(void)
             }
             if (changed) {
                 unsigned char *p = model->colours[i].colour + 4;
-                Rgba t;
+                Colour4 t;
 
                 t.c[0] = p[0];
                 t.c[2] = p[2];
                 t.c[1] = p[1];
                 t.c[3] = model->colours[i].current;
-                *(Rgba *)(model->colours[i].colour + 4) = t;
+                *(Colour4 *)(model->colours[i].colour + 4) = t;
             }
         }
     }

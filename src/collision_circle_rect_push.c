@@ -13,11 +13,6 @@ static inline float sign_f(float x)
     return x >= 0.0f ? 1.0f : -1.0f;
 }
 
-static inline float abs_f(float x)
-{
-    return x >= 0.0f ? x : -x;
-}
-
 static inline void set_xz(XzPoint *p, float x, float z)
 {
     p->x = x;
@@ -34,8 +29,8 @@ int collision_circle_rect_push(XzPoint *rect, XzPoint *circle, XzPoint *half, fl
     d.x = circle->x - rect->x;
     d.z = circle->z - rect->z;
     {
-        float x = abs_f(d.x);
-        float z = abs_f(d.z);
+        float x = abs_by_test(d.x);
+        float z = abs_by_test(d.z);
 
         a.x = x;
         a.z = z;

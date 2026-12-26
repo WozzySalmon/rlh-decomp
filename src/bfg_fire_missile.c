@@ -17,8 +17,8 @@ void bfg_fire_missile(Actor *actor)
     BfgData *d = BFG(actor);
     RwV3d pos;
     RwV3d direction;
-    BfgAlignedMatrix matrix;
-    BfgAlignedMatrix *src;
+    AlignedMatrix matrix;
+    AlignedMatrix *src;
     RwV3d *v;
     float x = 0.0f;   /* the forward vector's x; the zero start value gives it the charge test's zero register,
                          $f1, by the allocator's copy preference, as in the original (inferred) */
@@ -40,9 +40,9 @@ void bfg_fire_missile(Actor *actor)
         direction.y = v->y;
         direction.z = v->z;
         if (actor->attach)
-            src = (BfgAlignedMatrix *)path_point_position(actor->attach);
+            src = (AlignedMatrix *)path_point_position(actor->attach);
         else
-            src = (BfgAlignedMatrix *)&actor->right;
+            src = (AlignedMatrix *)&actor->right;
         matrix = *src;
         gun = d->missile_gun;
         copy_vec3(&gun->right, &matrix.matrix.right);

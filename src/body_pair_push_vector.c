@@ -15,16 +15,6 @@
 
 #define SMALLER(a, b) ((a) < (b) ? (a) : (b))
 
-/* Points of the floor plan (x and z); the original keeps each in a 16-byte slot of its own. */
-static __inline__ void flat_of(XzPoint *o, RwV3d *v)
-{
-    float x = v->x;
-    float z = v->z;
-
-    o->x = x;
-    o->z = z;
-}
-
 static __inline__ void sub_vec2(XzPoint *o, XzPoint *a, XzPoint *b)
 {
     float x = a->x - b->x;

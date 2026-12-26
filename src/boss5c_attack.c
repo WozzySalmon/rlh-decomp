@@ -7,12 +7,10 @@
  * else a segment query (limit 2.0, mode 26) for an actor other than the player turns the aim round, and the boss moves
  * one reach along it.
  * It then follows the player's position (last_pos), sets the body there, faces
- * along the aim (matrix_from_direction, flags2 0x40000) and, if the player's
- * answer was 0: within 2.0 of the player hits it twice (message 10: {1, 12, 0}
- * then the armour's word +0xa4 x 100 + 0.5 as damage), raises
- * boss5c_timer to 1.5 at least and goes to phase 4; in phase 3 within 3.0 and
- * facing the player (dot > 0.99) sets phase 4 and boss5c_timer to
- * 4.5 / (1.5 x reach x 30) (inferred).
+ * along the aim (matrix_from_direction, flags2 0x40000) and, if the player's answer was 0: within 2.0 of the player
+ * hits it twice (message 10: {1, 12, 0} then the armour's word +0xa4 x 100 + 0.5 as damage), raises boss5c_timer to
+ * 1.5 at least and goes to phase 4; in phase 3 within 3.0 and facing the player (dot > 0.99) sets phase 4 and
+ * boss5c_timer to 4.5 / (1.5 x reach x 30) (inferred).
  * Written this way to match: the hand-laid frame is gone for scoped 16-byte vectors, inline helpers and maths.h's
  * inline VU0 ones, and it is built as C++, as the original was: its sibling scopes share stack slots. */
 #define BUILT_AS_CXX
@@ -36,15 +34,6 @@ static __inline__ void set_scale_add(RwV3d *o, RwV3d *v, float k, RwV3d *w)
     copy_vec3(o, &r);
 }
 
-/* o = p + v x k. */
-static __inline__ void point_along(RwV3d *o, RwV3d *p, RwV3d *v, float k)
-{
-    RwV3d d;
-
-    times_vec3_each(&d, v, k);
-    add_vec3_each(o, p, &d);
-}
-
 /* o = p - v x k. */
 static __inline__ void back_along(RwV3d *o, RwV3d *p, RwV3d *v, float k)
 {
@@ -52,15 +41,6 @@ static __inline__ void back_along(RwV3d *o, RwV3d *p, RwV3d *v, float k)
 
     times_vec3_each(&d, v, k);
     sub_vec3_each(o, p, &d);
-}
-
-/* o += v x k. */
-static __inline__ void add_scaled(RwV3d *o, RwV3d *v, float k)
-{
-    RwV3d p;
-
-    times_vec3_each(&p, v, k);
-    add_vec3_each(o, o, &p);
 }
 
 /* v = -v, worked out in a vector of its own. */
@@ -154,7 +134,7 @@ void boss5c_attack(Creature *creature)
 
                     if (found && found != controlled_actor)
                         turn_back(&aim.v);
-                    add_scaled(&boss.v, &aim.v, reach);
+                    point_along(&boss.v, &boss.v, &aim.v, reach);
                 }
                 copy_vec3(&self->last_pos, creature->attach ? actor_target_position(creature->attach) : &creature->pos);
                 boss.v.y = self->last_pos.y;

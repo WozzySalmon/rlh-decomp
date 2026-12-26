@@ -92,7 +92,7 @@ void shot_smoke_streak(RwV3d *position, RwV3d *direction, unsigned char *colour,
     float cell = 0.25f;           /* a cell of the particle sheet is a quarter of it */
     s->quad = &smoke_streak_quads[smoke_streak_next];
     SmokeStreakVertex *vertex = s->quad->vertices;
-    SmokeStreakVelocity *velocity = s->velocity;
+    PaddedV3 *velocity = s->velocity;
     SET_COLOUR(vertex->colour, colour);
     vertex->u = u;
     vertex->v = v;

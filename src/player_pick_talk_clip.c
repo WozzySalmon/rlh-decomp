@@ -1,7 +1,6 @@
-/* player_pick_talk_clip 0x1379e8: Nick's next talking clip from
- * player_talk_clips: 0 while one of them still plays (not done and not yet
- * bound), 1 when his model has none of them, else a random one the model
- * has that is not the current clip.
+/* player_pick_talk_clip 0x1379e8: Nick's next talking clip from player_talk_clips: 0 while one of them still plays
+ * (not done and not yet bound), 1 when his model has none of them, else a random one the model has that is not the
+ * current clip.
  * Written this way to match: one 'pick' local holds anim->clip from the top: the first loop compares it and the random
  * loop re-tests it before reassigning, and the C first loop test is pick == clip (the original's bne s1,s0). */
 #include "player.h"

@@ -326,4 +326,30 @@ void npc_set_state(Actor *actor, int state);                       /* 0x135520 *
 int npc_distance_at_least(Actor *actor, Actor *other, float distance);   /* 0x135828 */
 void npc_update(Actor *actor);                                     /* 0x135958 */
 
+/* frame = the hand frame's matrix turned over (its transpose, and the position carried back through it), so a held item's
+ * own hand lands on the holder's. */
+static __inline__ void hand_frame_inverse(RwMatrix *frame, HeldFrame *hand)
+{
+    RwMatrix t;
+    RwV3d sum2, sum1, a, b, c;
+
+    set_vec3(&t.right, hand->matrix.right.x, hand->matrix.up.x, hand->matrix.at.x);
+    set_vec3(&t.up, hand->matrix.right.y, hand->matrix.up.y, hand->matrix.at.y);
+    set_vec3(&t.at, hand->matrix.right.z, hand->matrix.up.z, hand->matrix.at.z);
+    times_vec3_each(&a, &t.right, hand->matrix.pos.x);
+    times_vec3_each(&b, &t.up, hand->matrix.pos.y);
+    add_vec3_each(&sum1, &a, &b);
+    times_vec3_each(&c, &t.at, hand->matrix.pos.z);
+    add_vec3_each(&sum2, &sum1, &c);
+    neg_vec3_each(&t.pos, &sum2);
+    copy_vec3(&frame->right, &t.right);
+    copy_vec3(&frame->up, &t.up);
+    copy_vec3(&frame->at, &t.at);
+    copy_vec3(&frame->pos, &t.pos);
+    *(float *)&frame->flags = 0.0f;
+    *(float *)&frame->pad1 = 0.0f;
+    *(float *)&frame->pad2 = 0.0f;
+    *(float *)&frame->pad3 = 1.0f;
+}
+
 #endif

@@ -3,8 +3,7 @@
  * duration, and with a1 set maps closed to a time of 0 (closed <= 0), the duration (closed >= 1), or closed times the
  * duration (in between), with a1 clear clamps closed to 0..duration. Sets the interpolator's time, stores the frame
  * counter as the time x 30 rounded (verified from the words; an earlier reading here, "closed times an uninitialised
- * float", was
- * wrong: the words copy the duration before the multiply).
+ * float", was wrong: the words copy the duration before the multiply).
  * Written this way to match: the a1 arm is written if (!(closed <= zero)) {...} else time = zero, which gives the
  * original's branch kinds, with closed >= 1 choosing the duration and closed x duration otherwise. */
 #include "ui_draw.h"

@@ -13,14 +13,6 @@
 #include "model.h"
 #include "actor.h"
 
-
-static inline RwV3d *player_position(void)
-{
-    Actor *player = controlled_actor;
-
-    return player->attach ? actor_target_position(player->attach) : &player->pos;
-}
-
 void automap_reveal(void)
 {
     RwV3d *vertices = automap_floor_table.floor->vertices;
@@ -28,9 +20,9 @@ void automap_reveal(void)
     AutomapRoom *room;
     int part;
 
-    centre.x = player_position()->x;
+    centre.x = actor_place(controlled_actor)->x;
     centre.y = 0.0f;
-    centre.z = player_position()->z;
+    centre.z = actor_place(controlled_actor)->z;
     centre.x -= 255.0f;
     centre.z = -(centre.z - 255.0f);
     model_name_get((void *)automap_floor_table.room_id);   /* result unused (verified) */

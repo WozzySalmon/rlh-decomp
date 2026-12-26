@@ -10,14 +10,13 @@
 #include "screen.h"
 #include "strings.h"
 
-typedef struct { unsigned char c[4]; } Rgba;   /* a 4-byte copy of the colour (the game copies it with lwl/lwr) */
 /* text_layout takes its scale last (text.h: the original sets f12 after t0). */
 #define layout(t, a1, m, a3, r, s) text_layout(t, a1, m, a3, r, s)
 
 void screen06_draw(void)
 {
     RwMatrix place;
-    Rgba colour = *(Rgba *)hud_ammo_colour;
+    Colour4 colour = *(Colour4 *)hud_ammo_colour;
     RwV3d right_axis;
     RwV3d up_axis;
     RwV3d *axis;

@@ -27,12 +27,6 @@ OWN(0x40fdb8, int missile_ready);
 OWN(0x40fe70, float missile_spin);        /* the spin angle the compass lamps follow, degrees */
 OWN(0x40fe74, float missile_spin_step);   /* its direction, 1 or -1 */
 
-/* The same 64 bytes as a RwMatrix, 8-aligned, so a copy is ld/sd pairs as in the original (the trial's rule). */
-typedef struct AlignedMatrix {
-    long align8[0];
-    RwMatrix matrix;
-} AlignedMatrix;
-
 /* The original's locals are one 224-byte frame of 16-byte slots, the vector ones reused for the last matrices
  * (verified: the offsets of the disassembly). */
 #define PLACE   ((AlignedMatrix *)(frame + 0))

@@ -7,36 +7,6 @@
  * finding). */
 #include "attach.h"
 
-/* o = v scaled by s, through float locals as the original's inline does
- * (verified: the products' stores in attach_world_matrix). */
-static __inline__ void attach_scale(RwV3d *o, float s, RwV3d *v)
-{
-    float x, y, z;
-
-    x = s * v->x;
-    y = s * v->y;
-    z = s * v->z;
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
-
-/* A point: the same, plus the parent's position. */
-static __inline__ void attach_point(RwV3d *out, RwV3d *c, RwMatrix *p)
-{
-    RwV3d o, r, s, px, py, pz;
-
-    attach_scale(&px, c->x, &p->right);
-    attach_scale(&py, c->y, &p->up);
-    add_vec3(&s, &px, &py);
-    attach_scale(&pz, c->z, &p->at);
-    add_vec3(&r, &s, &pz);
-    add_vec3(&o, &r, &p->pos);
-    out->x = o.x;
-    out->y = o.y;
-    out->z = o.z;
-}
-
 void attach_world_position(Attach *attach)
 {
     attach_matrix(attach);

@@ -88,4 +88,55 @@ static __inline__ RwV3d *actor_place(Actor *a)
     return a->attach ? actor_target_position(a->attach) : &a->pos;
 }
 
+/* The three rows of an actor's own matrix from m. */
+static __inline__ void actor_set_rows(Actor *actor, RwMatrix *m)
+{
+    copy_vec3(&actor->right, &m->right);
+    copy_vec3(&actor->up, &m->up);
+    copy_vec3(&actor->forward, &m->at);
+}
+
+/* The actor's model scale on all three axes. */
+static __inline__ RwV3d actor_scale_vector(Actor *actor)
+{
+    RwV3d r = {0.0f, 0.0f, 0.0f};
+
+    r.x = actor->model_scale;
+    r.y = actor->model_scale;
+    r.z = actor->model_scale;
+    return r;
+}
+
+/* The actor that holds this one (what it is attached to), 0 when nothing does. */
+static __inline__ Actor *holder_of(Actor *a)
+{
+    if (a->attach)
+        return ((Attach *)a->attach)->parent;
+    return 0;
+}
+
+/* Who a hit comes from: the attacker's holder, else its owner, else itself. */
+static __inline__ Actor *hit_source(Actor *attacker)
+{
+    if (attacker->attach && ((Attach *)attacker->attach)->parent)
+        return ((Attach *)attacker->attach)->parent;
+    if (attacker->owner)
+        return attacker->owner;
+    return attacker;
+}
+
+/* out = the point c carried through the parent's matrix p: a point by attach_transform's sum, row by row. */
+static __inline__ void attach_point(RwV3d *out, RwV3d *c, RwMatrix *p)
+{
+    RwV3d o, r, s, px, py, pz;
+
+    times_vec3(&px, &p->right, c->x);
+    times_vec3(&py, &p->up, c->y);
+    add_vec3(&s, &px, &py);
+    times_vec3(&pz, &p->at, c->z);
+    add_vec3(&r, &s, &pz);
+    add_vec3(&o, &r, &p->pos);
+    copy_vec3(out, &o);
+}
+
 #endif

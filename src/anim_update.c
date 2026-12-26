@@ -8,17 +8,6 @@
 #include "anim.h"
 #include "renderware.h"
 
-static __inline__ void vector_times(RwV3d *o, float s, RwV3d *v)
-{
-    float x = s * v->x;
-    float y = s * v->y;
-    float z = s * v->z;
-
-    o->x = x;
-    o->y = y;
-    o->z = z;
-}
-
 /* The way from `from` to `to`, left in *delta, and in *o turned by a model's axis matrix. */
 static __inline__ void frame_move(RwV3d *o, RwMatrix *m, RwV3d *delta, RwV3d *to, RwV3d *from)
 {
@@ -29,10 +18,10 @@ static __inline__ void frame_move(RwV3d *o, RwMatrix *m, RwV3d *delta, RwV3d *to
     RwV3d dz;
 
     sub_vec3(delta, to, from);
-    vector_times(&dx, delta->x, &m->right);
-    vector_times(&dy, delta->y, &m->up);
+    times_vec3(&dx, &m->right, delta->x);
+    times_vec3(&dy, &m->up, delta->y);
     add_vec3(&xy, &dx, &dy);
-    vector_times(&dz, delta->z, &m->at);
+    times_vec3(&dz, &m->at, delta->z);
     add_vec3(&turned, &xy, &dz);
     copy_vec3(o, &turned);
 }

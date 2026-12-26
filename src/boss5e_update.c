@@ -6,9 +6,8 @@
  * 0  tells the owner message 114, turns to the player (boss5e_turn_to_path);
  *     if the owner left its payload nonzero: phase 1, tells itself message
  *     63 with the player, AI flag 1 set, countdown 1.
- * 1  waits for CREATURE_STATE_MELEE (an attack) to end; when the countdown is
- *     over: phase 2, CREATURE_STATE_RUN_PATH. (Returns 0 until then.)
- * 2  runs back to the recorded position (radius 2.0); there: idle,
+ * 1  waits for CREATURE_STATE_MELEE (an attack) to end; when the countdown is over: phase 2, CREATURE_STATE_RUN_PATH.
+ * (Returns 0 until then.) 2  runs back to the recorded position (radius 2.0); there: idle,
  *     CREATURE_STATE_TURN_TO_POINT, phase 3. On the way, when within 2.0 of the player: if the
  *     player (message 0x71) is not down and in front (dot with the unit
  *     direction above 0.7071) hits him twice (damage 1 type 12; damage 25
@@ -25,13 +24,6 @@
 OWN(0x411128, unsigned int boss5e_last_state);   /* the original reads it gp-relative in this file */
 OWN(0x40f5a8, int boss5e_countdown);
 
-static __inline__ void vec3_copy(RwV3d *dst, const RwV3d *src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
 static __inline__ void vec3_negate(RwV3d *dst, const RwV3d *src)
 {
     float x = src->x, y = src->y, z = src->z;
@@ -43,20 +35,6 @@ static __inline__ void vec3_negate(RwV3d *dst, const RwV3d *src)
 static __inline__ float vec3_dot(const RwV3d *a, const RwV3d *b)
 {
     return a->x * b->x + a->y * b->y + a->z * b->z;
-}
-
-static __inline__ void vec3_scale(RwV3d *dst, const RwV3d *src, float s)
-{
-    dst->x = s * src->x;
-    dst->y = s * src->y;
-    dst->z = s * src->z;
-}
-
-static __inline__ void vec3_add(RwV3d *dst, const RwV3d *a, const RwV3d *b)
-{
-    dst->x = a->x + b->x;
-    dst->y = a->y + b->y;
-    dst->z = a->z + b->z;
 }
 
 /* The VU0 length of a vector held in the 16-byte stack block, as the original inlines it here. */
@@ -185,9 +163,9 @@ int boss5e_update(Creature *creature, int stage)
         if (!down) {
             /* nudge: copy in both arms so GCC merges the shared tail and reloads fwd for the dot product */
             if (creature->attach)
-                vec3_copy(&fwd, &path_point_position(creature->attach)->at);
+                copy_vec3(&fwd, &path_point_position(creature->attach)->at);
             else
-                vec3_copy(&fwd, &self->forward);
+                copy_vec3(&fwd, &self->forward);
             if (vec3_dot(&fwd, &dir) > 0.707f) {
                 int dmg;
 
@@ -210,17 +188,17 @@ int boss5e_update(Creature *creature, int stage)
             vec3_negate(&fwd, &path_point_position(creature->attach)->right);
         else
             vec3_negate(&fwd, &creature->right);
-        vec3_copy(&from, &player_pos);
-        /* nudge: scale and copy in both arms so GCC cross-jumps them and reloads dir for vec3_add */
+        copy_vec3(&from, &player_pos);
+        /* nudge: scale and copy in both arms so GCC cross-jumps them and reloads dir for add_vec3_each */
         if (vec3_dot(&fwd, &dir) < 0.0f) {
-            vec3_scale(&push, &fwd, -creature->armor->run_speed);
-            vec3_copy(&dir, &push);
+            times_vec3_each(&push, &fwd, -creature->armor->run_speed);
+            copy_vec3(&dir, &push);
         } else {
-            vec3_scale(&push, &fwd, creature->armor->run_speed);
-            vec3_copy(&dir, &push);
+            times_vec3_each(&push, &fwd, creature->armor->run_speed);
+            copy_vec3(&dir, &push);
         }
-        vec3_add(&from, &from, &dir);
-        vec3_copy(&controlled_actor->last_pos, &player_pos);
+        add_vec3_each(&from, &from, &dir);
+        copy_vec3(&controlled_actor->last_pos, &player_pos);
         actor_set_body_position(controlled_actor, &from);
         {
             register Actor *pflags;

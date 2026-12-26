@@ -7,16 +7,11 @@
 #include "ui_draw.h"
 #include "bitmap.h"
 
-typedef struct RectPoint {
-    float x, y, z;
-    float unused;                /* the fourth float of each 16-byte slot; never written (verified) */
-} RectPoint;
-
 void screen_rect_draw(int texture, int x0, int y0, int x1, int y1,
                       float u0, float v0, float u1, float v1, const void *colour)
 {
-    RectPoint corner[4];
-    RectPoint point[4];
+    RwV4d corner[4];
+    RwV4d point[4];
     int *raster = 0;
     float fx0, fy0, fx1, fy1;
     int i;

@@ -1,8 +1,6 @@
-/* journal_rows_draw 0x179378: Draws a chapter's rows from the first one
- * visible: each row's picture (or its number when the value has none)
- * and its title, 22 pixels apart, the `highlight` row bright and the
- * others dim. Runs through every node to the list's end (verified from the
- * disassembly; roles inferred). `scroll` is not used.
+/* journal_rows_draw 0x179378: Draws a chapter's rows from the first one visible: each row's picture (or its number
+ * when the value has none) and its title, 22 pixels apart, the `highlight` row bright and the others dim. Runs through
+ * every node to the list's end (verified from the disassembly; roles inferred). `scroll` is not used.
  * Written this way to match: putting row initialization in the second null test put the zero in its delay slot without
  * hoisting the float constants. */
 #include "journal.h"

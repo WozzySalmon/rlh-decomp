@@ -13,13 +13,6 @@
 #include "path.h"
 #include "water.h"
 
-static __inline__ void vec3_scale(RwV3d *dst, float s, RwV3d *src)
-{
-    dst->x = s * src->x;
-    dst->y = s * src->y;
-    dst->z = s * src->z;
-}
-
 int actor_segment_test(SegmentQuery *query)
 {
     /* The four filter words are SegmentQuery.kind_type_tests; the byte-pointer form keeps their
@@ -96,7 +89,7 @@ int actor_segment_test(SegmentQuery *query)
         } else if (1.0f < t) {
             copy_vec3(&closest, &query->to);
         } else {
-            vec3_scale(&scaled, t, &dir);
+            times_vec3(&scaled, &dir, t);
             add_vec3_each(&v, &query->from, &scaled);
             copy_vec3(&closest, &v);
         }

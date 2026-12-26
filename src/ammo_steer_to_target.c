@@ -10,15 +10,6 @@
 #include "attach.h"
 #include "maths.h"
 
-/* o = v x k + w. */
-static __inline__ void scale_add(RwV3d *o, RwV3d *v, float k, RwV3d *w)
-{
-    RwV3d p;
-
-    times_vec3_each(&p, v, k);
-    add_vec3_each(o, &p, w);
-}
-
 RwV3d *ammo_steer_to_target(RwV3d *out, Actor *ammo)
 {
     RwV3d pos;

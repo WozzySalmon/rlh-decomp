@@ -100,19 +100,6 @@ typedef struct ShellFrame {
     char pad_7c[0x04];          /* +0x7c the vector's unused fourth word */
 } ShellFrame;
 
-/* *d = -*s: the three loads first, then the negations and the stores, as
- * the original's code has them. */
-static __inline__ void v3neg_copy(RwV3d *d, RwV3d *s)
-{
-    float x = s->x;
-    float y = s->y;
-    float z = s->z;
-
-    d->z = -z;
-    d->x = -x;
-    d->y = -y;
-}
-
 void weapon_eject_shell(Weapon *weapon)
 {
     Actor *actor = &weapon->actor;
@@ -151,10 +138,10 @@ void weapon_eject_shell(Weapon *weapon)
 
     if (actor->attach) {
         v = (RwV3d *)path_point_position(actor->attach);
-        v3neg_copy(&L.neg_right, v);
+        neg_vec3(&L.neg_right, v);
     } else {
         v = &actor->right;
-        v3neg_copy(&L.neg_right, v);
+        neg_vec3(&L.neg_right, v);
     }
 
     memset(&L.t, 0, 52);

@@ -9,12 +9,6 @@
 #include "scriptent.h"
 #include "path.h"
 
-/* A 64-byte matrix copy with 8-aligned ld/sd pairs. */
-typedef struct AlignedMatrix {
-    long align8[0];
-    RwMatrix matrix;
-} AlignedMatrix;
-
 int serialize_actor_base(Actor *actor, char *buffer, int mode)
 {
     char *p = buffer;

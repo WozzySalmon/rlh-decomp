@@ -1,9 +1,8 @@
 /* bfg_glow 0x1059a0: The two effect blocks share one frame_set_matrix call (verified: the words). Keeps the BFG's
- * looping glow effects
- * on its model bones: poses the model (the actor's matrix, or its attached point's, through the model's joint
- * matrix, set on the clump's frame), then keeps the glow effect (+0x90 of the data) on bone 3, sized 0.1 + 0.6 x
- * charge, starting it when it has none; and while the overcharge is above 0 keeps the overcharge glow (+0x98) on
- * bone 2, sized by the overcharge, else stops it (verified: disassembly; roles inferred).
+ * looping glow effects on its model bones: poses the model (the actor's matrix, or its attached point's, through the
+ * model's joint matrix, set on the clump's frame), then keeps the glow effect (+0x90 of the data) on bone 3, sized 0.1
+ * + 0.6 x charge, starting it when it has none; and while the overcharge is above 0 keeps the overcharge glow (+0x98)
+ * on bone 2, sized by the overcharge, else stops it (verified: disassembly; roles inferred).
  * Written this way to match: it uses actor_joint_world_position's vector helpers, and the effects' vectors sit in
  * blocks of their own, and it is built as C++. */
 #define BUILT_AS_CXX
@@ -13,16 +12,6 @@
 #include "light.h"
 #include "attach.h"
 #include "renderware.h"
-
-/* The same, then RenderWare's update of the matrix's flags. */
-static __inline__ void compose_and_update(RwMatrix *r, RwMatrix *a, RwMatrix *b)
-{
-    compose_matrix(r, a, b);
-    RwMatrixUpdate(r);
-}
-
-/* A matrix copied 64 bits at a time (verified: the copy's ld and sd). */
-typedef struct { long words[8]; } __attribute__((aligned(16))) AlignedMatrix;
 
 void bfg_glow(Actor *actor)
 {

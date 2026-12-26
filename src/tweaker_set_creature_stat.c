@@ -1,14 +1,14 @@
 /* tweaker_set_creature_stat 0x115b70: The debug tweaker's command to change creature stats (inferred: roles; verified:
  * the branches). For each entry of the command (negative stat: skipped): stats 0..2 look up the attack table the entry
  * names (creature_attack_tables; an index above 8 or an empty slot ends the command with 1), find the rows of the
- * command's creature type and model group, and in every attack record of such a row whose clip is the entry's key
- * set one word: stat 0 word +0x18 (int), 1 word +0x08 (float), 2 word +0x14 (int), to the entry's value; no record
- * found prints an error naming the entry. Stat 3 sets the factor of the command's model group in
- * creature_damage_factors (to the entry's key word as a float), or prints an error. Returns 0. The case 0..2 body
- * has no break: the original's found check jumps to the damage-factor code too (verified from the words: 0x115d3c
- * `bne t3,zero,0x115dd8` lands on the same block as the fallthrough after the error prints), so a stat 0..2
- * command also sets a factor when one is found. Both TweakerCommand.type and TweakerEntry.stat are enums in
- * creature.h so the int stores inside the record loop do not alias them. */
+ * command's creature type and model group, and in every attack record of such a row whose clip is the entry's key set
+ * one word: stat 0 word +0x18 (int), 1 word +0x08 (float), 2 word +0x14 (int), to the entry's value; no record found
+ * prints an error naming the entry. Stat 3 sets the factor of the command's model group in creature_damage_factors (to
+ * the entry's key word as a float), or prints an error. Returns 0. The case 0..2 body has no break: the original's
+ * found check jumps to the damage-factor code too (verified from the words: 0x115d3c `bne t3,zero,0x115dd8` lands on
+ * the same block as the fallthrough after the error prints), so a stat 0..2 command also sets a factor when one is
+ * found. Both TweakerCommand.type and TweakerEntry.stat are enums in creature.h so the int stores inside the record
+ * loop do not alias them. */
 #include "creature.h"
 #include "system.h"
 

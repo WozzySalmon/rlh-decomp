@@ -17,14 +17,6 @@
 
 #define ND(field) (DATA_OWNER(Npc, d)->field)   /* an Npc field in this actor's data block */
 
-static __inline__ void v3_set(RwV3d *d, RwV3d *s)
-{
-    float x = s->x, y = s->y;
-
-    d->x = x; d->y = y;
-    d->z = s->z;
-}
-
 void npc_remote_input(Actor *actor, unsigned int bits)
 {
     Npc *npc = (Npc *)actor;
@@ -62,7 +54,7 @@ void npc_remote_input(Actor *actor, unsigned int bits)
     zero.x = 0.0f;
     zero.z = 0.0f;
     zero.y = 0.0f;
-    v3_set(&actor->velocity, &zero);
+    copy_vec3(&actor->velocity, &zero);
     npc->state = NPC_STATE_IDLE;
     if (actor_turn((Player *)actor, bits)) {
         npc->state = NPC_STATE_RUN;
@@ -89,7 +81,7 @@ void npc_remote_input(Actor *actor, unsigned int bits)
     }
 
     if ((bits & 0x400) && actor == controlled_actor) {
-        v3_set(&actor->velocity, &zero);
+        copy_vec3(&actor->velocity, &zero);
         pad_ports[0].pressed &= ~0x20u;
         npc->state = NPC_STATE_IDLE;
         if (ND(weapon) != 0 && ND(weapon)->type != 0x117) {

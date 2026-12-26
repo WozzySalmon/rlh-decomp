@@ -74,8 +74,6 @@ typedef struct AreaData {
     int alt_variant_sound;       /* +0xb8 */
 } AreaData;
 
-typedef struct { RwMatrix m; } __attribute__((aligned(16))) AlignedMatrix;
-
 /* o = the actor's facing x k, worked out in a vector of its own. */
 static __inline__ void ahead_by(RwV3d *o, Actor *a, float k)
 {
@@ -199,29 +197,29 @@ void weapon_area_fire(Weapon *weapon, int alt, Actor *holder)
         src = *(AlignedMatrix *)(weapon->actor.attach ? path_point_position(weapon->actor.attach) : (RwMatrix *)&weapon->actor.right);
         weapon_muzzle_position(weapon, &muzzle.v);
         do {   /* RenderWare's set-to-identity, a do / while macro (inferred: the scheduler stops at it) */
-            rows.m.right.x = rows.m.up.y = rows.m.at.z = 1.0f;
-            rows.m.right.y = rows.m.right.z = rows.m.up.x = 0.0f;
-            rows.m.up.z = rows.m.at.x = rows.m.at.y = 0.0f;
-            rows.m.pos.x = rows.m.pos.y = rows.m.pos.z = 0.0f;
-            rows.m.flags |= 0x20003;
+            rows.matrix.right.x = rows.matrix.up.y = rows.matrix.at.z = 1.0f;
+            rows.matrix.right.y = rows.matrix.right.z = rows.matrix.up.x = 0.0f;
+            rows.matrix.up.z = rows.matrix.at.x = rows.matrix.at.y = 0.0f;
+            rows.matrix.pos.x = rows.matrix.pos.y = rows.matrix.pos.z = 0.0f;
+            rows.matrix.flags |= 0x20003;
         } while (0);
-        rows.m.right = wave_row_right.v;
-        rows.m.up = wave_row_up.v;
-        rows.m.at = wave_row_at.v;
+        rows.matrix.right = wave_row_right.v;
+        rows.matrix.up = wave_row_up.v;
+        rows.matrix.at = wave_row_at.v;
         wave = src;
         place = muzzle.v;
-        wave.m.pos = place;
-        RwMatrixMultiply(&wave.m, &rows.m, &wave.m);
+        wave.matrix.pos = place;
+        RwMatrixMultiply(&wave.matrix, &rows.matrix, &wave.matrix);
         if (range >= 10.0f) {
             if (alt == 0)
-                wave_add_far(&wave.m);
+                wave_add_far(&wave.matrix);
             else
-                wave_add_far_alt(&wave.m);
+                wave_add_far_alt(&wave.matrix);
         } else {
             if (alt == 0)
-                wave_add_near(&wave.m);
+                wave_add_near(&wave.matrix);
             else
-                wave_add_near_alt(&wave.m);
+                wave_add_near_alt(&wave.matrix);
         }
     } else if (hits == 0) {
         PaddedVec ray;

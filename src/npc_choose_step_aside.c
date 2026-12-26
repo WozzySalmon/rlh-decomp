@@ -5,13 +5,6 @@
 #include "camera_actor.h"
 #include "rand.h"
 
-static __inline__ void vec3_scale(RwV3d *dst, float s, RwV3d *src)
-{
-    dst->x = s * src->x;
-    dst->y = s * src->y;
-    dst->z = s * src->z;
-}
-
 int npc_choose_step_aside(Actor *actor, Actor *other)
 {
     RwV3d p, q, d, n, t, x, scratch0, scratch1, scratch2;
@@ -61,19 +54,19 @@ int npc_choose_step_aside(Actor *actor, Actor *other)
         side = reach;
         if (rand_short() & 1)
             side = -reach;
-        vec3_scale(&scratch1, side, &t);
+        times_vec3(&scratch1, &t, side);
         add_vec3_each(&scratch0, &p, &scratch1);
         copy_vec3(&x, &scratch0);
         if (npc_step_aside_clear(actor, &x)) {
             found = 1;
         } else {
-            vec3_scale(&scratch1, side, &t);
+            times_vec3(&scratch1, &t, side);
             sub_vec3_each(&scratch0, &p, &scratch1);
             copy_vec3(&x, &scratch0);
             if (npc_step_aside_clear(actor, &x)) {
                 found = 1;
             } else {
-                vec3_scale(&scratch1, actor->bounding_radius, &n);
+                times_vec3(&scratch1, &n, actor->bounding_radius);
                 add_vec3_each(&scratch0, &p, &scratch1);
                 copy_vec3(&x, &scratch0);
                 /* nudge: branching on the return value lets GCC cross-jump the two final calls without sltu. */
@@ -93,18 +86,18 @@ int npc_choose_step_aside(Actor *actor, Actor *other)
         else
             neg_vec3(&scratch0, &other->right);
         if (dot_vec3(&scratch0, &n) < 0.0f) {
-            vec3_scale(&scratch2, reach, &t);
+            times_vec3(&scratch2, &t, reach);
             add_vec3_each(&scratch1, &p, &scratch2);
             copy_vec3(&x, &scratch1);
         } else {
-            vec3_scale(&scratch2, reach, &t);
+            times_vec3(&scratch2, &t, reach);
             sub_vec3_each(&scratch1, &p, &scratch2);
             copy_vec3(&x, &scratch1);
         }
         if (npc_step_aside_clear(actor, &x)) {
             found = 1;
         } else {
-            vec3_scale(&scratch2, reach, &n);
+            times_vec3(&scratch2, &n, reach);
             add_vec3_each(&scratch1, &p, &scratch2);
             copy_vec3(&x, &scratch1);
             {

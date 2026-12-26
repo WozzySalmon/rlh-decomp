@@ -8,9 +8,6 @@
 #include "maths.h"
 #include "path.h"
 
-/* The same 64 bytes, 8-aligned: the original copies them with ld/sd pairs. */
-typedef struct { long align8[0]; RwMatrix m; } AlignedMatrix;
-
 void matrix_translate_local(RwMatrix *out, RwMatrix *in, float x, float y, float z)
 {
     float *o = (float *)out;

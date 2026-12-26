@@ -5,13 +5,11 @@
 #include "ui_draw.h"
 #include "ingame_menu.h"
 
-typedef struct TextInit { char *text; int x; int y; } TextInit;   /* the records as this routine writes them */
-
 void ingame_menu_text_init(MenuView *view)
 {
-    TextInit *am = (TextInit *)menu_automap_texts;
-    TextInit *qs = (TextInit *)menu_quick_slot_texts;
-    TextInit *tb = (TextInit *)menu_tab_texts;
+    MenuPageText *am = (MenuPageText *)menu_automap_texts;
+    MenuPageText *qs = (MenuPageText *)menu_quick_slot_texts;
+    MenuPageText *tb = (MenuPageText *)menu_tab_texts;
 
     /* automap (page 0) */
     am[0].x = 418; am[0].y = 401; am[0].text = strings_res + 28322;

@@ -9,12 +9,6 @@
 
 OWN(0x410244, void *game_view);   /* gp-relative in the original (own_fix.py) */
 
-/* The first four words of RwVideoMode: the original's frame has only these,
- * its window rectangle right after them, though the library fills the whole
- * 0x18 bytes, over the words that follow (verified: the target's sp offsets,
- * which this call's buffer sizes). */
-typedef struct VideoModeHead { int width, height, depth, flags; } VideoModeHead;
-
 void camera_set_view_window(Camera *camera, WindowRect *rect, float fov_x, float fov_y, float aspect)
 {
     VideoModeHead info;

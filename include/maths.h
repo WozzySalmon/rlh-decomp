@@ -23,6 +23,19 @@ typedef struct RwMatrix {
     RwV3d pos; unsigned int pad3;      /* +0x30 */
 } RwMatrix;
 
+/* The same 64 bytes with an alignment of 8, so a copy of the whole matrix is ld/sd pairs, as the original's are
+ * (verified). */
+typedef struct AlignedMatrix {
+    long align8[0];
+    RwMatrix matrix;
+} AlignedMatrix;
+
+/* Four floats by name: RenderWare's RwV4d. Also a point in a 16-byte slot, w unused. */
+typedef struct RwV4d { float x, y, z, w; } RwV4d;
+
+/* A vector in a 16-byte slot, 4-aligned (PaddedVec, below, is the 16-aligned one). */
+typedef struct PaddedV3 { RwV3d v; float pad; } PaddedV3;
+
 /* 2048-step tables of a turn, filled at boot by trig_tables_init 0x1b7780
  * (verified: the port's scripts/r5900/README.md). */
 extern float sin_table[2048] AT(0x35e740);
@@ -502,6 +515,106 @@ static __inline__ void compose_matrix(RwMatrix *r, RwMatrix *a, RwMatrix *b)
     { rotate_vec3(&r->up, &a->up, b); }
     { rotate_vec3(&r->at, &a->at, b); }
     { transform_vec3(&r->pos, &a->pos, b); }
+}
+
+typedef struct { float f; } FloatWord; /* a one-member wrapper: cc1 gives no uninitialized warning for it */
+
+/* Makes the vector at v, 16-byte aligned, a unit one in place, on VU0. */
+static __inline__ void vu0_normalize_in_place(void *v)
+{
+    __asm__ __volatile__(
+        "lqc2 $vf5, 0(%0)\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vrsqrt Q, $vf0w, $vf4x\n\t"
+        "vwaitq\n\t"
+        "vmulq.xyz $vf5, $vf5, Q\n\t"
+        "vnop\n\t"
+        "sqc2 $vf5, 0(%0)"
+        : : "r"(v) : "memory");
+}
+
+/* The length of the vector at v, 16-byte aligned, on VU0. */
+static __inline__ float vu0_length_at(RwV3d *v)
+{
+    float r;
+    int t;
+
+    __asm__ __volatile__(
+        "lqc2 $vf5, 0(%2)\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vsqrt Q, $vf4x\n\t"
+        "vwaitq\n\t"
+        "cfc2 %1, $vi22\n\t"
+        "mtc1 %1, %0"
+        : "=f"(r), "=r"(t) : "r"(v) : "memory");
+    return r;
+}
+
+/* o = 0. */
+static __inline__ void zero_vec3(RwV3d *o)
+{
+    o->x = 0.0f;
+    o->y = 0.0f;
+    o->z = 0.0f;
+}
+
+/* v / k, in place. */
+static __inline__ void divide_vec3(RwV3d *v, float k)
+{
+    v->x = v->x / k;
+    v->y = v->y / k;
+    v->z = v->z / k;
+}
+
+/* Whether the two points are the same. */
+static __inline__ int same_vec3(RwV3d *a, RwV3d *b)
+{
+    return a->x == b->x && a->y == b->y && a->z == b->z;
+}
+
+/* a x b, with y as the negated determinant (the order of the original's float operations where this is used). */
+static __inline__ void cross_vec3_det(RwV3d *o, RwV3d *a, RwV3d *b)
+{
+    o->x = a->y * b->z - b->y * a->z;
+    o->y = -(a->x * b->z - b->x * a->z);
+    o->z = a->x * b->y - b->x * a->y;
+}
+
+/* o = p + v x k. */
+static __inline__ void point_along(RwV3d *o, RwV3d *p, RwV3d *v, float k)
+{
+    RwV3d d;
+
+    times_vec3_each(&d, v, k);
+    add_vec3_each(o, p, &d);
+}
+
+/* o = v x k + p: point_along with the sum the other way round. */
+static __inline__ void scale_add(RwV3d *o, RwV3d *v, float k, RwV3d *p)
+{
+    RwV3d d;
+
+    times_vec3_each(&d, v, k);
+    add_vec3_each(o, &d, p);
+}
+
+/* o = b - a, through a vector of its own. */
+static __inline__ void direction_to(RwV3d *o, RwV3d *a, RwV3d *b)
+{
+    RwV3d d;
+
+    sub_vec3_each(&d, b, a);
+    copy_vec3(o, &d);
+}
+
+/* |x| by a test (__builtin_fabsf is abs.s). */
+static __inline__ float abs_by_test(float x)
+{
+    return x >= 0.0f ? x : -x;
 }
 
 #endif

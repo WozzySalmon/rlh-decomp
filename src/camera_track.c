@@ -68,11 +68,6 @@ OWN(0x411178, unsigned int camera_lockon_update);
 /* the rows of an actor's matrix (right, up, forward, position), or of its path point's */
 #define SUBJECT_ROWS(a) ((a)->attach ? (RwMatrix *)path_point_position((a)->attach) : (RwMatrix *)&(a)->right)
 
-static __inline__ int same_vec3(RwV3d *a, RwV3d *b)
-{
-    return a->x == b->x && a->y == b->y && a->z == b->z;
-}
-
 /* The actor's flags are an enumeration here (verified: as a plain int the compiler moves their load ahead of the
  * position's stores; the original's load comes after two of them). */
 typedef enum ActorFlagSet { ACTOR_FLAG_MOVED = ACTOR_MOVED } ActorFlagSet;
@@ -228,10 +223,10 @@ void camera_track(CameraActor *camera)
                 PaddedVec back;
 
                 m = *(AlignedMatrix *)SUBJECT_ROWS(subject);
-                neg_vec3_each(&m.m.right, &m.m.right);
-                neg_vec3_each(&back.v, &m.m.at);
-                copy_vec3(&m.m.at, &back.v);
-                camera_apply(camera, 0, &m.m, 0);
+                neg_vec3_each(&m.matrix.right, &m.matrix.right);
+                neg_vec3_each(&back.v, &m.matrix.at);
+                copy_vec3(&m.matrix.at, &back.v);
+                camera_apply(camera, 0, &m.matrix, 0);
             }
             if (cls != w->class_id) {
                 set_position(self, &saved_pos.v);
@@ -243,7 +238,7 @@ void camera_track(CameraActor *camera)
             AlignedMatrix m;
 
             m = *(AlignedMatrix *)SUBJECT_ROWS(self);
-            camera_apply(camera, 0, &m.m, 0);
+            camera_apply(camera, 0, &m.matrix, 0);
             break;
         }
         case 'C': {
@@ -489,10 +484,10 @@ void camera_track(CameraActor *camera)
                         if (0.0f < angle) {
                             AlignedMatrix m;
 
-                            matrix_identity(&m.m);
+                            matrix_identity(&m.matrix);
                             angle *= 0.017453292f;
-                            matrix_turn_y(&m.m, &m.m, (int)(angle * 2048.0f / 6.2831855f));
-                            vec3_mul_matrix(&aim.v, &m.m, &to_target.v);
+                            matrix_turn_y(&m.matrix, &m.matrix, (int)(angle * 2048.0f / 6.2831855f));
+                            vec3_mul_matrix(&aim.v, &m.matrix, &to_target.v);
                         } else {
                             copy_vec3(&aim.v, &to_target.v);
                         }
@@ -604,10 +599,10 @@ void camera_track(CameraActor *camera)
                         if (0.0f < angle) {
                             AlignedMatrix m;
 
-                            matrix_identity(&m.m);
+                            matrix_identity(&m.matrix);
                             angle *= 0.017453292f;
-                            matrix_turn_y(&m.m, &m.m, (int)(angle * 2048.0f / 6.2831855f));
-                            vec3_mul_matrix(&aim.v, &m.m, &to_target.v);
+                            matrix_turn_y(&m.matrix, &m.matrix, (int)(angle * 2048.0f / 6.2831855f));
+                            vec3_mul_matrix(&aim.v, &m.matrix, &to_target.v);
                         } else {
                             copy_vec3(&aim.v, &to_target.v);
                         }
@@ -717,17 +712,17 @@ void camera_track(CameraActor *camera)
                     float distance, eye_distance;
 
                     set_vec3(&offset.v, SUBJECT_POS(target)->x - eye.v.x, 0.0f, SUBJECT_POS(target)->z - eye.v.z);
-                    matrix_identity(&m.m);
+                    matrix_identity(&m.matrix);
                     {
                         PaddedVec facing;
                         PaddedVec up;
 
                         copy_vec3(&facing.v, LOCKON_DIRECTION);
                         set_vec3(&up.v, 0.0f, 1.0f, 0.0f);
-                        actor_face_direction(&m.m, &facing.v, &up.v);
+                        actor_face_direction(&m.matrix, &facing.v, &up.v);
                     }
-                    matrix_invert_rotation(&m.m);
-                    vec3_mul_matrix(&turned.v, &m.m, &offset.v);
+                    matrix_invert_rotation(&m.matrix);
+                    vec3_mul_matrix(&turned.v, &m.matrix, &offset.v);
                     turned.v.y = 0.0f;
                     {
                         PaddedVec side;
@@ -768,12 +763,12 @@ void camera_track(CameraActor *camera)
                             PaddedVec there;
                             PaddedVec seen;
 
-                            matrix_identity(&view.m);
+                            matrix_identity(&view.matrix);
                             sub_vec3(&along.v, &at.v, &eye.v);
                             set_vec3(&up.v, 0.0f, 1.0f, 0.0f);
-                            actor_matrix_look_along(&view.m, &along.v, &up.v);
-                            matrix_invert_rotation(&view.m);
-                            vec3_mul_matrix(&turned.v, &view.m, &offset.v);
+                            actor_matrix_look_along(&view.matrix, &along.v, &up.v);
+                            matrix_invert_rotation(&view.matrix);
+                            vec3_mul_matrix(&turned.v, &view.matrix, &offset.v);
                             turned.v.y = 0.0f;
                             copy_vec3(&there.v, SUBJECT_POS(subject));
                             there.v.y += 1.70000005f;

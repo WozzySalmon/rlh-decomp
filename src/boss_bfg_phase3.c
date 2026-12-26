@@ -55,34 +55,6 @@ OWN(0x40f56c, Actor *boss_nearest_target);
 #define send_message ((void (*)(Actor *, Actor *, int, int, void *))actor_send_message)
 #define POSITION_OF(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
 
-/* maths.h's vu0_distance with the by-value copies (s0, s1) in frame slots, then both operands in one aligned array t, the
- * second four floats on (as boss_bfg_phase1 and boss_bfg_phase2 have it). */
-static __inline__ float distance_slots(RwV3d *frame_a, RwV3d *frame_b, RwV3d *s0, RwV3d *s1, float *t)
-{
-    float *tb = t + 4;
-    float r;
-    int q;   /* the root's bits on their way to the FPU: an output tied to t ("1"(t)), so cfc2 writes into t's own
-                register as the original does */
-
-    s0->x = frame_a->x; s0->y = frame_a->y; s0->z = frame_a->z;
-    s1->x = frame_b->x; s1->y = frame_b->y; s1->z = frame_b->z;
-    t[0] = s0->x; t[1] = s0->y; t[2] = s0->z;
-    t[4] = s1->x; t[5] = s1->y; t[6] = s1->z;
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0(%1)\n\t"
-        "lqc2 $vf5, 0(%3)\n\t"
-        "vsub.xyz $vf5, $vf5, $vf4\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 %1, $vi22\n\t"
-        "mtc1 %1, %0"
-        : "=f"(r), "=r"(q) : "1"(t), "r"(tb) : "memory");
-    return r;
-}
-
 /* The VU0 distance between two points, written out where it is used: the points are copied to the frame slots s0
  * and s1, then into the aligned eight floats at t (maths.h's VU0_DISTANCE_T8), so the first store goes to t's sp
  * offset and the rest through its pointer as in the original (verified). */

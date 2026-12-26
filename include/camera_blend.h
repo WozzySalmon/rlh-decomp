@@ -4,8 +4,6 @@
 #include "rlh.h"
 #include "maths.h"
 
-typedef struct { RwMatrix m; } __attribute__((aligned(16))) AlignedMatrix;
-
 /* The game camera's eye, look point and view rows as the blend began (verified: camera_apply saves them when the
  * blend timer is 0, and builds the three addresses apart). */
 extern PaddedVec camera_blend_eye AT_ABS(0x411850);

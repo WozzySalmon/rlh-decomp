@@ -98,4 +98,70 @@ void swarm_member_update(Actor *member);                         /* 0x144b90: th
 void swarm_member_free(Actor *member);                           /* 0x144ca8: tells its owner (0x62), then leaves its swarm group (verified) */
 int swarm_message(Actor *vermin, Actor *sender, int message, void *data, void *reply);   /* 0x144e28: forwards to vermin_message (verified) */
 RwV3d *swarm_orbit_offset(RwV3d *out, RwV3d *main_axis, RwV3d *side_axis, float *angle, float *step, float *scale);   /* 0x143c60: the swarm member's orbit offset (verified) */
+
+/* A vermin's data block at actor +0x168, for the states that reach it through a pointer to it (verified offsets). */
+typedef struct VerminData {
+    int model_swap;              /* +0x00 (+0x168) Vermin.model_swap */
+    int section;                 /* +0x04 (+0x16c) Vermin.section */
+    char unknown_08[0x04];       /* +0x08 not read here */
+    int template_type;           /* +0x0c (+0x174) Vermin.template_type */
+    char unknown_10[0x04];       /* +0x10 not read here */
+    int start_health;            /* +0x14 (+0x17c) Vermin.start_health */
+    unsigned int max_health;     /* +0x18 */
+    int armour;                  /* +0x1c (+0x184) Vermin.armour; not read (verified layout) */
+    float timer;                 /* +0x20 */
+    Actor *owner_creature;       /* +0x24 */
+    float orbit_angle;           /* +0x28 (+0x190) Vermin.orbit_angle */
+    float orbit_step;            /* +0x2c (+0x194) Vermin.orbit_step */
+    float speed;                 /* +0x30 (+0x198) Vermin.speed */
+    float scale;                 /* +0x34 */
+} VerminData;
+
+/* The length of a on VU0, through the caller's 16-byte aligned block v. */
+static __inline__ float vermin_length(float *v, RwV3d *a)
+{
+    float *pa;   /* the caller's pointer local reaches the block through v0 */
+    float r;
+
+    pa = v;
+    pa[0] = a->x; pa[1] = a->y; pa[2] = a->z;
+    __asm__ __volatile__(
+        "lqc2 $vf5, 0(%1)\n\t"
+        "vmul.xyz $vf4, $vf5, $vf5\n\t"
+        "vaddy.x $vf4, $vf4, $vf4\n\t"
+        "vaddz.x $vf4, $vf4, $vf4\n\t"
+        "vsqrt Q, $vf4x\n\t"
+        "vwaitq\n\t"
+        "cfc2 $2, $vi22\n\t"
+        "mtc1 $2, %0"
+        : "=f"(r) : "r"(pa) : "memory");
+    return r;
+}
+
+/* out = b + a x s, through a 16-byte slot. */
+static __inline__ void swarm_point(RwV3d *out, RwV3d *a, float s, RwV3d *b)
+{
+    RwV3d prod __attribute__((aligned(16)));
+
+    prod.x = a->x * s;
+    prod.y = a->y * s;
+    prod.z = a->z * s;
+    out->x = prod.x + b->x;
+    out->y = prod.y + b->y;
+    out->z = prod.z + b->z;
+}
+
+/* pos moves by speed along ax, through a 16-byte slot. */
+static __inline__ void swarm_step(RwV3d *pos, RwV3d *ax, float speed)
+{
+    RwV3d prod __attribute__((aligned(16)));
+
+    prod.x = speed * ax->x;
+    prod.y = speed * ax->y;
+    prod.z = speed * ax->z;
+    pos->x = pos->x + prod.x;
+    pos->y = pos->y + prod.y;
+    pos->z = pos->z + prod.z;
+}
+
 #endif

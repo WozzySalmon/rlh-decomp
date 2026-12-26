@@ -196,7 +196,6 @@ typedef struct WorldTriangle {
 
 /* A world triangle prepared for the sphere test (layout verified from collision_triangle_sphere_test's loads):
  * each vector is 16 bytes (xyz and a pad word). */
-typedef struct PaddedV3 { RwV3d v; float pad; } PaddedV3;
 typedef struct SphereTestTriangle {
     PaddedV3 corner[3];          /* +0x00 the three corners */
     PaddedV3 normal;             /* +0x30 the face normal (unit; inferred) */
@@ -207,5 +206,25 @@ int collision_clip_polygon_band_alt(PaddedV3 *vertices, int count, float low, fl
 /* Sphere against a triangle: the sphere record has its centre at +0 and radius at +0x10 (a SpherePush). Writes the contact
  * normal (unit, from the nearest point of the triangle to the centre) and the penetration depth; 1 when they touch. */
 int collision_triangle_sphere_test(SphereTestTriangle *tri, SpherePush *sphere, RwV3d *out_normal, float *out_depth);   /* 0x1aa418 (verified) */
+
+/* Which side of the band low..high y is on: 0 below, 1 in it, 2 above. */
+static __inline__ int band_side(float y, float low, float high)
+{
+    if (y < low)
+        return 0;
+    if (y > high)
+        return 2;
+    return 1;
+}
+
+/* o = v's x and z. */
+static __inline__ void flat_of(XzPoint *o, RwV3d *v)
+{
+    float x = v->x;
+    float z = v->z;
+
+    o->x = x;
+    o->z = z;
+}
 
 #endif

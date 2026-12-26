@@ -17,22 +17,6 @@
 #include "input.h"
 #include "maths.h"
 
-/* The unit vector of *v, in place on VU0; v must be 16-byte aligned (lqc2/sqc2 on it; verified). */
-static __inline__ void free_look_normalize(RwV3d *v)
-{
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%0)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vrsqrt Q, $vf0w, $vf4x\n\t"
-        "vwaitq\n\t"
-        "vmulq.xyz $vf5, $vf5, Q\n\t"
-        "vnop\n\t"
-        "sqc2 $vf5, 0(%0)\n\t"
-        : : "r"(v) : "memory");
-}
-
 void camera_free_look(CameraActor *camera, Actor *subject)
 {
     CameraWords *words = &camera->words;
@@ -67,7 +51,7 @@ void camera_free_look(CameraActor *camera, Actor *subject)
         RwV3d *u = &up;
 
         copy_vec3(u, &aim);
-        free_look_normalize(u);
+        vu0_normalize_in_place(u);
         copy_vec3(&aim, u);
     }
     matrix_identity(&m);

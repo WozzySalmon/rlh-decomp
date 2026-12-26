@@ -1,8 +1,8 @@
 /* vermin_message 0x1424f0: Message 10 (damage, data = {amount, type}) is passed on to the attached-to actor when it
  * has an owner (the attachment's parent's own parent word +0x10 of the record; role inferred), else taken by the
  * vermin itself and the vermin is deleted when its health runs out; 0x12 deletes it. Returns 1 when handled, else 0. A
- * switch, not
- * two ifs: the original's bodies sit after the compare tree and `return 0` between them (verified: the layout).
+ * switch, not two ifs: the original's bodies sit after the compare tree and `return 0` between them (verified: the
+ * layout).
  * actor_take_damage's fifth argument is the vermin's armour, which the original loads with `lw t0,388(s0)`
  * in the jal's delay slot (needs the header line below).
  * Written this way to match: the two message tests are a switch with its case bodies after the tree, and

@@ -1,6 +1,5 @@
-/* creature_ai_record 0x115ee0: The AI record of a creature type and model
- * group: the first row of the type whose group matches or is 0, else the
- * table's terminator row (verified). */
+/* creature_ai_record 0x115ee0: The AI record of a creature type and model group: the first row of the type whose group
+ * matches or is 0, else the table's terminator row (verified). */
 #include "creature.h"
 
 AiRecord *creature_ai_record(int type, int group)

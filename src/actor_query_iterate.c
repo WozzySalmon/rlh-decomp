@@ -11,8 +11,6 @@
 #include "system.h"
 #include "water.h"
 
-typedef struct { float f; } FloatWord; /* a one-member wrapper: cc1 gives no uninitialized warning for it */
-
 static __inline__ void vec3_scale(RwV3d *dst, float s, RwV3d *src)
 {
     float x = s * src->x, y = s * src->y, z = s * src->z;
@@ -20,41 +18,6 @@ static __inline__ void vec3_scale(RwV3d *dst, float s, RwV3d *src)
     dst->x = x;
     dst->y = y;
     dst->z = z;
-}
-
-/* Unit vector on VU0, in place in the caller's 16-byte aligned slot (verified: no jal in the original). */
-static __inline__ void normalize_vu0(RwV3d *v)
-{
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%0)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vrsqrt Q, $vf0w, $vf4x\n\t"
-        "vwaitq\n\t"
-        "vmulq.xyz $vf5, $vf5, Q\n\t"
-        "vnop\n\t"
-        "sqc2 $vf5, 0(%0)"
-        : : "r"(v) : "memory");
-}
-
-/* Length on VU0 of a 16-byte aligned vector, read where it is (verified). */
-static __inline__ float vu0_length(RwV3d *v)
-{
-    float r;
-    int t;
-
-    __asm__ __volatile__(
-        "lqc2 $vf5, 0(%2)\n\t"
-        "vmul.xyz $vf4, $vf5, $vf5\n\t"
-        "vaddy.x $vf4, $vf4, $vf4\n\t"
-        "vaddz.x $vf4, $vf4, $vf4\n\t"
-        "vsqrt Q, $vf4x\n\t"
-        "vwaitq\n\t"
-        "cfc2 %1, $vi22\n\t"
-        "mtc1 %1, %0"
-        : "=f"(r), "=r"(t) : "r"(v) : "memory");
-    return r;
 }
 
 Actor *actor_query_iterate(ActorQuery *query)
@@ -96,7 +59,7 @@ Actor *actor_query_iterate(ActorQuery *query)
             RwV3d *pt = &t;
 
             copy_vec3(pt, &axis);
-            normalize_vu0(pt);
+            vu0_normalize_in_place(pt);
             copy_vec3(&axis, pt);
         }
         cos_limit.f = cos_table[(int)(query->cone * 0.5f * 2048.0f / 360.0f) & TURN_MASK];
@@ -133,7 +96,7 @@ Actor *actor_query_iterate(ActorQuery *query)
 
                     sub_vec3(&offset, &t, &query->centre);
                     copy_vec3(ph, &offset);
-                    dist = vu0_length(ph);
+                    dist = vu0_length_at(ph);
                 }
                 if (!(query->radius < dist)) {
                     if (!use_cone || query->viewer == 0)

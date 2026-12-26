@@ -84,9 +84,6 @@ typedef struct ReceiverWorld {
 /* A 24-byte clip box, the six floats `planes` points at. */
 typedef struct ReceiverBox { RwV3d low; RwV3d high; } ReceiverBox;
 
-/* A 16-byte corner of the local triangle buffer. */
-typedef struct ReceiverCorner { RwV3d v; float pad; } ReceiverCorner;
-
 /* One state of a sector's group walk. */
 typedef struct ReceiverState { int state; int index; } ReceiverState;
 
@@ -110,7 +107,7 @@ void shadow_project_onto_world(void *world_opaque, float *planes)
     ReceiverBox box;
     ReceiverState stack[RECEIVER_STATE_STACK];
     ReceiverState cur;
-    ReceiverCorner corner[8];
+    PaddedV3 corner[8];
     int nodes_pushed = 0;
     int count = 0;
 

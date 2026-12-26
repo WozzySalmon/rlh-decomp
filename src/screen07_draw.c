@@ -15,12 +15,10 @@
 #include "strings.h"
 #include "text.h"
 
-typedef struct { unsigned char c[4]; } Rgba;   /* a 4-byte copy of the colour (the game copies it with lwl/lwr) */
-
 void screen07_draw(void)
 {
     RwMatrix place;
-    Rgba colour = *(Rgba *)hud_ammo_colour;
+    Colour4 colour = *(Colour4 *)hud_ammo_colour;
     RwV3d right_axis;
     RwV3d up_axis;
     float one = 1.0f;

@@ -14,18 +14,6 @@
 #include "player.h"
 #include "boss.h"
 
-static __inline__ void scale_add(RwV3d *out, RwV3d *a, float s, RwV3d *b)
-{
-    RwV3d prod __attribute__((aligned(16)));
-
-    prod.x = a->x * s;
-    prod.y = a->y * s;
-    prod.z = a->z * s;
-    out->x = prod.x + b->x;
-    out->y = prod.y + b->y;
-    out->z = prod.z + b->z;
-}
-
 int swarm_launch(Actor *actor)
 {
     char *d = ACTOR_DATA(actor);
@@ -82,7 +70,7 @@ int swarm_launch(Actor *actor)
         copy_vec3(&axis.v, &actor->forward);
     }
     if (axis.v.x * dir.x + axis.v.y * dir.y + axis.v.z * dir.z < 0.999f) {
-        scale_add(&face, &axis.v, 10.0f, &dir);
+        swarm_point(&face, &axis.v, 10.0f, &dir);
         vec3_normalize_inline(&face);
         turned = 0;
         {

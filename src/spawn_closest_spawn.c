@@ -6,21 +6,14 @@
 #include "spawner.h"
 #include "system.h"
 
-
-/* Where an actor is: the position of the actor it is attached to, or its own (verified). */
-static inline RwV3d *position_of(Actor *a)
-{
-    return a->attach ? actor_target_position(a->attach) : &a->pos;
-}
-
 #define SQUARE(v) ((v) * (v))
 
 /* The squared distance from a to the controlled actor (verified). A macro, not a function: the original pastes the
  * actor in six times, so each of the six position lookups reads it again (six `lw`s per distance in the original's
  * code); given as a function's argument it is read once and the whole block comes out different. */
-#define DISTANCE_TO_PLAYER(a) (SQUARE(position_of(a)->x - position_of(controlled_actor)->x) \
-                             + SQUARE(position_of(a)->y - position_of(controlled_actor)->y) \
-                             + SQUARE(position_of(a)->z - position_of(controlled_actor)->z))
+#define DISTANCE_TO_PLAYER(a) (SQUARE(actor_place(a)->x - actor_place(controlled_actor)->x) \
+                             + SQUARE(actor_place(a)->y - actor_place(controlled_actor)->y) \
+                             + SQUARE(actor_place(a)->z - actor_place(controlled_actor)->z))
 
 void spawn_closest_spawn(Actor *actor)
 {

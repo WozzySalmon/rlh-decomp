@@ -8,23 +8,7 @@
 OWN(0x40fb28, SoundVoice *sound_voices);   /* the voice pool (verified: gp-relative here; the header's name) */
 
 /* sound_voice_of_handle (sound.h) against this file's own copy of the voice array pointer. */
-static __inline__ SoundVoice *voice_of_handle(int handle)
-{
-    unsigned int index = handle & 0xffff;
-    int serial = (int)((unsigned int)handle >> 16);
-    SoundVoice *v;
-    SoundVoice *w;
-
-    if (sound_system.voice_count * 176 < index) {
-        v = 0;
-    } else {
-        w = sound_voices + index;
-        v = 0;
-        if (w != 0 && w->serial == serial)
-            v = w->active ? w : 0;
-    }
-    return v;
-}
+VOICE_LOOKUP(voice_of_handle)
 
 int sound_handle_mute(int handle, int ms)
 {

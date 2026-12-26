@@ -1,8 +1,7 @@
 /* ipu_decode_remaining 0x163918: Feeds the four bytes of movie_end_code (inferred: an end-of-stream code) into the
- * bitstream ring when there is room
- * for them: gets the ring's write spans, copies the code into them (through the uncached alias, address | 0x20000000),
- * commits the copied bytes, rounds the ring up to a sector, and moves the state word from 0 to 2. Returns 0 when the
- * spans hold fewer than 4 bytes, else 1 (verified: disassembly). */
+ * bitstream ring when there is room for them: gets the ring's write spans, copies the code into them (through the
+ * uncached alias, address | 0x20000000), commits the copied bytes, rounds the ring up to a sector, and moves the state
+ * word from 0 to 2. Returns 0 when the spans hold fewer than 4 bytes, else 1 (verified: disassembly). */
 #include "movie.h"
 #include "ipu.h"
 

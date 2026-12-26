@@ -1,8 +1,8 @@
 /* sound_actor_init 0x12b410: Starts a sound actor (verified): clears its playing flag, timer and handles, sets its
  * slot count to the number of non-empty slots of its nine (the field is named repeat in SoundActorData; the stored
  * count is what the port's notes call the slots in use) and its last slot to -1. The count is written as an increment
- * of the field, not a local
- * counter: GCC then reads the 0 it just stored and keeps the value in its own register across the loop. */
+ * of the field, not a local counter: GCC then reads the 0 it just stored and keeps the value in its own register
+ * across the loop. */
 #include "gameplay.h"
 
 void sound_actor_init(Actor *actor)

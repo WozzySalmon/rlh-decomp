@@ -5,18 +5,17 @@
  * Written this way to match: the two levels are one record, missile_lamp_alpha. */
 #include "hud.h"
 #include "screen.h"
+#include "colour.h"
 
 OWN(0x40fe58, MissileLampAlpha missile_lamp_alpha);   /* hud.h names it */
 
-typedef struct { unsigned char r, g, b, a; } Rgba;
-
 void missile_range_lamp(float range)
 {
-    Rgba c;
+    ColourRgba c;
     float t;
 
     if (missile_outer_ring) {
-        c = *(Rgba *)(missile_outer_ring + 4);
+        c = *(ColourRgba *)(missile_outer_ring + 4);
         if (range <= 0.0f)
             c.a = missile_lamp_alpha.dim;
         else {
@@ -30,6 +29,6 @@ void missile_range_lamp(float range)
                     c.a = (int)((float)dim + (float)(missile_lamp_alpha.bright - dim) * t);
             }
         }
-        *(Rgba *)(missile_outer_ring + 4) = c;
+        *(ColourRgba *)(missile_outer_ring + 4) = c;
     }
 }

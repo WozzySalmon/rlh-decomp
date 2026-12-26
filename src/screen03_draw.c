@@ -1,18 +1,14 @@
 /* screen03_draw 0x16c6b0: The brightness screen (screen 3): the panel models (412, 413), the slider's frame marker
- * (333, drawn
- * twice: at -0.136 and at 0) and the cursor marker (332, at 0.068), the title and the two labels in the ammo text's
- * colour, then the
- * slider (video_slider_draw) (verified from the words; the models' roles inferred). */
+ * (333, drawn twice: at -0.136 and at 0) and the cursor marker (332, at 0.068), the title and the two labels in the
+ * ammo text's colour, then the slider (video_slider_draw) (verified from the words; the models' roles inferred). */
 #include "ui_draw.h"
 #include "hud.h"
 #include "screen.h"
 
-typedef struct { unsigned char c[4]; } Rgba;   /* a 4-byte copy of the colour (the game copies it with lwl/lwr) */
-
 void screen03_draw(void)
 {
     RwMatrix place;
-    Rgba colour = *(Rgba *)hud_ammo_colour;
+    Colour4 colour = *(Colour4 *)hud_ammo_colour;
 
     ui_camera_begin(0, 0, 0, 1, 1);
     matrix_identity(&place);

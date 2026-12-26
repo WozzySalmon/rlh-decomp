@@ -8,7 +8,7 @@ OWN(0x410410, unsigned char font_current);
 
 void text_draw_hud_string(char *text, int x, int y, unsigned char *colour, int a4)
 {
-    TextColour local;
+    ColourRgba local;
 
     font_current = 1;
     text_set_clip(10, 10, 438, 630);

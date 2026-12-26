@@ -4,29 +4,20 @@
  * temporaries, and the function returns out (header: return type RwV3d *). */
 #include "spline.h"
 
-typedef struct V16 { RwV3d v; } V16 __attribute__((aligned(16)));
-
-static __inline__ void scale3(RwV3d *r, float s, RwV3d *p)
-{
-    r->x = s * p->x;
-    r->y = s * p->y;
-    r->z = s * p->z;
-}
-
 RwV3d *catmull_rom_second_derivative(RwV3d *out, RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV3d *p3, float t)
 {
     float b0 = t * -3.0f + 2.0f;
     float b1 = t * 9.0f - 5.0f;
     float b2 = t * -9.0f + 4.0f;
     float b3 = t * 3.0f - 1.0f;
-    V16 s1, s0, t0, t1, t2, t3;
+    PaddedVec s1, s0, t0, t1, t2, t3;
 
-    scale3(&t0.v, b0, p0);
-    scale3(&t1.v, b1, p1);
+    times_vec3(&t0.v, p0, b0);
+    times_vec3(&t1.v, p1, b1);
     add_vec3_each(&s0.v, &t0.v, &t1.v);
-    scale3(&t2.v, b2, p2);
+    times_vec3(&t2.v, p2, b2);
     add_vec3_each(&s1.v, &s0.v, &t2.v);
-    scale3(&t3.v, b3, p3);
+    times_vec3(&t3.v, p3, b3);
     add_vec3_each(out, &s1.v, &t3.v);
     return out;
 }

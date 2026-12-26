@@ -98,13 +98,6 @@ static __inline__ void set_neg(RwV3d *o, RwV3d *v)
     copy_vec3(o, &r);
 }
 
-static __inline__ void div_vec3(RwV3d *v, float k)
-{
-    v->x = v->x / k;
-    v->y = v->y / k;
-    v->z = v->z / k;
-}
-
 void weapon_shot_trail(Weapon *weapon, RwV3d *end, RwV3d *from, RwV3d *point)
 {
     ShotData *data = (ShotData *)ACTOR_DATA(&weapon->actor);
@@ -212,7 +205,7 @@ void weapon_shot_trail(Weapon *weapon, RwV3d *end, RwV3d *from, RwV3d *point)
 
         sub_vec3(&d.v, end, &muzzle.v);
         len = vec3_length_inline(&d.v) / 40.0f;
-        div_vec3(&d.v, len);
+        divide_vec3(&d.v, len);
         impact_spark_streak_add(&muzzle.v, &d.v, (unsigned char *)&colour, 1, 0, len, 0.0f);
     }
 }

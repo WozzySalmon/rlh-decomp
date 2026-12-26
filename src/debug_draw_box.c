@@ -9,19 +9,6 @@
 #include "renderware.h"
 #include "system.h"
 
-/* nudge: inline vector helpers with out-pointers keep the matrix rows' y/z reloads,
- * stack temporary slots, and float schedule matching the original. */
-static __inline__ void vec3_scale(RwV3d *dst, float s, RwV3d *src)
-{
-    float x = s * src->x;
-    float y = s * src->y;
-    float z = s * src->z;
-
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-}
-
 static __inline__ void vec3_add_scaled(RwV3d *dst, RwV3d *a, RwV3d *b, float s)
 {
     float x = a->x + s * b->x;
@@ -87,10 +74,10 @@ void debug_draw_box(struct RwMatrix *axes, RwV3d *size)
         vec3_set(&unit, xs[i], ys[i], -0.5f);
         vec3_mul(&local, &unit, size);
 
-        vec3_scale(&rx, local.x, &axes->right);
-        vec3_scale(&ry, local.y, &axes->up);
+        times_vec3(&rx, &axes->right, local.x);
+        times_vec3(&ry, &axes->up, local.y);
         add_vec3(&s1, &rx, &ry);
-        vec3_scale(&rz, local.z, &axes->at);
+        times_vec3(&rz, &axes->at, local.z);
         add_vec3(&s2, &s1, &rz);
         add_vec3(&p, &s2, &axes->pos);
 

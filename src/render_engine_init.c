@@ -12,9 +12,6 @@
 #include "world.h"
 #include "model_instance.h"
 
-/* The first four words of RwVideoMode (the library fills the whole 0x18 bytes, over the words that follow; the original's frame has only these). */
-typedef struct VideoModeHead { int width, height, depth, flags; } VideoModeHead;
-
 void render_engine_init(int create_layers)
 {
     RenderAllocHooks hooks;

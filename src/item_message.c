@@ -10,7 +10,7 @@
 #include "attach.h"
 
 /* The actor a record holds: 0 when no attachment or the attachment is the kind with bit 2 set. */
-static inline unsigned int holder_of(void *attach)
+static inline unsigned int carrier_of(void *attach)
 {
     unsigned int *a = attach;
 
@@ -26,7 +26,7 @@ int item_message(Actor *actor, Actor *sender, int message, int data, void *reply
     float *v = (float *)data;
     RwV3d mine;
 
-    if (message == 5 && !holder_of(actor->attach)) {
+    if (message == 5 && !carrier_of(actor->attach)) {
         RwV3d theirs;
         RwV3d *p, *q;
 
@@ -42,7 +42,7 @@ int item_message(Actor *actor, Actor *sender, int message, int data, void *reply
             actor_send_message(sender, actor, MSG_PICK_UP, 0, 0);
         return 1;
     }
-    if (message == MSG_TAKE_ITEM && !holder_of(actor->attach)) {
+    if (message == MSG_TAKE_ITEM && !carrier_of(actor->attach)) {
         attach_to_actor(actor, sender);
         actor->flags |= 8;
         return 1;

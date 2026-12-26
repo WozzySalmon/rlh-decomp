@@ -7,17 +7,14 @@
 #include "system.h"
 #include "container.h"
 
-
 OWN(0x40fc54, int debug_menu_pulse);        /* the pulse the selected row's grey follows (its sign flips, abs is used); also drives the list's x */
 OWN(0x40fc60, int debug_menu_cursor);
 OWN(0x40fc64, int debug_menu_page);
 OWN(0x40fc70, DebugMenuList debug_menu_lists[1]);   /* the page's ids (gp-relative view); the counts are read through debug_menu_counts */
 
-typedef struct { unsigned char c[4]; } Rgba;
-
 void frontend_debug_text_draw(void)
 {
-    Rgba colour;
+    Colour4 colour;
     unsigned char work[4];
     char line[512];   /* 512 bytes (verified: the saved registers sit 544 bytes up) */
     int selected;
@@ -45,7 +42,7 @@ void frontend_debug_text_draw(void)
             else
                 id = index;
             if (id != selected) {
-                colour = *(Rgba *)debug_menu_colour;
+                colour = *(Colour4 *)debug_menu_colour;
                 text_set_colour(colour.c);
             } else {
                 wp = work;    /* memset through a pointer: on the array itself GCC stores the zero inline, the game calls memset */
@@ -53,7 +50,7 @@ void frontend_debug_text_draw(void)
                 pulse = debug_menu_pulse < 0 ? -debug_menu_pulse : debug_menu_pulse;
                 shade = ~(pulse * 5);
                 work[3] = work[2] = work[1] = work[0] = shade;
-                colour = *(Rgba *)work;
+                colour = *(Colour4 *)work;
                 text_set_colour(colour.c);
             }
             sprintf(line, debug_row_format, debug_menu_names[index]);

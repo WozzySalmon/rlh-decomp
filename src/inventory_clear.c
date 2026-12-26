@@ -1,9 +1,8 @@
 /* inventory_clear 0x1b39c0: Empties the item table (40 slots), the weapon table and its parallel ammo reserve (20
  * each) and sets the three weapon-class slots to -1, without freeing any actor (inferred: function-notes; the counts
  * and tables are verified from the words). The original reaches the weapon tables as offsets from the item table's
- * base (one
- * object: words 40-59 weapon_slots, 60-79 ammo_reserve, 80-82 weapon_class_slots; verified: one `lui` per loop
- * and the offsets 156, 240, 328), so they are written that way here. */
+ * base (one object: words 40-59 weapon_slots, 60-79 ammo_reserve, 80-82 weapon_class_slots; verified: one `lui` per
+ * loop and the offsets 156, 240, 328), so they are written that way here. */
 #include "inventory.h"
 
 void inventory_clear(void)

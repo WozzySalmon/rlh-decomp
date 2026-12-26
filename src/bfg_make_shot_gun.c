@@ -15,8 +15,8 @@ void bfg_make_shot_gun(Actor *actor)
     BfgData *d = BFG(actor);
     BfgGunCreate data;
     RwV3d pos;
-    BfgAlignedMatrix matrix;
-    BfgAlignedMatrix *src;
+    AlignedMatrix matrix;
+    AlignedMatrix *src;
 
     memset(&data, 0, sizeof data);
     data.model = 0;
@@ -40,9 +40,9 @@ void bfg_make_shot_gun(Actor *actor)
     data.alt_creature_hit_sound = 389;
     bfg_bone_position(&pos, actor, 2);
     if (actor->attach)
-        src = (BfgAlignedMatrix *)path_point_position(actor->attach);
+        src = (AlignedMatrix *)path_point_position(actor->attach);
     else
-        src = (BfgAlignedMatrix *)&actor->right;
+        src = (AlignedMatrix *)&actor->right;
     matrix = *src;
     d->shot_gun = actor_create(KIND_WEAPON, 0, &pos, &matrix.matrix, &data, 0, 0);
     bfg_shot_record.model = PROJECTILE_MODEL_NONE;

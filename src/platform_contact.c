@@ -11,15 +11,6 @@
 #include "collision.h"
 #include "water.h"
 
-/* The matrix rows are copied field by field, x then z. */
-static __inline__ void copy_xz(XzPoint *to, RwV3d *from)
-{
-    float x = from->x;
-    float z = from->z;
-    to->x = x;
-    to->z = z;
-}
-
 void platform_contact(Actor *platform, Actor *rider)
 {
     PlatformData *d = PLATFORM(platform);
@@ -74,8 +65,8 @@ void platform_contact(Actor *platform, Actor *rider)
         circle.z = here.z;
         rect.x = centre.x;
         rect.z = centre.z;
-        copy_xz(&axis_x, &m->right);
-        copy_xz(&axis_z, &m->at);
+        flat_of(&axis_x, &m->right);
+        flat_of(&axis_z, &m->at);
         half.x = size.x * 0.5f;
         half.z = size.z * 0.5f;
         extent.x = size.x;

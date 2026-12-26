@@ -7,12 +7,10 @@
 #include "save_list.h"
 #include "hud.h"
 
-typedef struct { unsigned char c[4]; } Rgba;   /* a 4-byte copy of the colour (the game copies it with lwl/lwr) */
-
 void screen65_draw(void)
 {
     RwMatrix place;
-    Rgba colour = *(Rgba *)hud_ammo_colour;
+    Colour4 colour = *(Colour4 *)hud_ammo_colour;
     int i;
     signed char *mb;
     int lit = 255;      /* kept in registers across the calls, as in the original */

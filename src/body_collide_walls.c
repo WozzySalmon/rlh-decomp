@@ -25,7 +25,7 @@ OWN(0x410288, int body_walls_ready);
 /* A point of the floor plan (x and z), kept as a vector is: 16 bytes. */
 typedef struct { RwV2d v; float unused[2]; } __attribute__((aligned(16))) PaddedV2;
 
-static __inline__ void flat_of(RwV2d *o, RwV3d *v)
+static __inline__ void flat_point(RwV2d *o, RwV3d *v)
 {
     float x = v->x;
     float y = v->z;
@@ -99,8 +99,8 @@ void body_collide_walls(Body *b)
         PaddedV2 to;
         PaddedV2 from;
 
-        flat_of(&to.v, &b->pos);
-        flat_of(&from.v, &b->start);
+        flat_point(&to.v, &b->pos);
+        flat_point(&from.v, &b->start);
         sub_vec2(&d.v, &to.v, &from.v);
     }
     left = d.v.x * d.v.x + d.v.y * d.v.y;
@@ -147,7 +147,7 @@ void body_collide_walls(Body *b)
             {
                 PaddedV2 start;
 
-                flat_of(&start.v, &b->start);
+                flat_point(&start.v, &b->start);
                 c.centre = start.v;
             }
             c.radius = radius;
@@ -174,7 +174,7 @@ void body_collide_walls(Body *b)
 
                 copy_vec3(&saved.v, &b->slide);
                 count = b->slide_count;
-                flat_of(&at.v, &b->pos);
+                flat_point(&at.v, &b->pos);
                 sub_vec2(&push.v, &c.centre, &at.v);
                 moved = sqrtf(push.v.x * push.v.x + push.v.y * push.v.y);
                 if (SLIDE_MIN < moved) {
@@ -195,8 +195,8 @@ void body_collide_walls(Body *b)
                                 PaddedV2 p;
                                 PaddedV2 q;
 
-                                flat_of(&p.v, &b->pos);
-                                flat_of(&q.v, &b->start);
+                                flat_point(&p.v, &b->pos);
+                                flat_point(&q.v, &b->start);
                                 if (segment_cross_2d((RwV3d *)&body_walls.seg[i].ax, (RwV3d *)&body_walls.seg[i].bx, (RwV3d *)&p, (RwV3d *)&q,
                                                      (float *)&at)) {
                                     b->slide_count = count;

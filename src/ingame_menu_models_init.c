@@ -1,9 +1,8 @@
 /* ingame_menu_models_init 0x16b4b0: Fills the in-game menu pages' model lists (menu_automap_models and the tab bar's
- * menu_tab_models,
- * which follow it: 20 entries of 224 bytes a page, in the order automap, combine, items, weapons, goals, journal,
- * tab bar) with the models each page draws (indices into model_groups), each list ended by a 0 (the tab bar's by
- * its fifth entry's 0) (verified from the words: 62 word stores; the first entries of the combine and journal
- * pages copy other pages' entries). The page and entry numbers are verified; what each model is, is open. */
+ * menu_tab_models, which follow it: 20 entries of 224 bytes a page, in the order automap, combine, items, weapons,
+ * goals, journal, tab bar) with the models each page draws (indices into model_groups), each list ended by a 0 (the
+ * tab bar's by its fifth entry's 0) (verified from the words: 62 word stores; the first entries of the combine and
+ * journal pages copy other pages' entries). The page and entry numbers are verified; what each model is, is open. */
 #include "ui_draw.h"
 #include "ingame_menu.h"
 

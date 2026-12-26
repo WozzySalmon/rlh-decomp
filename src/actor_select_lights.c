@@ -27,12 +27,6 @@ typedef struct LightSkip {
     int entities[4];
 } LightSkip;
 
-/* One of the four lights kept: the Light actor and its score, lower first. */
-typedef struct LightNear {
-    Actor *light;
-    float score;
-} LightNear;
-
 /* Kinds 5 to 7 keep the two lights their shadow follows in their own data
  * block at +0x168: the best at +0x94 and the second at +0x98. A Light actor's
  * data has other fields there (its word 37 at +0x94); the two records only
@@ -43,13 +37,6 @@ typedef struct LightFollow {
     Actor *best;
     Actor *second;
 } LightFollow;
-
-/* The original's one 16-byte scratch slot: the vector to the light while the
- * lights are scored, then the light colour the slots are cleared with. */
-typedef union LightScratch {
-    RwV3d offset;
-    RwRGBAReal colour;
-} LightScratch;
 
 /* A LightSlot with its four lights (point, directional, spot, soft spot) as one array, as the last loop walks them (the
  * original's words need the array: verified). */

@@ -14,8 +14,8 @@ void bfg_make_beam(Actor *actor)
     BfgData *d = BFG(actor);
     BfgBeamCreate data;
     RwV3d pos;
-    BfgAlignedMatrix matrix;
-    BfgAlignedMatrix *src;
+    AlignedMatrix matrix;
+    AlignedMatrix *src;
 
     memset(&data, 0, sizeof data);
     data.model = 0;
@@ -37,9 +37,9 @@ void bfg_make_beam(Actor *actor)
     data.on = 0;
     bfg_bone_position(&pos, actor, 2);
     if (actor->attach)
-        src = (BfgAlignedMatrix *)path_point_position(actor->attach);
+        src = (AlignedMatrix *)path_point_position(actor->attach);
     else
-        src = (BfgAlignedMatrix *)&actor->right;
+        src = (AlignedMatrix *)&actor->right;
     matrix = *src;
     d->beam = actor_create(KIND_PROP, 0, &pos, &matrix.matrix, &data, 0, 0);
 }

@@ -25,15 +25,6 @@ static __inline__ void v3_turn(RwV3d *o, RwV3d *a, RwV3d *b, int n)
     add_vec3_each(o, &p, &q);
 }
 
-/* o += v x k. */
-static __inline__ void v3_add_scaled(RwV3d *o, RwV3d *v, float k)
-{
-    RwV3d p;
-
-    times_vec3_each(&p, v, k);
-    add_vec3_each(o, o, &p);
-}
-
 void boss58_fire(Creature *creature)
 {
     RwV3d muzzle;
@@ -57,7 +48,7 @@ void boss58_fire(Creature *creature)
     v3_turn(&aim, &forward, &back, n);
     aim.y = 0.0f;
     vec3_normalize_inline(&aim);
-    v3_add_scaled(&muzzle, &aim, 2.0f);
+    point_along(&muzzle, &muzzle, &aim, 2.0f);
     weapon_hitscan((Weapon *)boss58_weapon, &muzzle, &aim, 0, 0);
     boss58_shots += (int)rand_float_range(76.5f, 102.0f);
 }

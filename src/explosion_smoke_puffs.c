@@ -1,8 +1,7 @@
 /* explosion_smoke_puffs 0x1d5d50: Adds four smoke puffs to a new particle burst, each at the explosion's point (its
  * attached actor's position when it has one) offset by three bell-shaped random amounts times `size`; every puff has
  * `size` and the colour at explosion_smoke_colour, no velocity. `lead` goes to particle_burst_create as its last float
- * (verified from the disassembly; the burst's other arguments are
- * constants: 4, 51, 0, 16, 0.1).
+ * (verified from the disassembly; the burst's other arguments are constants: 4, 51, 0, 16, 0.1).
  * Written this way to match: particle_burst_add's parameters in the original's order: the size float 4th, keep_size
  * last. */
 #include "explosion.h"

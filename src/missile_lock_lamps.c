@@ -4,23 +4,22 @@
  * inferred).
  * Written this way to match: the two levels are one record, missile_lamp_alpha. */
 #include "hud.h"
+#include "colour.h"
 
 OWN(0x40fe58, MissileLampAlpha missile_lamp_alpha);   /* hud.h names it */
 
-typedef struct { unsigned char r, g, b, a; } Rgba;
-
 void missile_lock_lamps(int locked, float progress)
 {
-    Rgba c;
+    ColourRgba c;
 
     if (missile_centre_ring && missile_inner_ring) {
-        c = *(Rgba *)(missile_centre_ring + 4);
+        c = *(ColourRgba *)(missile_centre_ring + 4);
         if (locked)
             c.a = missile_lamp_alpha.bright;
         else
             c.a = missile_lamp_alpha.dim;
-        *(Rgba *)(missile_centre_ring + 4) = c;
-        c = *(Rgba *)(missile_inner_ring + 4);
+        *(ColourRgba *)(missile_centre_ring + 4) = c;
+        c = *(ColourRgba *)(missile_inner_ring + 4);
         if (locked) {
             if (1.0f <= progress)
                 c.a = missile_lamp_alpha.bright;
@@ -30,6 +29,6 @@ void missile_lock_lamps(int locked, float progress)
                 c.a = (int)((float)missile_lamp_alpha.dim + (float)(missile_lamp_alpha.bright - missile_lamp_alpha.dim) * progress);
         } else
             c.a = missile_lamp_alpha.dim;
-        *(Rgba *)(missile_inner_ring + 4) = c;
+        *(ColourRgba *)(missile_inner_ring + 4) = c;
     }
 }

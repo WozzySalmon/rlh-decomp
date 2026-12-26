@@ -3,9 +3,6 @@
  * Written this way to match: row_4 is read as a pointer. */
 #include "cct.h"
 
-/* The same 64 bytes, 8-aligned: the original copies the matrix with ld/sd pairs. */
-typedef struct { long align8[0]; RwMatrix m; } AlignedMatrix;
-
 void cct_setup(Actor *cct)
 {
     CctData *d = CCT_DATA(cct);

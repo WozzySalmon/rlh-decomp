@@ -26,7 +26,6 @@
 #include "collision.h"
 
 typedef struct PanelPosition { float x, y, z, pad; } PanelPosition;
-typedef struct PanelUv { float u, v; } PanelUv;
 
 void broken_door_make_panel(Actor *actor, Actor *door)
 {
@@ -38,7 +37,7 @@ void broken_door_make_panel(Actor *actor, Actor *door)
     RwV3d *normals;
     int triangle_count;
     unsigned short (*triangles)[4];
-    PanelUv *uvs;
+    RwTexCoords *uvs;
     RwMatrix *matrix;
     float minx, miny, minz, maxx, maxy, maxz;
     int i, j;
@@ -120,11 +119,11 @@ void broken_door_make_panel(Actor *actor, Actor *door)
     int face_total = 117;
     int vertex_total = face_total * 2;
     int index_total = 1152;
-    PanelUv *new_uvs;
+    RwTexCoords *new_uvs;
     short *indices = (short *)mem_alloc_tracked(index_total * sizeof(short));
     PanelPosition *positions = (PanelPosition *)mem_alloc_tracked(vertex_total * sizeof(PanelPosition));
-    new_uvs = (PanelUv *)mem_alloc_tracked(vertex_total * sizeof(PanelUv));
-    MeshColour colour = { { 255, 255, 255, 255 } };
+    new_uvs = (RwTexCoords *)mem_alloc_tracked(vertex_total * sizeof(RwTexCoords));
+    Colour4 colour = { { 255, 255, 255, 255 } };
     RwV3d corner[8];
     float x, y, u0, v0, u1, v1;
     float first_x, first_y, first_v0, first_v1, first_u0, first_u1, near_z, far_z;

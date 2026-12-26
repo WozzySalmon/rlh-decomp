@@ -110,14 +110,6 @@ typedef struct FlagBits {
 #define POSITION(a) ((a)->attach ? actor_target_position((a)->attach) : &(a)->pos)
 #define MATRIX(a) ((a)->attach ? path_point_position((a)->attach) : (RwMatrix *)&(a)->right)
 
-/* Who an actor is attached to, 0 if nobody. */
-static __inline__ Actor *holder_of(Actor *a)
-{
-    if (a->attach)
-        return ((Attach *)a->attach)->parent;
-    return 0;
-}
-
 /* The same, but for an attachment whose flag 4 is set. */
 static __inline__ Actor *carrier_of(Actor *a)
 {
