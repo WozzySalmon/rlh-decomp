@@ -19,6 +19,7 @@ case $src in *.cpp|*.cc) cc1=cc1plus;; *) cc1=cc1;; esac
 if [ -e "$L/$cc1" ]; then cc1="$L/$cc1"; else cc1="$L/$cc1.exe"; fi
 G=$(echo "$flags" | grep -oE -- '-G[0-9]+' || echo -G8)
 tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT   # also when the compiler or assembler fails (set -e leaves at once)
 # shellcheck disable=SC2086 # flags is a word list
 run "$cc1" -quiet $flags "$src" -o "$tmp/out.s" </dev/null
 # CC_S_ONLY=1 (environment): the .s beside OUT only, no object (scripts/build.sh assembles it itself)
@@ -27,4 +28,3 @@ if [ -z "$CC_S_ONLY" ]; then
     "$AS" "$G" -EL -mabi=eabi -o "$out" "$tmp/out.s"
 fi
 cp "$tmp/out.s" "${out%.o}.s"
-rm -rf "$tmp"
