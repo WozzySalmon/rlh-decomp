@@ -29,7 +29,8 @@ if not os.path.exists(permute.PYTHON):
 
 def first_line_count(path):
     """The words the file's first line says differ; 0 for a MATCH."""
-    line = open(path, errors="replace").readline()
+    with open(path, errors="replace") as f:
+        line = f.readline()
     if "match_check.py: MATCH" in line:
         return 0
     m = re.search(r"NO MATCH, (\d+) word", line)
@@ -51,7 +52,8 @@ class Setup(unittest.TestCase):
         d = self.directory(name)
         for f in ("base.c", "target.o", "compile.sh", "settings.toml"):
             self.assertTrue(os.path.exists(os.path.join(d, f)), f)
-        self.assertNotIn("#include", open(os.path.join(d, "base.c")).read())   # preprocessed
+        with open(os.path.join(d, "base.c")) as f:
+            self.assertNotIn("#include", f.read())   # preprocessed
         obj = permute.build(d, os.path.join(d, "base.c"))
         self.assertIsNotNone(obj, "base.c builds with compile.sh")
         self.assertEqual([n for _, _, n in permute.mc.Obj(obj).functions], [name], "one function left in base.c")
@@ -62,8 +64,11 @@ class Setup(unittest.TestCase):
         self.assertEqual(self.judged("rw_file_close"), 0)
 
     def test_an_unchecked_file_s_base_counts_as_its_first_line_says(self):
-        files = sorted(f for f in glob.glob(os.path.join(REPO, "src", "*.c"))
-                       if "UNCHECKED (match_check.py" in open(f, errors="replace").readline())
+        files = []
+        for f in sorted(glob.glob(os.path.join(REPO, "src", "*.c"))):
+            with open(f, errors="replace") as fh:
+                if "UNCHECKED (match_check.py" in fh.readline():
+                    files.append(f)
         if not files:
             self.skipTest("no UNCHECKED file left")
         src = files[0]
@@ -110,8 +115,10 @@ class FastAssembler(unittest.TestCase):
             f.write(SN_CASES)
         sn = permute.one(os.path.join(permute.TOOLS, "ee-gcc2.95.2-273a", "lib", "gcc-lib", "ee", "2.95.2", "ps2eeas.exe"))
         gas = os.path.join(permute.TOOLS, "ee-gcc2.9-991111", "ee", "bin", "as")
+        wibo = os.path.join(permute.TOOLS, "wibo")
+        runner = wibo if os.access(wibo, os.X_OK) else "wine"
         # no pipe: Wine's own background processes would keep it open and the wait would never end (2026-12-25)
-        subprocess.run(["wine", sn, "-G8", "-o", os.path.join(tmp, "sn.o"), src], env=dict(os.environ, **permute.WINE),
+        subprocess.run([runner, sn, "-G8", "-o", os.path.join(tmp, "sn.o"), src], env=dict(os.environ, **permute.WINE),
                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
         with open(os.path.join(tmp, "g.s"), "w") as f:
             subprocess.run(["perl", os.path.join(REPO, "scripts", "permuter", "sn_like.pl"), src], stdout=f, check=True)

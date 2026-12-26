@@ -269,13 +269,13 @@ class Disc(unittest.TestCase):
     """The disc image as the PS2 reads it: a file found by the game's path
     holds the extracted file's bytes from its first sector."""
     def test_file_is_the_extracted_one(self):
-        d = sc.replay_trace.disc.Disc(sc.replay_trace.disc.iso_path())
-        r = d.find("\\SYSTEM.CNF;1")
-        with open(os.path.join(os.path.dirname(sc.ELF), "SYSTEM.CNF"), "rb") as f:
-            want = f.read()
-        self.assertEqual(r["size"], len(want))
-        self.assertEqual(d.sectors(r["lsn"], 1)[:len(want)], want)
-        self.assertIsNone(d.find("\\LVL\\NO_SUCH.PSX;1"))
+        with sc.replay_trace.disc.Disc(sc.replay_trace.disc.iso_path()) as d:
+            r = d.find("\\SYSTEM.CNF;1")
+            with open(os.path.join(os.path.dirname(sc.ELF), "SYSTEM.CNF"), "rb") as f:
+                want = f.read()
+            self.assertEqual(r["size"], len(want))
+            self.assertEqual(d.sectors(r["lsn"], 1)[:len(want)], want)
+            self.assertIsNone(d.find("\\LVL\\NO_SUCH.PSX;1"))
 
 
 class Names(unittest.TestCase):

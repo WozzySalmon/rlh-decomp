@@ -32,7 +32,7 @@ same. Run them from anywhere; they keep their files in `/tmp/rlh-cleanup/` (make
 ## The 18 that were left
 
 Each had a `volatile` that is probably the original's own (inferred). The owner had GPT-6.3 Astra rule on them (2026-12-26,
-`research/lead/astra/volatile_ruling.md`): 17 count as plain C, and `translucent_draw_section` stays forced, since four words
+`research/matching/volatile-ruling.md`): 17 count as plain C, and `translucent_draw_section` stays forced, since four words
 are too little to tell by. What the ruling changed in the code:
 
 - **Packets:** only the 32-bit words of `PacketQuad` are volatile (`packet.h`), not the whole quad. That one declaration

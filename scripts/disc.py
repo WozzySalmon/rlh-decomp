@@ -29,6 +29,15 @@ class Disc:
         self.root = self.record(pvd, 156)
         self.dirs = {}
 
+    def close(self):
+        self.f.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+
     def sectors(self, first, count):
         # pread, not seek and read: swap_check's two machines share this reader from two threads
         data = os.pread(self.f.fileno(), count * SECTOR, first * SECTOR)

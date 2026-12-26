@@ -88,7 +88,8 @@ def forced(path):
     register choice or instruction order by force. Asm that does real work (the VU0 vector instructions, sq) is not
     counted: the original's programmers wrote such asm too."""
     try:
-        text = open(os.path.join(ROOT, path)).read()
+        with open(os.path.join(ROOT, path)) as f:
+            text = f.read()
     except OSError:
         return False
     if FORCED.search(text):
@@ -109,7 +110,8 @@ def soft(path):
     """Whether a file's comments name a softer nudge: plain C (a block or a variable of its own, an order of
     statements) chosen to steer GCC. Plausible code, but chosen for the compiler; the page counts them."""
     try:
-        return bool(SOFT.search(open(os.path.join(ROOT, path)).read()))
+        with open(os.path.join(ROOT, path)) as f:
+            return bool(SOFT.search(f.read()))
     except OSError:
         return False
 
@@ -117,7 +119,8 @@ def soft(path):
 def cxx(path):
     """Whether a file is built as C++ (rlh.h's BUILT_AS_CXX: its words can't come from C)."""
     try:
-        return bool(re.search(r"^#define BUILT_AS_CXX\b", open(os.path.join(ROOT, path)).read(), re.M))
+        with open(os.path.join(ROOT, path)) as f:
+            return bool(re.search(r"^#define BUILT_AS_CXX\b", f.read(), re.M))
     except OSError:
         return False
 
