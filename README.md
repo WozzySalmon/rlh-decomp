@@ -90,3 +90,9 @@ Debian's `binutils-mips-linux-gnu` and `python3-numpy` are needed.
 | `linkhash.py OUT [SRC...]` | The md5 of each file's linked code, names resolved: proves a change left the built code alone |
 | `hwtest/` | The float test for a real PS2: the FPU and VU0 operations the game uses, run on the console and in the interpreter, compared (`README.md` there) |
 | `port.py` | Where the port's checkout and its R5900 interpreter are (`MAIN`, `REPO`, `R5900`; `paths.py` adds the executable). The checks run on the port's interpreter, `scripts/r5900/` there: the one copy since 2026-11-10, with the checker's additions in it (its README's "For the decomp's checker"); `RLH_R5900` points at another |
+
+## Credits & Thanks
+
+This project relies on many open-source tools, preserved PS2 compiler archives,
+and community resources. See [`CREDITS.md`](CREDITS.md) for the full list and
+acknowledgments.
