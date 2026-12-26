@@ -1,11 +1,11 @@
-/* vermin_explode 0x141f08: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its colours and
- * vectors go to explosion_spawn as copies made at the call, its frame is scoped 16-byte vectors, and it is built as
- * C++; the 0x3d blast's second number is 0.333, not a third).
- * A vermin (or a type 0x3d actor) goes off. It spawns an explosion (type 0x3d: a big one of damage 400, near 7,
- * falloff 20, radius 5; otherwise size `scale`, radius 2 x scale, falloff 5, the vermin's bounding radius as the
- * blast's size), sets flag 0x80 and sends hit message 10 (hit type 4) to every actor of filter 3 within the radius
- * that has a clear line (height clamped into the actor's): the full damage within the near distance, less (distance
- * - near) x falloff beyond it, nothing at or under 0. */
+/* vermin_explode 0x141f08: A vermin (or a type 0x3d actor) goes off. It spawns an explosion (type 0x3d: a big one of
+ * damage 400, near 7, falloff 20, radius 5; otherwise size `scale`, radius 2 x scale, falloff 5, the vermin's bounding
+ * radius as the blast's size), sets flag 0x80 and sends hit message 10 (hit type 4) to every actor of filter 3 within
+ * the radius that has a clear line (height clamped into the actor's): the full damage within the near distance, less
+ * (distance
+ * - near) x falloff beyond it, nothing at or under 0.
+ * Written this way to match: its colours and vectors go to explosion_spawn as copies made at the call, its frame is
+ * scoped 16-byte vectors, and it is built as C++; the 0x3d blast's second number is 0.333, not a third. */
 #define BUILT_AS_CXX
 #include "vermin.h"
 #include "creature.h"

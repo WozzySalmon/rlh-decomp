@@ -1,10 +1,10 @@
-/* voice_fx_on 0x160b50: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the lookup is
- * written as in voice_fx_off: the serial in a local, v set to 0 in the range-fail arm and again after the pointer
- * load, one return v, and the stereo bit read as the doubleword at +0x88).
- * Turns the effects on for the handle's SPU voice, and its second voice when it is a stereo sound (verified:
- * disassembly, the same shape as voice_fx_off): -4 if sound is off, -3 if the handle names no live voice, else
+/* voice_fx_on 0x160b50: Turns the effects on for the handle's SPU voice, and its second voice when it is a stereo
+ * sound (verified: disassembly, the same shape as voice_fx_off): -4 if sound is off, -3 if the handle names no live
+ * voice, else
  * 0. The handle lookup is written out (the original compares the index with voice_count * 176 and keeps its
- * own gp-relative copy of the voice array's pointer). */
+ * own gp-relative copy of the voice array's pointer).
+ * Written this way to match: the lookup is written as in voice_fx_off: the serial in a local, v set to 0 in the
+ * range-fail arm and again after the pointer load, one return v, and the stereo bit read as the doubleword at +0x88. */
 #include "sound.h"
 
 OWN(0x40fb28, SoundVoice *sound_voices);          /* the voice pool (verified: gp-relative here; the header's name) */

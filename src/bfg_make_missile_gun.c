@@ -1,8 +1,7 @@
-/* bfg_make_missile_gun 0x105568: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
- * Creates the BFG's missile gun, a weapon actor (kind 12, type 0, projectile 129) at the position of model frame 8
- * with the BFG's orientation, from creation data filled out of the BFG's settings, keeps it in the BFG's data
- * (+0x210) and fills the missile projectile record (0x411650) from the BFG's missile settings (verified:
- * disassembly; roles inferred, bfg.h). */
+/* bfg_make_missile_gun 0x105568: Creates the BFG's missile gun, a weapon actor (kind 12, type 0, projectile 129) at
+ * the position of model frame 8 with the BFG's orientation, from creation data filled out of the BFG's settings, keeps
+ * it in the BFG's data (+0x210) and fills the missile projectile record (0x411650) from the BFG's missile settings
+ * (verified: disassembly; roles inferred, bfg.h). */
 #include "bfg.h"
 #include "actor_kind.h"
 #include "actor_create.h"

@@ -1,10 +1,8 @@
-/* prop_init 0x12c518: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * Starts a prop (verified: disassembly): unless its clear-body word is set, clears the top flag nibble and class bit
- * 0x20; sets its model unless it is 552; state 0; adds the vertex sway when its sway word is set; when its
- * keep_blend word is set marks class 0x40. Then, whether that word is set or not, the sound flag is cleared, the
- * turn angle and target are set to -720 degrees and the rate and turning are 0 (verified: the branch at +0x80 skips
- * only the class bit).
- * */
+/* prop_init 0x12c518: Starts a prop (verified: disassembly): unless its clear-body word is set, clears the top flag
+ * nibble and class bit 0x20; sets its model unless it is 552; state 0; adds the vertex sway when its sway word is set;
+ * when its keep_blend word is set marks class 0x40. Then, whether that word is set or not, the sound flag is cleared,
+ * the turn angle and target are set to -720 degrees and the rate and turning are 0 (verified: the branch at +0x80
+ * skips only the class bit). */
 #include "gameplay.h"
 
 void prop_init(Actor *actor)

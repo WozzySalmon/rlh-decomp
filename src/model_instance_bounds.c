@@ -1,16 +1,16 @@
-/* model_instance_bounds 0x1c1b80: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the box size
- * and centre stores moved into a file-local inline helper called with the destination addresses at the call (not
- * through pointer locals), which gives the original's load order, reload and 0.5f register).
- * Sets up an actor's model instance from the clump it was given (actor_build_model_instance passes
- * &actor->body_shape as `out`): measures the box of the clump's helper atomics (model_box_from_atomics) and, when
- * there is one, writes its size (sup - inf) to out +0x30 and its centre ((sup + inf) / 2) to out +0x10; adds the
- * clump to the collision world when it has a frame; sets anim->instance to 0 and anim->interp to the hierarchy of
- * the animation's frame 17 (0 when there is none); runs anim_clone_skin_cb over the atomics with the class flags
- * in anim->playing; returns the clump (verified from the words; roles inferred).
- * The size and centre are written by a file-local inline helper that is passed the destination addresses at the
- * call, not through pointer locals: that call shape gives the original's order of box loads and stores, its reload
- * of the box after the size stores, and its 0.5f in $f4. The named `frame` local keeps the clump's frame load in
- * the collision-world test's delay slot, as in the original. */
+/* model_instance_bounds 0x1c1b80: Sets up an actor's model instance from the clump it was given
+ * (actor_build_model_instance passes &actor->body_shape as `out`): measures the box of the clump's helper atomics
+ * (model_box_from_atomics) and, when there is one, writes its size (sup - inf) to out +0x30 and its centre ((sup +
+ * inf) / 2) to out +0x10; adds the clump to the collision world when it has a frame; sets anim->instance to 0 and
+ * anim->interp to the hierarchy of the animation's frame 17 (0 when there is none); runs anim_clone_skin_cb over the
+ * atomics with the class flags in anim->playing; returns the clump (verified from the words; roles inferred). The size
+ * and centre are written by a file-local inline helper that is passed the destination addresses at the call, not
+ * through pointer locals: that call shape gives the original's order of box loads and stores, its reload of the box
+ * after the size stores, and its 0.5f in $f4. The named `frame` local keeps the clump's frame load in the
+ * collision-world test's delay slot, as in the original.
+ * Written this way to match: the box size and centre stores moved into a file-local inline helper called with the
+ * destination addresses at the call (not through pointer locals), which gives the original's load order, reload and
+ * 0.5f register. */
 #include "mem.h"
 #include "model.h"
 #include "anim_hierarchy.h"

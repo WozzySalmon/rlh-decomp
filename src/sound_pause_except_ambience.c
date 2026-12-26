@@ -1,7 +1,5 @@
-/* sound_pause_except_ambience 0x1564a8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Once (system flag 2), sets flag 0x80
- * (pause) on every voice in use except types 1 and 0x1e and state 6; when
- * `wait`, runs a vblank, a sound frame and three syncs so it takes effect
+/* sound_pause_except_ambience 0x1564a8: Once (system flag 2), sets flag 0x80 (pause) on every voice in use except
+ * types 1 and 0x1e and state 6; when `wait`, runs a vblank, a sound frame and three syncs so it takes effect
  * (verified). */
 #include "sound.h"
 #include "screen.h"

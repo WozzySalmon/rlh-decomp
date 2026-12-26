@@ -1,16 +1,15 @@
-/* creature_ambush_wait 0x11a848: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its frame is
- * scoped 16-byte vectors with inline helpers, and it is built as C++).
- * A creature lying in ambush (CREATURE_STATE_AMBUSH_COVER and CREATURE_STATE_AMBUSH_BEHIND; others turn to their
- * move target and idle). It sets the player as its target and asks for the centre point (message 126) of itself (A)
- * and of the target (B), moves A half the creature's radius along its heading and sees whether B is in sight: nearer
- * than the creature's sight range (near_range), no world wall between (collision_line_hits_world) and no actor
- * blocking (actor_segment_clear). Seen, or nearer than the ambush point's sight range, it attacks
- * (creature_attack_target) unless in CREATURE_STATE_AMBUSH_BEHIND, which attacks only when the player faces roughly
- * along the line (dot of the unit direction A to B with the player's forward above 0.707). In
+/* creature_ambush_wait 0x11a848: A creature lying in ambush (CREATURE_STATE_AMBUSH_COVER and
+ * CREATURE_STATE_AMBUSH_BEHIND; others turn to their move target and idle). It sets the player as its target and asks
+ * for the centre point (message 126) of itself (A) and of the target (B), moves A half the creature's radius along its
+ * heading and sees whether B is in sight: nearer than the creature's sight range (near_range), no world wall between
+ * (collision_line_hits_world) and no actor blocking (actor_segment_clear). Seen, or nearer than the ambush point's
+ * sight range, it attacks (creature_attack_target) unless in CREATURE_STATE_AMBUSH_BEHIND, which attacks only when the
+ * player faces roughly along the line (dot of the unit direction A to B with the player's forward above 0.707). In
  * CREATURE_STATE_AMBUSH_COVER with its timer (Creature.cooldown) run out and no wall between its move target and B
  * within range and flags2 bit 0x100 clear, it rises to CREATURE_STATE_COVER_SHOOT (phase 0); otherwise it turns
  * towards the point one unit from A in the direction perpendicular to A's move target, on the side the player is on,
- * and idles when turned. */
+ * and idles when turned.
+ * Written this way to match: its frame is scoped 16-byte vectors with inline helpers, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "creature_update.h"
 #include "collision.h"

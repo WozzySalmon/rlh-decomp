@@ -1,12 +1,10 @@
-/* spline_tangent 0x1d8a48: byte for byte the original's (match_check.py: MATCH, 2026-11-21, direct stack RwV3d
- * scaling and summing without manual load temporaries).
- * The Catmull-Rom curve's first derivative at t, from four control points. (verified)
+/* spline_tangent 0x1d8a48: The Catmull-Rom curve's first derivative at t, from four control points. (verified)
  *
  * Values (inferred from the original's words):
  *   out->x = ((b0*p0->x + b1*p1->x) + b2*p2->x) + b3*p3->x, and likewise for y and z.
  * Each control point is scaled into a stack RwV3d and summed in order into stack RwV3d
  * temporaries (matching spline_point.c's pattern; verified from the words).
- */
+ * Written this way to match: direct stack RwV3d scaling and summing without manual load temporaries. */
 #include "spline.h"
 
 RwV3d *spline_tangent(RwV3d *out, RwV3d *p0, RwV3d *p1, RwV3d *p2, RwV3d *p3, float t)

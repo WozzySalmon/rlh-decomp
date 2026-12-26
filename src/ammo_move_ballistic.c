@@ -1,13 +1,13 @@
-/* ammo_move_ballistic 0x14c060: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the forward
- * axis and the hit normal are copied by an inline helper).
- * Moves a lobbed projectile one update: gravity (y speed falls 9.8/30 each update), the step traced
- * from where it is (or its attachment's target position) against the world and actors, then
+/* ammo_move_ballistic 0x14c060: Moves a lobbed projectile one update: gravity (y speed falls 9.8/30 each update), the
+ * step traced from where it is (or its attachment's target position) against the world and actors, then
  *   - no hit: it moves (flag 0x100 turns it along the step); its child, if any, moves with it;
  *   - flag 0x80000: it settles on the floor 0.05 above what is under it and flag 2 is set;
  *   - hit an actor of kind 0x18 / 7 (or, for a kind 7 owner, 5 / 6): that actor becomes the target and the life ends;
- *   - else, with flag 0x40 or 0x80, it bounces off the surface (a sound if fast, the reflection scaled by a random 0.5 to 1)
+ *   - else, with flag 0x40 or 0x80, it bounces off the surface (a sound if fast, the reflection scaled by a random
+ *     0.5 to 1)
  *     and keeps flying from the hit point; without them its life ends there.
- * Verified from the disassembly; roles inferred. */
+ * Verified from the disassembly; roles inferred.
+ * Written this way to match: the forward axis and the hit normal are copied by an inline helper. */
 #include "ammo.h"
 #include "attach.h"
 #include "collision.h"

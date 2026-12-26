@@ -1,13 +1,11 @@
-/* shield_flash_animate 0x1b9b80: byte for byte the original's (match_check.py: MATCH, 2026-11-18, since every
- * access
- * is written as shield_effects[i].field, the flash slots as the record's own slots[j] array (shield.h), and the atomic
- * as a pointer field: the original recomputes i * 364 at each use and keeps one copy of the slot's address per
- * access, which this form gives).
- * Advances the flash animation of the shield effects in use: for each effect, each of its flashes whose timer is
- * below its duration (c) has its pair interpolated by the elapsed fraction, from the slot's two start values (a, b)
- * to 1.038 and 0; a flash whose timer has reached its duration is deactivated. The effect is marked active again
- * while at least one flash animates, cleared at the top, and its atomic is then drawn through the flash overlay
- * (verified: disassembly; the roles of a, b and c are open, shield.h). */
+/* shield_flash_animate 0x1b9b80: Advances the flash animation of the shield effects in use: for each effect, each of
+ * its flashes whose timer is below its duration (c) has its pair interpolated by the elapsed fraction, from the slot's
+ * two start values (a, b) to 1.038 and 0; a flash whose timer has reached its duration is deactivated. The effect is
+ * marked active again while at least one flash animates, cleared at the top, and its atomic is then drawn through the
+ * flash overlay (verified: disassembly; the roles of a, b and c are open, shield.h).
+ * Written this way to match: every access is written as shield_effects[i].field, the flash slots as the record's own
+ * slots[j] array (shield.h), and the atomic as a pointer field: the original recomputes i * 364 at each use and keeps
+ * one copy of the slot's address per access, which this form gives. */
 #include "shield.h"
 #include "overlay.h"
 

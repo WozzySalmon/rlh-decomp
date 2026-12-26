@@ -1,5 +1,4 @@
-/* automap_page_draw 0x16a858: byte for byte the original's (match_check.py: MATCH, 2026-11-22 ).
- * The automap page: its models and labels (all bright), dithering back on, the UI camera
+/* automap_page_draw 0x16a858: The automap page: its models and labels (all bright), dithering back on, the UI camera
  * ended, then the map itself (screen22_draw) (verified from the disassembly). */
 #include "ui_draw.h"
 #include "ingame_menu.h"

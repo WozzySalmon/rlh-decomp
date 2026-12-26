@@ -1,10 +1,9 @@
-/* movie_play 0x158b00: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Plays the movie `name` (mode is passed on to the graphics set-up and restore): does nothing (returns 0) while a
- * movie is already playing; otherwise saves and clears the fog flag, loads the subtitles, takes the sound master
- * (the larger of two status floats when status bit 0x20 is set, else the first), fades the sound to 0 and the screen
- * to black, pauses sound, sets the SPU master, and, when movie_setup_graphics succeeds, runs the playback and
- * restores the graphics; then silences, resumes sound, fades the master back and the screen in, clears the view and
- * restores the fog flag. Returns the playback's result (verified: disassembly). */
+/* movie_play 0x158b00: Plays the movie `name` (mode is passed on to the graphics set-up and restore): does nothing
+ * (returns 0) while a movie is already playing; otherwise saves and clears the fog flag, loads the subtitles, takes
+ * the sound master (the larger of two status floats when status bit 0x20 is set, else the first), fades the sound to 0
+ * and the screen to black, pauses sound, sets the SPU master, and, when movie_setup_graphics succeeds, runs the
+ * playback and restores the graphics; then silences, resumes sound, fades the master back and the screen in, clears
+ * the view and restores the fog flag. Returns the playback's result (verified: disassembly). */
 #include "movie.h"
 #include "screen.h"
 #include "level.h"

@@ -1,7 +1,4 @@
-/* text_layout 0x1b2078: byte for byte the original's (match_check.py: MATCH, 2026-12-25, since the pen is one record,
- * text_pen, and its by-value copies are block-local records assigned inside the call's argument (slot at 32(sp) after
- * width)).
- * Lays out a string and draws it through text_draw_run.
+/* text_layout 0x1b2078: Lays out a string and draws it through text_draw_run.
  *
  * With a3 == 0 the whole string is one run: the limit is the font's line height times its length, so nothing wraps,
  * and the next string is returned as one past the terminator. Otherwise each line is measured against the width the
@@ -10,7 +7,9 @@
  *
  * a1 != 0 first puts the pen at the clip's top left. Verified from the words; the roles of a1 and a3 are inferred
  * from their use (a1 resets the pen, a3 = 0 asks for the single unwrapped run). The pen is copied as one 4-byte
- * object, so the original has it as one TextPos record (verified: the copy's lwl/lwr). */
+ * object, so the original has it as one TextPos record (verified: the copy's lwl/lwr).
+ * Written this way to match: the pen is one record, text_pen, and its by-value copies are block-local records assigned
+ * inside the call's argument (slot at 32(sp) after width). */
 #include "text.h"
 #include "system.h"
 

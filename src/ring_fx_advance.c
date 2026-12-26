@@ -1,7 +1,6 @@
-/* ring_fx_advance 0x1d1ab8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * one update of a ring-effect slot. Once progress has reached 1.0 it is held at 1.0 and nothing moves; otherwise
- * each particle is placed at its angle's cosine and sine times its speed times the progress, and the progress
- * grows by 0.02 (verified from the words). */
+/* ring_fx_advance 0x1d1ab8: One update of a ring-effect slot. Once progress has reached 1.0 it is held at 1.0 and
+ * nothing moves; otherwise each particle is placed at its angle's cosine and sine times its speed times the progress,
+ * and the progress grows by 0.02 (verified from the words). */
 #include "screenfx.h"
 #include "maths.h"
 

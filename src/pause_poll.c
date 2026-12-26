@@ -1,13 +1,11 @@
-/* pause_poll 0x172b30: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the pressed word read as
- * its PadPort field (pad_ports[0].pressed, 0x34fdc0 + 0x108), so its address is built once and reused; the early
- * exits as nested ifs with one 'return 0' after them, which keeps the shared return block past the tail and lets
- * the frame and actor tests carry 'move v0,0' in their delay slots; the mask as an unsigned '& ~0x800u' (lui
- * 0xffff, ori 0xf7ff); and black_tint and pause_banner_screen as OWN, so their offset-0 loads come out gp-relative
- * as the original's).
- * Select (pad bit 0x800) pauses: once the level has run
- * 31 updates, with the player shown and no fade running, it shows the pause
- * banner, pushes screen 2 and starts the black tint; the button is consumed
- * and 1 returned, else 0 (verified; roles inferred). */
+/* pause_poll 0x172b30: Select (pad bit 0x800) pauses: once the level has run 31 updates, with the player shown and no
+ * fade running, it shows the pause banner, pushes screen 2 and starts the black tint; the button is consumed and 1
+ * returned, else 0 (verified; roles inferred).
+ * Written this way to match: the pressed word read as its PadPort field (pad_ports[0].pressed, 0x34fdc0 + 0x108), so
+ * its address is built once and reused; the early exits as nested ifs with one 'return 0' after them, which keeps the
+ * shared return block past the tail and lets the frame and actor tests carry 'move v0,0' in their delay slots; the
+ * mask as an unsigned '& ~0x800u' (lui 0xffff, ori 0xf7ff); and black_tint and pause_banner_screen as OWN, so their
+ * offset-0 loads come out gp-relative as the original's. */
 #include "screen.h"
 #include "state.h"
 #include "gameplay.h"

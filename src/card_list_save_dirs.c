@@ -1,13 +1,13 @@
-/* card_list_save_dirs 0x1af178: byte for byte the original's (match_check.py: MATCH, 2026-12-24, a plain for loop,
- * the retried card calls and the name test as inline functions, the save's status an enum).
- * Lists the game's save directories on a card port ("BASLUS-20037*", skipping the
- * "RLHSet" one) into card->saves[port]: for each, reads its contents (sceMcGetDir again) and records its
- * attribute, size, name and save time (converted from JST to local), or marks it corrupt when the contents are not the
- * expected 7 entries. Sets the port's good and corrupt counts; returns the good count, or a negative / zero listing
- * result (verified from the disassembly). The original writes "CORRUPT" over the name at the directory's number, not the
- * save's (verified: i where the other fields use j), which differ once "RLHSet" has been skipped. The
- * small inline functions are the original's own (inferred: their arguments are worked out the way this compiler does for
- * an inline call). */
+/* card_list_save_dirs 0x1af178: Lists the game's save directories on a card port ("BASLUS-20037*", skipping the
+ * "RLHSet" one) into card->saves[port]: for each, reads its contents (sceMcGetDir again) and records its attribute,
+ * size, name and save time (converted from JST to local), or marks it corrupt when the contents are not the expected 7
+ * entries. Sets the port's good and corrupt counts; returns the good count, or a negative / zero listing result
+ * (verified from the disassembly). The original writes "CORRUPT" over the name at the directory's number, not the
+ * save's (verified: i where the other fields use j), which differ once "RLHSet" has been skipped. The small inline
+ * functions are the original's own (inferred: their arguments are worked out the way this compiler does for an inline
+ * call).
+ * Written this way to match: a plain for loop, the retried card calls and the name test as inline functions, the
+ * save's status an enum. */
 #include "card.h"
 #include "save.h"
 #include "system.h"

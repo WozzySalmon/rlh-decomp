@@ -1,13 +1,12 @@
-/* creature_jump_update 0x117100: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the three
- * position updates read the record's velocity through a local pointer v = &rec->velocity (the x read folds to
- * 32(s0), the y and z reads keep the base addiu v0,s0,32)).
- * One update of a creature in its jump.
+/* creature_jump_update 0x117100: One update of a creature in its jump.
  * Refreshes the record's floor height when the creature is above it,
  * pulls the velocity's y down by gravity / 900, moves the position by the
  * velocity; at or below the floor it lands (creature_jump_land). Else, if
  * the record has a roll, turns it back toward 0 in proportion to how far
  * above the floor it still is (180 x height over the take-off height) with
- * actor_rotate_z, and moves the body to the new point (verified). */
+ * actor_rotate_z, and moves the body to the new point (verified).
+ * Written this way to match: the three position updates read the record's velocity through a local pointer v =
+ * &rec->velocity (the x read folds to 32(s0), the y and z reads keep the base addiu v0,s0,32). */
 #include "creature.h"
 #include "collision.h"
 #include "player.h"

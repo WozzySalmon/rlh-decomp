@@ -1,10 +1,6 @@
-/* actor_integrate 0x18d2a0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since every record is
- * reached through a pointer local of its own (last_pos, the probe's position, velocity, the moved position), the
- * two position ternaries and the third one are separate variables, probe.y is a float local in $f20, the velocity
- * test is __builtin_fabsf plus a double compare, and the moved test is one same flag).
- * Moves an actor by its velocity (x 1/30 when flags & 0x40000000), flags it moved,
- * updates the actor grid when its position changed and finds its world section again (kind 0xb never; doors and
- * kind 0x36 only while door_state is -1). A velocity component under 1e-6 is zeroed.
+/* actor_integrate 0x18d2a0: Moves an actor by its velocity (x 1/30 when flags & 0x40000000), flags it moved, updates
+ * the actor grid when its position changed and finds its world section again (kind 0xb never; doors and kind 0x36 only
+ * while door_state is -1). A velocity component under 1e-6 is zeroed.
  *
  * What the words needed (verified from the disassembly): every record is reached through a pointer local of its
  * own (last_pos, the probe's position, velocity, the moved position, last_pos again for the moved test). That is
@@ -15,7 +11,11 @@
  * chain. probe.y is a float local ($f20, live across the path call, which is why the slot's store reads it back
  * from the register), the velocity test is `__builtin_fabsf` widened to a double (abs.s, then __extendsfdf2 and
  * the library compare against 1e-6; the 1/30 step's multiply runs before the position sum), and the two "did not
- * move" exits test the local kind where the moved exit re-reads actor->kind (a call may have changed it). */
+ * move" exits test the local kind where the moved exit re-reads actor->kind (a call may have changed it).
+ * Written this way to match: every record is reached through a pointer local of its own (last_pos, the probe's
+ * position, velocity, the moved position), the two position ternaries and the third one are separate variables,
+ * probe.y is a float local in $f20, the velocity test is __builtin_fabsf plus a double compare, and the moved test is
+ * one same flag. */
 #include "actor_update.h"
 #include "actor_kind.h"
 #include "path.h"

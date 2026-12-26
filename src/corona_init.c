@@ -1,8 +1,10 @@
-/* corona_init 0x1ae740: byte for byte the original's (match_check.py: MATCH, 2026-12-25, the colour is read into a variable
- * before the index is stored, the counter is set before the points pointer and the texture word is stored after the texture (found by the permuter)).
- * Makes a corona (light flare) for an actor (verified from the words; roles inferred from the port's notes): sets up the pool on first use, takes a run of points from the
- * level's point set named by the actor's data (alloc_points), fills the next pool entry with the size, colour (alpha clamped to 0..255), point count and run, loads corona.bmp
- * into bitmap slot 52 when it is missing, copies the point set's positions into the run and marks the corona active. */
+/* corona_init 0x1ae740: Makes a corona (light flare) for an actor (verified from the words; roles inferred from the
+ * port's notes): sets up the pool on first use, takes a run of points from the level's point set named by the actor's
+ * data (alloc_points), fills the next pool entry with the size, colour (alpha clamped to 0..255), point count and run,
+ * loads corona.bmp into bitmap slot 52 when it is missing, copies the point set's positions into the run and marks the
+ * corona active.
+ * Written this way to match: the colour is read into a variable before the index is stored, the counter is set before
+ * the points pointer and the texture word is stored after the texture. */
 #include "corona.h"
 #include "bitmap.h"
 #include "path.h"

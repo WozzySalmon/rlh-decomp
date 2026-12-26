@@ -1,7 +1,6 @@
-/* npc_state_reload 0x1357a0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Reload state (verified: disassembly; roles inferred from the port's note): plays clip 57 (mode 2) unless it is playing; at the
- * clip's frame 5 sends the held gun (data +0x74) message 25 with the address of npc_alert_flag as its data; returns whether the
- * clip is done. */
+/* npc_state_reload 0x1357a0: Reload state (verified: disassembly; roles inferred from the port's note): plays clip 57
+ * (mode 2) unless it is playing; at the clip's frame 5 sends the held gun (data +0x74) message 25 with the address of
+ * npc_alert_flag as its data; returns whether the clip is done. */
 #include "npc.h"
 
 int npc_state_reload(Actor *actor)

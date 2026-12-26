@@ -1,8 +1,7 @@
-/* movie_audio_pump_to_iop 0x1568c0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Copies the soundtrack waiting in the ring (the EE side) to the IOP buffer in whole 1 KB blocks and returns the
- * bytes copied. The IOP-side spans to fill depend on the state: 1 (primed, not playing): from the start of the
- * buffer's unplayed part; 2 (playing): from the SPU's playback position (a libsd remote call) via
- * movie_audio_ring_read_spans; 0 and 3 do nothing (verified from the words; names inferred). The ring side: the
+/* movie_audio_pump_to_iop 0x1568c0: Copies the soundtrack waiting in the ring (the EE side) to the IOP buffer in whole
+ * 1 KB blocks and returns the bytes copied. The IOP-side spans to fill depend on the state: 1 (primed, not playing):
+ * from the start of the buffer's unplayed part; 2 (playing): from the SPU's playback position (a libsd remote call)
+ * via movie_audio_ring_read_spans; 0 and 3 do nothing (verified from the words; names inferred). The ring side: the
  * unsent bytes start at (write_pos - bytes_written) modulo ring_size. */
 #include "movie_audio.h"
 

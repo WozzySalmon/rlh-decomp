@@ -1,8 +1,7 @@
-/* effect_find 0x17ef80: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the inner test's arms are
- * the original's way round: order < 0 first, so GCC lays bgez over the else block with high = mid in its delay
- * slot and blez over the return with low = mid in its slot, where the swapped arms gave bltzl and a different
- * block).
- * Binary search of the sorted effect table for a name; the entry, or 0. */
+/* effect_find 0x17ef80: Binary search of the sorted effect table for a name; the entry, or 0.
+ * Written this way to match: the inner test's arms are the original's way round: order < 0 first, so GCC lays bgez
+ * over the else block with high = mid in its delay slot and blez over the return with low = mid in its slot, where the
+ * swapped arms gave bltzl and a different block. */
 #include "effect.h"
 
 EffectDef *effect_find(const char *name)

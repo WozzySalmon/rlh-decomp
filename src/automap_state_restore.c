@@ -1,6 +1,5 @@
-/* automap_state_restore 0x168140: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Restores the automap state on entering a level: if no cached state exists it finds the level's marker state and
- * builds the sections from it, else reattaches the cached one (verified: disassembly). */
+/* automap_state_restore 0x168140: Restores the automap state on entering a level: if no cached state exists it finds
+ * the level's marker state and builds the sections from it, else reattaches the cached one (verified: disassembly). */
 #include "automap.h"
 
 void automap_state_restore(int state)

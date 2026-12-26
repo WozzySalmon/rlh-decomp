@@ -1,10 +1,10 @@
-/* attach_world_position 0x192850: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
- * transform is attach_world_matrix's inlined scale-and-add point (batch r680's finding)).
- * Refreshes the attachment's cached
- * parent matrix and works out only the attached actor's world position.
+/* attach_world_position 0x192850: Refreshes the attachment's cached parent matrix and works out only the attached
+ * actor's world position.
  * The transform is the same inlined scale-and-add point as
- * attach_world_matrix's (batch r680 found the shape; the helpers below are
- * copies of that file's). */
+ * attach_world_matrix's found the shape; the helpers below are
+ * copies of that file's).
+ * Written this way to match: the transform is attach_world_matrix's inlined scale-and-add point's
+ * finding). */
 #include "attach.h"
 
 /* o = v scaled by s, through float locals as the original's inline does

@@ -1,10 +1,8 @@
-/* creature_idle_update 0x117768: byte for byte the original's (match_check.py: MATCH, 2026-11-23).
- * The idle state's update. Clears ai_flags' low nine bits; with actions set it goes to
- * CREATURE_STATE_ACTIONS (remembering the old one); a non-leader of a formation goes to
- * CREATURE_STATE_FORMATION; else it looks for an attack target, and with none follows its route goal
- * (CREATURE_STATE_ROUTE when a route starts, CREATURE_STATE_GO_TO_GOAL when it walks to the goal point),
- * and in CREATURE_STATE_IDLE, CREATURE_STATE_GUARD_INACTIVE and CREATURE_STATE_GUARD_READY plays the
- * idle clips (inferred). */
+/* creature_idle_update 0x117768: The idle state's update. Clears ai_flags' low nine bits; with actions set it goes to
+ * CREATURE_STATE_ACTIONS (remembering the old one); a non-leader of a formation goes to CREATURE_STATE_FORMATION; else
+ * it looks for an attack target, and with none follows its route goal (CREATURE_STATE_ROUTE when a route starts,
+ * CREATURE_STATE_GO_TO_GOAL when it walks to the goal point), and in CREATURE_STATE_IDLE,
+ * CREATURE_STATE_GUARD_INACTIVE and CREATURE_STATE_GUARD_READY plays the idle clips (inferred). */
 #include "creature.h"
 
 #define D(type, off) (*(type *)(data + (off)))   /* a field of the data block at +0x168 */

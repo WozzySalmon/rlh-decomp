@@ -1,15 +1,15 @@
-/* water_segment_test 0x1e6bc0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since a shared
- * fail label before the body, the grid as (water_grids + i)->field, and the plane centre in a block of its own).
- * Tests the segment from -> to against a water actor (kind 0x18, not down): a cylinder (grid shape 1) by
- * water_cylinder_segment_hit, else the grid's plane by water_plane_segment_hit limited to its rectangle (the hit's
- * offset from the actor, projected on two sides, within 0..1). Writes the hit; 1 on a hit.
+/* water_segment_test 0x1e6bc0: Tests the segment from -> to against a water actor (kind 0x18, not down): a cylinder
+ * (grid shape 1) by water_cylinder_segment_hit, else the grid's plane by water_plane_segment_hit limited to its
+ * rectangle (the hit's offset from the actor, projected on two sides, within 0..1). Writes the hit; 1 on a hit.
  *
  * The shapes the original's code fixes: its fail block sits just before the body, which the state check falls into
  * and the actor-null check branches to; `goto body` jumps over it, and the last check goes to `fail:`. With plain
  * returns throughout, the block moves to the end of the function and 95 of the 128 words differ. The grid is
  * reached as `(water_grids + i)->field` at each use, the original keeping the index and not a grid pointer; and
  * the plane path's copy of the centre uses a pointer of its own inside a block, which is what puts the centre in
- * a0 with the branch-likely. */
+ * a0 with the branch-likely.
+ * Written this way to match: a shared fail label before the body, the grid as (water_grids + i)->field, and the plane
+ * centre in a block of its own. */
 #include "water.h"
 #include "actor_kind.h"
 

@@ -1,6 +1,5 @@
-/* movie_close_file 0x159520: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Closes the movie file: stops the CD stream and frees its IOP buffer when it is read from the disc, else closes the
- * host file; returns 1 (verified: disassembly). */
+/* movie_close_file 0x159520: Closes the movie file: stops the CD stream and frees its IOP buffer when it is read from
+ * the disc, else closes the host file; returns 1 (verified: disassembly). */
 #include "movie.h"
 #include "mem.h"
 #include "file.h"

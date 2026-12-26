@@ -1,5 +1,4 @@
-/* camera_reset 0x1a0490: byte for byte the original's (match_check.py: MATCH, 2026-11-12, written).
- * Puts the camera back to the state a level starts in.
+/* camera_reset 0x1a0490: Puts the camera back to the state a level starts in.
  * Clears its eye (verified: +0x00..0x08), its shake step (+0xe0), near_actors_solid (+0xcc), its eye-offset
  * distance and the three reset words at +0x20..+0x28, marks it section -1 and shaking enabled, and gives it
  * a 60 degree view window with aspect 1.4285715 (= 0x3fb6db6e, verified) through camera_set_view_window; then

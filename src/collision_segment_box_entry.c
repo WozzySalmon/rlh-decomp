@@ -1,11 +1,10 @@
-/* collision_segment_box_entry 0x1a81e8: byte for byte the original's (match_check.py: MATCH, 2026-12-24, built as
- * C++, where blocks share stack slots, since each face goes through one macro with MIN and MAX, its corners are
- * filled face by face, and the last vector update is a macro).
- * Where the segment from..to first meets the sides of the actor's box, as a share
- * of the segment (0 for none), the point written to *hit. The box (body size +0x70..0x78, centred in x and z, base at
- * the body position) is built as four vertical faces in box_corners, turned by the actor's matrix; each face's plane is
- * crossed by the segment either way and the crossing must lie within the face's span on all three axes with 0.05 slack.
- * Top and bottom are never tested (verified). */
+/* collision_segment_box_entry 0x1a81e8: Where the segment from..to first meets the sides of the actor's box, as a
+ * share of the segment (0 for none), the point written to *hit. The box (body size +0x70..0x78, centred in x and z,
+ * base at the body position) is built as four vertical faces in box_corners, turned by the actor's matrix; each face's
+ * plane is crossed by the segment either way and the crossing must lie within the face's span on all three axes with
+ * 0.05 slack. Top and bottom are never tested (verified).
+ * Written this way to match: built as C++, where blocks share stack slots, since each face goes through one macro with
+ * MIN and MAX, its corners are filled face by face, and the last vector update is a macro. */
 #define BUILT_AS_CXX
 #include "collision.h"
 #include "light.h"

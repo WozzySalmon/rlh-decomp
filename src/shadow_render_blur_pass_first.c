@@ -1,7 +1,5 @@
-/* shadow_render_blur_pass_first 0x1537d8: byte for byte the original's (match_check.py: MATCH, 2026-11-10,
- * adopted).
- * Draws the first shadow target as a 64 x 64 quad (half a texel of uv offset, 0.5 / 64 taken in double) into the
- * third; the camera's raster is the first target again afterwards. */
+/* shadow_render_blur_pass_first 0x1537d8: Draws the first shadow target as a 64 x 64 quad (half a texel of uv offset,
+ * 0.5 / 64 taken in double) into the third; the camera's raster is the first target again afterwards. */
 #include "shadow.h"
 #include "system.h"
 

@@ -1,7 +1,7 @@
-/* anim_hierarchy_reset 0x19b520: byte for byte the original's (match_check.py: MATCH, 2026-11-12, keeps the
- * hierarchy in a0, duplicates the null test in both arms, and writes the upper link out with the parent store
- * through a byte pointer).
- * Reattaches the model's base hierarchy to its skin and hangs the upper copy on it again. */
+/* anim_hierarchy_reset 0x19b520: Reattaches the model's base hierarchy to its skin and hangs the upper copy on it
+ * again.
+ * Written this way to match: keeps the hierarchy in a0, duplicates the null test in both arms, and writes the upper
+ * link out with the parent store through a byte pointer. */
 #include "anim_hierarchy.h"
 
 void anim_hierarchy_reset(AnimState *anim)

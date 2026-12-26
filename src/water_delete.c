@@ -1,5 +1,6 @@
-/* water_delete 0x1e68d0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Destroys a water actor's model (verified: disassembly): when it has a clump with a first atomic, removes the clump from the base world, destroys it and the atomic's geometry; then stops the grid's two looping sounds (clearing their handles) and frees the grid. */
+/* water_delete 0x1e68d0: Destroys a water actor's model (verified: disassembly): when it has a clump with a first
+ * atomic, removes the clump from the base world, destroys it and the atomic's geometry; then stops the grid's two
+ * looping sounds (clearing their handles) and frees the grid. */
 #include "water.h"
 #include "model.h"
 #include "renderware.h"

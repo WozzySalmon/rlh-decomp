@@ -1,11 +1,11 @@
-/* rw_file_gets 0x15a040: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since a local new_var =
- * 1 (nudge) stands for every 1, the constants 10 and 13 are locals set before p, and the always-true else-if with
- * two equal arms keeps the block layout (nudge)).
- * fgets for the game's file record (verified: the words): asserts the buffer (skyfs.cpp line 437, "buffer") and the
- * record (438, "fptr"), reads size - 1 bytes with rw_file_read, returns 0 if nothing came. It then scans the bytes read:
- * on a newline it keeps the line up to and including it, ends it with a 0 and seeks the file back over the bytes read
- * past it; a carriage return followed by a newline is removed (the rest of the bytes move down one and the count drops).
- * If no newline turns up it returns the buffer unterminated (verified: the branches). */
+/* rw_file_gets 0x15a040: Fgets for the game's file record (verified: the words): asserts the buffer (skyfs.cpp line
+ * 437, "buffer") and the record (438, "fptr"), reads size - 1 bytes with rw_file_read, returns 0 if nothing came. It
+ * then scans the bytes read: on a newline it keeps the line up to and including it, ends it with a 0 and seeks the
+ * file back over the bytes read past it; a carriage return followed by a newline is removed (the rest of the bytes
+ * move down one and the count drops). If no newline turns up it returns the buffer unterminated (verified: the
+ * branches).
+ * Written this way to match: a local new_var = 1 (nudge) stands for every 1, the constants 10 and 13 are locals set
+ * before p, and the always-true else-if with two equal arms keeps the block layout (nudge). */
 #include "card.h"
 #include "file.h"
 #include "save.h"
@@ -15,7 +15,7 @@ char *rw_file_gets(char *buffer, int size, void *file)
     int count;
     int i;
     char *p;
-    int new_var; /* nudge: a local that is always 1 (the permuter's), used for every 1 below; it changes the register order and nothing else (inferred) */
+    int new_var; /* nudge: a local that is always 1, used for every 1 below; it changes the register order and nothing else (inferred) */
 
     if (!buffer)
         __assert("C:/Projects/RunLikeHell/SOURCE/skyfs.cpp", 437, "buffer");

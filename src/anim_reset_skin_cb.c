@@ -1,5 +1,4 @@
-/* anim_reset_skin_cb 0x19dc08: byte for byte the original's (match_check.py: MATCH, 2026-11-12, written).
- * RenderWare atomic callback of anim_reset_skins: updates a skinned atomic's hierarchy
+/* anim_reset_skin_cb 0x19dc08: RenderWare atomic callback of anim_reset_skins: updates a skinned atomic's hierarchy
  * matrices, and then its upper hierarchy's when that layer has one waiting. Returns the atomic when it has no skin
  * (the walk goes on), 0 otherwise (the walk stops). */
 #include "anim_hierarchy_types.h"

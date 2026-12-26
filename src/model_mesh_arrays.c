@@ -1,9 +1,9 @@
-/* model_mesh_arrays 0x1c1ec8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the vertex count
- * read into a local before its test (the original's load is unconditional), the two morph lookups written as one
- * nested expression (no morph local), which also puts the atomic in a1 and the geometry in a0).
- * For a clump's first rendered atomic (or, with find_geometry, model_find_geometry's atomic) hands back whichever
- * of its geometry, vertex count, vertices, normals, triangle count, triangles, first texture coordinates and frame
- * matrix are asked for (non-zero pointers); returns 0 when there is no atomic, else 1. */
+/* model_mesh_arrays 0x1c1ec8: For a clump's first rendered atomic (or, with find_geometry, model_find_geometry's
+ * atomic) hands back whichever of its geometry, vertex count, vertices, normals, triangle count, triangles, first
+ * texture coordinates and frame matrix are asked for (non-zero pointers); returns 0 when there is no atomic, else 1.
+ * Written this way to match: the vertex count read into a local before its test (the original's load is
+ * unconditional), the two morph lookups written as one nested expression (no morph local), which also puts the atomic
+ * in a1 and the geometry in a0. */
 #include "model.h"
 
 int model_mesh_arrays(void *clump, void **geometry_out, int *vertex_count, void **vertices, void **normals,

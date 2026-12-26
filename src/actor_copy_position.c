@@ -1,9 +1,9 @@
-/* actor_copy_position 0x1adb20: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the
- * position is copied through a dead stack `pos` and then out gets x, y, z in that order).
- * Copies an actor's position into `out`: its
- * attachment's target position when it has an attachment, else its own.
+/* actor_copy_position 0x1adb20: Copies an actor's position into `out`: its attachment's target position when it has an
+ * attachment, else its own.
  * The copy goes through a stack `pos` (dead, kept as the original has it,
- * which is also its 48-byte frame), then out gets the same three values. */
+ * which is also its 48-byte frame), then out gets the same three values.
+ * Written this way to match: the position is copied through a dead stack `pos` and then out gets x, y, z in that
+ * order. */
 #include "actor.h"
 #include "attach.h"
 

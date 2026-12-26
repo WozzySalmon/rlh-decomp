@@ -1,9 +1,8 @@
-/* door_start_open 0x12a490: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since an if block
- * around the last call keeps it a jal with the epilogue after it, and the start-mode test reads the word as
- * 64 bits).
- * Begins opening a door that is closed or closing: if its clip is running backwards and not done it just turns
- * it round, else plays the open clip once and the open sound; then sets the door's open trigger (word 7) and
- * sends message 1 to its linked door. */
+/* door_start_open 0x12a490: Begins opening a door that is closed or closing: if its clip is running backwards and not
+ * done it just turns it round, else plays the open clip once and the open sound; then sets the door's open trigger
+ * (word 7) and sends message 1 to its linked door.
+ * Written this way to match: an if block around the last call keeps it a jal with the epilogue after it, and the
+ * start-mode test reads the word as 64 bits. */
 #include "door.h"
 
 void door_start_open(Actor *actor)

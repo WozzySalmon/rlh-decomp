@@ -1,7 +1,6 @@
-/* actor_spawn_serialize 0x104160: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the count
- * reached two ways: the call's argument built straight from actor, the store through a spawn-data pointer, so the
- * base is actor+0x168 and the field at +0x84, as the original).
- * Saves or loads the spawn count; on load in level 0xd it is cleared. */
+/* actor_spawn_serialize 0x104160: Saves or loads the spawn count; on load in level 0xd it is cleared.
+ * Written this way to match: the count reached two ways: the call's argument built straight from actor, the store
+ * through a spawn-data pointer, so the base is actor+0x168 and the field at +0x84, as the original. */
 #include "spawner.h"
 #include "screen.h"
 

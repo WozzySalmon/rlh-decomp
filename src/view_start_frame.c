@@ -1,5 +1,4 @@
-/* view_start_frame 0x1d0398: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written).
- * Starts a drawing frame: clears this file's frame marker, rebuilds the camera's world
+/* view_start_frame 0x1d0398: Starts a drawing frame: clears this file's frame marker, rebuilds the camera's world
  * matrix from its view, and, when its argument is nonzero, clears the view; then it begins the camera's update and,
  * while the fog is on, sets the fog's render states (the colour is the fog colour's three bytes, each scaled as a
  * float by the room's ambient colour and truncated to an int), stores its near distance at the camera's +0x88 and

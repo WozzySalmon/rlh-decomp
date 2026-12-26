@@ -1,8 +1,7 @@
-/* ipu_ring_init 0x162908: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Sets up the bitstream ring record (verified: disassembly): the buffer, the tag list (uncached: address masked to 28
- * bits | 0x20000000), the byte size (sectors * 2048), the sector count and the timestamp queue; creates the ring's
- * semaphore (max 1, initial 1: inferred from the two words stored), resets the ring and clears the byte total.
- * Returns 1. */
+/* ipu_ring_init 0x162908: Sets up the bitstream ring record (verified: disassembly): the buffer, the tag list
+ * (uncached: address masked to 28 bits | 0x20000000), the byte size (sectors * 2048), the sector count and the
+ * timestamp queue; creates the ring's semaphore (max 1, initial 1: inferred from the two words stored), resets the
+ * ring and clears the byte total. Returns 1. */
 #include "ipu.h"
 
 int ipu_ring_init(IpuRing *ring, char *buffer, unsigned int tags, int sector_count, IpuStamp *stamps, int stamp_count)

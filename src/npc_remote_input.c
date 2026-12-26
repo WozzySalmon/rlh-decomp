@@ -1,12 +1,12 @@
-/* npc_remote_input 0x131fb8: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the held weapon
- * is read from the data block at each use instead of kept in a variable, and player_chase_run is passed the bits).
- * Drives a character from the stick/button bits of a controller (a remote-controlled character). Returns at once if
- * the free-look camera is on, the character is mid-clip, in NPC_STATE_KNOCKDOWN, NPC_STATE_QUICK_TURN or
- * NPC_STATE_ONE_SHOT and so on; otherwise it stops it, turns it with actor_turn (NPC_STATE_RUN when that moves it)
- * or sets the move state from the bits (npc_remote_move_state), sends use messages (bit 0x10000000: broadcast 44,
- * and in NPC_STATE_IDLE an area message 5; bit 0x80000: broadcast 45), gun messages (0x8f / 0x90 by bit 0x40), and
- * on bit 0x400 for the controlled character lets go of the held item and gives control back. A kind-12 character
- * that was walking or backing and now stands plays its stop sound. */
+/* npc_remote_input 0x131fb8: Drives a character from the stick/button bits of a controller (a remote-controlled
+ * character). Returns at once if the free-look camera is on, the character is mid-clip, in NPC_STATE_KNOCKDOWN,
+ * NPC_STATE_QUICK_TURN or NPC_STATE_ONE_SHOT and so on; otherwise it stops it, turns it with actor_turn (NPC_STATE_RUN
+ * when that moves it) or sets the move state from the bits (npc_remote_move_state), sends use messages (bit
+ * 0x10000000: broadcast 44, and in NPC_STATE_IDLE an area message 5; bit 0x80000: broadcast 45), gun messages (0x8f /
+ * 0x90 by bit 0x40), and on bit 0x400 for the controlled character lets go of the held item and gives control back. A
+ * kind-12 character that was walking or backing and now stands plays its stop sound.
+ * Written this way to match: the held weapon is read from the data block at each use instead of kept in a variable,
+ * and player_chase_run is passed the bits. */
 #include "npc.h"
 #include "camera_actor.h"
 #include "screenfx.h"

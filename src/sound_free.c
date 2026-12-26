@@ -1,5 +1,5 @@
-/* sound_free 0x15c2f8: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Frees through the hook sound_register_allocator stored, or free when none is set (verified: disassembly). */
+/* sound_free 0x15c2f8: Frees through the hook sound_register_allocator stored, or free when none is set (verified:
+ * disassembly). */
 #include "sound.h"
 #include "system.h"
 

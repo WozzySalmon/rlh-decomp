@@ -1,8 +1,7 @@
-/* camera_shake 0x19fc68: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the stores are
- * written in the original's order (amplitude, period, decay, duration, step) before the strength computation,
- * which gives the original's register choice and schedule).
- * Starts a camera shake (when the camera has shaking on): stores its amplitude, period, decay and duration with a
- * 1/30 s step, and rumbles the pad with a strength from the amplitude (capped at 255). */
+/* camera_shake 0x19fc68: Starts a camera shake (when the camera has shaking on): stores its amplitude, period, decay
+ * and duration with a 1/30 s step, and rumbles the pad with a strength from the amplitude (capped at 255).
+ * Written this way to match: the stores are written in the original's order (amplitude, period, decay, duration, step)
+ * before the strength computation, which gives the original's register choice and schedule. */
 #include "camera.h"
 #include "weapon.h"
 

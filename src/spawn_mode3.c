@@ -1,10 +1,4 @@
-/* spawn_mode3 0x1034f0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the rotation index
- * written inline as decl[(i + k) % 4] in both places, so the compiler's own temporary is tied in place (the modulo
- * chain in a0/v0) where a named variable got its own register; spawn_copy's result through a copy local (as
- * spawn_mode1), the actor test as an int compare so loop2's two -1 tests share one constant and the store's
- * pointer -1 another, the k loop a do-while with break, and the delay path one guarded refill loop: an early
- * `return spawned` there adds two words, as GCC returns a literal zero).
- * Spawner mode 3, one creature at a time in turn.
+/* spawn_mode3 0x1034f0: Spawner mode 3, one creature at a time in turn.
  * Each slot holding a real actor (signed pointer above 0) whose creature
  * is gone (spawn_copy_dead, corpses counted) is emptied; the next slot
  * after it, going round, that has a template is marked -1 (due to fill)
@@ -13,7 +7,12 @@
  * Otherwise the first marked slot with a template is filled with a copy
  * if spawning is allowed (the slot goes back to -1 if the copy fails).
  * Returns the copy made, else 0 (verified; the same slot array is read
- * each pass). */
+ * each pass).
+ * Written this way to match: the rotation index written inline as decl[(i + k) % 4] in both places, so the compiler's
+ * own temporary is tied in place (the modulo chain in a0/v0) where a named variable got its own register; spawn_copy's
+ * result through a copy local (as spawn_mode1), the actor test as an int compare so loop2's two -1 tests share one
+ * constant and the store's pointer -1 another, the k loop a do-while with break, and the delay path one guarded refill
+ * loop: an early `return spawned` there adds two words, as GCC returns a literal zero. */
 #include "scriptent.h"
 
 Actor *spawn_mode3(Actor *spawner)

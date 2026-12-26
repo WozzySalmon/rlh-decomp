@@ -1,6 +1,5 @@
-/* sound_slots_reset 0x155708: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Points active_sounds[i] at the 24-byte pool records (verified), clears the playing-sound count and the
- * voice-over handle, zeroes the 32 sound groups (0x180 bytes) and clears each group's duck (verified). */
+/* sound_slots_reset 0x155708: Points active_sounds[i] at the 24-byte pool records (verified), clears the playing-sound
+ * count and the voice-over handle, zeroes the 32 sound groups (0x180 bytes) and clears each group's duck (verified). */
 #include "sound.h"
 #include "system.h"
 

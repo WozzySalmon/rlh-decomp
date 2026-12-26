@@ -1,28 +1,28 @@
-/* boss_bfg_phase1 0x10cdf0: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the negated right
- * axis of state 19 comes from an inline helper in both arms of the attach test).
- * Phase 1 of the BFG boss, run each update by boss_bfg_behaviour: a state machine on Creature.boss_phase (the data
- * block's word +0xf0; jump table at 0x3f5830, 40 entries, states 0, 16 to 19, 21 to 24, 28, 38 and 39). It always
- * returns 1 (verified). The BFG weapon actor is the pointer at data block +0x74 and is told what to do by messages
- * (141, 87, 73, 74, 1, 140 here); the shield (boss_shield) is asked message 114 (inferred: "is it still up").
- * When the update ends with the "done" flag set (health under 0.667 of the armour's count, or the attack picker
- * found nothing) it tells the world message 140 {2}, deletes the shield and goes idle in state 0 (verified).
- *  0   target = the player; tells the weapon 141, then runs state 16.
- *  16  health below 0.667 of its full count: done. Shield down: moves toward the target (run, speed 100), idle, 17;
+/* boss_bfg_phase1 0x10cdf0: Phase 1 of the BFG boss, run each update by boss_bfg_behaviour: a state machine on
+ * Creature.boss_phase (the data block's word +0xf0; jump table at 0x3f5830, 40 entries, states 0, 16 to 19, 21 to 24,
+ * 28, 38 and 39). It always returns 1 (verified). The BFG weapon actor is the pointer at data block +0x74 and is told
+ * what to do by messages (141, 87, 73, 74, 1, 140 here); the shield (boss_shield) is asked message 114 (inferred: "is
+ * it still up"). When the update ends with the "done" flag set (health under 0.667 of the armour's count, or the
+ * attack picker found nothing) it tells the world message 140 {2}, deletes the shield and goes idle in state 0
+ * (verified). 0   target = the player; tells the weapon 141, then runs state 16. 16  health below 0.667 of its full
+ * count: done. Shield down: moves toward the target (run, speed 100), idle, 17;
  *      shield up: 21.
  *  17  shield down: turns to the target, then tells the weapon 87 (charge), state 18.
- *  18  asks the weapon (73); when it answers: clip 153, state 19.
+ * 18  asks the weapon (73); when it answers: clip 153, state 19.
  *  19  on clip frame 17: tells the weapon 1 (fire) and picks the turn side (+1 or -1) from the target's direction
  *      against the boss's right axis; after frame 17: asks the weapon (74); when it answers: state 16, clip 1;
  *      else rotates by the side times a rate from the player's armour word +8 over the distance (inferred: sweeps
  *      the aim across).
- *  21  boss_bfg_phase1_attack picks a new target (0 or no shield: done), state 22.
- *  22  like 16, with speed 2, state 23.
- *  23  near the player (target to player under 4): state 38; else turns to the target, state 21 or 24.
- *  24  waits for the shield to answer 7, state 28; done while the target answers.
- *  28  moves toward the target (walk, speed 5); then state 0.
- *  38  turns to the player; then clip 141, state 39.
- *  39  turns to the player; on the event frame hits him (message 10 {2, 12, 0}) when the target is within 4; else
- *      asks him 113 and, within 4, pushes him back; state 23 when the clip is done. */
+ * 21  boss_bfg_phase1_attack picks a new target (0 or no shield: done), state 22.
+ * 22  like 16, with speed 2, state 23.
+ * 23  near the player (target to player under 4): state 38; else turns to the target, state 21 or 24.
+ * 24  waits for the shield to answer 7, state 28; done while the target answers.
+ * 28  moves toward the target (walk, speed 5); then state 0.
+ * 38  turns to the player; then clip 141, state 39.
+ * 39  turns to the player; on the event frame hits him (message 10 {2, 12, 0}) when the target is within 4; else
+ *      asks him 113 and, within 4, pushes him back; state 23 when the clip is done.
+ * Written this way to match: the negated right axis of state 19 comes from an inline helper in both arms of the attach
+ * test. */
 #include "creature_update.h"
 #include "cone.h"
 #include "attach.h"

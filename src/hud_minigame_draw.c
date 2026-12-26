@@ -1,15 +1,14 @@
-/* hud_minigame_draw 0x16f5b8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since a fresh read
- * of w[18] in a small block just before the second unsigned-to-float conversion gave the conversion its own value,
- * 431 words matching).
- * Draws the HUD's minigame overlays. While the struggle scene manager runs: "P R E S
- * S" and its
- * bar (the frame in the HUD's olive, the meter's share of it in the dark red, the bar's width from the scene's word 17, its
- * meter stepping one unit an update toward word 40 and cut at the goal word 16, then word 40 drained by word 15); else, with
- * no screen stacked, the bars scene's stages (each stage's outline, its track, its zone from the word 19 start and word 23
- * length fractions of the word 18 track, and its cursor at word 51, centred about y 224), else while the controlled actor
- * waits for a choice (player state 0x3a, or state 14 of a character under remote control) the "C H O O S E" prompt; then,
- * for 10 updates after a choice, the button the player pressed. A one-frame trigger draws one more text (verified from the
- * words; the roles of the scene's words are the port's). The states are the player's 0x3a (choosing, the port's) and 14 (open). */
+/* hud_minigame_draw 0x16f5b8: Draws the HUD's minigame overlays. While the struggle scene manager runs: "P R E S S"
+ * and its bar (the frame in the HUD's olive, the meter's share of it in the dark red, the bar's width from the scene's
+ * word 17, its meter stepping one unit an update toward word 40 and cut at the goal word 16, then word 40 drained by
+ * word 15); else, with no screen stacked, the bars scene's stages (each stage's outline, its track, its zone from the
+ * word 19 start and word 23 length fractions of the word 18 track, and its cursor at word 51, centred about y 224),
+ * else while the controlled actor waits for a choice (player state 0x3a, or state 14 of a character under remote
+ * control) the "C H O O S E" prompt; then, for 10 updates after a choice, the button the player pressed. A one-frame
+ * trigger draws one more text (verified from the words; the roles of the scene's words are the port's). The states are
+ * the player's 0x3a (choosing, the port's) and 14 (open).
+ * Written this way to match: a fresh read of w[18] in a small block just before the second unsigned-to-float
+ * conversion gave the conversion its own value, 431 words matching. */
 #include "ui_draw.h"
 #include "actor_kind.h"
 #include "scene_mgr.h"

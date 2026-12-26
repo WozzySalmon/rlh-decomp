@@ -1,6 +1,5 @@
-/* anim_clip_start 0x19ced0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Stops the model's frame animation (the named one, `name`, or all of them when `name` is 0) and marks the lower
- * clip no longer playing. */
+/* anim_clip_start 0x19ced0: Stops the model's frame animation (the named one, `name`, or all of them when `name` is 0)
+ * and marks the lower clip no longer playing. */
 #include "anim_frames.h"
 #include "renderware.h"
 

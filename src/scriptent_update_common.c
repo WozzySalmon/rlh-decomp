@@ -1,8 +1,7 @@
-/* scriptent_update_common 0x102748: byte for byte the original's (match_check.py: MATCH, 2026-11-20, with maths.h's
- * vec3_distance_inline).
- * The common update of the script entities that need no use message (needs_use clear): when armed (state 1) and
- * its flags allow, and either it has no range or the controlled actor has its user type and is within range, it
- * sends itself message 0x29 (fire), sets its output flag and clears the other. */
+/* scriptent_update_common 0x102748: The common update of the script entities that need no use message (needs_use
+ * clear): when armed (state 1) and its flags allow, and either it has no range or the controlled actor has its user
+ * type and is within range, it sends itself message 0x29 (fire), sets its output flag and clears the other.
+ * Written this way to match: with maths.h's vec3_distance_inline. */
 #include "scriptent.h"
 
 void scriptent_update_common(Actor *actor)

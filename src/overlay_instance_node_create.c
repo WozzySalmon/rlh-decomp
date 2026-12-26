@@ -1,5 +1,7 @@
-/* overlay_instance_node_create 0x184d70: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Builds the shield-flash overlay's instance node around an inner pipeline: creates a pipeline (flag words 278 and 1), locks it, adds the PS2 "all" fragment, unlocks, finds the node, gives it overlay_node_instance as callback 1 and the argument as its inner pipeline. Returns the pipeline (verified from the words; roles inferred). */
+/* overlay_instance_node_create 0x184d70: Builds the shield-flash overlay's instance node around an inner pipeline:
+ * creates a pipeline (flag words 278 and 1), locks it, adds the PS2 "all" fragment, unlocks, finds the node, gives it
+ * overlay_node_instance as callback 1 and the argument as its inner pipeline. Returns the pipeline (verified from the
+ * words; roles inferred). */
 #include "overlay.h"
 
 void *overlay_instance_node_create(void *inner)

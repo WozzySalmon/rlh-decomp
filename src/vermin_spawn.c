@@ -1,15 +1,13 @@
-/* vermin_spawn 0x1435a8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the group and slot scans
- * are single while loops from 0 (the original's peel comes from GCC's rotation), the record is addressed as
- * vermin_groups[index].<field> with no group pointer, the two random offsets stay in locals, the model scale is an
- * if/else, and the block's model id is read into a local before the flags, which puts the model_swap load before
- * the flag store and the flag store in actor_change_model's delay slot).
- * Makes one more vermin of a creature's swarm. The creature owns one of the four
- * groups (the first free one is taken if it has none); a group holds two vermin and makes a new one at
- * most every 10 s (spawn_time, in seconds from the update counter). The vermin (kind 8, type 0x3b,
- * model 0x7c) starts at a random spot within the creature's bounding radius, owned by the creature,
- * with a random orbit angle, a +-25 step, an orbit speed of the armour record's float +4 times the
- * creature's model scale (1 when that is not above 1e-6), and the orbit / dying / message hooks
- * (verified from the disassembly). */
+/* vermin_spawn 0x1435a8: Makes one more vermin of a creature's swarm. The creature owns one of the four groups (the
+ * first free one is taken if it has none); a group holds two vermin and makes a new one at most every 10 s
+ * (spawn_time, in seconds from the update counter). The vermin (kind 8, type 0x3b, model 0x7c) starts at a random spot
+ * within the creature's bounding radius, owned by the creature, with a random orbit angle, a +-25 step, an orbit speed
+ * of the armour record's float +4 times the creature's model scale (1 when that is not above 1e-6), and the orbit /
+ * dying / message hooks (verified from the disassembly).
+ * Written this way to match: the group and slot scans are single while loops from 0 (the original's peel comes from
+ * GCC's rotation), the record is addressed as vermin_groups[index].<field> with no group pointer, the two random
+ * offsets stay in locals, the model scale is an if/else, and the block's model id is read into a local before the
+ * flags, which puts the model_swap load before the flag store and the flag store in actor_change_model's delay slot. */
 #include "vermin.h"
 #include "actor_kind.h"
 #include "actor_create.h"

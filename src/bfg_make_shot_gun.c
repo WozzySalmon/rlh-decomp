@@ -1,9 +1,8 @@
-/* bfg_make_shot_gun 0x105788: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the record's
- * model and type are enums and its word 31 a float).
- * Creates the BFG's shot gun, a weapon actor (kind 12, type 0, projectile 131) at the position of model frame 2 with
- * the BFG's orientation, from creation data filled out of the BFG's settings, keeps it in the BFG's data (+0x20c)
- * and fills the shot projectile record (0x411720) from the BFG's shot settings; its lifetime uses the dart's range
- * and speed (verified: disassembly; roles inferred, bfg.h). */
+/* bfg_make_shot_gun 0x105788: Creates the BFG's shot gun, a weapon actor (kind 12, type 0, projectile 131) at the
+ * position of model frame 2 with the BFG's orientation, from creation data filled out of the BFG's settings, keeps it
+ * in the BFG's data (+0x20c) and fills the shot projectile record (0x411720) from the BFG's shot settings; its
+ * lifetime uses the dart's range and speed (verified: disassembly; roles inferred, bfg.h).
+ * Written this way to match: the record's model and type are enums and its word 31 a float. */
 #include "bfg.h"
 #include "actor_kind.h"
 #include "actor_create.h"

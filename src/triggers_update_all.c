@@ -1,6 +1,5 @@
-/* triggers_update_all 0x19eb50: byte for byte the original's (match_check.py: MATCH, 2026-11-12, reads the trigger
- * table gp-relative (the file's own OWN word)).
- * Updates every trigger of the level that is not spent (pulse -1), in table order. */
+/* triggers_update_all 0x19eb50: Updates every trigger of the level that is not spent (pulse -1), in table order.
+ * Written this way to match: reads the trigger table gp-relative (the file's own OWN word). */
 #include "trigger.h"
 
 /* The original reaches the table gp-relative (lw a1,-27960(gp); verified: the

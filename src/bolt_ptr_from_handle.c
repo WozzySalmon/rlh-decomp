@@ -1,6 +1,6 @@
-/* bolt_ptr_from_handle 0x185d48: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C: the
- * range tests in one if, the bolt returned from inside it and 0 at the end).
- * The bolt a handle names, or 0 when the slot is out of range or the generation is zero or stale. */
+/* bolt_ptr_from_handle 0x185d48: The bolt a handle names, or 0 when the slot is out of range or the generation is zero
+ * or stale.
+ * Written this way to match: the range tests in one if, the bolt returned from inside it and 0 at the end. */
 #include "bolt.h"
 
 Bolt *bolt_ptr_from_handle(int handle)

@@ -1,6 +1,5 @@
-/* screen42_input 0x141e60: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * screen 42 input: plays the queued voice-over lines one after another, pops the screen when they finish, and a
- * confirm or cancel press stops the line and pops (inferred). */
+/* screen42_input 0x141e60: Screen 42 input: plays the queued voice-over lines one after another, pops the screen when
+ * they finish, and a confirm or cancel press stops the line and pops (inferred). */
 #include "screen.h"
 #include "sound.h"
 

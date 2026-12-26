@@ -1,11 +1,10 @@
-/* automap_floor_for_player 0x164358: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since batch
- * r771: MATCH with the floor table's floor_index).
- * Which automap floor the player is on, from the game state (0xd-0x42, a jump table) and the player's height y:
- * each state has its own height bands (ladders of thresholds in world units); heights in no band, and other
- * states, keep the floor in view (automap_floor_table.floor_index). The height is a float, converted for each test: the bands
- * compare against double constants, except state 0x42's first band, a single-precision test against 256 (verified
- * from the disassembly; the bands' meaning inferred). Two bands test the negation of the complement, !(y < 252.0)
- * and !(y > 255.0), which is the original's own form. */
+/* automap_floor_for_player 0x164358: Which automap floor the player is on, from the game state (0xd-0x42, a jump
+ * table) and the player's height y: each state has its own height bands (ladders of thresholds in world units);
+ * heights in no band, and other states, keep the floor in view (automap_floor_table.floor_index). The height is a
+ * float, converted for each test: the bands compare against double constants, except state 0x42's first band, a
+ * single-precision test against 256 (verified from the disassembly; the bands' meaning inferred). Two bands test the
+ * negation of the complement, !(y < 252.0) and !(y > 255.0), which is the original's own form.
+ * Written this way to match: the floor table's floor_index. */
 #include "automap.h"
 #include "gameplay.h"
 #include "attach.h"

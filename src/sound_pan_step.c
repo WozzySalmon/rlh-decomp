@@ -1,7 +1,6 @@
-/* sound_pan_step 0x15ca88: byte for byte the original's (match_check.py: MATCH, 2026-11-24).
- * Moves the voice's current pan (+0x10/+0x12, left and right) toward its target
- * (+0x00/+0x02) by at most sound_pan_speed (flag 0x10 jumps straight there), then sends it: on its SPU voice, and
- * on its stream channel(s) when it has a stream (stereo: one side to each voice). */
+/* sound_pan_step 0x15ca88: Moves the voice's current pan (+0x10/+0x12, left and right) toward its target (+0x00/+0x02)
+ * by at most sound_pan_speed (flag 0x10 jumps straight there), then sends it: on its SPU voice, and on its stream
+ * channel(s) when it has a stream (stereo: one side to each voice). */
 #include "sound.h"
 
 OWN(0x40fb44, unsigned short sound_pan_speed);

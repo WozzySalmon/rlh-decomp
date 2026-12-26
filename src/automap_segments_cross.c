@@ -1,8 +1,7 @@
-/* automap_segments_cross 0x164908: byte for byte the original's (match_check.py: MATCH, 2026-11-09 ).
- * 1 when the 2D segment from a0 to a1 crosses the segment from a2 to a3 (points are x then y floats, the map's x
- * and z), else 0: with e = a3 - a2, d = a1 - a0, w = a0 - a2 and the perpendiculars pe = (-e.y, e.x), pd = (-d.y,
- * d.x), the denominator e.pd and the two numerators w.pe and w.pd must each lie between 0 and the denominator
- * (verified: disassembly; the port's note).
+/* automap_segments_cross 0x164908: 1 when the 2D segment from a0 to a1 crosses the segment from a2 to a3 (points are x
+ * then y floats, the map's x and z), else 0: with e = a3 - a2, d = a1 - a0, w = a0 - a2 and the perpendiculars pe =
+ * (-e.y, e.x), pd = (-d.y, d.x), the denominator e.pd and the two numerators w.pe and w.pd must each lie between 0 and
+ * the denominator (verified: disassembly; the port's note).
  * The two numerators are worked out before the denominator (inferred: with `den` first, GCC gives w.pd $f8 and
  * w.pe $f5, and the two products come out swapped). */
 #include "automap.h"

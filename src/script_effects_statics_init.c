@@ -1,15 +1,14 @@
-/* script_effects_statics_init 0x1c7490: byte for byte the original's (match_check.py: MATCH, 2026-11-15, with the
- * unoptimised loops' alignment nops reproduced by DEBUG_STUB() statements).
- * Static constructor of the script-effect arrays of 256, 32, 32 x 2 and 32 x 4 objects whose constructors were
- * emptied, so only the counting loops are left (inferred from the port's note; the loops are verified from the
- * words).
+/* script_effects_statics_init 0x1c7490: Static constructor of the script-effect arrays of 256, 32, 32 x 2 and 32 x 4
+ * objects whose constructors were emptied, so only the counting loops are left (inferred from the port's note; the
+ * loops are verified from the words).
  * The b and c loops and the nested e/f loop are `goto` loops, which the loop optimiser never saw, so their -1
  * stays inside the loop. A do-while of the same shape hoists it into a preheader and loses the match (34 words
  * differ for b, 23 for c, 12 for e/f). The last outer test compares e with the inner loop's counter, which is -1
  * there, as the original does.
  * Each nudge comment marks an alignment nop of the original. An unoptimised loop gets none from the optimiser, so
  * a DEBUG_STUB() in the source supplies it (verified: without the one before next_c, 4 words differ).
- * The export's range runs on into another routine after the return (0x1c7558, not compared). */
+ * The export's range runs on into another routine after the return (0x1c7558, not compared).
+ * Written this way to match: with the unoptimised loops' alignment nops reproduced by DEBUG_STUB() statements. */
 #include "fx.h"
 
 void script_effects_statics_init(void)

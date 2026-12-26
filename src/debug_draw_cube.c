@@ -1,10 +1,9 @@
-/* debug_draw_cube 0x1b0240: byte for byte the original's (match_check.py: MATCH, 2026-11-24, RenderWare
- * RwIm3DVertexSetPos/SetRGBA do-while macros).
- * Draws the debug wireframe cube of side `size` about `centre` in `colour`.
- * Sets the render states (texture raster 0, flat shade, depth test and write on), builds the 8 corners of
- * centre +- size / 2 with each vertex given colour bytes 2, 1, 0, 3, transforms them (rw_im3d_transform)
- * and, if that succeeds, draws the 12 edges as a line list with cube_edge_indices and ends the batch.
- * Verified from the words; the vertex layout beyond position and colour is open. */
+/* debug_draw_cube 0x1b0240: Draws the debug wireframe cube of side `size` about `centre` in `colour`. Sets the render
+ * states (texture raster 0, flat shade, depth test and write on), builds the 8 corners of centre +- size / 2 with each
+ * vertex given colour bytes 2, 1, 0, 3, transforms them (rw_im3d_transform) and, if that succeeds, draws the 12 edges
+ * as a line list with cube_edge_indices and ends the batch. Verified from the words; the vertex layout beyond position
+ * and colour is open.
+ * Written this way to match: RenderWare RwIm3DVertexSetPos/SetRGBA do-while macros. */
 #include "system.h"
 #include "renderware.h"
 

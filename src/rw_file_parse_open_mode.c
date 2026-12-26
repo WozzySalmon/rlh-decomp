@@ -1,7 +1,6 @@
-/* rw_file_parse_open_mode 0x159988: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Turns an fopen-style mode string into Sony open flags (verified: disassembly): '+' read/write (3), else 'r' read
- * (1), else 'w' or 'a' write (2), anything else 0; then 'w' adds create and truncate (0x600), 'a' create (0x200),
- * 'n' no-wait (0x8000) and 'd' 0x20000000 (flag names inferred from the Sony values). */
+/* rw_file_parse_open_mode 0x159988: Turns an fopen-style mode string into Sony open flags (verified: disassembly): '+'
+ * read/write (3), else 'r' read (1), else 'w' or 'a' write (2), anything else 0; then 'w' adds create and truncate
+ * (0x600), 'a' create (0x200), 'n' no-wait (0x8000) and 'd' 0x20000000 (flag names inferred from the Sony values). */
 #include "movie.h"
 #include "system.h"
 

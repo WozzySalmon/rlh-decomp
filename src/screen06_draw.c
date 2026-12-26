@@ -1,9 +1,9 @@
-/* screen06_draw 0x16dbb8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * The controls options screen (screen 6): the panel models (412, 413), the row markers (333 at -0.136 and
- * three more at -i * 0.034) and the cursor marker (332 at 0.068 - row * 0.034), the title, a footer that depends on the cursor row, then the three
- * rows in the ammo text's colour: the control scheme (its name from string_lookup), the vibration setting and the arm toggle, each as an
- * Off / On pair with "/" between: the cursor row's label at alpha 255 (else 64) and the chosen value at 255 on the cursor row, 155 off it
- * (the other at 64). Last the value marker on the cursor row, model 403 (x 0.04) for off and 404 for on (verified from the words; the models'
+/* screen06_draw 0x16dbb8: The controls options screen (screen 6): the panel models (412, 413), the row markers (333 at
+ * -0.136 and three more at -i * 0.034) and the cursor marker (332 at 0.068 - row * 0.034), the title, a footer that
+ * depends on the cursor row, then the three rows in the ammo text's colour: the control scheme (its name from
+ * string_lookup), the vibration setting and the arm toggle, each as an Off / On pair with "/" between: the cursor
+ * row's label at alpha 255 (else 64) and the chosen value at 255 on the cursor row, 155 off it (the other at 64). Last
+ * the value marker on the cursor row, model 403 (x 0.04) for off and 404 for on (verified from the words; the models'
  * and texts' roles inferred). */
 #include "ui_draw.h"
 #include "hud.h"

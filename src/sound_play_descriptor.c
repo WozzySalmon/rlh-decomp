@@ -1,10 +1,9 @@
-/* sound_play_descriptor 0x155858: byte for byte the original's (match_check.py: MATCH, 2026-11-19).
- * Plays a sound descriptor for an owner through its sound group. First it drops finished sounds from the active
- * list (75 at most) and, with flag 4, returns the handle of a playing one with the same owner and key. With a bank,
- * a full group (max_playing) or a failed chance roll refuses (0); else the group's volume offset is added to the
- * descriptor's volume (clamped -46..6) for the play. A position is passed on to the sound; with flag 8 an existing
- * entry for the handle is re-owned and moved to the group, else the sound joins the active list (verified from the
- * words; roles inferred).
+/* sound_play_descriptor 0x155858: Plays a sound descriptor for an owner through its sound group. First it drops
+ * finished sounds from the active list (75 at most) and, with flag 4, returns the handle of a playing one with the
+ * same owner and key. With a bank, a full group (max_playing) or a failed chance roll refuses (0); else the group's
+ * volume offset is added to the descriptor's volume (clamped -46..6) for the play. A position is passed on to the
+ * sound; with flag 8 an existing entry for the handle is re-owned and moved to the group, else the sound joins the
+ * active list (verified from the words; roles inferred).
  *
  * The shape the match needed (each verified by match_check): the clean-up as an inner while inside the for loop,
  * with the owner test after it; the bank's branch first; the chance roll with rand() on the left (the original
@@ -72,7 +71,7 @@ int sound_play_descriptor(SoundDescriptor *desc, int a1, RwV3d *position, int ow
         for (i = 0; i < (unsigned int)active_sound_count;) {
             slot = active_sounds[i];
             DEBUG_STUB();   /* nudge: an empty block; its loop notes keep the slot load ahead of i++, which gives
-                                 * the original's registers (found by the permuter; it may be a compiled-out check
+                                 * the original's registers (it may be a compiled-out check
                                  * macro in the original: open) */
             i++;
             if (slot->handle == handle) {

@@ -1,11 +1,9 @@
-/* bolt_node_write_draw_params 0x185050: byte for byte the original's (match_check.py: MATCH, 2026-11-21).
- * Writes the bolt draw packet at the DMA cursor: a GIF tag word, two of the
- * constant quads (chosen by whether bit 3 of the mode, which the clipper state may add, is set) and a closing word
- * of the mode bits; draw_word_a is 0x20 when draw_mode is 3, else cleared (verified). The two clipper tests are the
+/* bolt_node_write_draw_params 0x185050: Writes the bolt draw packet at the DMA cursor: a GIF tag word, two of the
+ * constant quads (chosen by whether bit 3 of the mode, which the clipper state may add, is set) and a closing word of
+ * the mode bits; draw_word_a is 0x20 when draw_mode is 3, else cleared (verified). The two clipper tests are the
  * original's || / && shape: the first test's then-arm is the beql delay slot's ori, and its branch lands past the
- * second test (verified: the words). The 128-bit words are joined with pcpyld, which GCC has no operator for, so
- * the game's macro is written out (as gs_push_alpha_1 and bolt_node_render do).
- */
+ * second test (verified: the words). The 128-bit words are joined with pcpyld, which GCC has no operator for, so the
+ * game's macro is written out (as gs_push_alpha_1 and bolt_node_render do). */
 #include "bolt.h"
 #include "renderware.h"
 #include "shadow.h"

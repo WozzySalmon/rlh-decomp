@@ -1,6 +1,6 @@
-/* shadow_receivers_instance 0x155080: MATCH (match_check.py).
- * Instance callback of the projected shadow's pipeline.
- * nudge: one variable, arg, holds the second argument of the raster call and of both packet calls (0, -8, 0). The loop's
+/* shadow_receivers_instance 0x155080: Instance callback of the projected shadow's pipeline.
+ * nudge: one variable, arg, holds the second argument of the raster call and of both packet calls (0, -8, 0). The
+ * loop's
  * first test then compares with that zero and not with i's own, which keeps the limit and the counter in the original's
  * registers (verified in the compiler's dumps; that the original had such a variable is inferred. Found by GPT-6.3
  * Astra, 2026-12-25). */

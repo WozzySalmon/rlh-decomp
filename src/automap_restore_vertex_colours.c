@@ -1,7 +1,7 @@
-/* automap_restore_vertex_colours 0x167528: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * When the automap is loaded, for each floor: locks the geometry (mode 8), copies the floor's saved vertex colours
- * back over the geometry's colours (if it has any), unlocks (verified: disassembly). The original indexes the
- * floor table afresh each time (a cached floor pointer changes the registers). */
+/* automap_restore_vertex_colours 0x167528: When the automap is loaded, for each floor: locks the geometry (mode 8),
+ * copies the floor's saved vertex colours back over the geometry's colours (if it has any), unlocks (verified:
+ * disassembly). The original indexes the floor table afresh each time (a cached floor pointer changes the
+ * registers). */
 #include "automap.h"
 #include "save.h"
 

@@ -1,6 +1,6 @@
-/* egg_state_clear 0x12f7d8: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Clears the egg sequence's state: the sack count, pending count, hatchling count, hatchling callback, the word
- * at 0x4111c4 and the drop timer, then every one of the 32 entries of the sack table (verified: the stores). */
+/* egg_state_clear 0x12f7d8: Clears the egg sequence's state: the sack count, pending count, hatchling count, hatchling
+ * callback, the word at 0x4111c4 and the drop timer, then every one of the 32 entries of the sack table (verified: the
+ * stores). */
 #include "egg.h"
 
 void egg_state_clear(void)

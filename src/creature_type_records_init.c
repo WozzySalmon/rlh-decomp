@@ -1,14 +1,13 @@
-/* creature_type_records_init 0x125140: byte for byte the original's (match_check.py: MATCH, 2026-11-09 ).
- * The boot constructor of the 17 creature type records (0x40 bytes each, from creature_default_type_record up):
- * one inlined initialiser per record, written from record 16 down to 0 (verified from the words). Per record, in
- * this order (the original's, verified from the stores): hit points and armour (the declaration overrides them),
- * walk, run, turn, three ints, a float, the +0x24 and +0x2c shorts, the two +0x28 and +0x30 floats, the alternate
- * walk speed (the walk speed unless a nonzero alternate is given: a compare against 1e-6 done in double through
- * __extendsfdf2 and the library compare, not folded by the game's compiler; verified), and the two arcs walk * 360
- * / turn and run * 360 / turn (a division by the turn, so 0 / 0 for the all-zero records; verified from the
- * div.s). Then a 32-pass loop of four nops, which is part of the original (inferred: a delay; its asm nops are not
- * the original's instructions pasted): the pass count counts down first in the loop body (verified). Only record 3
- * has an alternate walk speed (0.17966667). */
+/* creature_type_records_init 0x125140: The boot constructor of the 17 creature type records (0x40 bytes each, from
+ * creature_default_type_record up): one inlined initialiser per record, written from record 16 down to 0 (verified
+ * from the words). Per record, in this order (the original's, verified from the stores): hit points and armour (the
+ * declaration overrides them), walk, run, turn, three ints, a float, the +0x24 and +0x2c shorts, the two +0x28 and
+ * +0x30 floats, the alternate walk speed (the walk speed unless a nonzero alternate is given: a compare against 1e-6
+ * done in double through __extendsfdf2 and the library compare, not folded by the game's compiler; verified), and the
+ * two arcs walk * 360 / turn and run * 360 / turn (a division by the turn, so 0 / 0 for the all-zero records; verified
+ * from the div.s). Then a 32-pass loop of four nops, which is part of the original (inferred: a delay; its asm nops
+ * are not the original's instructions pasted): the pass count counts down first in the loop body (verified). Only
+ * record 3 has an alternate walk speed (0.17966667). */
 #include "creature.h"
 
 /* The 17 records, from the default (0x411ed0) up; the constructor writes them from 16 down to 0 (verified). */

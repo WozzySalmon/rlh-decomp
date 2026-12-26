@@ -1,13 +1,13 @@
-/* iris_door_init 0x1b5170: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the floor snap's
- * two copies go through the inline copy helper too, and the half height is added after the floor's).
- * Sets up an iris door actor (verified from the disassembly; names inferred): claims the first free slot of the 32
- * iris deform records, unless the door is vertical (|up.x| above 0.1) snaps it to the floor (10 units below its
- * position, plus half its iris_height) and sets flag 0x2000000, stores the radius (half of iris_width), the slot in
- * word 30, the opening 0, the aperture ratio iris_height / iris_width and the rate (1/30 over iris_open_time) in the
- * record, precomputes the blade directions, builds the mesh (alpha 128 when word 28 is set, else 255; it prints a
- * note first when the Bio door texture is not in the level), then finds the two world sections either side of the
- * door along its x axis (world_section_ahead and world_section_behind, when either is unset) and registers the
- * portal unless the trigger word 7 is 255 or the two sections are the same. */
+/* iris_door_init 0x1b5170: Sets up an iris door actor (verified from the disassembly; names inferred): claims the
+ * first free slot of the 32 iris deform records, unless the door is vertical (|up.x| above 0.1) snaps it to the floor
+ * (10 units below its position, plus half its iris_height) and sets flag 0x2000000, stores the radius (half of
+ * iris_width), the slot in word 30, the opening 0, the aperture ratio iris_height / iris_width and the rate (1/30 over
+ * iris_open_time) in the record, precomputes the blade directions, builds the mesh (alpha 128 when word 28 is set,
+ * else 255; it prints a note first when the Bio door texture is not in the level), then finds the two world sections
+ * either side of the door along its x axis (world_section_ahead and world_section_behind, when either is unset) and
+ * registers the portal unless the trigger word 7 is 255 or the two sections are the same.
+ * Written this way to match: the floor snap's two copies go through the inline copy helper too, and the half height is
+ * added after the floor's. */
 #include "iris_door.h"
 #include "bitmap.h"
 #include "portal.h"

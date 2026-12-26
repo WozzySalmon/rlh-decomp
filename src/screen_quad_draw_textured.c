@@ -1,10 +1,9 @@
-/* screen_quad_draw_textured 0x1d1208: byte for byte the original's (match_check.py: MATCH, 2026-11-23).
- * Draws one textured quad as an immediate-mode primitive: four vertices built on the stack, each from one corner
- * position's x and y, the near screen z (a call per corner), the engine's reciprocal near distance, and one corner
- * uv; the 4-byte colour record becomes four floats per vertex, white when none is given (0x410668). Sets the 2D
- * render states (14, the vertex alpha, off first and on again only when fog is enabled at the end; the texture
- * state only when a texture is given), brackets the primitive with gs_reg_set(1, 0) and (1, 1) and draws it as
- * primitive 5 (verified from the words; the states' roles inferred). */
+/* screen_quad_draw_textured 0x1d1208: Draws one textured quad as an immediate-mode primitive: four vertices built on
+ * the stack, each from one corner position's x and y, the near screen z (a call per corner), the engine's reciprocal
+ * near distance, and one corner uv; the 4-byte colour record becomes four floats per vertex, white when none is given
+ * (0x410668). Sets the 2D render states (14, the vertex alpha, off first and on again only when fog is enabled at the
+ * end; the texture state only when a texture is given), brackets the primitive with gs_reg_set(1, 0) and (1, 1) and
+ * draws it as primitive 5 (verified from the words; the states' roles inferred). */
 #include "ui_draw.h"
 #include "renderware.h"
 #include "camera_scene.h"

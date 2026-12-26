@@ -1,5 +1,4 @@
-/* automap_find_room_by_id 0x165658: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * The room of the floor in view whose id matches, or 0. */
+/* automap_find_room_by_id 0x165658: The room of the floor in view whose id matches, or 0. */
 #include "automap.h"
 
 AutomapRoom *automap_find_room_by_id(int id)

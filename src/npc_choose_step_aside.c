@@ -1,7 +1,6 @@
-/* npc_choose_step_aside 0x1327a8: byte for byte the original's (match_check.py: MATCH).
- * Picks a clear spot beside the character for it to step aside from `other` (Nick) and stores it as its move
- * target; returns nonzero when one was found. Tries to the side across the line between them (random side when
- * the other faces straight along it), then straight along that line. */
+/* npc_choose_step_aside 0x1327a8: Picks a clear spot beside the character for it to step aside from `other` (Nick) and
+ * stores it as its move target; returns nonzero when one was found. Tries to the side across the line between them
+ * (random side when the other faces straight along it), then straight along that line. */
 #include "npc.h"
 #include "camera_actor.h"
 #include "rand.h"

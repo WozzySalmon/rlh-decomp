@@ -1,10 +1,10 @@
-/* trigger_use 0x19e998: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the 0x88 branch passes
- * reply, its own 5th argument, on as actions_mention_line's 6th (in t1) through the same cast nodes_mention_line
- * uses, the header's prototype having five, and 0x4d's destination test is written 'dest_state != -1' so its else
- * arm is the out-of-line place_in_region).
- * A message to a trigger. Message 0x2c (use): when it is live and inside, and the user's type is the one it wants,
- * fires it (type 0x4f: only when the user faces it within 90 degrees; 0x4d without a destination state: teleports
- * the user into its region). Message 0x88: asks its actions (mention line, the answer going to `reply`). */
+/* trigger_use 0x19e998: A message to a trigger. Message 0x2c (use): when it is live and inside, and the user's type is
+ * the one it wants, fires it (type 0x4f: only when the user faces it within 90 degrees; 0x4d without a destination
+ * state: teleports the user into its region). Message 0x88: asks its actions (mention line, the answer going to
+ * `reply`).
+ * Written this way to match: the 0x88 branch passes reply, its own 5th argument, on as actions_mention_line's 6th (in
+ * t1) through the same cast nodes_mention_line uses, the header's prototype having five, and 0x4d's destination test
+ * is written 'dest_state != -1' so its else arm is the out-of-line place_in_region. */
 #include "actor.h"
 #include "cone.h"
 #include "trigger.h"

@@ -1,7 +1,7 @@
-/* catmull_rom_second_derivative 0x1d8ba0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since
- * the three-component scale and add are inlined helpers writing 16-aligned stack temporaries, and the function
- * returns out (header: return type RwV3d *)).
- * The Catmull-Rom curve's second derivative at t, from four control points. (verified) */
+/* catmull_rom_second_derivative 0x1d8ba0: The Catmull-Rom curve's second derivative at t, from four control points.
+ * (verified)
+ * Written this way to match: the three-component scale and add are inlined helpers writing 16-aligned stack
+ * temporaries, and the function returns out (header: return type RwV3d *). */
 #include "spline.h"
 
 typedef struct V16 { RwV3d v; } V16 __attribute__((aligned(16)));

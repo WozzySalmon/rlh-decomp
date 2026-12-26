@@ -1,11 +1,10 @@
-/* player_on_hit 0x13ecc8: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the two vectors
- * are separate 16-byte locals (not one array), a plain pointer to the second vector, the hit point read through a
- * pointer local, the source-actor choice as an inlined function with returns, the side-clip choice written out in
- * both places (no pointer parameters), a separate clip variable in the death path, and rumble_small_pulse's third
- * argument (1)).
- * Message 10 (hit) on Nick: drains (type 9), stuns (type 0xc), lets an armour charge absorb the hit, takes the
- * damage, spawns the hit's sparks / blood, then either reacts with a hit clip (PLAYER_HIT_REACTION) and rumble or, at 0 hit
- * points, starts the death (verified from the disassembly; the port's player-rules.md). */
+/* player_on_hit 0x13ecc8: Message 10 (hit) on Nick: drains (type 9), stuns (type 0xc), lets an armour charge absorb
+ * the hit, takes the damage, spawns the hit's sparks / blood, then either reacts with a hit clip (PLAYER_HIT_REACTION)
+ * and rumble or, at 0 hit points, starts the death (verified from the disassembly; the port's player-rules.md).
+ * Written this way to match: the two vectors are separate 16-byte locals (not one array), a plain pointer to the
+ * second vector, the hit point read through a pointer local, the source-actor choice as an inlined function with
+ * returns, the side-clip choice written out in both places (no pointer parameters), a separate clip variable in the
+ * death path, and rumble_small_pulse's third argument (1). */
 #include "player.h"
 #include "actor_kind.h"
 #include "joint_pose.h"

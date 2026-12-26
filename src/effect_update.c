@@ -1,10 +1,9 @@
-/* effect_update 0x17f120: byte for byte the original's (match_check.py: MATCH, 2026-11-12, effect_solo_emitter is
- * the file's own gp-relative global (OWN), prev is cleared inside the emitters loop rather than at entry, the
- * spawn range is negated from one load, and the freed emitter's unlink tests prev != 0 with the head store as the
- * else arm).
- * Advances one effect by the step: steps its particles (the size scaled by the effect's scale; ended ones freed),
- * then each emitter (spawning particles, or counting its timer down); an emitter whose timer ran out starts over
- * with a new random timer when its definition says so, else is freed (verified). */
+/* effect_update 0x17f120: Advances one effect by the step: steps its particles (the size scaled by the effect's scale;
+ * ended ones freed), then each emitter (spawning particles, or counting its timer down); an emitter whose timer ran
+ * out starts over with a new random timer when its definition says so, else is freed (verified).
+ * Written this way to match: effect_solo_emitter is the file's own gp-relative global (OWN), prev is cleared inside
+ * the emitters loop rather than at entry, the spawn range is negated from one load, and the freed emitter's unlink
+ * tests prev != 0 with the head store as the else arm. */
 #include "effect.h"
 
 OWN(0x410028, int effect_solo_emitter);   /* effect.h names it */

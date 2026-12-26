@@ -1,5 +1,9 @@
-/* bolt_render_node_create 0x1857d0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Builds the bolt pipeline's render node: creates and locks a pipeline, adds the allmat fragment, copies the library's five PS2 clusters (rgba, user1 to user4) into the bolt node's own definitions, sets their flag words (rgba and user1 get (rgba flags & ~0x2000) | 0xd; user2 to user4 get 0x6c00000d), generates them in material slots 3, 5, 6, 7, 8, sets the triangle VU buffer sizes (5, 12, 4), unlocks, finds the node again, sets its pipeline id 60, the VU code array (32) and the callbacks in slots 1 to 7 (verified words; roles inferred). Returns the pipeline, or 0 if it couldn't be created. */
+/* bolt_render_node_create 0x1857d0: Builds the bolt pipeline's render node: creates and locks a pipeline, adds the
+ * allmat fragment, copies the library's five PS2 clusters (rgba, user1 to user4) into the bolt node's own definitions,
+ * sets their flag words (rgba and user1 get (rgba flags & ~0x2000) | 0xd; user2 to user4 get 0x6c00000d), generates
+ * them in material slots 3, 5, 6, 7, 8, sets the triangle VU buffer sizes (5, 12, 4), unlocks, finds the node again,
+ * sets its pipeline id 60, the VU code array (32) and the callbacks in slots 1 to 7 (verified words; roles inferred).
+ * Returns the pipeline, or 0 if it couldn't be created. */
 #include "bolt.h"
 #include "renderware.h"
 

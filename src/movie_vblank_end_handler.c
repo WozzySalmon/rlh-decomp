@@ -1,7 +1,6 @@
-/* movie_vblank_end_handler 0x157938: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * an INTC handler (returns 0). When the vsync handler has left its release
- * word set (movie_frame_release_pending, this file's own), it pops the displayed frame off the frame queue and
- * clears the word; then `sync` and `ei` (verified: disassembly; the roles are inferred). */
+/* movie_vblank_end_handler 0x157938: An INTC handler (returns 0). When the vsync handler has left its release word set
+ * (movie_frame_release_pending, this file's own), it pops the displayed frame off the frame queue and clears the word;
+ * then `sync` and `ei` (verified: disassembly; the roles are inferred). */
 #include "movie.h"
 #include "movie_queue.h"
 

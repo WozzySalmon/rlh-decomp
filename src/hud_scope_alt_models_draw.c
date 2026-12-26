@@ -1,6 +1,6 @@
-/* hud_scope_alt_models_draw 0x1714a0: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * one-time setup for the alternate scope HUD: walks the atomics of the alternate scope model (record 375)
- * and keeps in scope_alt_shaft the one whose first material is named "HUDshaft" (verified from the words; role inferred). */
+/* hud_scope_alt_models_draw 0x1714a0: one-time setup for the alternate scope HUD: walks the atomics of the alternate
+ * scope model (record 375) and keeps in scope_alt_shaft the one whose first material is named "HUDshaft" (verified
+ * from the words; role inferred). */
 #include "hud.h"
 #include "ui_draw.h"
 #include "model.h"

@@ -1,8 +1,7 @@
-/* message_box_set 0x17b3f8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the text
- * pointer at +0 is stored through a void * view and the two cleared words are written zero_54 first: as the
- * header's int the store shares an alias set with the other fields' stores and lands in front of the base's
- * addiu).
- * Sets up the message box's model matrix and stores its five arguments. */
+/* message_box_set 0x17b3f8: Sets up the message box's model matrix and stores its five arguments.
+ * Written this way to match: the text pointer at +0 is stored through a void * view and the two cleared words are
+ * written zero_54 first: as the header's int the store shares an alias set with the other fields' stores and lands in
+ * front of the base's addiu. */
 #include "message_box.h"
 
 

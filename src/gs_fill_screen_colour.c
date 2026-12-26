@@ -1,9 +1,8 @@
-/* gs_fill_screen_colour 0x1570c0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * draws a sprite over the whole movie screen in one RGB colour (verified:
- * disassembly; roles inferred). Sets the movie double buffer's first GIF tag (movie_gs_dbuff + 0x50: NLOOP 8,
- * EOP, one register, A+D) and its first draw environment (+0x60) for the width and a height in 64-line pages,
- * sends that, then builds a GIF packet on the stack: PRIM 6 (sprite), RGBAQ (r | g << 8 | b << 16), two XYZ2
- * corners (0, 0 and 0xb4002d00), and sends it on DMA channel 2, waiting on the VIF1/GIF before and after. */
+/* gs_fill_screen_colour 0x1570c0: Draws a sprite over the whole movie screen in one RGB colour (verified: disassembly;
+ * roles inferred). Sets the movie double buffer's first GIF tag (movie_gs_dbuff + 0x50: NLOOP 8, EOP, one register,
+ * A+D) and its first draw environment (+0x60) for the width and a height in 64-line pages, sends that, then builds a
+ * GIF packet on the stack: PRIM 6 (sprite), RGBAQ (r | g << 8 | b << 16), two XYZ2 corners (0, 0 and 0xb4002d00), and
+ * sends it on DMA channel 2, waiting on the VIF1/GIF before and after. */
 #include "movie.h"
 #include "dma.h"
 #include "scratchpad.h"

@@ -1,8 +1,7 @@
-/* npc_clip_interruptible 0x130bc8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the type
- * is read inside the loop through a local pointer to the actor's data (d[3]), so GCC hoists the load and keeps the
- * base addiu).
- * 1 unless the character's playing clip
- * is flagged not interruptible in its type's row of npc_clip_table. */
+/* npc_clip_interruptible 0x130bc8: 1 unless the character's playing clip is flagged not interruptible in its type's
+ * row of npc_clip_table.
+ * Written this way to match: the type is read inside the loop through a local pointer to the actor's data (d[3]), so
+ * GCC hoists the load and keeps the base addiu. */
 #include "gameplay.h"
 
 int npc_clip_interruptible(Actor *actor)

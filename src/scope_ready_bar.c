@@ -1,8 +1,7 @@
-/* scope_ready_bar 0x170c08: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * sets the alpha of the scope HUD's eight ready-bar segment materials (scope_power_materials) from a 0 to 1 fill
- * value:
- * once the model is filed (scope_power_geometry), segment i gets 32 when the fill (times 8, less i) is below 0, 255 when it is 1 or more, else
- * 32 + 222 times it; the segment's colour bytes are kept (verified from the words; roles inferred). */
+/* scope_ready_bar 0x170c08: Sets the alpha of the scope HUD's eight ready-bar segment materials
+ * (scope_power_materials) from a 0 to 1 fill value: once the model is filed (scope_power_geometry), segment i gets 32
+ * when the fill (times 8, less i) is below 0, 255 when it is 1 or more, else 32 + 222 times it; the segment's colour
+ * bytes are kept (verified from the words; roles inferred). */
 #include "hud.h"
 
 OWN(0x40fdc4, int scope_power_geometry);

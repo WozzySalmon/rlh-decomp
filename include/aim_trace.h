@@ -1,4 +1,4 @@
-/* aim_trace.h: the aim ray the weapon code casts through the view (batch 59). */
+/* aim_trace.h: the aim ray the weapon code casts through the view. */
 #ifndef AIM_TRACE_H
 #define AIM_TRACE_H
 #include "rlh.h"

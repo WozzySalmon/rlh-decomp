@@ -1,11 +1,10 @@
-/* prop_start_turn 0x12d2b8: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the facing vector
- * is copied whole by an inline helper in both arms of the attach test (GCC merges the y and z tails, and x lands in
- * $f1)).
- * Starts a prop turning to face a heading. The prop's heading now is atan2(x, z) of its flat forward axis in degrees
- * (0 to 360); the target is wrapped to 0..360 and the turn goes the short way round (when they are 180 or more apart
- * the current heading is shifted by 360 so the end angle is on the right side). Stores the target (turn_target), the
- * signed rate (turn_rate, the magnitude at least 1) and the angle to turn from (turn_angle), and sets turning. The
- * flat direction is normalised on VU0 through a 16-byte local. */
+/* prop_start_turn 0x12d2b8: Starts a prop turning to face a heading. The prop's heading now is atan2(x, z) of its flat
+ * forward axis in degrees (0 to 360); the target is wrapped to 0..360 and the turn goes the short way round (when they
+ * are 180 or more apart the current heading is shifted by 360 so the end angle is on the right side). Stores the
+ * target (turn_target), the signed rate (turn_rate, the magnitude at least 1) and the angle to turn from (turn_angle),
+ * and sets turning. The flat direction is normalised on VU0 through a 16-byte local.
+ * Written this way to match: the facing vector is copied whole by an inline helper in both arms of the attach test
+ * (GCC merges the y and z tails, and x lands in $f1). */
 #include "gameplay.h"
 #include "attach.h"
 #include "camera_actor.h"

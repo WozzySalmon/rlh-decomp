@@ -1,11 +1,10 @@
-/* sound_reap_finished_voices 0x15e680: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
- * What it does (verified: disassembly): when sound is on, first walks the streams (56 bytes each): asks the IOP
- * about each one's channel (the stream record is the status record's first 0x20 bytes; channel advances by 2 for a
- * stereo stream, else 1), and a stream that is claimed (flags & 5 == 5) and no longer busy has the stream-source
- * callback called with 0 (when set) and its bit 0 cleared. Then it walks the in-use soft voices: one in state 4
- * or 7 whose stream-backed bit (bits 59 of the 64-bit pair bits_80/bits_84, = bits_84 bit 27) is set and whose
- * stream is not busy, or that is not stream-backed and whose SPU voice is free (sound_voice_get_state == 0), is
- * released (the stream's bit 0 cleared first). Last it sets sound_sync_pending to 1. */
+/* sound_reap_finished_voices 0x15e680: What it does (verified: disassembly): when sound is on, first walks the streams
+ * (56 bytes each): asks the IOP about each one's channel (the stream record is the status record's first 0x20 bytes;
+ * channel advances by 2 for a stereo stream, else 1), and a stream that is claimed (flags & 5 == 5) and no longer busy
+ * has the stream-source callback called with 0 (when set) and its bit 0 cleared. Then it walks the in-use soft voices:
+ * one in state 4 or 7 whose stream-backed bit (bits 59 of the 64-bit pair bits_80/bits_84, = bits_84 bit 27) is set
+ * and whose stream is not busy, or that is not stream-backed and whose SPU voice is free (sound_voice_get_state == 0),
+ * is released (the stream's bit 0 cleared first). Last it sets sound_sync_pending to 1. */
 #include "sound.h"
 
 OWN(0x40fb08, void *sound_stream_source);

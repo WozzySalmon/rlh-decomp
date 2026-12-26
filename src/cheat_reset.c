@@ -1,6 +1,5 @@
-/* cheat_reset 0x1ad7c8: byte for byte the original's, its own seven words (match_check.py: MATCH, 2026-11-08).
- * Clears the cheat entry's state: matched index -1, count 0, state 0, armed 0 (verified), then jumps to
- * cheat_clear_presses (0x1ad7e8), written below, which zeroes the ten recorded presses. */
+/* cheat_reset 0x1ad7c8: Clears the cheat entry's state: matched index -1, count 0, state 0, armed 0 (verified), then
+ * jumps to cheat_clear_presses (0x1ad7e8), written below, which zeroes the ten recorded presses. */
 #include "cheat.h"
 #include "save.h"
 

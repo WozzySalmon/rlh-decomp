@@ -1,13 +1,10 @@
-/* quat_slerp 0x1b7e10: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the sine-table index held
- * in one named int, reused for the three lookups, which keeps the table base's low part at its first use and the
- * call's argument moves in the original's order).
- * Spherical interpolation of quaternions a and b by t into out. The dot
- * product picks the shorter arc (b negated when it is below 0). When
- * 1 - dot > 1e-6 the weights are sin((1-t) omega) / sin(omega) and
- * sin(t omega) / sin(omega), omega = acosf(dot clamped to [-1, 1]),
- * each sine from sin_table (omega * 2048 / 6.2831855 as a step); otherwise
- * the weights are 1 - t and t. Everything after the dot is in double
- * (soft-float), the result rounded to float. */
+/* quat_slerp 0x1b7e10: Spherical interpolation of quaternions a and b by t into out. The dot product picks the shorter
+ * arc (b negated when it is below 0). When 1 - dot > 1e-6 the weights are sin((1-t) omega) / sin(omega) and sin(t
+ * omega) / sin(omega), omega = acosf(dot clamped to [-1, 1]), each sine from sin_table (omega * 2048 / 6.2831855 as a
+ * step); otherwise the weights are 1 - t and t. Everything after the dot is in double (soft-float), the result rounded
+ * to float.
+ * Written this way to match: the sine-table index held in one named int, reused for the three lookups, which keeps the
+ * table base's low part at its first use and the call's argument moves in the original's order. */
 #include "maths.h"
 #include "system.h"
 

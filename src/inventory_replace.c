@@ -1,4 +1,3 @@
-/* inventory_replace 0x1b4318: byte for byte the original's (match_check.py: MATCH, 2026-11-08). */
 /* inventory_replace 0x1b4318: puts new_item in old_item's place. An old item held more than once (stack_count above
  * 0) stays, and the new one is just added. Otherwise, when an item of the new one's id is already held, the old one
  * is removed and the new one added; when not, the new one is taken into old_item's slot (inferred from the

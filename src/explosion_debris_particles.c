@@ -1,10 +1,9 @@
-/* explosion_debris_particles 0x1d5868: byte for byte the original's (match_check.py: MATCH, 2026-11-24, origin,
- * zero and drift set before the colour unpack, literal 0.5f).
- * Starts an explosion's debris. Allocates a particle burst of 2 * count
- * particles (stored as the explosion's burst slot) whose colour steps from colour_a to colour_b over the ramp
- * time, then adds each particle at the explosion's point, flung along a random direction built from two random
- * unit vectors perpendicular to `direction` (scaled by size) and `direction` itself (scaled by speed), with
- * bell-shaped jitter of 10% per axis, plus the explosion's drift (verified flow; roles inferred). */
+/* explosion_debris_particles 0x1d5868: Starts an explosion's debris. Allocates a particle burst of 2 * count particles
+ * (stored as the explosion's burst slot) whose colour steps from colour_a to colour_b over the ramp time, then adds
+ * each particle at the explosion's point, flung along a random direction built from two random unit vectors
+ * perpendicular to `direction` (scaled by size) and `direction` itself (scaled by speed), with bell-shaped jitter of
+ * 10% per axis, plus the explosion's drift (verified flow; roles inferred).
+ * Written this way to match: origin, zero and drift set before the colour unpack, literal 0.5f. */
 #include "explosion.h"
 #include "burst.h"
 #include "maths.h"

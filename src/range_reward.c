@@ -1,7 +1,7 @@
-/* range_reward 0x1309b8: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * The shooting range's reward (verified: disassembly; roles inferred from the port's note): fills range_receipt (the 6-entry
- * receipt buffer at 0x412610) with the range's item_type and item_count; when both are set it gives the controlled
- * actor that many of the item (item_spawn, player_add_inventory_item) and shows the receipt. */
+/* range_reward 0x1309b8: The shooting range's reward (verified: disassembly; roles inferred from the port's note):
+ * fills range_receipt (the 6-entry receipt buffer at 0x412610) with the range's item_type and item_count; when both
+ * are set it gives the controlled actor that many of the item (item_spawn, player_add_inventory_item) and shows the
+ * receipt. */
 #include "gameplay.h"
 #include "container.h"
 #include "inventory.h"

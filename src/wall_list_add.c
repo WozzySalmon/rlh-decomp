@@ -1,5 +1,4 @@
-/* wall_list_add 0x1a29d0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Appends the segment a-b to a wall list (no bound check). */
+/* wall_list_add 0x1a29d0: Appends the segment a-b to a wall list (no bound check). */
 #include "collision.h"
 
 void wall_list_add(WallList *walls, XzPoint *a, XzPoint *b)

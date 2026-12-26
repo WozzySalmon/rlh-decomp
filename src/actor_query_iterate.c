@@ -1,8 +1,8 @@
-/* actor_query_iterate 0x196f90: byte for byte the original's (match_check.py: MATCH).
- * The next actor of an actor search: walks the grid cells around the query's centre (radius) and returns the first
- * actor that passes the filters (not the viewer, flags & 0x1000001 clear, kind, type, class bits, the extra skip
- * actor, world section), lies within the radius and, when the cone is under 360 degrees, inside the cone around
- * the viewer's forward axis (water, kind 0x18, by a segment test instead). Returns 0 when the walk is done. */
+/* actor_query_iterate 0x196f90: The next actor of an actor search: walks the grid cells around the query's centre
+ * (radius) and returns the first actor that passes the filters (not the viewer, flags & 0x1000001 clear, kind, type,
+ * class bits, the extra skip actor, world section), lies within the radius and, when the cone is under 360 degrees,
+ * inside the cone around the viewer's forward axis (water, kind 0x18, by a segment test instead). Returns 0 when the
+ * walk is done. */
 #include "actor.h"
 #include "actor_kind.h"
 #include "attach.h"

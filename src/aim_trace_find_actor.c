@@ -1,6 +1,5 @@
-/* aim_trace_find_actor 0x1a0918: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Traces the aim line under screen position (x, y) through the base world and finds the actor owning what it hit
- * (verified: disassembly). */
+/* aim_trace_find_actor 0x1a0918: Traces the aim line under screen position (x, y) through the base world and finds the
+ * actor owning what it hit (verified: disassembly). */
 #include "weapon.h"
 #include "aim_trace.h"
 #include "camera.h"

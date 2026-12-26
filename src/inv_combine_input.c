@@ -1,10 +1,11 @@
-/* inv_combine_input 0x1778c8: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the choice
- * word is cleared with memset, giving the original's alias set and registers in the final block).
- * The combine page's input. Any press clears the two refusal flags. Pad bits 4 and 8 go to the map and
- * journal pages (sound 0x158); Up (0x1000) and Down (0x4000) move the items carousel's centre, skipping the first part when it is an item
- * (messages 0x27 / 0x28, slide +-1, sound 0x157; with 4 or more entries it wraps); with a choice made, 0x8000 / 0x2000 step the
- * No / Yes choice; Cross accepts on Yes, returns to the weapons (first part a weapon) or items page on No; Square makes a kind 0x1c centre
- * the second part (choice No); Triangle returns. Returns 0. Verified from the disassembly. */
+/* inv_combine_input 0x1778c8: The combine page's input. Any press clears the two refusal flags. Pad bits 4 and 8 go to
+ * the map and journal pages (sound 0x158); Up (0x1000) and Down (0x4000) move the items carousel's centre, skipping
+ * the first part when it is an item (messages 0x27 / 0x28, slide +-1, sound 0x157; with 4 or more entries it wraps);
+ * with a choice made, 0x8000 / 0x2000 step the No / Yes choice; Cross accepts on Yes, returns to the weapons (first
+ * part a weapon) or items page on No; Square makes a kind 0x1c centre the second part (choice No); Triangle returns.
+ * Returns 0. Verified from the disassembly.
+ * Written this way to match: the choice word is cleared with memset, giving the original's alias set and registers in
+ * the final block. */
 #include "inventory_menu.h"
 #include "actor_kind.h"
 #include "gameplay.h"

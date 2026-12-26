@@ -1,6 +1,5 @@
-/* special_fx_delete 0x1d42e8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Releases the eight effect-entry slots a special-fx actor holds, in the order the words give (slots 6, 4, 5, 7,
- * 0, 1, 2, 3; the last is a tail call) (verified from the words). */
+/* special_fx_delete 0x1d42e8: Releases the eight effect-entry slots a special-fx actor holds, in the order the words
+ * give (slots 6, 4, 5, 7, 0, 1, 2, 3; the last is a tail call) (verified from the words). */
 #include "special_fx.h"
 
 void special_fx_delete(Actor *actor)

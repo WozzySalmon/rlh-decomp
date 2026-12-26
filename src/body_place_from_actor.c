@@ -1,10 +1,9 @@
-/* body_place_from_actor 0x1a59e8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since its
- * vector steps are file-local inline helpers on pointers (each computes all three results, then stores them), with
- * the five scratch vectors in the caller's frame).
- * Places a body from its actor: the frame is the attachment's matrix, or the actor's own (+0x60); local_offset =
- * centre; from_actor and pos as body_place_from_matrix, start = pos; motion cleared; size = the actor's box size;
- * travel_start = half the size's length; offset = (0, size.y / 2, 0); wall_kind and slide_count cleared
- * (verified). */
+/* body_place_from_actor 0x1a59e8: Places a body from its actor: the frame is the attachment's matrix, or the actor's
+ * own (+0x60); local_offset = centre; from_actor and pos as body_place_from_matrix, start = pos; motion cleared; size
+ * = the actor's box size; travel_start = half the size's length; offset = (0, size.y / 2, 0); wall_kind and
+ * slide_count cleared (verified).
+ * Written this way to match: its vector steps are file-local inline helpers on pointers (each computes all three
+ * results, then stores them), with the five scratch vectors in the caller's frame. */
 #include "collision.h"
 #include "maths.h"
 #include "attach.h"

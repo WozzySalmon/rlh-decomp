@@ -60,7 +60,7 @@ RwV3d *camera_position(RwV3d *out, Camera *camera);    /* 0x1a05a8: the eye-offs
 extern float game_near_plane AT(0x410248);   /* what camera_set_near last set (verified: stored beside the call) */
 extern float game_far_plane AT(0x41024c);    /* camera_set_far likewise */
 RwV3d *camera_forward_vector(RwV3d *out, Camera *camera);   /* 0x1a05d0: the view's third column negated */
-RwV3d *camera_up_vector(RwV3d *out, Camera *camera);   /* 0x1a0610: the view's up vector (batch 44: arguments from special_fx_update's call) */
+RwV3d *camera_up_vector(RwV3d *out, Camera *camera);   /* 0x1a0610: the view's up vector (arguments from special_fx_update's call) */
 void world_section_at(Camera *camera);               /* 0x1a0698 */
 void camera_set_section(Camera *camera, int section);   /* 0x1a0680 */
 /* 0x19fc68: a shake of amplitude, period, decay and duration (the port's

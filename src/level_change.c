@@ -1,13 +1,11 @@
-/* level_change 0x1adc70: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since it is plain C:
- * the level-change block repeats under one while test, view_depth_max is read once into a local, and the leave
- * test keeps sub_mode 3 and 4 as two separate compares (a `== 3 || == 4` pair folds into a range check) with one
- * zero arm shared by the later conditions, so leaving stays 0 or 1 and is not a setcc; view_depth_max and
- * view_depth_min are the file's own OWN data).
- * One update of the level (the checker's entry). Sets
- * the fog constants, carries out a pending level change, then, while the game
- * is running and the screen has faded in, steps the state and the world;
+/* level_change 0x1adc70: One update of the level (the checker's entry). Sets the fog constants, carries out a pending
+ * level change, then, while the game is running and the screen has faded in, steps the state and the world;
  * death_push, the stream finish and the frame counter run every call.
- * Plain C: the frame is the original's 0x10 bytes. */
+ * Plain C: the frame is the original's 0x10 bytes.
+ * Written this way to match: it is plain C: the level-change block repeats under one while test, view_depth_max is
+ * read once into a local, and the leave test keeps sub_mode 3 and 4 as two separate compares (a `== 3 || == 4` pair
+ * folds into a range check) with one zero arm shared by the later conditions, so leaving stays 0 or 1 and is not a
+ * setcc; view_depth_max and view_depth_min are the file's own OWN data. */
 #include "level.h"
 #include "actor_kind.h"
 #include "system.h"

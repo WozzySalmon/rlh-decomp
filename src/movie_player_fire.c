@@ -1,7 +1,6 @@
-/* movie_player_fire 0x102280: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Fires a movie player: sets its trigger (data +0x3c), prints a debug line, and if word +0x14 is zero sets it to
- * 255; plays the movie named by movie_names[data +0x38] when its file exists, else calls movie_finish_trigger
- * with data +0x1c (verified: disassembly; roles inferred). */
+/* movie_player_fire 0x102280: Fires a movie player: sets its trigger (data +0x3c), prints a debug line, and if word
+ * +0x14 is zero sets it to 255; plays the movie named by movie_names[data +0x38] when its file exists, else calls
+ * movie_finish_trigger with data +0x1c (verified: disassembly; roles inferred). */
 #include "scriptent.h"
 #include "timer.h"
 #include "screen.h"

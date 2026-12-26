@@ -1,5 +1,4 @@
-/* screen65_exit 0x16dba8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Resets the chapter choice to 0 (verified). */
+/* screen65_exit 0x16dba8: Resets the chapter choice to 0 (verified). */
 #include "screen.h"
 
 void screen65_exit(void)

@@ -1,7 +1,7 @@
-/* movie_subtitle_printf 0x162480: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Formats the message into a 2 KB buffer with vsprintf (the argument slots t1-t3 are saved for it, as debug_printf
- * does) and draws it (verified: disassembly; roles inferred). A text shorter than 50 characters is drawn as one line
- * at (x, y). A longer one is split in two: the last space at or before the 50th character (searched backwards from
+/* movie_subtitle_printf 0x162480: Formats the message into a 2 KB buffer with vsprintf (the argument slots t1-t3 are
+ * saved for it, as debug_printf does) and draws it (verified: disassembly; roles inferred). A text shorter than 50
+ * characters is drawn as one line at (x, y). A longer one is split in two: the last space at or before the 50th
+ * character (searched backwards from
  * 50) ends the first part, which is drawn on a copy one point size above y (the font's +0x18 field), and the rest,
  * from that space on, is drawn at y. Each draw uses the screen size, colour, font and scales set by the other
  * movie_subtitle_ functions, and takes the previous draw's result as its packet. Returns the last draw's result. */

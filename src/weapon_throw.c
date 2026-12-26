@@ -1,11 +1,10 @@
-/* weapon_throw 0x1460b8: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * Throws the weapon (types 0x125 and 0x71, the thrown kinds; verified from the disassembly, roles inferred): makes a
- * kind 19 actor at the holder's position with a 204-byte data block (word 1 = -1, word 3 = the weapon's type), owned by
- * the weapon's holder (its attach record's parent) and oriented like the holder. Type 0x125 gets a random spin (-15 to
- * 15, at record offset 124), model 113 and clip 104 (play once); type 0x71 model 114; any other model 113. Then it is
- * placed at the holder's position. Returns the new actor. The holder test reads the weapon's attach record again
- * rather than the local the owner test used: the compiler then loads it once and copies it to a second register (the
- * original's a1) instead of merging the two tests. */
+/* weapon_throw 0x1460b8: Throws the weapon (types 0x125 and 0x71, the thrown kinds; verified from the disassembly,
+ * roles inferred): makes a kind 19 actor at the holder's position with a 204-byte data block (word 1 = -1, word 3 =
+ * the weapon's type), owned by the weapon's holder (its attach record's parent) and oriented like the holder. Type
+ * 0x125 gets a random spin (-15 to 15, at record offset 124), model 113 and clip 104 (play once); type 0x71 model 114;
+ * any other model 113. Then it is placed at the holder's position. Returns the new actor. The holder test reads the
+ * weapon's attach record again rather than the local the owner test used: the compiler then loads it once and copies
+ * it to a second register (the original's a1) instead of merging the two tests. */
 #include "weapon.h"
 #include "actor_kind.h"
 #include "player.h"

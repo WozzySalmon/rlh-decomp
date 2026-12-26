@@ -1,8 +1,7 @@
-/* vermin_state_dying 0x1432b8: byte for byte the original's (match_check.py: MATCH, 2026-11-20, max_health read
- * in each exploding arm before a shared goto to the explode call).
- * A vermin's death. It explodes (size 1.5, its max_health as the damage)
- * unless it is a young orbiter (timer above 0) that is not diving; then it leaves its creature's group
- * and, when it was the last one, frees the group (verified from the disassembly). */
+/* vermin_state_dying 0x1432b8: A vermin's death. It explodes (size 1.5, its max_health as the damage) unless it is a
+ * young orbiter (timer above 0) that is not diving; then it leaves its creature's group and, when it was the last one,
+ * frees the group (verified from the disassembly).
+ * Written this way to match: max_health read in each exploding arm before a shared goto to the explode call. */
 #include "vermin.h"
 
 /* The record is reached through a pointer (s0) and the vermin kept in s1, as the original does: vermin_explode

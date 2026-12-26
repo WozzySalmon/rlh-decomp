@@ -1,9 +1,8 @@
-/* screen_line_draw 0x1d0b88: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
- * Draws one screen-space line between (x0, y0) and (x1, y1) with the caller's 4-byte colour, or the default line
- * colour from 0x410668 when the caller passes none. Its two immediate-mode vertices take the near screen depth
- * and 1/near of game_view as reciprocal depth, and the colour's four bytes become 0..255 floats; the render states
- * around the draw are set so the line is flat, unlit, unfogged and unblended (verified from the words; the render
- * state numbers and the GS register meanings are inferred). */
+/* screen_line_draw 0x1d0b88: Draws one screen-space line between (x0, y0) and (x1, y1) with the caller's 4-byte
+ * colour, or the default line colour from 0x410668 when the caller passes none. Its two immediate-mode vertices take
+ * the near screen depth and 1/near of game_view as reciprocal depth, and the colour's four bytes become 0..255 floats;
+ * the render states around the draw are set so the line is flat, unlit, unfogged and unblended (verified from the
+ * words; the render state numbers and the GS register meanings are inferred). */
 #include "ui_draw.h"
 #include "renderware.h"
 #include "camera.h"

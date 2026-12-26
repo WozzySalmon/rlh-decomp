@@ -1,10 +1,8 @@
-/* cnd_eval_health 0x1c8070: byte for byte the original's (match_check.py: MATCH, 2026-11-12, one shared epilogue:
- * an if (value != 0) block and the actor test written if (s.actor != 0) call/else result=1, so the fail path jumps
- * to the single return s.result and the call path jumps past its load).
- * One term of the actor-health condition: asks
- * the actor of script declaration `decl_index` (message 0x81) how its health
- * compares with `value` (a percentage); the answer, 1 when the declaration
- * names no actor, and 0 when value is 0. */
+/* cnd_eval_health 0x1c8070: One term of the actor-health condition: asks the actor of script declaration `decl_index`
+ * (message 0x81) how its health compares with `value` (a percentage); the answer, 1 when the declaration names no
+ * actor, and 0 when value is 0.
+ * Written this way to match: one shared epilogue: an if (value != 0) block and the actor test written if (s.actor !=
+ * 0) call/else result=1, so the fail path jumps to the single return s.result and the call path jumps past its load. */
 #include "script.h"
 
 int cnd_eval_health(Actor *actor, int decl_index, int value)

@@ -1,11 +1,6 @@
-/* flashes_draw 0x1bdf30: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the flash records'
- * pointer is assigned at the top of the flash loop's body (both loops' array bases are built in that loop's
- * preheader, and this is where the original builds them, its two lui of flash_records first), and
- * flash_quad_draw's matrix is its last parameter).
- * Draws the particle bursts and then the flash records
- * as immediate-mode quads, six vertices each, into one batch buffer that it
- * transforms and draws as a triangle list whenever the raster changes or the
- * batch fills at 300 vertices.
+/* flashes_draw 0x1bdf30: Draws the particle bursts and then the flash records as immediate-mode quads, six vertices
+ * each, into one batch buffer that it transforms and draws as a triangle list whenever the raster changes or the batch
+ * fills at 300 vertices.
  * A burst's particles whose life is left are drawn with the burst's texture
  * coordinates (u, v) to (u + 1/4, v + 1/4), or, for a burst with a texture
  * atlas (cell_count), with the coordinates of the atlas cell the particle's
@@ -34,7 +29,10 @@
  *   loop: both loops' array bases are built in that loop's preheader, and this is where the
  *   original builds them (its two `lui`s with flash_records' first, then the two `addiu`s with
  *   particle_bursts' first; verified: with the assignment before the loop the two `lui`s come
- *   out the other way round, 2 words, and nothing else moves). */
+ *   out the other way round, 2 words, and nothing else moves).
+ * Written this way to match: the flash records' pointer is assigned at the top of the flash loop's body (both loops'
+ * array bases are built in that loop's preheader, and this is where the original builds them, its two lui of
+ * flash_records first), and flash_quad_draw's matrix is its last parameter. */
 #include "renderware.h"
 #include "burst.h"
 #include "hud.h"

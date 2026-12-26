@@ -1,14 +1,11 @@
-/* collision_world_triangle_walls 0x1a2ea8: byte for byte the original's (match_check.py: MATCH, 2026-11-20, one
- * variable holds two values, as in the original (found by a merge scan)).
- * What it needs: the corner fill is
- * plain field stores (load/store pairs, not batched loads), q->flag is read
- * into a local before it, the last-row clip read is indexed off poly, and the xz copy loads both components before
- * storing them.
- * The sweep's triangle callback (collision_sweep_world's query in `data`). A vertical triangle (|normal.y| <
- * 0.001) adds the wall segment where it meets the query's height band. A steeper-than-walkable one (|normal.y| <
- * 0.6, or 0.5 when the query's flag is set) is clipped to the band and each of its edges whose line crosses the
- * sweep's circle adds a wall segment. Either way, when it counted, the nearest hit so far (fraction, normal) is
- * updated. Always returns the triangle. */
+/* collision_world_triangle_walls 0x1a2ea8: The sweep's triangle callback (collision_sweep_world's query in `data`). A
+ * vertical triangle (|normal.y| < 0.001) adds the wall segment where it meets the query's height band. A
+ * steeper-than-walkable one (|normal.y| < 0.6, or 0.5 when the query's flag is set) is clipped to the band and each of
+ * its edges whose line crosses the sweep's circle adds a wall segment. Either way, when it counted, the nearest hit so
+ * far (fraction, normal) is updated. Always returns the triangle.
+ * Written this way to match: one variable holds two values, as in the original (found by a merge scan); the corner
+ * fill is plain field stores (load/store pairs, not batched loads), q->flag is read into a local before it, the
+ * last-row clip read is indexed off poly, and the xz copy loads both components before storing them. */
 #include "collision.h"
 
 /* the original computes each magnitude through a helper it inlines twice (a branch, not abs.s: verified) */

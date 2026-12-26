@@ -1,9 +1,8 @@
-/* automap_paint 0x165440: byte for byte the original's (match_check.py: MATCH, 2026-12-24, once compiled by the
- * game's own compiler, SN Systems' build, with the bit written as the remainder: 1 << (n % 32)).
- * It returns RpGeometryUnlock's result (automap.h: void *), which gives the original's jal and jr ra at the end
- * (inferred; its callers don't read it). When the floor has geometry whose vertex colours can be locked, colours
- * every explored vertex blue (0, 0, 200, 255), prints how many, and unlocks, returning the unlock's result (inferred
- * from the call's form). */
+/* automap_paint 0x165440: It returns RpGeometryUnlock's result (automap.h: void *), which gives the original's jal and
+ * jr ra at the end (inferred; its callers don't read it). When the floor has geometry whose vertex colours can be
+ * locked, colours every explored vertex blue (0, 0, 200, 255), prints how many, and unlocks, returning the unlock's
+ * result (inferred from the call's form).
+ * Written this way to match: with the bit written as the remainder: 1 << (n % 32). */
 #include "automap.h"
 #include "system.h"
 

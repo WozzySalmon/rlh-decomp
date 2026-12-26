@@ -1,6 +1,7 @@
-/* card_get_status_result 0x1a1550: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- *
- * Asserts the port index (CMemCard.cpp line 437), refreshes the status and returns the second word (free_blocks, +0xb78 + slot * 0x10 + port * 0x40) of the port and current slot's entry (verified: the words; the field's role is inferred). The export's range runs on past it: a dead word, then card_base_save_entry_label, written below. */
+/* card_get_status_result 0x1a1550:
+ * Asserts the port index (CMemCard.cpp line 437), refreshes the status and returns the second word (free_blocks,
+ * +0xb78 + slot * 0x10 + port * 0x40) of the port and current slot's entry (verified: the words; the field's role is
+ * inferred). The export's range runs on past it: a dead word, then card_base_save_entry_label, written below. */
 #include "card.h"
 
 int card_get_status_result(CardObject *card, int port)

@@ -1,7 +1,7 @@
-/* anim_compressed_key_add 0x1d2048: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the
- * blend's block on the stack is volatile, probably the original's own, as in anim_compressed_key_interpolate).
- * Decodes two compressed keys to float keys (quaternions normalised), adds them with RenderWare's key add and
- * packs the result back. */
+/* anim_compressed_key_add 0x1d2048: Decodes two compressed keys to float keys (quaternions normalised), adds them with
+ * RenderWare's key add and packs the result back.
+ * Written this way to match: the blend's block on the stack is volatile, probably the original's own, as in
+ * anim_compressed_key_interpolate. */
 #include "animkey.h"
 #include "maths.h"
 #include "system.h"

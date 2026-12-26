@@ -1,5 +1,5 @@
-/* platform_lower 0x1ce0c0: byte for byte the original's (match_check.py: MATCH, 2026-11-09 )
- * , since actor_play_sound's parameters are in the original's order (pass 2, batch 003). Starts a platform
+/* platform_lower 0x1ce0c0: , since actor_play_sound's parameters are in the original's order (pass 2.
+ * Starts a platform
  * lowering: if the level has its clip 104 for the model, plays it with mode 6, sets state 4 (lowering) and plays
  * the lower sound (tail call); with no clip it goes straight to state 0 (down). */
 #include "platform.h"

@@ -1,9 +1,11 @@
-/* hud_missile_models_draw 0x171828: byte for byte the original's (match_check.py: MATCH, 2026-11-09 ).
- * One-time setup for the missile HUD: walks the atomics of the missile model (record 373, then record 374) and files each by the name
- * of its first material: "Spinner<n>" into missile_spinners (the first model accepts n up to 12, the second up to 3; the signed test lets n below 1
- * through), "CenterRing", "Pointer", "OuterRing" and "InnerRing" into missile_centre_ring, missile_pointer, missile_outer_ring and missile_inner_ring,
- * "Transparent" and "Opaque" keep the material's colour (+4) in missile_dim_colour and missile_bright_colour and its alpha byte (+7) in
- * missile_lamp_alpha (verified from the words; roles inferred). */
+/* hud_missile_models_draw 0x171828: One-time setup for the missile HUD: walks the atomics of the missile model (record
+ * 373, then record 374) and files each by the name
+ * of its first material: "Spinner<n>" into missile_spinners (the first model accepts n up to 12, the second up to 3;
+ * the signed test lets n below 1
+ * through), "CenterRing", "Pointer", "OuterRing" and "InnerRing" into missile_centre_ring, missile_pointer,
+ * missile_outer_ring and missile_inner_ring, "Transparent" and "Opaque" keep the material's colour (+4) in
+ * missile_dim_colour and missile_bright_colour and its alpha byte (+7) in missile_lamp_alpha (verified from the words;
+ * roles inferred). */
 #include "hud.h"
 #include "ui_draw.h"
 #include "model.h"

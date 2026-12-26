@@ -1,6 +1,5 @@
-/* ipu_to_dma_start_chcr 0x162878: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Writes DMA channel 3's (IPU from) control word with interrupts off and the DMAC held (D_ENABLEW bit 16 set around
- * the write, restored after; verified: disassembly). */
+/* ipu_to_dma_start_chcr 0x162878: Writes DMA channel 3's (IPU from) control word with interrupts off and the DMAC held
+ * (D_ENABLEW bit 16 set around the write, restored after; verified: disassembly). */
 #include "ipu.h"
 #include "movie_queue.h"
 

@@ -1,8 +1,8 @@
-/* rw_file_interface_install 0x15a2b8: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * The file-interface plugin's constructor (verified: the words): remembers the plugin's offset in the engine instance (0x3dd000, which model_instance.h
- * calls render_camera, its first word), copies the engine's current file function table (RwOsGetFileInterface) to the plugin's slot as the default, then
- * puts the game's functions in the table: exists, open, close, read, write, gets, puts, eof, seek, and a two-word stub (rw_file_flush_stub) as flush; counts
- * the install up and returns the engine pointer it was given. */
+/* rw_file_interface_install 0x15a2b8: The file-interface plugin's constructor (verified: the words): remembers the
+ * plugin's offset in the engine instance (0x3dd000, which model_instance.h calls render_camera, its first word),
+ * copies the engine's current file function table (RwOsGetFileInterface) to the plugin's slot as the default, then
+ * puts the game's functions in the table: exists, open, close, read, write, gets, puts, eof, seek, and a two-word stub
+ * (rw_file_flush_stub) as flush; counts the install up and returns the engine pointer it was given. */
 #include "file.h"
 #include "model_instance.h"
 

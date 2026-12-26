@@ -1,14 +1,12 @@
-/* actor_near_camera 0x18e388: byte for byte the original's (match_check.py: MATCH, 2026-11-21, in plain C: the VU0
- * distance is written out with maths.h's VU0_DISTANCE_T8 on an aligned float[8] among the locals, every write in
- * bounds; before, it wrote the second point past the end of a 16-byte block).
- * Whether the blended draw pass should take this actor (inferred from
- * actor_draw_pass, whose pass 0 marks the actors it accepts): 0 while a scope or missile view is up, for a set of
- * kinds and NPC types that are never blended, for a kind 0x15 actor whose record's +0x30 word is 0, for a short
- * actor (height under 0.75) that is over 2.0 below the camera eye, and while cinematic mode is on; otherwise 0
- * until the script's ChangeCameraTransparentState action has left the camera's near_actors_solid word 0, then
- * 1 when the actor's horizontal distance to the camera eye is under 2.0. The two heights are taken from the
- * actor's attached target when it has one, else from its own position (verified: the attach test and
- * actor_target_position's call). */
+/* actor_near_camera 0x18e388: Whether the blended draw pass should take this actor (inferred from actor_draw_pass,
+ * whose pass 0 marks the actors it accepts): 0 while a scope or missile view is up, for a set of kinds and NPC types
+ * that are never blended, for a kind 0x15 actor whose record's +0x30 word is 0, for a short actor (height under 0.75)
+ * that is over 2.0 below the camera eye, and while cinematic mode is on; otherwise 0 until the script's
+ * ChangeCameraTransparentState action has left the camera's near_actors_solid word 0, then 1 when the actor's
+ * horizontal distance to the camera eye is under 2.0. The two heights are taken from the actor's attached target when
+ * it has one, else from its own position (verified: the attach test and actor_target_position's call).
+ * Written this way to match: the VU0 distance is written out with maths.h's VU0_DISTANCE_T8 on an aligned float[8]
+ * among the locals, every write in bounds; before, it wrote the second point past the end of a 16-byte block. */
 #include "actor.h"
 #include "actor_kind.h"
 #include "attach.h"

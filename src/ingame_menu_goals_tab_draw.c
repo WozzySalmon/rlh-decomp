@@ -1,12 +1,13 @@
-/* ingame_menu_goals_tab_draw 0x16b0e8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
- * pages are read through menu_page_models and the loop test assigns the page number (decomp-permuter)).
- * The goals page: its models (the first two fade to 0x40, the third to full; models 0x194 and
- * 0x17f are drawn at their own places on an identity matrix, the others on the view), then the labels: the first dim, the rest
- * bright (verified from the words, as ingame_menu_journal_tab_draw). The goals page's lists are the 80th model and the 72nd text of the automap page's
- * tables (the pages' tables are one array: 20 models and 6 texts of 12 bytes apart; the game indexes it so). The pen loop steps a
- * pointer 8 bytes into each 12-byte line record (verified from the words: the string loads at -8, x at -4 and y at 0 from it; a
- * pointer at the record itself makes this compiler step the biv without the game's -8/-4/0 offsets). The labels' font is cleared
- * once before the loop: the game's store in the loop's branch delay slot is the compiler's copy of it (verified: the body has none). */
+/* ingame_menu_goals_tab_draw 0x16b0e8: The goals page: its models (the first two fade to 0x40, the third to full;
+ * models 0x194 and 0x17f are drawn at their own places on an identity matrix, the others on the view), then the
+ * labels: the first dim, the rest bright (verified from the words, as ingame_menu_journal_tab_draw). The goals page's
+ * lists are the 80th model and the 72nd text of the automap page's tables (the pages' tables are one array: 20 models
+ * and 6 texts of 12 bytes apart; the game indexes it so). The pen loop steps a pointer 8 bytes into each 12-byte line
+ * record (verified from the words: the string loads at -8, x at -4 and y at 0 from it; a pointer at the record itself
+ * makes this compiler step the biv without the game's -8/-4/0 offsets). The labels' font is cleared
+ * once before the loop: the game's store in the loop's branch delay slot is the compiler's copy of it (verified: the
+ * body has none).
+ * Written this way to match: the pages are read through menu_page_models and the loop test assigns the page number. */
 #include "ui_draw.h"
 #include "ingame_menu.h"
 
@@ -25,7 +26,7 @@ void ingame_menu_goals_tab_draw(MenuView *view)
 {
     RwMatrix place;
     int page;   /* nudge: the goals page's number, assigned inside the loop test; it makes the bottom test's addu put
-                 * index*224 first, as the original does (found by decomp-permuter, 2026-11-14) */
+                 * index*224 first, as the original does */
     int i = 0;
     unsigned char *pen;
 

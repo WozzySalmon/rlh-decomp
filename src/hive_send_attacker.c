@@ -1,6 +1,10 @@
-/* hive_send_attacker 0x145118: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the count load as
- * a char base advanced by g*72, with the random slot in j and the scan index in i, reproduces every word).
- * Picks a random member of the hive's swarm group that is not yet attacking and sends it at the target: sets its state to 1 (launch) and its target and returns 1; returns 0 when the hive has no group, the group is empty or every member is attacking (verified from the disassembly; roles inferred). The scan starts at a random slot, runs to the end of the group, then wraps from slot 0 up to the start; a wrap find still uses the first scan's slot for the member, as the original does (verified from the disassembly). */
+/* hive_send_attacker 0x145118: Picks a random member of the hive's swarm group that is not yet attacking and sends it
+ * at the target: sets its state to 1 (launch) and its target and returns 1; returns 0 when the hive has no group, the
+ * group is empty or every member is attacking (verified from the disassembly; roles inferred). The scan starts at a
+ * random slot, runs to the end of the group, then wraps from slot 0 up to the start; a wrap find still uses the first
+ * scan's slot for the member, as the original does (verified from the disassembly).
+ * Written this way to match: the count load as a char base advanced by g*72, with the random slot in j and the scan
+ * index in i, reproduces every word. */
 #include "vermin.h"
 #include "rand.h"
 

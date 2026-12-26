@@ -1,11 +1,10 @@
-/* movie_draw_subtitle 0x1616a0: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * Shows the movie subtitle for the playback time (verified: disassembly; roles inferred): splits time_ms into
- * minutes (/ 60000) and seconds (/ 1000 % 60). With no current subtitle (movie_subtitle_current < 0) prints
- * "Error finding strings.". Else moves on to the next record when its time has come (minutes and seconds not
- * later than the time, its seconds not -1, and the current record not the last), then, if the current
- * record's time has come too, prints its text (or "This is a temporary subtitle" when it has none) at
- * 208, 67 in font 1 with a white colour. Finally prints a single space at 5, 76 (every call). *state is the
- * text system's running value, threaded through the prints. */
+/* movie_draw_subtitle 0x1616a0: Shows the movie subtitle for the playback time (verified: disassembly; roles
+ * inferred): splits time_ms into minutes (/ 60000) and seconds (/ 1000 % 60). With no current subtitle
+ * (movie_subtitle_current < 0) prints "Error finding strings.". Else moves on to the next record when its time has
+ * come (minutes and seconds not later than the time, its seconds not -1, and the current record not the last), then,
+ * if the current record's time has come too, prints its text (or "This is a temporary subtitle" when it has none) at
+ * 208, 67 in font 1 with a white colour. Finally prints a single space at 5, 76 (every call). *state is the text
+ * system's running value, threaded through the prints. */
 #include "cutscene.h"
 
 OWN(0x40fb50, int movie_subtitle_current);

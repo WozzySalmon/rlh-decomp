@@ -1,9 +1,8 @@
-/* npc_idle 0x134848: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the kind's data base
- * is taken once (char *d = ACTOR_DATA(actor)) for the three data-block reads, and the idle clip and the rolled
- * variant share one local).
- * A character's idle step. Not the controlled actor and free to look: look for a target first. Else route
- * to its goal node (NPC_STATE_ROUTE under way); in NPC_STATE_IDLE start the idle clip (mode 0x11) and, at
- * the idle clip's frame 1, maybe play an idle variant once (NPC_STATE_ONE_SHOT, back to NPC_STATE_IDLE). */
+/* npc_idle 0x134848: A character's idle step. Not the controlled actor and free to look: look for a target first. Else
+ * route to its goal node (NPC_STATE_ROUTE under way); in NPC_STATE_IDLE start the idle clip (mode 0x11) and, at the
+ * idle clip's frame 1, maybe play an idle variant once (NPC_STATE_ONE_SHOT, back to NPC_STATE_IDLE).
+ * Written this way to match: the kind's data base is taken once (char *d = ACTOR_DATA(actor)) for the three data-block
+ * reads, and the idle clip and the rolled variant share one local. */
 #include "npc.h"
 
 void npc_idle(Actor *actor)

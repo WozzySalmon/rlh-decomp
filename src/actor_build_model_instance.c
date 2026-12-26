@@ -1,10 +1,10 @@
-/* actor_build_model_instance 0x191180: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the
- * matrix is one 8-aligned struct copy, as in actor_change_model, and the animation's group is an enum: anim.h).
- * Like actor_change_model, but from a clump instead of a model group (verified from the disassembly): gives the
- * actor an animation record on the first call (cleared, +0x70 = 1, both scales 1.0), frees the old instance, and
- * with a clump makes the instance (model_instance_bounds, which also measures into actor +0x110), clears
- * Actor.model, sets the start record and the root matrix from the attached actor's or the actor's own matrix, then
- * makes the body or sizes the actor from the model. */
+/* actor_build_model_instance 0x191180: Like actor_change_model, but from a clump instead of a model group (verified
+ * from the disassembly): gives the actor an animation record on the first call (cleared, +0x70 = 1, both scales 1.0),
+ * frees the old instance, and with a clump makes the instance (model_instance_bounds, which also measures into actor
+ * +0x110), clears Actor.model, sets the start record and the root matrix from the attached actor's or the actor's own
+ * matrix, then makes the body or sizes the actor from the model.
+ * Written this way to match: the matrix is one 8-aligned struct copy, as in actor_change_model, and the animation's
+ * group is an enum: anim.h. */
 #include "attach.h"
 #include "gameplay.h"
 #include "system.h"

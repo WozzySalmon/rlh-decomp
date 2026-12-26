@@ -1,15 +1,13 @@
-/* npc_change_state 0x1323e0: byte for byte the original's (match_check.py: MATCH, 2026-11-23).
- * Carries out a state command: NpcCommand.state holds one of npc.h's NPC_CMD_* values, and the case for it starts
- * that command's clip and sets the state (and sometimes state_return or arm_state). NPC_CMD_WEAPON_POSE and
- * NPC_CMD_WEAPON_DRAW / NPC_CMD_WEAPON_PUT_AWAY raise or lower the gun (they need a held item and an arm state),
- * NPC_CMD_DIE kills (health 0, clip 0x6c), NPC_CMD_KEEP_DISTANCE names the actor to keep a distance from,
- * NPC_CMD_ITEM_UNHIDE unhides the held item, NPC_CMD_SHOUT tells everyone near (message 5),
- * NPC_CMD_POSE_105 / _182 / _104 / _106 hold a posed clip, and the rest play a clip and go to
- * NPC_STATE_ONE_SHOT, NPC_STATE_HOLD_POSE or NPC_STATE_IDLE.
+/* npc_change_state 0x1323e0: Carries out a state command: NpcCommand.state holds one of npc.h's NPC_CMD_* values, and
+ * the case for it starts that command's clip and sets the state (and sometimes state_return or arm_state).
+ * NPC_CMD_WEAPON_POSE and NPC_CMD_WEAPON_DRAW / NPC_CMD_WEAPON_PUT_AWAY raise or lower the gun (they need a held item
+ * and an arm state), NPC_CMD_DIE kills (health 0, clip 0x6c), NPC_CMD_KEEP_DISTANCE names the actor to keep a distance
+ * from, NPC_CMD_ITEM_UNHIDE unhides the held item, NPC_CMD_SHOUT tells everyone near (message 5), NPC_CMD_POSE_105 /
+ * _182 / _104 / _106 hold a posed clip, and the rest play a clip and go to NPC_STATE_ONE_SHOT, NPC_STATE_HOLD_POSE or
+ * NPC_STATE_IDLE.
  * The switch's cases are in the original's block order, and the kind's own record (the data block at actor
  * +0x168, ACTOR_DATA) is one base while health, state and state_return are read off the actor: that split is
- * the original's.
- */
+ * the original's. */
 #include "npc.h"
 #include "actor_update.h"
 

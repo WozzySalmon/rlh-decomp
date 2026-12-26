@@ -1,9 +1,7 @@
-/* creature_dodge 0x117430: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the creature's
- * state is unsigned, creature.h, and the rest is written plainly).
- * If the model group has clip 230, tries a sidestep of 3.5 units to a random
- * side, then the other; on success enters CREATURE_STATE_DODGE, targets `attacker`
- * and plays clip 230 (the -3.5 side) or 231 (mode 18). Returns whether it
- * dodged. */
+/* creature_dodge 0x117430: If the model group has clip 230, tries a sidestep of 3.5 units to a random side, then the
+ * other; on success enters CREATURE_STATE_DODGE, targets `attacker` and plays clip 230 (the -3.5 side) or 231 (mode
+ * 18). Returns whether it dodged.
+ * Written this way to match: the creature's state is unsigned, creature.h, and the rest is written plainly. */
 #include "creature.h"
 #include "rand.h"
 

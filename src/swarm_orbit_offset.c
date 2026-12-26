@@ -1,8 +1,7 @@
-/* swarm_orbit_offset 0x143c60: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * steps a swarm member's orbit angle (degrees, kept in 0..360) by 25 either way (the sign from rand_bell; the
- * signed step is stored in *step) and writes scale x (0.1 sin(angle) x side_axis + (1 + 0.2 |cos(angle)|) x
- * main_axis), lifted by scale x 0.2 sin(angle) on y, into `out`, which it returns (verified from the disassembly).
- * Cousin of vermin_orbit_offset, with the partial sums kept in stack temporaries. */
+/* swarm_orbit_offset 0x143c60: Steps a swarm member's orbit angle (degrees, kept in 0..360) by 25 either way (the sign
+ * from rand_bell; the signed step is stored in *step) and writes scale x (0.1 sin(angle) x side_axis + (1 + 0.2
+ * |cos(angle)|) x main_axis), lifted by scale x 0.2 sin(angle) on y, into `out`, which it returns (verified from the
+ * disassembly). Cousin of vermin_orbit_offset, with the partial sums kept in stack temporaries. */
 #include "vermin.h"
 #include "maths.h"
 #include "rand.h"

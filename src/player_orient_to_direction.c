@@ -1,6 +1,10 @@
-/* player_orient_to_direction 0x13bd40: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the three
- * actor rows are copied through an inline v3_copy, as weapon_orient_to_direction's matched source does).
- * Turns the player so its forward axis is `direction`, as weapon_orient_to_direction does: the side vector is the unit (-z, 0, x) of the direction (normalised on VU0 by vrsqrt, inline), the up vector is its cross product with the direction, matrix_from_axes builds the rows from the negated side, the up and the direction, and they replace the actor's right, up and forward (verified from the disassembly). The third argument is passed by the one caller and never read (verified). */
+/* player_orient_to_direction 0x13bd40: Turns the player so its forward axis is `direction`, as
+ * weapon_orient_to_direction does: the side vector is the unit (-z, 0, x) of the direction (normalised on VU0 by
+ * vrsqrt, inline), the up vector is its cross product with the direction, matrix_from_axes builds the rows from the
+ * negated side, the up and the direction, and they replace the actor's right, up and forward (verified from the
+ * disassembly). The third argument is passed by the one caller and never read (verified).
+ * Written this way to match: the three actor rows are copied through an inline v3_copy, as
+ * weapon_orient_to_direction's matched source does. */
 #include "player.h"
 
 static inline void v3_copy(RwV3d *d, RwV3d *s)

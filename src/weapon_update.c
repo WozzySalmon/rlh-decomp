@@ -1,9 +1,8 @@
-/* weapon_update 0x145b58: byte for byte the original's (match_check.py: MATCH).
- * Per-update upkeep of a weapon. Counts the wait timers (+0x230, +0x234) and the effect timer (+0x244) down by
- * 1/30 and deletes the effect actor when its time is up. Asks its holder (message 0x5a); when it gives no answer
- * of 0 the weapon recharges (when it has a recharge rate and room) and clears +0x260. For type 0x129 it handles
- * the loop sound and effect flags. A running beam (+0x250) is traced from the muzzle 60 units along the holder's
- * forward and re-aimed, or let go when the trace hits nothing or the beam is gone. Finally a running effect
+/* weapon_update 0x145b58: Per-update upkeep of a weapon. Counts the wait timers (+0x230, +0x234) and the effect timer
+ * (+0x244) down by 1/30 and deletes the effect actor when its time is up. Asks its holder (message 0x5a); when it
+ * gives no answer of 0 the weapon recharges (when it has a recharge rate and room) and clears +0x260. For type 0x129
+ * it handles the loop sound and effect flags. A running beam (+0x250) is traced from the muzzle 60 units along the
+ * holder's forward and re-aimed, or let go when the trace hits nothing or the beam is gone. Finally a running effect
  * (+0x248) follows the muzzle. */
 #include "attach.h"
 #include "weapon.h"

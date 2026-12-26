@@ -1,8 +1,8 @@
-/* weapon_fire_shot 0x1490f0: byte for byte the original's (match_check.py: MATCH, 2026-11-09 ).
- * fires one shot of a weapon from `from` at `to` (the prototype's a1, a2; a3 is the surface point / normal handed
- * to the trail and sparks; a4 the target actor, 0 none). Spends the rounds and plays the feedback; then, for a
- * weapon whose mode_flags bit 5 (0x20) is set (bit 6 for the alternate fire, mode_flags bit 31) it spawns a
- * projectile along the unit vector from `from` to `to`; else with a target it does a lock-on shot; else a plain
+/* weapon_fire_shot 0x1490f0: Fires one shot of a weapon from `from` at `to` (the prototype's a1, a2; a3 is the surface
+ * point / normal handed to the trail and sparks; a4 the target actor, 0 none). Spends the rounds and plays the
+ * feedback; then, for a weapon whose mode_flags bit 5 (0x20) is set (bit 6 for the alternate fire, mode_flags bit 31)
+ * it spawns a projectile along the unit vector from `from` to `to`; else with a target it does a lock-on shot; else a
+ * plain
  * shot: the trail and a burst of sparks at `to` (verified from the words; the roles of a3 and the flags inferred).
  * The two flag tests are one `||` with a shared `projectile = 1`: written as nested ifs the compiler turns them
  * into a `sltu` and the original's two branch-likely stores are lost. */

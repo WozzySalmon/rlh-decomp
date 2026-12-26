@@ -1,6 +1,5 @@
-/* mem_alloc_aligned_tracked 0x1bbab0: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * allocates from the current layer with an alignment (the first argument) (layer 0 if that fails) and tracks it.
- */
+/* mem_alloc_aligned_tracked 0x1bbab0: Allocates from the current layer with an alignment (the first argument) (layer 0
+ * if that fails) and tracks it. */
 #include "mem.h"
 
 void *mem_alloc_aligned_tracked(int align, int size)

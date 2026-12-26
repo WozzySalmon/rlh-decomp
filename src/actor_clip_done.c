@@ -1,6 +1,4 @@
-/* actor_clip_done 0x1920e0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Whether the lower clip has stopped playing;
- * when it has, the play-once flag is cleared. */
+/* actor_clip_done 0x1920e0: Whether the lower clip has stopped playing; when it has, the play-once flag is cleared. */
 #include "actor.h"
 
 int actor_clip_done(Actor *actor)

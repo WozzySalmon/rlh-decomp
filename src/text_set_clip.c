@@ -1,7 +1,8 @@
-/* text_set_clip 0x1b10f0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since each edge is a
- * global of its own and an empty macro (a debug stub) stands before the record is copied).
- * Sets the text clip rectangle from a framebuffer rectangle (top, left, bottom, right), scaling the two x edges by
- * 0.8 into the text space, then keeps the 8 bytes as the clip the text layout clips its quads against. */
+/* text_set_clip 0x1b10f0: Sets the text clip rectangle from a framebuffer rectangle (top, left, bottom, right),
+ * scaling the two x edges by 0.8 into the text space, then keeps the 8 bytes as the clip the text layout clips its
+ * quads against.
+ * Written this way to match: each edge is a global of its own and an empty macro (a debug stub) stands before the
+ * record is copied. */
 #include "text.h"
 #include "system.h"
 

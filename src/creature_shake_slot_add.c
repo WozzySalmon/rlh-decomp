@@ -1,9 +1,8 @@
-/* creature_shake_slot_add 0x115a10: byte for byte the original's (match_check.py: MATCH, 2026-11-12, storing every
- * field through its own creature_shake_slots[i] index gives the original's separate address computations and daddu
- * copies).
- * Queues a camera shake for a creature
- * in the slot it already holds, else in the last free one; none free: lost.
- * The creature's flag says one waits (creature_queued_shake plays it). */
+/* creature_shake_slot_add 0x115a10: Queues a camera shake for a creature in the slot it already holds, else in the
+ * last free one; none free: lost.
+ * The creature's flag says one waits (creature_queued_shake plays it).
+ * Written this way to match: storing every field through its own creature_shake_slots[i] index gives the original's
+ * separate address computations and daddu copies. */
 #include "creature.h"
 
 void creature_shake_slot_add(Creature *creature, float a, float b, float c, float d)

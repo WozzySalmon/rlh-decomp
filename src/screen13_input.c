@@ -1,10 +1,9 @@
-/* screen13_input 0x168de8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the pressed word
- * is read as pad_ports[0].pressed (its address built once), the robot cache is a stack Actor* that the message
- * fills through its address, the send is conditional on it under one shared screen_pop, and the row arms are
- * inlined with case 1 first).
- * The CCT menu's input. Cross acts on the row (0 and 2 toggle their trigger flag and close, 1 asks the robot's
- * declaration for its actor once and sends it message 0x29, 3 just closes), sound 0xc4; Down and Up step to the
- * next valid row, sound 0xc6. */
+/* screen13_input 0x168de8: The CCT menu's input. Cross acts on the row (0 and 2 toggle their trigger flag and close, 1
+ * asks the robot's declaration for its actor once and sends it message 0x29, 3 just closes), sound 0xc4; Down and Up
+ * step to the next valid row, sound 0xc6.
+ * Written this way to match: the pressed word is read as pad_ports[0].pressed (its address built once), the robot
+ * cache is a stack Actor* that the message fills through its address, the send is conditional on it under one shared
+ * screen_pop, and the row arms are inlined with case 1 first. */
 #include "cct.h"
 #include "screen.h"
 #include "actor_update.h"

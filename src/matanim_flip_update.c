@@ -1,12 +1,11 @@
-/* matanim_flip_update 0x14fbe0: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since
- * RwTextureSetRaster is declared returning the texture, as RenderWare has it: declared void, the case 9 constant 2
- * landed in v0 where the original has v1, 2 words off).
- * Declaring rand()'s result inside each switch arm keeps that result in v0 and the sign value in v1 without a
- * register pin. The cases follow the original's block order (5-8, 9, 2, 3, 1).
+/* matanim_flip_update 0x14fbe0: Declaring rand()'s result inside each switch arm keeps that result in v0 and the sign
+ * value in v1 without a register pin. The cases follow the original's block order (5-8, 9, 2, 3, 1).
  * Each tick steps the texture-flip entries of
  * every loaded world section: state 1 cycles the frames with the update
  * counter, state 2 waits for a random flicker (to frame 1), 3 flickers
- * through the frames, 5-8 count up, 9 resets to frame 0. */
+ * through the frames, 5-8 count up, 9 resets to frame 0.
+ * Written this way to match: RwTextureSetRaster is declared returning the texture, as RenderWare has it: declared
+ * void, the case 9 constant 2 landed in v0 where the original has v1, 2 words off. */
 #include "matanim.h"
 #include "sound.h"
 #include "screen.h"

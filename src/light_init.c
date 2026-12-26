@@ -1,10 +1,8 @@
-/* light_init 0x127f50: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the original returns
- * nothing and ends in a sibling call: light_init is void with a bare return before each trigger test, so the two
- * return paths share an epilogue the tail call sits in front of).
- * A light actor starting up. An ambient light (0x59)
- * with the world flag only prints an error; a light with the world flag on
- * a visible actor makes its RenderWare light; if both its triggers are set
- * it switches itself on (message 1). */
+/* light_init 0x127f50: A light actor starting up. An ambient light (0x59) with the world flag only prints an error; a
+ * light with the world flag on a visible actor makes its RenderWare light; if both its triggers are set it switches
+ * itself on (message 1).
+ * Written this way to match: the original returns nothing and ends in a sibling call: light_init is void with a bare
+ * return before each trigger test, so the two return paths share an epilogue the tail call sits in front of. */
 #include "light.h"
 
 void light_init(Actor *actor)

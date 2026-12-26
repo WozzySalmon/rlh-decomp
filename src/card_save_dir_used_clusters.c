@@ -1,10 +1,9 @@
-/* card_save_dir_used_clusters 0x1a12d0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * How many 1024-byte clusters the save directory `name` takes on `port` (verified: the words; the unit and the
- * overhead are inferred from card_pad's use): when the card is ready (flag 4), builds the path "/" + region prefix +
- * game code + name, makes it the current directory (sceMcChdir with retries), lists it ("/*", sceMcGetDir into the
- * card's contents table, 18 entries asked) and returns 2 + the sum of each entry's size in clusters (rounded up),
- * skipping the first two entries, + (count - 1) / 2; a negative result of either call, or -1 when the card isn't
- * ready, is returned as it is. */
+/* card_save_dir_used_clusters 0x1a12d0: How many 1024-byte clusters the save directory `name` takes on `port`
+ * (verified: the words; the unit and the overhead are inferred from card_pad's use): when the card is ready (flag 4),
+ * builds the path "/" + region prefix + game code + name, makes it the current directory (sceMcChdir with retries),
+ * lists it ("/*", sceMcGetDir into the card's contents table, 18 entries asked) and returns 2 + the sum of each
+ * entry's size in clusters (rounded up), skipping the first two entries, + (count - 1) / 2; a negative result of
+ * either call, or -1 when the card isn't ready, is returned as it is. */
 #include "card.h"
 #include "system.h"
 

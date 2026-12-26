@@ -1,9 +1,8 @@
-/* spline_halley_nearest 0x1d7e40: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the
- * blend's statements are in the order az, a.z, ay, ax, bx, a.x, a.y, with the bx product and the a.y store each
- * in a one-statement block).
- * The blend's products and stores are in the original's stack order; no compiler trick remains.
- * Up to ten Halley steps along the walker's spline toward where its distance to
- * the target equals the radius; stops when a step is shorter than `tolerance`. (verified) */
+/* spline_halley_nearest 0x1d7e40: The blend's products and stores are in the original's stack order; no compiler trick
+ * remains. Up to ten Halley steps along the walker's spline toward where its distance to the target equals the radius;
+ * stops when a step is shorter than `tolerance`. (verified)
+ * Written this way to match: the blend's statements are in the order az, a.z, ay, ax, bx, a.x, a.y, with the bx
+ * product and the a.y store each in a one-statement block. */
 #include "spline.h"
 
 void spline_halley_nearest(SplineWalker *w, float tolerance)

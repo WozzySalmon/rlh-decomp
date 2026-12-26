@@ -1,11 +1,9 @@
-/* sway_build_spline 0x19ef40: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change
- * decomp-permuter found (its comment in the code)).
- * for `count` vertices builds a table of the distinct positions (two positions are the
+/* sway_build_spline 0x19ef40: For `count` vertices builds a table of the distinct positions (two positions are the
  * same when every component differs by under 1e-6) and a remap from each vertex to the first vertex that has its
  * position; welded vertices then move together (verified from the words; the name is the export's, roles inferred).
  * The found flag is cleared at the top of the inner loop as well as before it: the original does that (verified,
- * 0x19f018 sets it and 0x19efac again), a match on the z test breaks out at once, so it changes nothing.
- * Returns the number of distinct positions; *remap_out gets the remap (count ints; the caller frees it). */
+ * 0x19f018 sets it and 0x19efac again), a match on the z test breaks out at once, so it changes nothing. Returns the
+ * number of distinct positions; *remap_out gets the remap (count ints; the caller frees it). */
 #include "sway.h"
 #include "mem.h"
 #include "save.h"
@@ -20,7 +18,7 @@ int sway_build_spline(int count, RwV3d *vertices, int **remap_out)
     int i;
     int found;
     int *firsts;   /* `first` again, set after the search; with it, and `found` reused as the new position's
-                      index, the locals sit in the original's registers (decomp-permuter, 2026-11-10) */
+                      index, the locals sit in the original's registers */
 
     distinct = 1;
     positions = mem_alloc_tracked(count * 12);

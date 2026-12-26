@@ -1,7 +1,7 @@
-/* movie_audio_ring_get_free_spans 0x156788: byte for byte the original's (match_check.py: MATCH, 2026-11-21).
- * Where the next bytes of the movie audio go: before the ring is primed (state 0), the rest of the 40-byte prefix
- * and then the whole ring; afterwards the free space, as one span or, when it wraps, two (verified from the words;
- * the names are inferred). Results: pointer 1 and length 1, pointer 2 and length 2 (0 when unused). */
+/* movie_audio_ring_get_free_spans 0x156788: Where the next bytes of the movie audio go: before the ring is primed
+ * (state 0), the rest of the 40-byte prefix and then the whole ring; afterwards the free space, as one span or, when
+ * it wraps, two (verified from the words; the names are inferred). Results: pointer 1 and length 1, pointer 2 and
+ * length 2 (0 when unused). */
 #include "movie_audio.h"
 
 void movie_audio_ring_get_free_spans(MovieAudio *m, int *p1, int *n1, int *p2, int *n2)

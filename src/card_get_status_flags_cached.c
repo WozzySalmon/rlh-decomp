@@ -1,7 +1,7 @@
-/* card_get_status_flags_cached 0x1a15d0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- *
- * Asserts the port index (CMemCard.cpp line 483) and returns the flag word of the port and current slot without refreshing (verified: the words).
- * The export's range runs on past it: two dead words, then card_base_list_save_dirs, written below. */
+/* card_get_status_flags_cached 0x1a15d0:
+ * Asserts the port index (CMemCard.cpp line 483) and returns the flag word of the port and current slot without
+ * refreshing (verified: the words). The export's range runs on past it: two dead words, then card_base_list_save_dirs,
+ * written below. */
 #include "card.h"
 #include "save.h"
 #include "system.h"

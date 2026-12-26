@@ -1,7 +1,6 @@
-/* sound_reset 0x15ee78: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Resets the sound system (inferred from the calls): -4 if it is not initialised; else stops all sound,
- * rebuilds the soft voice pool with the configured voice count, rebuilds the volume and pitch tables,
- * clears flag bit 1 (0x2) and returns 0. */
+/* sound_reset 0x15ee78: Resets the sound system (inferred from the calls): -4 if it is not initialised; else stops all
+ * sound, rebuilds the soft voice pool with the configured voice count, rebuilds the volume and pitch tables, clears
+ * flag bit 1 (0x2) and returns 0. */
 #include "sound.h"
 #include "screen.h"
 

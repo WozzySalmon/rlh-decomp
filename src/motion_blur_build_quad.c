@@ -1,7 +1,6 @@
-/* motion_blur_build_quad 0x1ba120: byte for byte the original's (match_check.py: MATCH, 2026-11-23).
- * Fills the four vertices of the blur quad (motion_blur_quad) for the sub-raster rect (x, y, width, height):
- * corners (0,0), (0,h), (w,h), (w,0); z from RwIm2DGetNearScreenZ; the camera near plane and its inverse;
- * texture coordinates u, v = (corner + 0.5) / raster size; colour 255.0 each channel. */
+/* motion_blur_build_quad 0x1ba120: Fills the four vertices of the blur quad (motion_blur_quad) for the sub-raster rect
+ * (x, y, width, height): corners (0,0), (0,h), (w,h), (w,0); z from RwIm2DGetNearScreenZ; the camera near plane and
+ * its inverse; texture coordinates u, v = (corner + 0.5) / raster size; colour 255.0 each channel. */
 #include "screenfx.h"
 #include "renderware.h"
 

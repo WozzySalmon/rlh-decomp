@@ -1,5 +1,6 @@
-/* actor_fx_pipeline_set 0x1c2690: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Applies an effects pipeline setting (a float and a packed colour: red in the low byte, then green, blue, alpha) to every atomic of the clump through model_set_material_cb; does nothing for a null clump (verified from the words). */
+/* actor_fx_pipeline_set 0x1c2690: Applies an effects pipeline setting (a float and a packed colour: red in the low
+ * byte, then green, blue, alpha) to every atomic of the clump through model_set_material_cb; does nothing for a null
+ * clump (verified from the words). */
 #include "ammo.h"
 #include "model.h"
 

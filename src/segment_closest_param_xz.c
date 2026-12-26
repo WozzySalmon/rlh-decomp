@@ -1,7 +1,6 @@
-/* segment_closest_param_xz 0x197500: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
- * products are written point-offset first: (p->x - a->x) * dx + (p->z - a->z) * dz).
- * Where point p falls along the segment a -> b in x and z (0 at a, 1 at b); 0 when the segment is shorter than
- * 1e-6 squared (inferred meaning, verified arithmetic). */
+/* segment_closest_param_xz 0x197500: Where point p falls along the segment a -> b in x and z (0 at a, 1 at b); 0 when
+ * the segment is shorter than 1e-6 squared (inferred meaning, verified arithmetic).
+ * Written this way to match: the products are written point-offset first: (p->x - a->x) * dx + (p->z - a->z) * dz. */
 #include "path.h"
 #include "system.h"
 

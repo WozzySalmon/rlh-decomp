@@ -1,12 +1,12 @@
-/* sound_rpc_init 0x15a4e0: byte for byte the original's (match_check.py: MATCH, 2026-11-09, since sound_rpc_client
- * is int[]: the wait loop reads the client's server word at +36, where char[] read byte 9; pass 2, batch 042).
- * Starts the IOP side of the sound driver (verified: the words). Clears a word at 0x521240, then for each of the 48 voices and
- * stream channels zeroes the channel state, channel flags, the unnamed per-channel byte table, the voice state and sets
- * the voice's stream to 0xff; initialises the SIF RPC client and binds it to the IOP's sound server (RPC id 0x12345).
- * A failed bind prints "error: sceSifBindRpc" and spins forever; a good one waits about 10000 passes of a few nops and
- * binds again until the client has a server (the word 9 of the client, +0x24, set); returns 1. The spins are `nop`s the
- * compiler pads with 4 and 3 more, so one asm nop each. The export's range also holds sound_rpc_done (0x15a608),
- * written below. */
+/* sound_rpc_init 0x15a4e0: Starts the IOP side of the sound driver (verified: the words). Clears a word at 0x521240,
+ * then for each of the 48 voices and stream channels zeroes the channel state, channel flags, the unnamed per-channel
+ * byte table, the voice state and sets the voice's stream to 0xff; initialises the SIF RPC client and binds it to the
+ * IOP's sound server (RPC id 0x12345). A failed bind prints "error: sceSifBindRpc" and spins forever; a good one waits
+ * about 10000 passes of a few nops and binds again until the client has a server (the word 9 of the client, +0x24,
+ * set); returns 1. The spins are `nop`s the compiler pads with 4 and 3 more, so one asm nop each. The export's range
+ * also holds sound_rpc_done (0x15a608), written below.
+ * Written this way to match: sound_rpc_client is int[]: the wait loop reads the client's server word at +36, where
+ * char[] read byte 9; pass 2. */
 #include "sound.h"
 #include "system.h"
 

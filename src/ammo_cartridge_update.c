@@ -1,9 +1,7 @@
-/* ammo_cartridge_update 0x14f850: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the new
- * position is copied to the actor by an inline helper).
- * A spent cartridge falls under gravity,
- * bounces on its floor height (the first bounce plays its sound, 0.35 of
- * the speed kept), spins about X, and is deleted at its third floor hit. A
- * negative bounce counter is a delay that counts up first. */
+/* ammo_cartridge_update 0x14f850: A spent cartridge falls under gravity, bounces on its floor height (the first bounce
+ * plays its sound, 0.35 of the speed kept), spins about X, and is deleted at its third floor hit. A negative bounce
+ * counter is a delay that counts up first.
+ * Written this way to match: the new position is copied to the actor by an inline helper. */
 #include "ammo.h"
 #include "attach.h"
 #include "gameplay.h"

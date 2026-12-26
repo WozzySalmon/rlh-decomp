@@ -1,16 +1,12 @@
-/* creature_jump_land 0x116a10: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the VU0
- * scratch block is a u_long128 local filled through a float pointer). The vector copies are component by component
- * (copy_vec3, and x of forward stored off the actor); the unit-vector scratch is a u_long128 filled and read back
- * through a float pointer, which the VU0 asm leaves in v0; the dead branch is the if arm; and flags and flags2 are
- * tested as one 64-bit word through a union view (it keeps the order with the 32-bit clear without a barrier).
- * Ends a creature's jump. Puts it at the
- * floor height of its jump record, faces it along its flat forward (the
- * attachment's first row +0x20 when attached) with matrix_from_direction,
- * frees the record, and gives it CREATURE_STATE_IDLE and clip 17 if it is alive or
- * the dead state if not; clears flags 0x60000 and 0x80000, root scale 1.0,
- * collision parameter back on, and re-enables gravity when flag 0x10 or
- * flags2 0x10000000 is set (verified; the checks of null creature, model
- * and record return at once). */
+/* creature_jump_land 0x116a10: The vector copies are component by component (copy_vec3, and x of forward stored off
+ * the actor); the unit-vector scratch is a u_long128 filled and read back through a float pointer, which the VU0 asm
+ * leaves in v0; the dead branch is the if arm; and flags and flags2 are tested as one 64-bit word through a union view
+ * (it keeps the order with the 32-bit clear without a barrier). Ends a creature's jump. Puts it at the floor height of
+ * its jump record, faces it along its flat forward (the attachment's first row +0x20 when attached) with
+ * matrix_from_direction, frees the record, and gives it CREATURE_STATE_IDLE and clip 17 if it is alive or the dead
+ * state if not; clears flags 0x60000 and 0x80000, root scale 1.0, collision parameter back on, and re-enables gravity
+ * when flag 0x10 or flags2 0x10000000 is set (verified; the checks of null creature, model and record return at once).
+ * Written this way to match: the VU0 scratch block is a u_long128 local filled through a float pointer. */
 #include "creature.h"
 #include "script_actions.h"
 #include "player.h"

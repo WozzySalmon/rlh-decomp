@@ -1,6 +1,5 @@
-/* shadow_draw_im2d_quad 0x153200: byte for byte the original's (match_check.py: MATCH, 2026-11-21).
- * Fills four 2D vertices (corners x0,y0 to x1,y1 at depth z with reciprocal depth
- * rhw, white, uvs uv to uv + 1) and draws them as a triangle strip; returns 1. */
+/* shadow_draw_im2d_quad 0x153200: Fills four 2D vertices (corners x0,y0 to x1,y1 at depth z with reciprocal depth rhw,
+ * white, uvs uv to uv + 1) and draws them as a triangle strip; returns 1. */
 #include "shadow.h"
 
 /* RenderWare's RwIm2DVertexSetIntRGBA macro (MACRO_START/MACRO_STOP);

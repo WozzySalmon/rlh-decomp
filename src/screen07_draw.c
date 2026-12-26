@@ -1,13 +1,14 @@
-/* screen07_draw 0x16e798: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the arrow axis's y
- * store goes through a pointer, z is read before x, and the unused up_axis words are stored as integer zeros).
- * The arrow axis's y store goes through a pointer so all three stores and their lwc1 reloads stay in the original's
- * order; reading z before x gives those reloads the original's f2/f0/f1 registers (verified from the words). The
- * unused up_axis.y and up_axis.z words are written as integer zeros, as the original stores them.
- * Draws the control-scheme screen (screen 7): the controller diagram (model 370) at 1.2 scale, the load bar (333,
- * at -0.05, -0.22), the label model (412) twice (0.7 scale at 0.174, 0.13; then 1.2 by 0.7 at -0.11), the title text (string 0x69ec), the help
- * strip (0x79f9, at 135, 405) and the scheme's name (string_lookup in the table at 0x3bda38, by the scheme in menu_block[5]); then,
- * turned a quarter, the arrows (403 to the right while the scheme is below 2, 404 to the left while it is above 0), and the 14 rows
- * (controls_rows_draw) (verified from the words; roles inferred). */
+/* screen07_draw 0x16e798: The arrow axis's y store goes through a pointer so all three stores and their lwc1 reloads
+ * stay in the original's order; reading z before x gives those reloads the original's f2/f0/f1 registers (verified
+ * from the words). The unused up_axis.y and up_axis.z words are written as integer zeros, as the original stores them.
+ * Draws the control-scheme screen (screen 7): the controller diagram (model 370) at 1.2 scale, the load bar (333, at
+ * -0.05, -0.22), the label model (412) twice (0.7 scale at 0.174, 0.13; then 1.2 by 0.7 at -0.11), the title text
+ * (string 0x69ec), the help strip (0x79f9, at 135, 405) and the scheme's name (string_lookup in the table at 0x3bda38,
+ * by the scheme in menu_block[5]); then, turned a quarter, the arrows (403 to the right while the scheme is below 2,
+ * 404 to the left while it is above 0), and the 14 rows (controls_rows_draw) (verified from the words; roles
+ * inferred).
+ * Written this way to match: the arrow axis's y store goes through a pointer, z is read before x, and the unused
+ * up_axis words are stored as integer zeros. */
 #include "ui_draw.h"
 #include "hud.h"
 #include "screen.h"

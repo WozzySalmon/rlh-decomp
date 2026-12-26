@@ -1,8 +1,7 @@
-/* formation_limit_speed 0x126878: byte for byte the original's (match_check.py: MATCH, 2026-11-08, with the game's
- * assembler).
- * Lowers a formation's speed factor (verified): for a creature on the formation's list, when it is the first follower
- * the factor becomes `speed` if that is under 1.0 and above 1e-6, else 1.0; for any other member it is lowered to
- * `speed` when that is smaller and above 1e-6. */
+/* formation_limit_speed 0x126878: Lowers a formation's speed factor (verified): for a creature on the formation's
+ * list, when it is the first follower the factor becomes `speed` if that is under 1.0 and above 1e-6, else 1.0; for
+ * any other member it is lowered to `speed` when that is smaller and above 1e-6.
+ * Written this way to match: with the game's assembler. */
 #include "creature.h"
 
 void formation_limit_speed(Creature *creature, float speed)

@@ -1,8 +1,7 @@
-/* explosion_puff_cloud_start 0x1d5228: byte for byte the original's (match_check.py: MATCH, 2026-11-25, v3
- * helpers, colour unpack and local half).
- * Starts an explosion's puff cloud: a particle burst of 2 x count puffs, the
- * first at the explosion's point, the rest along random directions; the colour fades from colour A to colour B
- * over the ramp. */
+/* explosion_puff_cloud_start 0x1d5228: Starts an explosion's puff cloud: a particle burst of 2 x count puffs, the
+ * first at the explosion's point, the rest along random directions; the colour fades from colour A to colour B over
+ * the ramp.
+ * Written this way to match: v3 helpers, colour unpack and local half. */
 #include "explosion.h"
 #include "burst.h"
 #include "maths.h"

@@ -1,8 +1,7 @@
-/* mpeg_timestamp_queue_push 0x163468: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * Under the ring's semaphore, if the timestamp queue (the IpuRing's stamps, a circular array: stamp_head counts the
- * records in use, stamp_tail is the next slot) has room: trims the consumed records (mpeg_timestamp_queue_trim), then
- * stores the record if either timestamp is valid (not negative) and counts it. Returns 1 if there was room, else 0
- * (verified: disassembly; roles of the fields inferred). */
+/* mpeg_timestamp_queue_push 0x163468: Under the ring's semaphore, if the timestamp queue (the IpuRing's stamps, a
+ * circular array: stamp_head counts the records in use, stamp_tail is the next slot) has room: trims the consumed
+ * records (mpeg_timestamp_queue_trim), then stores the record if either timestamp is valid (not negative) and counts
+ * it. Returns 1 if there was room, else 0 (verified: disassembly; roles of the fields inferred). */
 #include "ipu.h"
 
 int mpeg_timestamp_queue_push(IpuRing *queue, IpuStamp *stamp)

@@ -1,7 +1,6 @@
-/* triangle_normal 0x1b73b8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since x computed
- * first (decomp-permuter, 2026-11-13)).
- * The unit normal of the triangle p0 p1 p2, the
- * cross product of the edges (p1 - p0) and (p2 - p0). */
+/* triangle_normal 0x1b73b8: The unit normal of the triangle p0 p1 p2, the cross product of the edges (p1 - p0) and (p2
+ * - p0).
+ * Written this way to match: x computed first. */
 #include "path.h"
 #include "maths.h"
 

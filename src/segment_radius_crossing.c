@@ -1,13 +1,10 @@
-/* segment_radius_crossing 0x1d84f8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the
- * difference vector and both dot products are the file-local inlines with all three differences computed before
- * any store, and the discriminant is squared and then rooted in the one variable, so the root reuses the
- * discriminant's register as the original's does).
- * Where the straight segment control[1] to
- * control[2] crosses the sphere of the walker's radius about its target:
- * of the two crossings (shares along the segment) the one nearer the
- * walker's start value `from`, clamped to 0..1, goes to *share and the
- * result is 1; 0 when the segment is shorter than 0.01 or misses the
- * sphere (verified). */
+/* segment_radius_crossing 0x1d84f8: Where the straight segment control[1] to control[2] crosses the sphere of the
+ * walker's radius about its target: of the two crossings (shares along the segment) the one nearer the walker's start
+ * value `from`, clamped to 0..1, goes to *share and the result is 1; 0 when the segment is shorter than 0.01 or misses
+ * the sphere (verified).
+ * Written this way to match: the difference vector and both dot products are the file-local inlines with all three
+ * differences computed before any store, and the discriminant is squared and then rooted in the one variable, so the
+ * root reuses the discriminant's register as the original's does. */
 #include "spline.h"
 #include "maths.h"
 

@@ -1,6 +1,5 @@
-/* movie_mpeg_shutdown 0x163830: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * Shuts down the bitstream ring, calls Sony's stub, frees the subtitle packet buffer if there is one; returns 1
- * (verified: disassembly). */
+/* movie_mpeg_shutdown 0x163830: Shuts down the bitstream ring, calls Sony's stub, frees the subtitle packet buffer if
+ * there is one; returns 1 (verified: disassembly). */
 #include "movie.h"
 #include "ipu.h"
 #include "save.h"

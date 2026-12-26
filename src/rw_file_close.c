@@ -1,7 +1,7 @@
-/* rw_file_close 0x159b90: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * Closes a file record: asserts it is not null (skyfs.cpp line 214, "fptr"), returns -1 for a null record or when no file
- * is open, else closes the handle, frees the record, counts the open file down (rw_file_open_count, this file's own
- * gp-relative word) and returns 0 (verified: the words). The null test after the assert reads fptr, a local copy of the
+/* rw_file_close 0x159b90: Closes a file record: asserts it is not null (skyfs.cpp line 214, "fptr"), returns -1 for a
+ * null record or when no file is open, else closes the handle, frees the record, counts the open file down
+ * (rw_file_open_count, this file's own gp-relative word) and returns 0 (verified: the words). The null test after the
+ * assert reads fptr, a local copy of the
  * record: tested through the parameter alone the compiler folds it to an unconditional branch, while the original
  * keeps `beq s0,zero,<return -1>` there (inferred: the original's source tested the copy; the rest is the same). */
 #include "card.h"

@@ -1,7 +1,8 @@
-/* particle_step 0x17e208: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since gravity is negated
- * before it is multiplied, and an empty macro (a debug stub) stands before the step is stored).
- * Advances one particle by the step: its size from the definition's curve at its age, then (VU0) the drag and
- * gravity acceleration applied to velocity and position, then its frame, and the life counts down (verified). */
+/* particle_step 0x17e208: Advances one particle by the step: its size from the definition's curve at its age, then
+ * (VU0) the drag and gravity acceleration applied to velocity and position, then its frame, and the life counts down
+ * (verified).
+ * Written this way to match: gravity is negated before it is multiplied, and an empty macro (a debug stub) stands
+ * before the step is stored. */
 #include "effect.h"
 
 void particle_step(Particle *p, float step)

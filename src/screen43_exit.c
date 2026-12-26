@@ -1,5 +1,4 @@
-/* screen43_exit 0x17adb0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Starts the black screen tint out over 10 updates (verified). */
+/* screen43_exit 0x17adb0: Starts the black screen tint out over 10 updates (verified). */
 #include "screen.h"
 
 void screen43_exit(void)

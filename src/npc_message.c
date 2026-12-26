@@ -1,12 +1,11 @@
-/* npc_message 0x132c78: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its vectors sit in
- * blocks of their own and its messages' words have types of their own, as creature_message's, and it is built as
- * C++).
- * A character's message handler. Messages 6 (give it an item to hold), 9, 10 (a hit: damage, sparks, knock-down,
- * death, gibs, the turn on the attacker), 0x12 (delete), 0x18, 0x1c-0x1e (clips), 0x29, 0x2a, 0x2b (route to a
- * node), 0x2c, 0x2e / 0x2f (set position / matrix), 0x32-0x3f (script and state commands, queries), 0x41-0x50, 0x5a
- * / 0x5b / 0x65 (step aside), 0x6b, 0x6e, 0x71, 0x73, 0x74, 0x76, 0x7a, 0x80-0x89 and 0x94. Returns 1 when handled,
- * 0 for any other message. Which messages mean what is from the code; the names are the port's where it has them.
- * The jump table is at 0x3f6260 (message - 6). */
+/* npc_message 0x132c78: A character's message handler. Messages 6 (give it an item to hold), 9, 10 (a hit: damage,
+ * sparks, knock-down, death, gibs, the turn on the attacker), 0x12 (delete), 0x18, 0x1c-0x1e (clips), 0x29, 0x2a, 0x2b
+ * (route to a node), 0x2c, 0x2e / 0x2f (set position / matrix), 0x32-0x3f (script and state commands, queries),
+ * 0x41-0x50, 0x5a / 0x5b / 0x65 (step aside), 0x6b, 0x6e, 0x71, 0x73, 0x74, 0x76, 0x7a, 0x80-0x89 and 0x94. Returns 1
+ * when handled, 0 for any other message. Which messages mean what is from the code; the names are the port's where it
+ * has them. The jump table is at 0x3f6260 (message - 6).
+ * Written this way to match: its vectors sit in blocks of their own and its messages' words have types of their own,
+ * as creature_message's, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "npc.h"
 #include "actor_kind.h"

@@ -1,11 +1,11 @@
-/* card_settings_store 0x1afff8: byte for byte the original's (match_check.py: MATCH, 2026-11-18, since reading
- * each toggle word through a pointer-typed lvalue gives its load the original's alias set).
- *
+/* card_settings_store 0x1afff8:
  * Fills the settings record `out` (CardSettings) from the live game: display brightness, the sound status block's
  * output mode (word at +60 of the 96-byte block sound_get_status_block fills; inferred) and master volume
  * ((float at +24 * 100 + 1) / 10, truncated to a step 0..10; inferred), the pad's control-scheme byte and
  * vibration word, and the two toggle words. The first parameter is not used (verified: the words never read a0;
- * card_write's caller passes the card object, inferred). The result is not set (no return statement). */
+ * card_write's caller passes the card object, inferred). The result is not set (no return statement).
+ * Written this way to match: reading each toggle word through a pointer-typed lvalue gives its load the original's
+ * alias set. */
 #include "card.h"
 #include "input.h"
 #include "level.h"

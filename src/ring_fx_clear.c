@@ -1,5 +1,5 @@
-/* ring_fx_clear 0x1d19b8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Clears the ring-effect mask and the four slots (4 x 0x160 bytes at ring_fx_slots; verified). */
+/* ring_fx_clear 0x1d19b8: Clears the ring-effect mask and the four slots (4 x 0x160 bytes at ring_fx_slots;
+ * verified). */
 #include "screenfx.h"
 #include "system.h"
 

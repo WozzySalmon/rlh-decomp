@@ -1,9 +1,8 @@
-/* screen65_input 0x16daa0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the pad word is
- * read through the record (pad_ports[0].pressed, 8 bytes for the first test) and the toggle through a MenuBlock
- * pointer, giving the original's built bases and displacements, with level_opening_movie as this file's OWN).
- * The New Game chapter choice: Up or Down toggles it,
- * Triangle backs out, Cross starts state 13 (choice 0) or 16 with the intro
- * movie flag (choice 1) with load mode 1 and the automap cleared (verified). */
+/* screen65_input 0x16daa0: The New Game chapter choice: Up or Down toggles it, Triangle backs out, Cross starts state
+ * 13 (choice 0) or 16 with the intro movie flag (choice 1) with load mode 1 and the automap cleared (verified).
+ * Written this way to match: the pad word is read through the record (pad_ports[0].pressed, 8 bytes for the first
+ * test) and the toggle through a MenuBlock pointer, giving the original's built bases and displacements, with
+ * level_opening_movie as this file's OWN. */
 #include "ingame_menu.h"
 #include "path.h"
 #include "level.h"

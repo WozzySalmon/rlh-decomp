@@ -1,9 +1,6 @@
-/* npc_talk_clip 0x130fb0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the original
- * reuses the current clip's variable for the random pick).
- * Picks the clip a talking character plays from
- * npc_talk_clips ({1, 160, 161, 163}): 0 while the current one still plays,
- * 1 if the model has none of them, else a random one it has that is not the
- * current clip. */
+/* npc_talk_clip 0x130fb0: Picks the clip a talking character plays from npc_talk_clips ({1, 160, 161, 163}): 0 while
+ * the current one still plays, 1 if the model has none of them, else a random one it has that is not the current clip.
+ * Written this way to match: the original reuses the current clip's variable for the random pick. */
 #include "gameplay.h"
 #include "rand.h"
 

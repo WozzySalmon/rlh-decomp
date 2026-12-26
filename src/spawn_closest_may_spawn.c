@@ -1,6 +1,5 @@
-/* spawn_closest_may_spawn 0x1041d8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
- * result is a local set to 1 and overwritten when max_spawns > 0, returned once).
- * 0 while its last spawn is still alive, else whether it is under its spawn limit. */
+/* spawn_closest_may_spawn 0x1041d8: 0 while its last spawn is still alive, else whether it is under its spawn limit.
+ * Written this way to match: the result is a local set to 1 and overwritten when max_spawns > 0, returned once. */
 #include "spawner.h"
 
 int spawn_closest_may_spawn(Actor *actor)

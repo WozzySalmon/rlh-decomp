@@ -1,10 +1,9 @@
-/* movie_setup_graphics 0x158388: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * Sets the screen up for a movie of the given mode (0, 1 or 2; verified: disassembly, roles inferred) and returns 1;
- * returns 0 at once when a movie is already set up (movie_active, a gp-relative word of this file). Stops the vblank
- * handler, saves the scratchpad, allocates the movie buffers, then per mode resets the GS and fills the screen,
- * builds the double-buffer environment (movie_gs_dbuff) with its two clear records and a clear colour, works out the
- * display base from the GS display register, and when subtitles are on (subtitles_on) loads the two subtitle
- * fonts, consfont.fnt and test.fnt. */
+/* movie_setup_graphics 0x158388: Sets the screen up for a movie of the given mode (0, 1 or 2; verified: disassembly,
+ * roles inferred) and returns 1; returns 0 at once when a movie is already set up (movie_active, a gp-relative word of
+ * this file). Stops the vblank handler, saves the scratchpad, allocates the movie buffers, then per mode resets the GS
+ * and fills the screen, builds the double-buffer environment (movie_gs_dbuff) with its two clear records and a clear
+ * colour, works out the display base from the GS display register, and when subtitles are on (subtitles_on) loads the
+ * two subtitle fonts, consfont.fnt and test.fnt. */
 #include "movie.h"
 #include "card.h"
 #include "file.h"

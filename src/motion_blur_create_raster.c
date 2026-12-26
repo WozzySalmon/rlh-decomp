@@ -1,5 +1,8 @@
-/* motion_blur_create_raster 0x1ba760: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * Clears the blur state (28 bytes at motion_blur) and a stack rect, takes the view's raster (+96) size into rect's width and height, destroys an earlier raster if one is set (never, after the clear: the original tests it anyway), creates a raster (RwRasterCreate(0, 0, 0, 133)), makes it a sub-raster of the view's with rect, prints "Error creating raster" or "Error subrastering" (destroying the raster) on a failure and returns 0, else builds the quad and returns 1 (verified). */
+/* motion_blur_create_raster 0x1ba760: Clears the blur state (28 bytes at motion_blur) and a stack rect, takes the
+ * view's raster (+96) size into rect's width and height, destroys an earlier raster if one is set (never, after the
+ * clear: the original tests it anyway), creates a raster (RwRasterCreate(0, 0, 0, 133)), makes it a sub-raster of the
+ * view's with rect, prints "Error creating raster" or "Error subrastering" (destroying the raster) on a failure and
+ * returns 0, else builds the quad and returns 1 (verified). */
 #include "screenfx.h"
 #include "level.h"
 #include "renderware.h"

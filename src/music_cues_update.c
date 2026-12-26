@@ -1,9 +1,9 @@
-/* music_cues_update 0x1d8e68: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since each cue is
- * indexed as music_cues[n] per use, which rebuilds its address with a mult in every block, and the cases are in
- * the original's layout order, 1 4 2 5 3 6, so its shared step = -1 falls into the tail).
- * Every update steps each active music cue whose interval has passed, by its mode 1 to 6 (play to the end, loop,
- * fade up or down, ping-pong). The cases are in the order the original lays its blocks out in (verified: the jump
- * table's targets). */
+/* music_cues_update 0x1d8e68: Every update steps each active music cue whose interval has passed, by its mode 1 to 6
+ * (play to the end, loop, fade up or down, ping-pong). The cases are in the order the original lays its blocks out in
+ * (verified: the jump table's targets).
+ * Written this way to match: each cue is indexed as music_cues[n] per use, which rebuilds its address with a mult in
+ * every block, and the cases are in the original's layout order, 1 4 2 5 3 6, so its shared step = -1 falls into the
+ * tail. */
 #include "music.h"
 #include "timer_clock.h"
 #include "system.h"

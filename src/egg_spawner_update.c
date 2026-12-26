@@ -1,10 +1,9 @@
-/* egg_spawner_update 0x12e220: byte for byte the original's (match_check.py: MATCH, 2026-11-22 ).
- * Egg spawner state machine (verified: disassembly; roles inferred). The first registered spawner runs
- * egg_spawner_manager each update. State 2 waits for the spawner's clip to finish, then goes to state 3. In state 3,
- * once it holds an egg (data +0x24), it throws it: the egg is sent message 0x6d with the point 3 units from the
- * egg toward the controlled actor along the floor (the flat unit direction times 3), the spawner shrinks by 1 (its
- * height, and its body's size y and step), the egg loses flags2 bits 4 and 0x10000, and the spawner goes to state 4
- * with its class flags and word +0x100 cleared. The distance is the VU0 normalise of the aim buffer (inline asm,
+/* egg_spawner_update 0x12e220: Egg spawner state machine (verified: disassembly; roles inferred). The first registered
+ * spawner runs egg_spawner_manager each update. State 2 waits for the spawner's clip to finish, then goes to state 3.
+ * In state 3, once it holds an egg (data +0x24), it throws it: the egg is sent message 0x6d with the point 3 units
+ * from the egg toward the controlled actor along the floor (the flat unit direction times 3), the spawner shrinks by 1
+ * (its height, and its body's size y and step), the egg loses flags2 bits 4 and 0x10000, and the spawner goes to state
+ * 4 with its class flags and word +0x100 cleared. The distance is the VU0 normalise of the aim buffer (inline asm,
  * unit_vector), and the throw point is that direction scaled by 3 and added to the start point. */
 #include "egg.h"
 #include "gameplay.h"

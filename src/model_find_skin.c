@@ -1,6 +1,6 @@
-/* model_find_skin 0x1c1da0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since skin is cleared
- * after the null check, so the return 0 block sits between the test and the body).
- * The skin of the first skinned atomic of a clump, or 0 (also for a null clump). */
+/* model_find_skin 0x1c1da0: The skin of the first skinned atomic of a clump, or 0 (also for a null clump).
+ * Written this way to match: skin is cleared after the null check, so the return 0 block sits between the test and the
+ * body. */
 #include "model.h"
 
 void *model_find_skin(void *clump)

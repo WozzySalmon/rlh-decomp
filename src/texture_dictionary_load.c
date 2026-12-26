@@ -1,9 +1,8 @@
-/* texture_dictionary_load 0x1e0a88: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ; it returns
- * whether a dictionary is loaded).
- * Opens the stream (a memory stream over chunk when it has a size, else the file name from the disc), in layer 7
- * frees the bitmap slots, reads the dictionary chunk (type 22) and makes the dictionary current and kept in
- * level_texture_dictionary (verified from the words; roles inferred). The 7 words from +0xd8 are
- * texture_reference_clamp (unnamed, merged into this range). */
+/* texture_dictionary_load 0x1e0a88: Opens the stream (a memory stream over chunk when it has a size, else the file
+ * name from the disc), in layer 7 frees the bitmap slots, reads the dictionary chunk (type 22) and makes the
+ * dictionary current and kept in level_texture_dictionary (verified from the words; roles inferred). The 7 words from
+ * +0xd8 are texture_reference_clamp (unnamed, merged into this range).
+ * Written this way to match: it returns whether a dictionary is loaded. */
 #include "level_data.h"
 #include "bitmap.h"
 #include "mem.h"

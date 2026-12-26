@@ -133,7 +133,7 @@ Weapon *inventory_take_into_slot(Weapon *item, int slot);   /* 0x1b3b98 */
 int weapon_hitscan(Weapon *weapon, RwV3d *from, RwV3d *direction, Actor *target, int a4);   /* 0x148f10 (verified: its definition; callers holding the weapon as an Actor * cast it) */
 int attach_to_joint(Actor *owner, Actor *item, int joint);   /* 0x192bd0: 1 attached, 0 when the owner has no such joint (verified: definition) */
 
-/* ---- muzzle, trace, impacts and feedback (batch 0x141c08-0x1468a8) ---- */
+/* ---- muzzle, trace, impacts and feedback ---- */
 
 /* The projectile-style record muzzle_light_template fills (words as in the
  * port's weapon-rules-2.md "projectile records"; only the words it writes
@@ -257,7 +257,7 @@ void weapon_draw_hook(Weapon *weapon);                    /* 0x145a08: empty (ve
 int actor_is_weapon(void *actor);   /* 0x1b3eb8: non-null and class (+0x20) 0xc */
 Actor *weapon_spawn_projectile(Weapon *w, Actor *target, RwV3d *position, RwV3d *dir, AmmoRecord *tmpl);   /* 0x148558 (args inferred) */
 
-/* A muzzle flash actor's record at actor +0x168 (batch 35: muzzle_flash_update; offsets verified from the words, roles inferred). */
+/* A muzzle flash actor's record at actor +0x168 (muzzle_flash_update; offsets verified from the words, roles inferred). */
 typedef struct MuzzleFlashRecord {
     char unknown_00[0x14];       /* +0x00 the record's head; muzzle_flash_update reads none of it and no code here
                                   * fills it (verified) */

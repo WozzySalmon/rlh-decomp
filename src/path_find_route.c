@@ -1,17 +1,13 @@
-/* path_find_route 0x1cb1d8: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since both VU0
- * distances are written out where they are used on one aligned float[8] among the locals: the direct one with
- * maths.h's VU0_DISTANCE_T8, the walk's through a pointer to the array set before the loop (its first store through
- * the array, the rest through the pointer, the second block's address made in the loop); 57 words differed before).
- * Finds the next node to head for on a route
- * from `from` to `to` over the path graph, depth first with `from`'s
- * flag bit 0 marking visited. A neighbour qualifies if unvisited, in
- * `from`'s group, its flags a subset of `flags`, and its actions (event
- * mask 4, run for `owner`) don't block. `to` itself is taken as the
- * answer when it is a direct neighbour whose actions don't block. With
- * want_distance the cheapest route wins (distance summed along it), else
- * the first that reaches `to`. *distance receives the best length (the
- * "far" constant when none). Returns the node to go to next, 0 if no
- * route (verified). */
+/* path_find_route 0x1cb1d8: Finds the next node to head for on a route from `from` to `to` over the path graph, depth
+ * first with `from`'s flag bit 0 marking visited. A neighbour qualifies if unvisited, in `from`'s group, its flags a
+ * subset of `flags`, and its actions (event mask 4, run for `owner`) don't block. `to` itself is taken as the answer
+ * when it is a direct neighbour whose actions don't block. With want_distance the cheapest route wins (distance summed
+ * along it), else the first that reaches `to`. *distance receives the best length (the "far" constant when none).
+ * Returns the node to go to next, 0 if no route (verified).
+ * Written this way to match: both VU0 distances are written out where they are used on one aligned float[8] among the
+ * locals: the direct one with maths.h's VU0_DISTANCE_T8, the walk's through a pointer to the array set before the loop
+ * (its first store through the array, the rest through the pointer, the second block's address made in the loop); 57
+ * words differed before. */
 #include "maths.h"
 #include "script.h"
 #include "path.h"

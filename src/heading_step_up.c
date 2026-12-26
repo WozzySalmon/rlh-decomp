@@ -1,9 +1,8 @@
-/* heading_step_up 0x13d4b0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, one returned value:
- * every arm sets r and the function returns it once at the end, and the d<=180 test stays an explicit condition.
- * That is what gives the d>180 arm its own jr ra, one shared epilogue after the d<=180 arm, and the delay slot the
- * d<=180 branch takes from it).
- * The same toward a larger heading: moves up to `rate` degrees, slower the nearer it is; snaps inside a tenth of
- * the rate; wraps below 0 by adding 360. */
+/* heading_step_up 0x13d4b0: The same toward a larger heading: moves up to `rate` degrees, slower the nearer it is;
+ * snaps inside a tenth of the rate; wraps below 0 by adding 360.
+ * Written this way to match: one returned value: every arm sets r and the function returns it once at the end, and the
+ * d<=180 test stays an explicit condition. That is what gives the d>180 arm its own jr ra, one shared epilogue after
+ * the d<=180 arm, and the delay slot the d<=180 branch takes from it. */
 #include "player.h"
 
 float heading_step_up(float from, float to, float rate)

@@ -1,7 +1,6 @@
-/* quat_to_matrix 0x1b7a88: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is the textbook
- * form: the nine products, the rows, then the zeros).
- * The rotation of quaternion (x, y, z, w) as a matrix, scaled by 2 / |q|^2; the w column and the position zero,
- * pos_w 1.0. */
+/* quat_to_matrix 0x1b7a88: The rotation of quaternion (x, y, z, w) as a matrix, scaled by 2 / |q|^2; the w column and
+ * the position zero, pos_w 1.0.
+ * Written this way to match: it is the textbook form: the nine products, the rows, then the zeros. */
 #include "maths.h"
 
 void quat_to_matrix(RwMatrix *out, float *quat)

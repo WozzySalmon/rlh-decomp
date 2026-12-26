@@ -1,6 +1,6 @@
-/* keypad_setup 0x17ad60: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the code stored
- * last (decomp-permuter, 2026-11-13)).
- * Sets up the keypad view and stores the actor to tell and the right code; nothing entered yet (verified). */
+/* keypad_setup 0x17ad60: Sets up the keypad view and stores the actor to tell and the right code; nothing entered yet
+ * (verified).
+ * Written this way to match: the code stored last. */
 #include "keypad.h"
 
 void keypad_setup(struct Actor *target, int code)

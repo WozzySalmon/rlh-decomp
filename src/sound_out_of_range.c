@@ -1,11 +1,10 @@
-/* sound_out_of_range 0x15da18: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since its two points
- * are built by value in blocks of their own, the flags are cut out of the 64-bit word anew each time, and the
- * distance is loaded again at each use).
- * Works out how loud the voice is at the listener, 0..1, from its distance against its
+/* sound_out_of_range 0x15da18: Works out how loud the voice is at the listener, 0..1, from its distance against its
  * audible range (its own, or the system's default) and the way it falls off, and returns 1 when that is 0 (too far to
- * hear) or for a null voice (verified). Full volume lasts to a tenth of the range (a fifth on the straight line).
- * The volatile distance vector is probably the original's own (inferred; GPT-6.3 Astra's ruling, 2026-12-26): the
- * distance is loaded nine times with nothing writing it in between. */
+ * hear) or for a null voice (verified). Full volume lasts to a tenth of the range (a fifth on the straight line). The
+ * volatile distance vector is probably the original's own (inferred; GPT-6.3 Astra's ruling, 2026-12-26): the distance
+ * is loaded nine times with nothing writing it in between.
+ * Written this way to match: its two points are built by value in blocks of their own, the flags are cut out of the
+ * 64-bit word anew each time, and the distance is loaded again at each use. */
 #include "sound.h"
 #include "system.h"
 

@@ -1,16 +1,13 @@
-/* inv_info_draw 0x178820: byte for byte the original's (match_check.py: MATCH, 2026-11-20, since the chip-row
- * test is written with the second row first, so the merged chip index lands in v0 and the filled count and
- * matrix base take the original's s3 and s2).
- * The inventory pages' information panel. It places
- * the menu's model matrix (a 0.2 scale of a quarter turn about x and y), then
- * for the weapon page shows the weapon's upgrade rows, Damage, Clip and Burst:
- * one chip per two points between the item template's value and its maximum,
- * the chips up to the weapon's own value in their filled model and the rest in
- * the empty one, each row with its label and its "+ %d" value; with R2 held
- * (inv_description_active) it shows the weapon's description instead. The item
- * page shows the item's description the same way. (Read from the words;
+/* inv_info_draw 0x178820: The inventory pages' information panel. It places the menu's model matrix (a 0.2 scale of a
+ * quarter turn about x and y), then for the weapon page shows the weapon's upgrade rows, Damage, Clip and Burst: one
+ * chip per two points between the item template's value and its maximum, the chips up to the weapon's own value in
+ * their filled model and the rest in the empty one, each row with its label and its "+ %d" value; with R2 held
+ * (inv_description_active) it shows the weapon's description instead. The item page shows the item's description the
+ * same way. (Read from the words;
  * verified: the page tests, the stat pairs, the models and the text calls;
- * inferred: which row is which statistic, from weapon.h's field names.) */
+ * inferred: which row is which statistic, from weapon.h's field names.)
+ * Written this way to match: the chip-row test is written with the second row first, so the merged chip index lands in
+ * v0 and the filled count and matrix base take the original's s3 and s2. */
 #include "camera_actor.h"
 #include "inventory_menu.h"
 #include "item.h"

@@ -1,13 +1,12 @@
-/* particle_missile_exhaust 0x1c37b0: byte for byte the original's (match_check.py: MATCH).
- * Adds `count` exhaust particles at `position` along `direction` into burst `handle`, making the burst first when
- * `handle` is negative (a burst of int(30 count life + 0.5) particles whose colour steps are the colour range's
- * end minus start per `life`). A random vector perpendicular to the direction is found as particle_trail_emit does
- * (random vectors until their cross product with the direction is not tiny), a second one is the direction crossed
- * with it, both are made unit length and scaled by |direction| sin(cone); the cone's axis part is direction x
- * cos(cone). Each particle takes a random angle, a random radius in 0.125 to 1 and a random distance along the
- * direction up to 1/30, and starts at position + that distance x direction, with velocity axis part + radius x (a
- * cos + b sin of its angle), the trail's start colour, and the sizes `size` and `size_rate` (verified from the
- * words; the names are the port's note, roles inferred). Returns the burst.
+/* particle_missile_exhaust 0x1c37b0: Adds `count` exhaust particles at `position` along `direction` into burst
+ * `handle`, making the burst first when `handle` is negative (a burst of int(30 count life + 0.5) particles whose
+ * colour steps are the colour range's end minus start per `life`). A random vector perpendicular to the direction is
+ * found as particle_trail_emit does (random vectors until their cross product with the direction is not tiny), a
+ * second one is the direction crossed with it, both are made unit length and scaled by |direction| sin(cone); the
+ * cone's axis part is direction x cos(cone). Each particle takes a random angle, a random radius in 0.125 to 1 and a
+ * random distance along the direction up to 1/30, and starts at position + that distance x direction, with velocity
+ * axis part + radius x (a cos + b sin of its angle), the trail's start colour, and the sizes `size` and `size_rate`
+ * (verified from the words; the names are the port's note, roles inferred). Returns the burst.
  * The particle loop multiplies the first perpendicular vector by the cosine table and the second by the sine
  * (verified: the original's load addresses at +0x434 and +0x440 are cos_table 0x360748 and sin_table 0x35e740),
  * so the radial velocity is a x cos + b x sin. */

@@ -1,13 +1,10 @@
-/* path_choose_successor 0x1cb558: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the neighbour
- * index is tested with & 0xffff on the signed short (lh + andi) and the random range's float is a local computed
- * before the kept test).
- * Picks the node to go to after `from`
- * from its neighbours (same group, flags a subset of `flags`, and with
- * `actor` given, its actions run with event mask 4 not blocking). `at` is
- * the node the walker just came from or stands on: it is kept out of the
- * candidates; if it is a neighbour it is returned with probability
- * governed by `chance` (a random 0..count+1 below it), and when no other
- * neighbour exists. Otherwise a random candidate; 0 if none (verified). */
+/* path_choose_successor 0x1cb558: Picks the node to go to after `from` from its neighbours (same group, flags a subset
+ * of `flags`, and with `actor` given, its actions run with event mask 4 not blocking). `at` is the node the walker
+ * just came from or stands on: it is kept out of the candidates; if it is a neighbour it is returned with probability
+ * governed by `chance` (a random 0..count+1 below it), and when no other neighbour exists. Otherwise a random
+ * candidate; 0 if none (verified).
+ * Written this way to match: the neighbour index is tested with & 0xffff on the signed short (lh + andi) and the
+ * random range's float is a local computed before the kept test. */
 #include "script.h"
 #include "path.h"
 #include "rand.h"

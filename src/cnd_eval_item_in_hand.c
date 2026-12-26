@@ -1,8 +1,5 @@
-/* cnd_eval_item_in_hand 0x1c80d0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * One item-in-hand term. For a nonzero
- * item, asks the actor (as cnd_eval_actor_state resolves it) with message
- * 0x80 whether it holds that item; the reply is the answer, 0 otherwise
- * (inferred). */
+/* cnd_eval_item_in_hand 0x1c80d0: One item-in-hand term. For a nonzero item, asks the actor (as cnd_eval_actor_state
+ * resolves it) with message 0x80 whether it holds that item; the reply is the answer, 0 otherwise (inferred). */
 #include "script.h"
 
 int cnd_eval_item_in_hand(Actor *actor, int decl_index, int item)

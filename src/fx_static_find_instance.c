@@ -1,6 +1,6 @@
-/* fx_static_find_instance 0x181790: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is a
- * plain loop over the table, whose count is read from the word after it).
- * The registered growth-effect record whose key is the given atomic, or 0 (verified). */
+/* fx_static_find_instance 0x181790: The registered growth-effect record whose key is the given atomic, or 0
+ * (verified).
+ * Written this way to match: it is a plain loop over the table, whose count is read from the word after it. */
 #include "fx_static.h"
 
 /* The table and its count after it, as one record. */

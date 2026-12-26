@@ -1,12 +1,6 @@
-/* matanim_rgb_update 0x1514b8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the wrap is
- * a static inline writing through its pointer (a store, and a second store when the result is negative), the mode
- * test is a switch, a mode-3 colour goes through two 16-byte locals, and the brightest channel is MAX(MAX(red,
- * green), blue) written out).
- * Each tick animates the material colour
- * entries of every loaded section: modes 1 and 2 add or subtract a step
- * per channel modulo 1 (a negative result gets 1 added); mode 3 takes the
- * current colour of its light (all three channels set to the brightest
- * when the light's `mono` word is set).
+/* matanim_rgb_update 0x1514b8: Each tick animates the material colour entries of every loaded section: modes 1 and 2
+ * add or subtract a step per channel modulo 1 (a negative result gets 1 added); mode 3 takes the current colour of its
+ * light (all three channels set to the brightest when the light's `mono` word is set).
  *
  * The shapes the original has (verified): the mode test is a switch; a
  * mode-3 colour goes through two 16-byte locals, the one the call fills and
@@ -14,7 +8,10 @@
  * stores the result and then stores it again when it is negative; and the
  * brightest channel is MAX(MAX(red, green), blue) written out, so the
  * compiler makes the red-green test twice. The mono stores are written b, g,
- * r: that order is what the compiler turns into the original's r, b, g. */
+ * r: that order is what the compiler turns into the original's r, b, g.
+ * Written this way to match: the wrap is a static inline writing through its pointer (a store, and a second store when
+ * the result is negative), the mode test is a switch, a mode-3 colour goes through two 16-byte locals, and the
+ * brightest channel is MAX(MAX(red, green), blue) written out. */
 #include "matanim.h"
 #include "light.h"
 #include "renderware.h"

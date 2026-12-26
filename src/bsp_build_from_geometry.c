@@ -1,13 +1,12 @@
-/* bsp_build_from_geometry 0x188448: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is
- * written with RenderWare's vector macros, the inline VU0 normalise with a 16-byte word as its buffer, and each loop's own
- * variables).
- * The per-mesh callback bsp_build_for_atomic hands RenderWare's for-all-meshes
+/* bsp_build_from_geometry 0x188448: The per-mesh callback bsp_build_for_atomic hands RenderWare's for-all-meshes
  * walk: for each triangle of the geometry it builds a polygon record (the mesh's material, the three corners with
  * their position, packed normal, colour and texture coordinate) and inserts it into the plane tree. A strip, when
  * bit 0 of the sector owner's flags is set, steps its three indices by one; otherwise the mesh is a list and they
  * step by three. The face normal is the cross product of the first corner's two edges, the plane's offset the mean
  * of the three corners' distances along it. Returns the mesh (verified from the words; the flag's and the arrays'
- * roles inferred). */
+ * roles inferred).
+ * Written this way to match: it is written with RenderWare's vector macros, the inline VU0 normalise with a 16-byte
+ * word as its buffer, and each loop's own variables. */
 #include "bsp.h"
 #include "collision.h"
 #include "model.h"

@@ -1,14 +1,13 @@
-/* ipu_restore_dma_state 0x162ee0: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * The counterpart of ipu_save_dma_state (verified: disassembly; the reading is inferred). Works out where channel 4
- * (the bitstream into the IPU) has to restart: the saved MADR less the quadwords that were in the IPU's FIFO (from the
- * saved BP), the saved QWC plus them, the saved CHCR | 0x100. When the restart address falls below the ring's start it
- * wraps (MADR + ring size, QWC to the ring's start, TADR to the tag list's start); otherwise, if the saved MADR and
- * the restart address are in different sectors, MADR/QWC/TADR are re-aimed at the saved MADR's sector and CHCR's tag
- * id is 0 or 3 (3 unless the saved MADR is the first free sector's start). The ring's first sector and used count
- * are adjusted where the restart point falls outside the used sectors. Then, under the semaphore: channel 3 is
- * restarted from its saved registers if it had any data, and when sectors are in use the IPU's bit position is
- * restored (IPU_CMD 0, waiting out IPU_CTRL's busy bit before and after) and channel 4 is restarted; IPU_CTRL is
- * restored, the ring's active flag set to 1, and 1 returned. */
+/* ipu_restore_dma_state 0x162ee0: The counterpart of ipu_save_dma_state (verified: disassembly; the reading is
+ * inferred). Works out where channel 4 (the bitstream into the IPU) has to restart: the saved MADR less the quadwords
+ * that were in the IPU's FIFO (from the saved BP), the saved QWC plus them, the saved CHCR | 0x100. When the restart
+ * address falls below the ring's start it wraps (MADR + ring size, QWC to the ring's start, TADR to the tag list's
+ * start); otherwise, if the saved MADR and the restart address are in different sectors, MADR/QWC/TADR are re-aimed at
+ * the saved MADR's sector and CHCR's tag id is 0 or 3 (3 unless the saved MADR is the first free sector's start). The
+ * ring's first sector and used count are adjusted where the restart point falls outside the used sectors. Then, under
+ * the semaphore: channel 3 is restarted from its saved registers if it had any data, and when sectors are in use the
+ * IPU's bit position is restored (IPU_CMD 0, waiting out IPU_CTRL's busy bit before and after) and channel 4 is
+ * restarted; IPU_CTRL is restored, the ring's active flag set to 1, and 1 returned. */
 #include "ipu.h"
 
 #define D3_MADR (*(volatile unsigned int *)0x1000b010)

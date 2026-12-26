@@ -1,13 +1,12 @@
-/* camera_init 0x115060: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the facing vector is
- * copied whole by an inline helper in both arms of the attach test (GCC merges the y and z tails, and x lands in
- * $f1)).
- * init of a scene camera actor (kind 11), run on its first update (flag 2). Copies the position it starts at into
- * words 46-48 (the attached point's, or its own), takes the pitch of its forward axis (the attached matrix's third
- * row, or its own) as asinf(y / length) in degrees into word 49, then sets the state to 0 (unless it is 2,
- * disabled), then to 1 for class 0x44 'D' whatever it was (the original's skip over the state = 0 store does not
- * skip the class test), and when the state is 1 sets itself up (camera_setup). Always: word 44 takes word 1, no
- * scene camera is in force or released, and a blend is finished at once (verified: the stores, the branches and
- * calls; roles inferred). */
+/* camera_init 0x115060: Init of a scene camera actor (kind 11), run on its first update (flag 2). Copies the position
+ * it starts at into words 46-48 (the attached point's, or its own), takes the pitch of its forward axis (the attached
+ * matrix's third row, or its own) as asinf(y / length) in degrees into word 49, then sets the state to 0 (unless it is
+ * 2, disabled), then to 1 for class 0x44 'D' whatever it was (the original's skip over the state = 0 store does not
+ * skip the class test), and when the state is 1 sets itself up (camera_setup). Always: word 44 takes word 1, no scene
+ * camera is in force or released, and a blend is finished at once (verified: the stores, the branches and calls; roles
+ * inferred).
+ * Written this way to match: the facing vector is copied whole by an inline helper in both arms of the attach test
+ * (GCC merges the y and z tails, and x lands in $f1). */
 #include "camera_actor.h"
 #include "camera_blend.h"
 #include "system.h"

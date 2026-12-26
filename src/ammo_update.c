@@ -1,10 +1,10 @@
-/* ammo_update 0x14ddb0: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its frame is scoped
- * 16-byte vectors with inline helpers, and what the projectile hangs on and its owner go through one variable, and
- * it is built as C++).
- * One update of a projectile. Runs the first-update set-up while the actor is hidden (flags & 2), feeds its particle
- * or smoke trail (types 119, 127, 129 and the effect of flag 0x8000), moves it straight or ballistically, drives its
- * beam, counts its life down, steers the scope camera, and when the life is spent (or flag 0x40000000) detonates,
- * deletes it and plays its impact sound (verified from the disassembly; roles of the tests inferred). */
+/* ammo_update 0x14ddb0: One update of a projectile. Runs the first-update set-up while the actor is hidden (flags &
+ * 2), feeds its particle or smoke trail (types 119, 127, 129 and the effect of flag 0x8000), moves it straight or
+ * ballistically, drives its beam, counts its life down, steers the scope camera, and when the life is spent (or flag
+ * 0x40000000) detonates, deletes it and plays its impact sound (verified from the disassembly; roles of the tests
+ * inferred).
+ * Written this way to match: its frame is scoped 16-byte vectors with inline helpers, and what the projectile hangs on
+ * and its owner go through one variable, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "ammo.h"
 #include "actor_kind.h"

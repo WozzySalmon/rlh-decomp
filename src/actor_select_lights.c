@@ -1,15 +1,14 @@
-/* actor_select_lights 0x129618: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the vector to
- * the light is an inline subtraction, the setting of the query's kind sits in a do { } while (0), and the last loop
- * indexes each slot's four lights as an array).
- * Chooses the lights nearest an actor's model for the frame it is
- * about to draw. It searches for the Light actors (kind 17) around the model's bounding sphere, widened to at
- * least 15, and keeps the four best that are on, light models (word 7 bit 0) and do not exclude the actor: by the
- * actor's kind (words 34-37), its type (words 38-41) or its declaration (words 42-45). A light scores its squared
- * distance to the actor less the light's radius squared and the actor's bounding radius squared. It then sets up
- * the four shared light slots for the four best, and adds their intensity to the actor's tone (+0x18); kinds 5 to
- * 7 keep the best two in their data block (+0x94 and +0x98) for the shadow to follow.
- * The scoring arithmetic, the exclusion lists and the slots are verified from the disassembly; that the light's
- * +0x30 field is its radius is inferred (the port's lighting code reads it so). */
+/* actor_select_lights 0x129618: Chooses the lights nearest an actor's model for the frame it is about to draw. It
+ * searches for the Light actors (kind 17) around the model's bounding sphere, widened to at least 15, and keeps the
+ * four best that are on, light models (word 7 bit 0) and do not exclude the actor: by the actor's kind (words 34-37),
+ * its type (words 38-41) or its declaration (words 42-45). A light scores its squared distance to the actor less the
+ * light's radius squared and the actor's bounding radius squared. It then sets up the four shared light slots for the
+ * four best, and adds their intensity to the actor's tone (+0x18); kinds 5 to 7 keep the best two in their data block
+ * (+0x94 and +0x98) for the shadow to follow. The scoring arithmetic, the exclusion lists and the slots are verified
+ * from the disassembly; that the light's
+ * +0x30 field is its radius is inferred (the port's lighting code reads it so).
+ * Written this way to match: the vector to the light is an inline subtraction, the setting of the query's kind sits in
+ * a do { } while (0), and the last loop indexes each slot's four lights as an array. */
 #include "light.h"
 #include "actor_kind.h"
 #include "attach.h"

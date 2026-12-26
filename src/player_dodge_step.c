@@ -1,9 +1,8 @@
-/* player_dodge_step 0x13b228: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the player's
- * data base is built once (ACTOR_DATA), the dodge vector is copied to a local first, last_pos is copied member by
- * member through a pointer, the two position reads are separate variables, the stack locals are v, to, move in
- * that order and the target's x, y, z are read into float locals before the adds).
- * Each update of a dodge moves the player a sixth of the dodge vector while the countdown runs; at its end returns
- * to PLAYER_IDLE (PLAYER_WEAPON_POSE when armed). */
+/* player_dodge_step 0x13b228: Each update of a dodge moves the player a sixth of the dodge vector while the countdown
+ * runs; at its end returns to PLAYER_IDLE (PLAYER_WEAPON_POSE when armed).
+ * Written this way to match: the player's data base is built once (ACTOR_DATA), the dodge vector is copied to a local
+ * first, last_pos is copied member by member through a pointer, the two position reads are separate variables, the
+ * stack locals are v, to, move in that order and the target's x, y, z are read into float locals before the adds. */
 #include "player.h"
 
 void player_dodge_step(Player *p)

@@ -1,7 +1,6 @@
-/* player_fine_move 0x13d320: byte for byte the original's (match_check.py: MATCH, 2026-11-12, written; turn is
- * declared before step, which puts its 0.0 constant first).
- * The small steps and turns of the stick: picks the left / right turn or walk state from the buttons and turns the
- * player by his turn rate times 1/4 (1/2 with bit 1). */
+/* player_fine_move 0x13d320: The small steps and turns of the stick: picks the left / right turn or walk state from
+ * the buttons and turns the player by his turn rate times 1/4 (1/2 with bit 1).
+ * Written this way to match: turn is declared before step, which puts its 0.0 constant first. */
 #include "player.h"
 
 void player_fine_move(Player *p, int flags)

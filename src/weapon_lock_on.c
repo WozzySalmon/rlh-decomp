@@ -1,10 +1,10 @@
-/* weapon_lock_on 0x146ad8: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its vectors are
- * scoped 16-byte locals moved by whole-vector inline helpers, the distance is maths.h's inline VU0 one, and it is
- * built as C++: its sibling scopes share stack slots).
- * A shot hit `hit`. Works out where (the given point, the water's surface for water, else asks the actor by message
- * 0x7e), leaves the shot trail, and if the hit is within the weapon's lock range plus the actor's body radius and
+/* weapon_lock_on 0x146ad8: A shot hit `hit`. Works out where (the given point, the water's surface for water, else
+ * asks the actor by message 0x7e), leaves the shot trail, and if the hit is within the weapon's lock range plus the
+ * actor's body radius and
  * the weapon does damage: records the hit actor, then for water ripples and sparks, otherwise sparks, a hit sound
- * and message 10 (the damage) to the actor. */
+ * and message 10 (the damage) to the actor.
+ * Written this way to match: its vectors are scoped 16-byte locals moved by whole-vector inline helpers, the distance
+ * is maths.h's inline VU0 one, and it is built as C++: its sibling scopes share stack slots. */
 #define BUILT_AS_CXX
 #include "weapon.h"
 #include "creature.h"

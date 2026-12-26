@@ -1,6 +1,5 @@
-/* screen_tint_hold_draw 0x16edd0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Unless the tint is fading (fade_active is 1), draws it whole: its alpha is the maximum's low byte
- * (verified from the disassembly). */
+/* screen_tint_hold_draw 0x16edd0: Unless the tint is fading (fade_active is 1), draws it whole: its alpha is the
+ * maximum's low byte (verified from the disassembly). */
 #include "ui_draw.h"
 
 void screen_tint_hold_draw(void)

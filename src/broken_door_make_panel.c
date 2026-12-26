@@ -1,4 +1,4 @@
-/* broken_door_make_panel 0x1e6f88: MATCH (match_check.py), built as C++.
+/* broken_door_make_panel 0x1e6f88: Built as C++.
  * Breaks a door: builds the loose panel from the door actor's model and gives it to the broken-door actor, then deletes
  * the door actor (verified: disassembly; roles inferred). The model's vertices are taken to world space; of those on
  * the top or bottom plane of its bounding box (within 0.01) whose world normal points along z (|nz| >= 0.707), the
@@ -9,7 +9,8 @@
  * broken-door actor (actor_build_model_instance), whose body gets the callback collision_box_walls and its matrix and
  * section are taken from the door's. The three temporary arrays are freed.
  * nudge: the bounds of the texture coordinates and far_z stand in a one-pass do-while, and step_u1 is worked out in two
- * steps: the block's start holds far_z's load back until after the last multiplication, as in the original (verified in the
+ * steps: the block's start holds far_z's load back until after the last multiplication, as in the original (verified
+ * in the
  * scheduler's listing; that a macro stood there is inferred. Found by GPT-6.3 Astra, 2026-12-25). */
 #define BUILT_AS_CXX
 #include "broken_door.h"

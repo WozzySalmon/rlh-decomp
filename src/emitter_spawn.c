@@ -1,13 +1,12 @@
-/* emitter_spawn 0x17e4f8: byte for byte the original's (match_check.py: MATCH, 2026-12-24, built as C++, since its
- * three vectors are volatile and set word by word, the sphere's y and z are worked out before x, and the curve's
- * step stands between the two totals set to 0).
- * One update of an emitter's run (verified). It works out how many particles are due: the rate
+/* emitter_spawn 0x17e4f8: One update of an emitter's run (verified). It works out how many particles are due: the rate
  * curve at ten points across the step, averaged, times the step, plus the share of one left over from last time (+0x10
  * holds it as a float). Each then gets a place, on a sphere or in a box, and a velocity, both in the effect's frame,
  * its flipbook, lifetime, size, spin and random flips, joins the instance's particles and takes the part of a step it
  * is already old. The run's timer counts down by the step.
  * The volatile vectors are probably the original's own (inferred; GPT-6.3 Astra's ruling, 2026-12-26): all of them are
- * written and read again at every use, as maths.h's helpers do with theirs, and each is needed on its own. */
+ * written and read again at every use, as maths.h's helpers do with theirs, and each is needed on its own.
+ * Written this way to match: built as C++, since its three vectors are volatile and set word by word, the sphere's y
+ * and z are worked out before x, and the curve's step stands between the two totals set to 0. */
 /* the locals of sibling inline helpers share stack slots, as only C++ does it */
 #define BUILT_AS_CXX
 #include "effect.h"

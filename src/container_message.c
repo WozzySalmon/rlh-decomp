@@ -1,11 +1,9 @@
-/* container_message 0x100f08: byte for byte the original's (match_check.py: MATCH, 2026-11-20, with maths.h's
- * vec3_distance_inline).
- * What it needs: the flattened point copies are the distance's operands
- * (so its fill reads the copies' slots) and the 0x91 branch's reply and return are one local.
- * Message 0x2c (use) opens it when the sender is the right type, it is closed (state 0
- * or 3), the player is idle, the sender is within range (flat) and at the right height, and looking toward it
- * (a 140 degree cone), by container_give or by sending the player its use message; messages 1 and 0x29 give to
- * the controlled actor; 0x91 asks whether the sender is within a cone of the given angle (reply 1). */
+/* container_message 0x100f08: Message 0x2c (use) opens it when the sender is the right type, it is closed (state 0 or
+ * 3), the player is idle, the sender is within range (flat) and at the right height, and looking toward it (a 140
+ * degree cone), by container_give or by sending the player its use message; messages 1 and 0x29 give to the controlled
+ * actor; 0x91 asks whether the sender is within a cone of the given angle (reply 1).
+ * Written this way to match: with maths.h's vec3_distance_inline; the flattened point copies are the distance's
+ * operands (so its fill reads the copies' slots) and the 0x91 branch's reply and return are one local. */
 #include "container.h"
 #include "maths.h"
 

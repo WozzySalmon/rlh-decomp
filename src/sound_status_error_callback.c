@@ -1,6 +1,6 @@
-/* sound_status_error_callback 0x15c270: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * When the error trap is on (system flag bit 10; verified), passes the message to the registered error callback;
- * with none registered it prints the message and traps with a break (verified: disassembly). */
+/* sound_status_error_callback 0x15c270: When the error trap is on (system flag bit 10; verified), passes the message
+ * to the registered error callback; with none registered it prints the message and traps with a break (verified:
+ * disassembly). */
 #include "sound.h"
 #include "system.h"
 

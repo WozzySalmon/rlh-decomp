@@ -1,6 +1,5 @@
-/* anim_compressed_key_to_matrix 0x1d2e38: byte for byte the original's (match_check.py: MATCH, 2026-11-21).
- * Turns one compressed key (16-bit quaternion and translation) into a matrix on VU0 and marks the matrix's word 3
- * as 2. */
+/* anim_compressed_key_to_matrix 0x1d2e38: Turns one compressed key (16-bit quaternion and translation) into a matrix
+ * on VU0 and marks the matrix's word 3 as 2. */
 #include "animkey.h"
 
 void anim_compressed_key_to_matrix(KeyMatrix *out, CompressedKey *key)

@@ -1,15 +1,5 @@
-/* boss57_gun_phase 0x109040: byte for byte the original's (match_check.py: MATCH, 2026-11-21, in plain C: the VU0
- * distance is written out with maths.h's VU0_DISTANCE_T8 on an aligned float[8] among the locals, every write in
- * bounds).
- * What it needs: the switch's bodies in the
- * original's order (13 last, 15 repeating its two lines), the data block's base in a local, the original's locals
- * reused across the cases (far_point is case
- * 11's dead copy and case 12's muzzle position, a is case 18's first vector, its second far point and case 12's
- * direction), two position pointers (the original keeps them in v0 and v1) and down left uninitialised (the
- * original has no store to it before the call).
- * Boss 0x57's gun phase, a state machine on
- * Creature.boss_phase (verified: jump table at 0x3f5790, phases 11 to 18;
- * other values do nothing).
+/* boss57_gun_phase 0x109040: Boss 0x57's gun phase, a state machine on Creature.boss_phase (verified: jump table at
+ * 0x3f5790, phases 11 to 18; other values do nothing).
  * 18: picks a far point from the player (boss_far_point_from_target, set level
  *     with the boss; the boss's own far point when it is within 2.5), stores
  *     it in boss57_gun_goal, idles, and falls into 16.
@@ -29,7 +19,13 @@
  * The original's locals are one set reused across the cases (far_point is case
  * 11's copy and case 12's muzzle position, `a` is case 18's first vector, its
  * second far point and case 12's direction), and it keeps the two position
- * pointers in separate variables (v0 and v1). */
+ * pointers in separate variables (v0 and v1).
+ * Written this way to match: the VU0 distance is written out with maths.h's VU0_DISTANCE_T8 on an aligned float[8]
+ * among the locals, every write in bounds; the switch's bodies in the original's order (13 last, 15 repeating its two
+ * lines), the data block's base in a local, the original's locals reused across the cases (far_point is case 11's dead
+ * copy and case 12's muzzle position, a is case 18's first vector, its second far point and case 12's direction), two
+ * position pointers (the original keeps them in v0 and v1) and down left uninitialised (the original has no store to
+ * it before the call). */
 #include "creature_update.h"
 #include "path.h"
 #include "rand.h"

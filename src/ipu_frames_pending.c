@@ -1,5 +1,5 @@
-/* ipu_frames_pending 0x1639e8: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * True when the bitstream ring is empty and Sony's library reports no pending frame (verified: disassembly). */
+/* ipu_frames_pending 0x1639e8: True when the bitstream ring is empty and Sony's library reports no pending frame
+ * (verified: disassembly). */
 #include "movie.h"
 
 int ipu_frames_pending(MovieMpeg *mpeg)

@@ -1,11 +1,12 @@
-/* card_build_save_slot_list 0x174220: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the two
- * name copies are loops of their own over pointers of their own, and it is built as C++).
- * Builds the memory-card screens' list of eight entry texts (card_list_text, 39 bytes each; verified from the words,
- * roles inferred): clears the table, keeps the default text (string table offset 27000: the empty slot's) in a
- * local, asks the card for the number of saves (card_list_count) and how many more fit (the free space divided by
- * what a save takes, card_list_limit), and when there are saves has the card scan them (card_scan); then copies each
- * save's name (vtable +8 entry: buffer, 39, index) into the table; then fills the entries from the count up to 8
- * (only those below count + limit) with the default text, and adds the count to the limit. */
+/* card_build_save_slot_list 0x174220: Builds the memory-card screens' list of eight entry texts (card_list_text, 39
+ * bytes each; verified from the words, roles inferred): clears the table, keeps the default text (string table offset
+ * 27000: the empty slot's) in a local, asks the card for the number of saves (card_list_count) and how many more fit
+ * (the free space divided by what a save takes, card_list_limit), and when there are saves has the card scan them
+ * (card_scan); then copies each save's name (vtable +8 entry: buffer, 39, index) into the table; then fills the
+ * entries from the count up to 8 (only those below count + limit) with the default text, and adds the count to the
+ * limit.
+ * Written this way to match: the two name copies are loops of their own over pointers of their own, and it is built as
+ * C++. */
 #define BUILT_AS_CXX
 #include "card_menu.h"
 #include "system.h"

@@ -1,8 +1,7 @@
-/* sound_voice_query_status 0x15bde8: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Fills a 0x20-byte status record (SoundChannelStatus, sound.h): the IOP's global status bytes first, then, for
- * a stream channel below the limit, that channel's entries of the per-channel tables; for a channel at or over
- * the limit it prints five lines and returns -1 (verified: disassembly). 0 for a null record, else 0. The
- * gp-relative words are this file's own (OWN), read as bytes where the original lbu's them (verified). */
+/* sound_voice_query_status 0x15bde8: Fills a 0x20-byte status record (SoundChannelStatus, sound.h): the IOP's global
+ * status bytes first, then, for a stream channel below the limit, that channel's entries of the per-channel tables;
+ * for a channel at or over the limit it prints five lines and returns -1 (verified: disassembly). 0 for a null record,
+ * else 0. The gp-relative words are this file's own (OWN), read as bytes where the original lbu's them (verified). */
 #include "sound.h"
 #include "system.h"
 

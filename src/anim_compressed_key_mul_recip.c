@@ -1,14 +1,14 @@
-/* anim_compressed_key_mul_recip 0x1d2770: byte for byte the original's (match_check.py: MATCH, 2026-11-20, both
- * decodes scale x, y, z, w, sum four squares in one expression and reuse the sum as the reciprocal).
- * The compressed-key scheme's multiply-by-reciprocal callback: decodes two keys to float keys (quaternions
- * normalised, as anim_compressed_key_add does, here with the decode inlined), calls RenderWare's
- * RpHAnimStdKeyFrameMulRecip on them and packs both back (verified from the words). The export's range also holds
- * a second routine at 0x1d2b38 (anim_compressed_key_stream_size: the animation's key count times 22), written at
- * the end of this file.
+/* anim_compressed_key_mul_recip 0x1d2770: The compressed-key scheme's multiply-by-reciprocal callback: decodes two
+ * keys to float keys (quaternions normalised, as anim_compressed_key_add does, here with the decode inlined), calls
+ * RenderWare's RpHAnimStdKeyFrameMulRecip on them and packs both back (verified from the words). The export's range
+ * also holds a second routine at 0x1d2b38 (anim_compressed_key_stream_size: the animation's key count times 22),
+ * written at the end of this file.
  *
  * Plain C shapes the registers: both decodes scale the quaternion x, y, z, w in that order, accumulate the four
  * squares in one expression, and reuse the square sum as the reciprocal. That puts the three shared constants in
- * $f20/$f21/$f22 and the sum and reciprocal in $f4, as the original has them, without a register pin. */
+ * $f20/$f21/$f22 and the sum and reciprocal in $f4, as the original has them, without a register pin.
+ * Written this way to match: both decodes scale x, y, z, w, sum four squares in one expression and reuse the sum as
+ * the reciprocal. */
 #include "animkey.h"
 #include "maths.h"
 #include "system.h"

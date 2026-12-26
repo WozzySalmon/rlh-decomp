@@ -1,5 +1,5 @@
-/* container_init 0x100ec0: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Init of the container: when the actor's model group (+0xd4) isn't the record's model word (ContainerData.model,
+/* container_init 0x100ec0: Init of the container: when the actor's model group (+0xd4) isn't the record's model word
+ * (ContainerData.model,
  * +0x168) and that word isn't in 537 to 548, calls actor_change_model with it; then sets the state (+0x270) to 0
  * (idle). The 537 to 548 range's meaning is open (verified: disassembly). */
 #include "container.h"

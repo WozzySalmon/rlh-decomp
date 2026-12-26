@@ -1,13 +1,11 @@
-/* flash_quad_draw 0x1bdb00: byte for byte the original's (match_check.py: MATCH).
- * Draws one billboarded quad of the effects' atlas as six immediate-mode vertices (two triangles) for
- * flashes_draw. The quad is a diamond around position: its corners are position plus and minus two half axes
- * taken from the first two columns of the camera matrix, each scaled by size times the sine and cosine of the
- * spin angle (both zero/one when the angle is 0 or below), so the quad turns with the angle (verified: the
- * sin_table / cos_table lookups by angle & 0x7ff and the matrix loads). The tint floats are the colour, 0 to
- * 255 each, taken as bytes (verified: the truncations and byte stores); the four atlas corners are u0,v0 /
- * u1,v0 / u1,v1 / u0,v1 (verified: the recorded floats' offsets). The vertices go to the caller's 0x24-byte
- * immediate-mode records, position at +0x00, colour bytes at +0x0c, u at +0x1c and v at +0x20 (verified:
- * the stores); 6 records, one after the other. */
+/* flash_quad_draw 0x1bdb00: Draws one billboarded quad of the effects' atlas as six immediate-mode vertices (two
+ * triangles) for flashes_draw. The quad is a diamond around position: its corners are position plus and minus two half
+ * axes taken from the first two columns of the camera matrix, each scaled by size times the sine and cosine of the
+ * spin angle (both zero/one when the angle is 0 or below), so the quad turns with the angle (verified: the sin_table /
+ * cos_table lookups by angle & 0x7ff and the matrix loads). The tint floats are the colour, 0 to 255 each, taken as
+ * bytes (verified: the truncations and byte stores); the four atlas corners are u0,v0 / u1,v0 / u1,v1 / u0,v1
+ * (verified: the recorded floats' offsets). The vertices go to the caller's 0x24-byte immediate-mode records, position
+ * at +0x00, colour bytes at +0x0c, u at +0x1c and v at +0x20 (verified: the stores); 6 records, one after the other. */
 #include "burst.h"
 #include "renderware.h"
 

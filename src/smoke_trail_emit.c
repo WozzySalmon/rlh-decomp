@@ -1,8 +1,13 @@
-/* smoke_trail_emit 0x1c6fd0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the shift goes
- * through its own three point pointers (q0 to q2), p0 to p2 taking them only after it, which puts count in s2 and
- * reuses s2 for &points[2]; the spline point is computed into vel and copied to pos; the three velocity products
- * and the two scaled sizes are locals stored after their rand_bell calls).
- * For smoke trail `handle` (below 32): the first call after smoke_trail_alloc only sets all four trail points to `position`. Later calls shift the points (p0 = p1, p1 = p2, p2 = position) and fill the segment since the last call with `count` particles along a quadratic B-spline of p0, p1, p2 (weights 0.5 (1 - t)^2, t - t^2 + 0.5, 0.5 t^2), t from 0 to 1 in steps of 1/count. Each particle gets a random bell-shaped size scale (1 + 0.5 r), a random velocity (three separate bell randoms, scaled by half the third float), a life spread of -life x (1 + 0.1 r), a random angle and spin, and the trail colour, which steps from the start colour towards the end colour by (end - start) / life per second as the particles go (verified from the words; names and roles inferred). */
+/* smoke_trail_emit 0x1c6fd0: For smoke trail `handle` (below 32): the first call after smoke_trail_alloc only sets all
+ * four trail points to `position`. Later calls shift the points (p0 = p1, p1 = p2, p2 = position) and fill the segment
+ * since the last call with `count` particles along a quadratic B-spline of p0, p1, p2 (weights 0.5 (1 - t)^2, t - t^2
+ * + 0.5, 0.5 t^2), t from 0 to 1 in steps of 1/count. Each particle gets a random bell-shaped size scale (1 + 0.5 r),
+ * a random velocity (three separate bell randoms, scaled by half the third float), a life spread of -life x (1 + 0.1
+ * r), a random angle and spin, and the trail colour, which steps from the start colour towards the end colour by (end
+ * - start) / life per second as the particles go (verified from the words; names and roles inferred).
+ * Written this way to match: the shift goes through its own three point pointers (q0 to q2), p0 to p2 taking them only
+ * after it, which puts count in s2 and reuses s2 for &points[2]; the spline point is computed into vel and copied to
+ * pos; the three velocity products and the two scaled sizes are locals stored after their rand_bell calls. */
 #include "ammo.h"
 #include "burst.h"
 #include "fx.h"

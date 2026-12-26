@@ -1,10 +1,9 @@
-/* collision_clip_polygon_band 0x1a98d8: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it
- * writes straight to out[(*out_count)++], each crossing is a macro over whole vectors, and its t is one variable of
- * the function).
- * Sutherland-Hodgman clip of a closed polygon (16-byte vertices; height is the
+/* collision_clip_polygon_band 0x1a98d8: Sutherland-Hodgman clip of a closed polygon (16-byte vertices; height is the
  * second float) to the band low <= y <= high. Each edge, from the previous vertex to this one, adds the points where
  * it crosses the planes it passes and then this vertex when it is inside. Writes the points to `out` (x, y, z only),
- * the count to *out_count (kept up to date) and returns it (verified). */
+ * the count to *out_count (kept up to date) and returns it (verified).
+ * Written this way to match: it writes straight to out[(*out_count)++], each crossing is a macro over whole vectors,
+ * and its t is one variable of the function. */
 #include "collision.h"
 
 /* 0 below the band, 1 in it, 2 above */

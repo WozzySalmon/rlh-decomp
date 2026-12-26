@@ -1,9 +1,8 @@
-/* sound_set_master_db 0x15f2b8: byte for byte the original's (match_check.py: MATCH, 2026-11-08, with the game's
- * assembler).
- * Sets the master volume from a decibel step (verified: disassembly): -4 if sound is off; -47 is silence (0),
- * else the step is clamped -40..6 and looked up with sound_gain. The new volume is also the fade's end
- * (master_fade_to), a running fade (flag 0x20) is cancelled, and the volume x 16383 (clamped 0..16383) is
- * sent to both channels with sndcmd_set_master. Returns 0. */
+/* sound_set_master_db 0x15f2b8: Sets the master volume from a decibel step (verified: disassembly): -4 if sound is
+ * off; -47 is silence (0), else the step is clamped -40..6 and looked up with sound_gain. The new volume is also the
+ * fade's end (master_fade_to), a running fade (flag 0x20) is cancelled, and the volume x 16383 (clamped 0..16383) is
+ * sent to both channels with sndcmd_set_master. Returns 0.
+ * Written this way to match: with the game's assembler. */
 #include "sound.h"
 
 int sound_set_master_db(int db)

@@ -1,11 +1,8 @@
-/* camera_update 0x1151e0: byte for byte the original's (match_check.py: MATCH, 2026-11-23).
- * One update of a scene camera (kind 11). Tracks
- * whether both its activation flags are set, hands the current-camera slot
- * back when they drop, performs a queued camera swap, then by state: 0 idle
- * (activates when the flags are set or the declared actor is near, unless
- * a cinematic is running), 1 active and 3 forced (set the chase stick frame
- * from the follow mode, then camera_track), 2 disabled (tracks while the
- * flags hold). Last, the view jitter countdown. */
+/* camera_update 0x1151e0: One update of a scene camera (kind 11). Tracks whether both its activation flags are set,
+ * hands the current-camera slot back when they drop, performs a queued camera swap, then by state: 0 idle (activates
+ * when the flags are set or the declared actor is near, unless a cinematic is running), 1 active and 3 forced (set the
+ * chase stick frame from the follow mode, then camera_track), 2 disabled (tracks while the flags hold). Last, the view
+ * jitter countdown. */
 #include "camera_actor.h"
 #include "camera.h"
 #include "chase.h"

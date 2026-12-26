@@ -1,11 +1,10 @@
-/* creature_delete 0x11ec38: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the four fields read
- * off the +0x168 data block's base built once into s1, and the weapon in a local assigned after the vermin release
- * so it stays in a0).
- * Tears a creature down: releases a vermin group (type 0x1f), deletes
- * the weapon it holds, leaves its formation, splits when its AI record says so (AI_DEATH_SPAWN: creature_death_spawn), clears its partner's word
- * in CREATURE_STATE_DEAD_FADE, extinguishes its fire and gives back the live-creature count (verified: it
- * reads and decrements creature_live_count, gp-relative). The fields it reads off the +0x168 data
- * block are reached through that block's base, which the original builds once (verified). */
+/* creature_delete 0x11ec38: Tears a creature down: releases a vermin group (type 0x1f), deletes the weapon it holds,
+ * leaves its formation, splits when its AI record says so (AI_DEATH_SPAWN: creature_death_spawn), clears its partner's
+ * word in CREATURE_STATE_DEAD_FADE, extinguishes its fire and gives back the live-creature count (verified: it reads
+ * and decrements creature_live_count, gp-relative). The fields it reads off the +0x168 data block are reached through
+ * that block's base, which the original builds once (verified).
+ * Written this way to match: the four fields read off the +0x168 data block's base built once into s1, and the weapon
+ * in a local assigned after the vermin release so it stays in a0. */
 #include "creature.h"
 #include "gameplay.h"
 

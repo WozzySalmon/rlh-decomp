@@ -1,4 +1,3 @@
-/* inventory_combines_with 0x1b3900: byte for byte the original's (match_check.py: MATCH, 2026-11-08). */
 /* inventory_combines_with 0x1b3900: 1 when `item` can be combined with `other`: item's type is 0xae to 0xb0, or one of
  * the three ingredient types in its data block (+0x184, +0x18c, +0x194) equals other's type (inferred: function-notes;
  * the offsets and compares are verified from the words). */

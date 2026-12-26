@@ -1,8 +1,7 @@
-/* weapon_muzzle_fx 0x1479e0: byte for byte the original's (match_check.py: MATCH, 2026-11-25).
- * A shot at the weapon's muzzle. Type 0x129 starts its loop effect and sound (primary: once, guarded by state
- * bit 0; alternate: every shot). Other weapons whose mode_flags have 0x200 (and not 0x40 on an alternate shot):
- * optionally a smoke streak (0x800), a flash light actor (made once, then moved and re-fired), and the muzzle
- * effect. */
+/* weapon_muzzle_fx 0x1479e0: A shot at the weapon's muzzle. Type 0x129 starts its loop effect and sound (primary:
+ * once, guarded by state bit 0; alternate: every shot). Other weapons whose mode_flags have 0x200 (and not 0x40 on an
+ * alternate shot): optionally a smoke streak (0x800), a flash light actor (made once, then moved and re-fired), and
+ * the muzzle effect. */
 #include "effect.h"
 #include "actor_kind.h"
 #include "actor_create.h"

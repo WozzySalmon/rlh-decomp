@@ -1,7 +1,5 @@
-/* pad_open_port 0x157d30: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change
- * decomp-permuter found (its comment in the code)).
- * sets up a pad record (PadRecord, input.h) for a port and slot: clears the actuator bytes
- * at +0x148..+0x14d (small and large motor and their neighbours) and sets +0x14e..+0x153 to 0xff, clears
+/* pad_open_port 0x157d30: Sets up a pad record (PadRecord, input.h) for a port and slot: clears the actuator bytes at
+ * +0x148..+0x14d (small and large motor and their neighbours) and sets +0x14e..+0x153 to 0xff, clears
  * +0x13c..+0x147, then sets +0x14e to 0 and +0x14f to 1; stores the port (+0x110) and slot (+0x114); the first
  * time only, initialises libpad (scePadInit with the port) and prints "Pad: Initialised Pad Module"; clears
  * +0x130..+0x13b, opens the port with the record as the DMA buffer (scePadPortOpen), stores `value` at +0x128,
@@ -18,7 +16,7 @@ void pad_open_port(PadRecord *pad, int port, int slot, int value)
 {
     unsigned char *b = (unsigned char *)pad;
     int ready;   /* pad_library_ready, read between the port's and the slot's stores: that puts the stores at
-                    +0x110..+0x120 in the original's order (decomp-permuter, 2026-11-10) */
+                    +0x110..+0x120 in the original's order */
     unsigned char *spare = b + 0x13c;
     unsigned char *motors = b + 0x148;
     unsigned char *gains = b + 0x14e;

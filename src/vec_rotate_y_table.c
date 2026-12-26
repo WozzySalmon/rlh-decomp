@@ -1,7 +1,6 @@
-/* vec_rotate_y_table 0x1e2220: byte for byte the original's (match_check.py: MATCH, 2026-11-16, local RwV3d
- * structs (flattened copy, quarter-turn copy, result, cos and sin products, declared in the frame's slot order)
- * keep every product and sum stored to its slot as the original does).
- * Rotates v about y by an angle in radians (sin and cos tables); y becomes 0. */
+/* vec_rotate_y_table 0x1e2220: Rotates v about y by an angle in radians (sin and cos tables); y becomes 0.
+ * Written this way to match: local RwV3d structs (flattened copy, quarter-turn copy, result, cos and sin products,
+ * declared in the frame's slot order) keep every product and sum stored to its slot as the original does. */
 #include "water.h"
 
 void vec_rotate_y_table(RwV3d *v, float angle)

@@ -1,10 +1,9 @@
-/* egg_sacks_drop 0x12f528: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the original
- * evaluates the player's position twice (the first copy to a dead local, in field-by-field float copies), and
- * reads the sack's fields off one base at +0x168).
- * Drops every sack not yet dropped above the player: remembers the player's height, and for each sack sets its
- * fall time from the height and its gravity (sqrt(2 * height / (gravity * 9.8)), plus the clip length when it has
- * the clip), starts the clip, picks a distinct random spot around the player (8 units spread) and drops it there,
- * then starts sound 0x121 on it (inferred roles; sequence verified). */
+/* egg_sacks_drop 0x12f528: Drops every sack not yet dropped above the player: remembers the player's height, and for
+ * each sack sets its fall time from the height and its gravity (sqrt(2 * height / (gravity * 9.8)), plus the clip
+ * length when it has the clip), starts the clip, picks a distinct random spot around the player (8 units spread) and
+ * drops it there, then starts sound 0x121 on it (inferred roles; sequence verified).
+ * Written this way to match: the original evaluates the player's position twice (the first copy to a dead local, in
+ * field-by-field float copies), and reads the sack's fields off one base at +0x168. */
 #include "egg.h"
 #include "player.h"
 #include "anim.h"

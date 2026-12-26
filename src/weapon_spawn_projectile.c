@@ -1,13 +1,13 @@
-/* weapon_spawn_projectile 0x148558: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its frame
- * is scoped 16-byte vectors with inline helpers, and three of its words are enumerations, and it is built as C++).
- * Fires one projectile (an ammo actor) from a weapon. The type is the weapon's projectile_type (alt_projectile_type for the
- * alternate fire, mode_flags negative); 0 spawns nothing. Unless `position` is given the shot starts at the muzzle
- * and a line from the holder to just past it is traced: a hit in the way makes the shot detonate at once at the
- * holder's position (the actor is deleted, 0 returned); anything else the trace reports returns 0. The aim matrix
- * comes from `dir` if given, else from the holder's matrix, turned to face `target`'s answer to message 0x7e when it
- * is within ~16 degrees. Type 128 also adds a wave at the muzzle. Several shots at once (burst counter >= 2) scatter
- * the aim by bell-curved angles. The new actor's record is the weapon's numbers (or a copy of `tmpl`), its sound is
- * started, and message 1 is sent to it. */
+/* weapon_spawn_projectile 0x148558: Fires one projectile (an ammo actor) from a weapon. The type is the weapon's
+ * projectile_type (alt_projectile_type for the alternate fire, mode_flags negative); 0 spawns nothing. Unless
+ * `position` is given the shot starts at the muzzle and a line from the holder to just past it is traced: a hit in the
+ * way makes the shot detonate at once at the holder's position (the actor is deleted, 0 returned); anything else the
+ * trace reports returns 0. The aim matrix comes from `dir` if given, else from the holder's matrix, turned to face
+ * `target`'s answer to message 0x7e when it is within ~16 degrees. Type 128 also adds a wave at the muzzle. Several
+ * shots at once (burst counter >= 2) scatter the aim by bell-curved angles. The new actor's record is the weapon's
+ * numbers (or a copy of `tmpl`), its sound is started, and message 1 is sent to it.
+ * Written this way to match: its frame is scoped 16-byte vectors with inline helpers, and three of its words are
+ * enumerations, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "weapon.h"
 #include "ammo.h"

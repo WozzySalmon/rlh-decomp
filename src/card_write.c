@@ -1,8 +1,8 @@
-/* card_write 0x1afbf8: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Writes a save called `name` on `port`: refreshes the card status, makes the directory, writes the 40-byte header file (size, version 10, the game
- * state, the settings from card_settings_store), then the "Data" file (`size` bytes of `data`), raising the card's saved progress to the game state's
- * journal chapter, and pads the card with card_pad. Returns the data bytes written when all went well, else the last negative result or the
- * failing write's result (verified from the words; the argument roles are inferred). */
+/* card_write 0x1afbf8: Writes a save called `name` on `port`: refreshes the card status, makes the directory, writes
+ * the 40-byte header file (size, version 10, the game state, the settings from card_settings_store), then the "Data"
+ * file (`size` bytes of `data`), raising the card's saved progress to the game state's journal chapter, and pads the
+ * card with card_pad. Returns the data bytes written when all went well, else the last negative result or the failing
+ * write's result (verified from the words; the argument roles are inferred). */
 
 #include "card.h"
 #include "state.h"

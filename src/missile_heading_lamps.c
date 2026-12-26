@@ -1,8 +1,8 @@
-/* missile_heading_lamps 0x171b60: byte for byte the original's (match_check.py: MATCH, 2026-12-25, since the two levels are
- * one record, missile_lamp_alpha, and the dim case comes first in one if/else-if chain, each arm storing the alpha byte).
- * Sets the alpha of the missile HUD's three heading lamps (missile_spinners 0 to 2): a lamp is dim unless it is the
- * selected one (below 4); that one is bright when blend is above 1, else blended from dim by `blend`. Each lamp's colour
- * copy goes back whole (verified from the words; roles inferred). */
+/* missile_heading_lamps 0x171b60: Sets the alpha of the missile HUD's three heading lamps (missile_spinners 0 to 2): a
+ * lamp is dim unless it is the selected one (below 4); that one is bright when blend is above 1, else blended from dim
+ * by `blend`. Each lamp's colour copy goes back whole (verified from the words; roles inferred).
+ * Written this way to match: the two levels are one record, missile_lamp_alpha, and the dim case comes first in one
+ * if/else-if chain, each arm storing the alpha byte. */
 #include "hud.h"
 
 OWN(0x40fe58, MissileLampAlpha missile_lamp_alpha);   /* hud.h names it */

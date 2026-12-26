@@ -1,9 +1,10 @@
-/* collision_circle_rect_push 0x1aa8f0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is
- * written plainly, with small inline helpers for the size and the sign of a number and for setting a point).
- * Tests a circle (centre `circle`, radius) against an axis-aligned rectangle (centre `rect`, half extents `half`) in
- * x/z, working from d = circle - rect (the arguments are the original's first and second points; which is which is
- * inferred from the oriented caller); when they overlap writes the push direction (the sign of d on an axis, or the
- * corner's unit direction) to *push and the penetration depth to *depth and returns 1, else 0 (verified). */
+/* collision_circle_rect_push 0x1aa8f0: Tests a circle (centre `circle`, radius) against an axis-aligned rectangle
+ * (centre `rect`, half extents `half`) in x/z, working from d = circle - rect (the arguments are the original's first
+ * and second points; which is which is inferred from the oriented caller); when they overlap writes the push direction
+ * (the sign of d on an axis, or the corner's unit direction) to *push and the penetration depth to *depth and returns
+ * 1, else 0 (verified).
+ * Written this way to match: it is written plainly, with small inline helpers for the size and the sign of a number
+ * and for setting a point. */
 #include "collision.h"
 #include "maths.h"
 

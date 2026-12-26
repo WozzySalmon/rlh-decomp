@@ -1,5 +1,7 @@
-/* pool_allocate_storage 0x1ba9f8: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * Gives an empty pool storage for `count` elements of `element_size` bytes: with an alignment, the size and the 4-byte header are each padded up to it; the stride is size + header, the memory (records and the items array after them) is allocated in layer 2 (aligned if asked) and the free list built. Returns 1, or 0 for a zero size or count, a pool that already has storage, or no memory (verified). */
+/* pool_allocate_storage 0x1ba9f8: Gives an empty pool storage for `count` elements of `element_size` bytes: with an
+ * alignment, the size and the 4-byte header are each padded up to it; the stride is size + header, the memory (records
+ * and the items array after them) is allocated in layer 2 (aligned if asked) and the free list built. Returns 1, or 0
+ * for a zero size or count, a pool that already has storage, or no memory (verified). */
 #include "pool.h"
 #include "mem.h"
 

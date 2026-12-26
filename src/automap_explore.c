@@ -1,9 +1,7 @@
-/* automap_explore 0x165c60: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the record table read
- * through model_records and the automap globals through automap_floor_table, so the base 0x2e03c0 stays in s0
- * across the calls).
- * Each update, when the level has the automap's
- * model group (522): follows the player's floor, finds the room he is in,
- * and reveals the vertices around him (verified). */
+/* automap_explore 0x165c60: Each update, when the level has the automap's model group (522): follows the player's
+ * floor, finds the room he is in, and reveals the vertices around him (verified).
+ * Written this way to match: the record table read through model_records and the automap globals through
+ * automap_floor_table, so the base 0x2e03c0 stays in s0 across the calls. */
 #include "automap.h"
 #include "anim.h"
 

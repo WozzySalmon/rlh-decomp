@@ -1,6 +1,6 @@
-/* model_name_plugin_stream_write 0x1d31c8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * The name plugin's stream-write callback: writes the name's length as a 16-bit value, then the name's bytes, and
- * returns the stream. It takes strlen of the name a third time and drops the result (verified from the words). */
+/* model_name_plugin_stream_write 0x1d31c8: The name plugin's stream-write callback: writes the name's length as a
+ * 16-bit value, then the name's bytes, and returns the stream. It takes strlen of the name a third time and drops the
+ * result (verified from the words). */
 #include "model_name.h"
 #include "system.h"
 

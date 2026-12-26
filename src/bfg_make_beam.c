@@ -1,7 +1,7 @@
-/* bfg_make_beam 0x105208: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Creates the BFG's beam, a Prop (kind 21, type 0), at the position of model frame 2 with the BFG's orientation (its
- * attached point's matrix when attached), from creation data filled out of the BFG's settings (damage, stun, colour,
- * width), and keeps it in the BFG's data (+0x204) (verified: disassembly; roles inferred, bfg.h). */
+/* bfg_make_beam 0x105208: Creates the BFG's beam, a Prop (kind 21, type 0), at the position of model frame 2 with the
+ * BFG's orientation (its attached point's matrix when attached), from creation data filled out of the BFG's settings
+ * (damage, stun, colour, width), and keeps it in the BFG's data (+0x204) (verified: disassembly; roles inferred,
+ * bfg.h). */
 #include "bfg.h"
 #include "actor_kind.h"
 #include "actor_create.h"

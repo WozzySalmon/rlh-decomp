@@ -1,8 +1,8 @@
-/* missile_range_lamp 0x171d50: byte for byte the original's (match_check.py: MATCH, 2026-12-25, since the two levels are one
- * record, missile_lamp_alpha).
- * Sets the alpha of the missile HUD's range lamp (the OuterRing material, once filed): dim when `range` is not
- * positive; else it pulses on a 30-update cycle: the cycle position (update_counter % 30, as a float, times 1/30 ... times range) scales dim to bright
- * (bright from 1 up) (verified from the words; roles inferred). */
+/* missile_range_lamp 0x171d50: Sets the alpha of the missile HUD's range lamp (the OuterRing material, once filed):
+ * dim when `range` is not positive; else it pulses on a 30-update cycle: the cycle position (update_counter % 30, as a
+ * float, times 1/30 ... times range) scales dim to bright (bright from 1 up) (verified from the words; roles
+ * inferred).
+ * Written this way to match: the two levels are one record, missile_lamp_alpha. */
 #include "hud.h"
 #include "screen.h"
 

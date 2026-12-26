@@ -1,13 +1,12 @@
-/* tweaker_process_script 0x1e1350: byte for byte the original's (match_check.py: MATCH, 2026-11-09 ).
- * Runs the debug tweaker script `name`: loads the file (-1 if it can't be opened), drops its carriage returns and
- * walks the text word by word (verified from the words). A ';' at a word start skips the rest of the line. Braces
- * nest. At depth 0 it reads a packet's header: the packet type from name table 6, then the template type from
- * table 2 unless the type is 1, then the model from table 1. A '{' at depth 0 starts the commands; at depth 1 it
- * reads a command name (table 5), at depth 2 a parameter name (table 7) and its value. Which parameters a command
- * takes is its stat number's switch (stats 0 to 4 and 6; 5 takes none). A value is an animation (table 0), an
- * attack type (table 3), an int, a float stored as its bits, or four floats packed as 0xAABBGGRR bytes. A '}' at
- * depth 2 ends a command, at depth 1 runs the packet through tweaker_dispatch_command (verified). Any error prints
- * and stops reading; the summary still prints (verified). It returns 0, or -1 when the file can't be opened
+/* tweaker_process_script 0x1e1350: Runs the debug tweaker script `name`: loads the file (-1 if it can't be opened),
+ * drops its carriage returns and walks the text word by word (verified from the words). A ';' at a word start skips
+ * the rest of the line. Braces nest. At depth 0 it reads a packet's header: the packet type from name table 6, then
+ * the template type from table 2 unless the type is 1, then the model from table 1. A '{' at depth 0 starts the
+ * commands; at depth 1 it reads a command name (table 5), at depth 2 a parameter name (table 7) and its value. Which
+ * parameters a command takes is its stat number's switch (stats 0 to 4 and 6; 5 takes none). A value is an animation
+ * (table 0), an attack type (table 3), an int, a float stored as its bits, or four floats packed as 0xAABBGGRR bytes.
+ * A '}' at depth 2 ends a command, at depth 1 runs the packet through tweaker_dispatch_command (verified). Any error
+ * prints and stops reading; the summary still prints (verified). It returns 0, or -1 when the file can't be opened
  * (verified).
  *
  * The 11 `goto done`s stay, all of them error exits: each prints its message and jumps to the one epilogue after

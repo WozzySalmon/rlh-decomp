@@ -1,7 +1,13 @@
-/* fx_vertex_pools_init 0x18a4e8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, an if whose
- * second arm never runs, found by the permuter, gives the original's first instructions).
- * Chains the 1000 polygon records and the 100 tree nodes into their free lists (each record's next field points at the following one, the last at none), and zeroes the two in-use counts (verified from the words; the counts are floats: the chained assignment gives the original's mtc1 + swc1 pair, its order the store order). The loops use a link pointer and a next pointer (verified: the original steps two pointers).
- * The last polygon's link is written through a pointer built from the pool's address held in a local (verified: that is what makes GCC build the whole +0x1c51c offset in a register -- lui 0x1, ori 0xc51c, addu -- as the original does, instead of splitting it into a register part and a store offset); the records' links are at +0x70 and the nodes' at +0x18. */
+/* fx_vertex_pools_init 0x18a4e8: Chains the 1000 polygon records and the 100 tree nodes into their free lists (each
+ * record's next field points at the following one, the last at none), and zeroes the two in-use counts (verified from
+ * the words; the counts are floats: the chained assignment gives the original's mtc1 + swc1 pair, its order the store
+ * order). The loops use a link pointer and a next pointer (verified: the original steps two pointers). The last
+ * polygon's link is written through a pointer built from the pool's address held in a local (verified: that is what
+ * makes GCC build the whole +0x1c51c offset in a register -- lui 0x1, ori 0xc51c, addu -- as the original does,
+ * instead of splitting it into a register part and a store offset); the records' links are at +0x70 and the nodes' at
+ * +0x18.
+ * Written this way to match: an if whose second arm never runs, gives the original's first
+ * instructions. */
 #include "bsp.h"
 
 void fx_vertex_pools_init(void)
@@ -29,8 +35,7 @@ void fx_vertex_pools_init(void)
         *end = 0;
     }
     /* nudge: i is -1 here, so the first arm always runs; the second, never taken, reads the node pool's address
-     * taken before the loop, and that alone gives the original's order of the first instructions (found by the
-     * permuter, 2026-11-16) */
+     * taken before the loop, and that alone gives the original's order of the first instructions */
     if (i != 0) {
         bsp_free_nodes = &bsp_node_pool[0];
         node_link = &bsp_node_pool[0].next;

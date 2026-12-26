@@ -1,6 +1,5 @@
-/* motion_blur_draw_quad 0x1ba3e0: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C,
- * since each vertex group is in its own do { } while (0)).
- * Colours the four vertices with the packed colour's bytes (as 0..255 floats), then draws the quad twice with indexed
+/* motion_blur_draw_quad 0x1ba3e0: Colours the four vertices with the packed colour's bytes (as 0..255 floats), then
+ * draws the quad twice with indexed
  * triangles: first with render state 9 on, 14/6/8 off, the raster bound (state 1), 12 on and blend modes 5/6 (states
  * 10/11); after it 14 off, 6 and 8 on, no raster, 12 off, the same blend modes (verified from the calls; the states'
  * names are open).
@@ -9,7 +8,7 @@
  * parameter, each group in its own block (2026-11-20: the volatile view this needed before is no longer needed).
  * Each group is inside its own `do { } while (0)`: its pointer's `addiu` then comes before the group's first `lbu`
  * and the first group's address build before its loads, as in the original (inferred; verified only by the match).
- */
+ * Written this way to match: each vertex group is in its own do { } while (0). */
 #include "screenfx.h"
 #include "renderware.h"
 

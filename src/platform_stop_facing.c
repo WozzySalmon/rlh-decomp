@@ -1,9 +1,8 @@
-/* platform_stop_facing 0x1cdae0: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the facing
- * vector is copied whole by an inline helper in both arms of the attach test (GCC merges the y and z tails, and x
- * lands in $f1)).
- * Out := a stop's facing direction: the third matrix row of its attached actor (path_point_position), else its own
- * forward axis; returns out. The path point lookup's result is not used (verified: the disassembly discards it). The
- * copy goes through two locals, here and there, as the original's stores show. */
+/* platform_stop_facing 0x1cdae0: Out := a stop's facing direction: the third matrix row of its attached actor
+ * (path_point_position), else its own forward axis; returns out. The path point lookup's result is not used (verified:
+ * the disassembly discards it). The copy goes through two locals, here and there, as the original's stores show.
+ * Written this way to match: the facing vector is copied whole by an inline helper in both arms of the attach test
+ * (GCC merges the y and z tails, and x lands in $f1). */
 #include "platform.h"
 #include "attach.h"
 #include "path.h"

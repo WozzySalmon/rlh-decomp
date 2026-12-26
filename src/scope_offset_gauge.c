@@ -1,10 +1,13 @@
-/* scope_offset_gauge 0x170cd0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since segments 5 and
- * 6 share one test, so the 255 is used half as often and takes the original's register).
- * Lights the scope HUD's 12-segment offset gauge (scope_bearing_materials) once the model is filed
- * (scope_bearing_geometry), for an aiming offset of -1 to 1. Each segment's colour bytes are those of segment 0's material (as the original
- * reads them: the colour pointer is taken once, before the loop) and its alpha is: 32 when the offset is beyond +-1; when its
- * six-fold is within +-1 (on target), 255 and white for segments 5 and 6, else 32; otherwise 128 for the segments between the centre
- * (6) and the one the offset reaches (6 - 6 * offset), else 32 (verified from the words; roles inferred). */
+/* scope_offset_gauge 0x170cd0: Lights the scope HUD's 12-segment offset gauge (scope_bearing_materials) once the model
+ * is filed (scope_bearing_geometry), for an aiming offset of -1 to 1. Each segment's colour bytes are those of segment
+ * 0's material (as the original
+ * reads them: the colour pointer is taken once, before the loop) and its alpha is: 32 when the offset is beyond +-1;
+ * when its
+ * six-fold is within +-1 (on target), 255 and white for segments 5 and 6, else 32; otherwise 128 for the segments
+ * between the centre (6) and the one the offset reaches (6 - 6 * offset), else 32 (verified from the words; roles
+ * inferred).
+ * Written this way to match: segments 5 and 6 share one test, so the 255 is used half as often and takes the
+ * original's register. */
 #include "hud.h"
 #include "maths.h"
 

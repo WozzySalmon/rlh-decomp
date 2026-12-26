@@ -1,7 +1,6 @@
-/* bsp_clip_vertex_at_plane 0x186ec0: byte for byte the original's (match_check.py: MATCH, 2026-11-23).
- * Finds where the edge from a to b crosses the plane, t = (d - n.a) / (n.(b - a)), and writes the vertex there:
- * position a + (b - a) t, normal blended the same way and renormalised, colour bytes and u v blended by t
- * (verified words; roles inferred). */
+/* bsp_clip_vertex_at_plane 0x186ec0: Finds where the edge from a to b crosses the plane, t = (d - n.a) / (n.(b - a)),
+ * and writes the vertex there: position a + (b - a) t, normal blended the same way and renormalised, colour bytes and
+ * u v blended by t (verified words; roles inferred). */
 #include "bsp.h"
 
 /* nudge: RenderWare's RwV3dSub/RwV3dScale/RwV3dAdd macro shapes (do-while(0)) keep the original's schedule. */

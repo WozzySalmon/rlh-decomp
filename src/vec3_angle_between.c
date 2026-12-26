@@ -1,5 +1,4 @@
-/* vec3_angle_between 0x1b72d8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * The angle in radians between two unit
+/* vec3_angle_between 0x1b72d8: The angle in radians between two unit
  * vectors: acos of their dot product, pi when it is below -1, 0 above 1. */
 #include "system.h"
 

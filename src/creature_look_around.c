@@ -1,8 +1,8 @@
-/* creature_look_around 0x11a110: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the AI info's
- * target_flags read through a pointer type, so its load does not share the armour stores' alias set).
- * State 0x29's update (looking around, as the Brute does): with the type record's sight ranges set to 8 and 4 for
- * the call, searches for a target; with none it idles (clip 1) and fidgets, with one within 2.0 and of type 1 it
- * attacks it, else turns towards it. Restores the ranges; always returns 0. */
+/* creature_look_around 0x11a110: State 0x29's update (looking around, as the Brute does): with the type record's sight
+ * ranges set to 8 and 4 for the call, searches for a target; with none it idles (clip 1) and fidgets, with one within
+ * 2.0 and of type 1 it attacks it, else turns towards it. Restores the ranges; always returns 0.
+ * Written this way to match: the AI info's target_flags read through a pointer type, so its load does not share the
+ * armour stores' alias set. */
 #include "cone.h"
 #include "creature.h"
 

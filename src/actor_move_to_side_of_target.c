@@ -1,10 +1,10 @@
-/* actor_move_to_side_of_target 0x199eb8: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its
- * frame is scoped 16-byte vectors with inline helpers; the actor's left is worked out and not used).
- * Moves the actor to a point beside the target: the target's
- * position plus `side` (x, z used) turned into the ACTOR's own frame (its forward axis, or the path point's third
- * row when attached). Returns 1 at once if the actor is already nearer the target (flat) than the offset's length;
- * otherwise sets the move point (+0x280) and, by mode, turns toward it (0), walks (1, within `radius`) or runs (2);
- * returns that step's result, 0 for another mode. (verified from the disassembly; the "strafe" role is inferred) */
+/* actor_move_to_side_of_target 0x199eb8: Moves the actor to a point beside the target: the target's position plus
+ * `side` (x, z used) turned into the ACTOR's own frame (its forward axis, or the path point's third row when
+ * attached). Returns 1 at once if the actor is already nearer the target (flat) than the offset's length; otherwise
+ * sets the move point (+0x280) and, by mode, turns toward it (0), walks (1, within `radius`) or runs (2); returns that
+ * step's result, 0 for another mode. (verified from the disassembly; the "strafe" role is inferred)
+ * Written this way to match: its frame is scoped 16-byte vectors with inline helpers; the actor's left is worked out
+ * and not used. */
 #include "npc.h"
 #include "attach.h"
 

@@ -48,7 +48,7 @@ typedef struct VerminGroup {
     struct {
         Actor *actor;            /* +0x0c, +0x14 the two vermin, 0 empty (verified) */
         int extra;               /* +0x10, +0x18 open */
-    } slots[2];                  /* an array (verified: vermin_groups_clear indexes it as one, pass 2 batch 034) */
+    } slots[2];                  /* an array (verified: vermin_groups_clear indexes it as one) */
 } VerminGroup;
 #define VERMIN_GROUP_COUNT 4
 extern VerminGroup vermin_groups[VERMIN_GROUP_COUNT] AT(0x412cf0);

@@ -1,7 +1,7 @@
-/* camera_set_stick_frame 0x194c60: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the
- * direction is copied whole by an inline helper in both arms of the frame test (GCC merges the y and z tails, and x
- * lands in $f1)).
- * Stores the stick direction in frame 1 while a refocus is under way without a hold, else in frame 0 (verified). */
+/* camera_set_stick_frame 0x194c60: Stores the stick direction in frame 1 while a refocus is under way without a hold,
+ * else in frame 0 (verified).
+ * Written this way to match: the direction is copied whole by an inline helper in both arms of the frame test (GCC
+ * merges the y and z tails, and x lands in $f1). */
 #include "chase.h"
 
 void camera_set_stick_frame(RwV3d *direction)

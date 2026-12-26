@@ -1,7 +1,7 @@
-/* boss_state_reset 0x10ff70: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since every vector is
- * copied field by field from a zero one, and boss 5e's start point is cleared after its started flag).
- * Clears the boss globals (timers, phase and target handles, saved vectors, weapon actor handles) when a level
- * resets (verified). */
+/* boss_state_reset 0x10ff70: Clears the boss globals (timers, phase and target handles, saved vectors, weapon actor
+ * handles) when a level resets (verified).
+ * Written this way to match: every vector is copied field by field from a zero one, and boss 5e's start point is
+ * cleared after its started flag. */
 #include "creature_update.h"
 
 OWN(0x40f590, float boss58_point_x);

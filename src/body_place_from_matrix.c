@@ -1,8 +1,7 @@
-/* body_place_from_matrix 0x1a5c28: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since its
- * matrix transform is body_place_from_actor's file-local inline vector helpers (scale, add, copy, v3_xform) on
- * pointers, with the five scratch vectors in this frame).
- * Places a body from its frame: from_actor = local_offset turned by the frame's
- * rows, pos = the frame's position + from_actor, and ref_pos = pos (verified). */
+/* body_place_from_matrix 0x1a5c28: Places a body from its frame: from_actor = local_offset turned by the frame's rows,
+ * pos = the frame's position + from_actor, and ref_pos = pos (verified).
+ * Written this way to match: its matrix transform is body_place_from_actor's file-local inline vector helpers (scale,
+ * add, copy, v3_xform) on pointers, with the five scratch vectors in this frame. */
 #include "collision.h"
 
 static __inline__ void v3_xform(RwV3d *out, RwMatrix *m, RwV3d *v, RwV3d *r, RwV3d *sum, RwV3d *t1, RwV3d *t2, RwV3d *t3)

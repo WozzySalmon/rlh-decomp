@@ -1,11 +1,11 @@
-/* special_fx_update 0x1d4348: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its vectors and
- * matrices sit in blocks of their own, the colour is packed red, green, blue, alpha, and rows are copied whole, and
- * it is built as C++).
- * Per-update of a special-fx actor: with the actor visible and a colour entry, sets the tint fields (+0x2a4 to
+/* special_fx_update 0x1d4348: Per-update of a special-fx actor: with the actor visible and a colour entry, sets the
+ * tint fields (+0x2a4 to
  * +0x2b4); mode 0 turns it to the camera's axes, mode 1 puts it at the source actor; fades the colour between the
  * entry's two RGBA values over the duration; spins it by the spin entry (degrees per second over 30) and grows its
  * scale; deletes it once its age passes the duration, and adds 1/30 to the age (verified from the words; roles
- * inferred). */
+ * inferred).
+ * Written this way to match: its vectors and matrices sit in blocks of their own, the colour is packed red, green,
+ * blue, alpha, and rows are copied whole, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "special_fx.h"
 #include "camera.h"

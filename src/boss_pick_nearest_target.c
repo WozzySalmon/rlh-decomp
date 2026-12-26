@@ -1,9 +1,9 @@
-/* boss_pick_nearest_target 0x1075a0: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the
- * VU0 distance is maths.h's VU0_DISTANCE_T8_V0 on the function's aligned float[8], written out in the loop, as in
- * weapon_nearest_target; 5 words differed before). The candidate's x is read after the attach if/else.
- * Picks the actor of kind 0x4b closest to this boss (the distance taken on VU0 between the boss's position, the attach
- * point's when attached, and the candidate's) and stores it in boss_nearest_target (0 when there is none). Despite
- * the port's old name it does not turn the boss (verified: disassembly; roles inferred). */
+/* boss_pick_nearest_target 0x1075a0: The candidate's x is read after the attach if/else. Picks the actor of kind 0x4b
+ * closest to this boss (the distance taken on VU0 between the boss's position, the attach point's when attached, and
+ * the candidate's) and stores it in boss_nearest_target (0 when there is none). Despite the port's old name it does
+ * not turn the boss (verified: disassembly; roles inferred).
+ * Written this way to match: the VU0 distance is maths.h's VU0_DISTANCE_T8_V0 on the function's aligned float[8],
+ * written out in the loop, as in weapon_nearest_target; 5 words differed before. */
 #include "creature_update.h"
 #include "actor_kind.h"
 #include "boss.h"

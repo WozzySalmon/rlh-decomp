@@ -1,13 +1,10 @@
-/* actor_close_in_on_target 0x199b58: byte for byte the original's (match_check.py: MATCH, 2026-11-21, in plain C:
- * the VU0 distance is written out with maths.h's VU0_DISTANCE_T8 on an aligned float[8] among the locals, every write
- * in bounds; before, it wrote the second point past the end of a 16-byte block).
- * What it needs: the last step and the
- * point ahead read their operands into named float locals before the arithmetic.
- * Closes on a target. With a positive `reach` and the target nearer than it,
- * backs away from it (actor_back_away_step). Otherwise sets the actor's move point (+0x280) to the target's
- * position (mode 2: led ahead by a quarter of the distance along the target's last step, when it moved) and, by
- * mode, turns toward it (0), walks (1, within `radius`) or runs (2); returns that step's result, 0 for another
- * mode. */
+/* actor_close_in_on_target 0x199b58: Closes on a target. With a positive `reach` and the target nearer than it, backs
+ * away from it (actor_back_away_step). Otherwise sets the actor's move point (+0x280) to the target's position (mode
+ * 2: led ahead by a quarter of the distance along the target's last step, when it moved) and, by mode, turns toward it
+ * (0), walks (1, within `radius`) or runs (2); returns that step's result, 0 for another mode.
+ * Written this way to match: the VU0 distance is written out with maths.h's VU0_DISTANCE_T8 on an aligned float[8]
+ * among the locals, every write in bounds; before, it wrote the second point past the end of a 16-byte block; the last
+ * step and the point ahead read their operands into named float locals before the arithmetic. */
 #include "npc.h"
 #include "attach.h"
 

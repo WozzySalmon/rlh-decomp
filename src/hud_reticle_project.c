@@ -1,7 +1,6 @@
-/* hud_reticle_project 0x172500: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Projects the stored lock-on position (hud_reticle_position) through the game camera's
- * matrix (game_view + 32) and keeps the perspective-divided x and y (hud_reticle_x, hud_reticle_y, read by hud_reticle_draw) and the
- * depth (hud_reticle_z). Verified from the words; roles inferred. */
+/* hud_reticle_project 0x172500: Projects the stored lock-on position (hud_reticle_position) through the game camera's
+ * matrix (game_view + 32) and keeps the perspective-divided x and y (hud_reticle_x, hud_reticle_y, read by
+ * hud_reticle_draw) and the depth (hud_reticle_z). Verified from the words; roles inferred. */
 #include "hud.h"
 #include "ui_draw.h"
 #include "weapon.h"

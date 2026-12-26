@@ -1,6 +1,8 @@
-/* anim_copy_pose 0x1c18a8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the clip store written
- * through a pointer view, so it no longer shares the mode store's alias set).
- * Copies the playing clip's mode, clip id and frame counter from one animation (from) to another of the same model group (to), then rebinds the clip on `to` and sets its interpolator's time to frame x 1/30. Returns 1 when it did and 0 when either is null or the groups differ (inferred from the words). */
+/* anim_copy_pose 0x1c18a8: Copies the playing clip's mode, clip id and frame counter from one animation (from) to
+ * another of the same model group (to), then rebinds the clip on `to` and sets its interpolator's time to frame x
+ * 1/30. Returns 1 when it did and 0 when either is null or the groups differ (inferred from the words).
+ * Written this way to match: the clip store written through a pointer view, so it no longer shares the mode store's
+ * alias set. */
 #include "ammo.h"
 #include "anim_hierarchy_types.h"
 
@@ -25,7 +27,7 @@ int anim_copy_pose(void *from_, void *to_)
      * its alias set with the mode store above, so sched1 saw the two as one
      * memory chain and pushed this store past the frame load; pointer-typed it
      * is independent of that store and lands in the original's slot (the value
-     * is the clip id, bit for bit; batch 160). */
+     * is the clip id, bit for bit). */
     *(void **)&to->clip = (void *)clip;
     frame = from->frame;
     to->frame = frame;

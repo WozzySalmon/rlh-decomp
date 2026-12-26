@@ -1,11 +1,10 @@
-/* rwsky_light_pipeline_node_setup 0x1890f0: MATCH (match_check.py).
- * Instance callback (slot 1) of the lit-geometry pipeline. It fills the stand-in mesh header at 0x3dcc50 from the
- * atomic (format bit from the plugin block, count 1), gives the instance that header and a static cache, builds
- * the default material once (white colour, unit surface properties, its pipeline from the instance's own word),
- * sets the instance's flags, multiplies the view matrix (or hands over the camera's matrix when the atomic has
- * none) and sets the draw type and flags from the header's format flags as model_instance_setup does; then
- * applies the light slots with an identity matrix. Returns 1 (verified from the words; the roles of the fields
- * are inferred). */
+/* rwsky_light_pipeline_node_setup 0x1890f0: Instance callback (slot 1) of the lit-geometry pipeline. It fills the
+ * stand-in mesh header at 0x3dcc50 from the atomic (format bit from the plugin block, count 1), gives the instance
+ * that header and a static cache, builds the default material once (white colour, unit surface properties, its
+ * pipeline from the instance's own word), sets the instance's flags, multiplies the view matrix (or hands over the
+ * camera's matrix when the atomic has none) and sets the draw type and flags from the header's format flags as
+ * model_instance_setup does; then applies the light slots with an identity matrix. Returns 1 (verified from the words;
+ * the roles of the fields are inferred). */
 #include "fx_light.h"
 #include "model_instance.h"
 #include "renderware.h"

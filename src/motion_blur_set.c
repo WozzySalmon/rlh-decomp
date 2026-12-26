@@ -1,6 +1,5 @@
-/* motion_blur_set 0x1ba0f8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Starts a motion blur change (inferred): stores the target strength and the duration, copies the
- * current strength to blend from, and switches the effect on (verified: the stores). */
+/* motion_blur_set 0x1ba0f8: Starts a motion blur change (inferred): stores the target strength and the duration,
+ * copies the current strength to blend from, and switches the effect on (verified: the stores). */
 #include "screenfx.h"
 #include "script_actions.h"
 

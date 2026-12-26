@@ -1,10 +1,8 @@
-/* actors_serialize 0x193220: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the parameter
- * itself is the running pointer (a local saves the start), and each loop declares its own actor, which puts the
- * pointer in s0 and the actor in s1).
- * Saves or loads (mode bit 2) every declared
- * actor's id word (+0x28), +0x2a4, tint (+0x2a8) and +0x2ac, then each
- * one's class serializer (the class record at +0x164, slot +0x30); returns
- * the bytes used (verified). */
+/* actors_serialize 0x193220: Saves or loads (mode bit 2) every declared actor's id word (+0x28), +0x2a4, tint (+0x2a8)
+ * and +0x2ac, then each one's class serializer (the class record at +0x164, slot +0x30); returns the bytes used
+ * (verified).
+ * Written this way to match: the parameter itself is the running pointer (a local saves the start), and each loop
+ * declares its own actor, which puts the pointer in s0 and the actor in s1. */
 #include "path.h"
 
 typedef int (*ClassSerialize)(Actor *, int, char *);

@@ -1,15 +1,13 @@
-/* sound_init 0x15ead0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the stream address
- * is written as stream*56 + (int)sound_streams (offset first, in both group loops) and group A's stores are
- * channel2 (channel+1), channel, buffer_base in that order).
- * Starts the sound system (verified: disassembly; names of the configuration fields inferred). With a null
- * configuration it only calls sound_reset. Else -5 if already initialised; clears the system block and copies
- * the configuration's fields into it (the doppler scale becomes 1.0 if it was 0 or less; the stream count is the
- * sum of the three groups); starts the IOP side (sound_rpc_init, -2 if it fails), resets the SPU, sets the media
- * mode when the configuration has one and starts the streamer. Allocates the stream table and sets up the
- * three groups of streams (group A: two channels each, group B: one channel each, group C: one
- * channel, the same one for every stream of the group: the original does not advance it), sets the stream
- * limit, queries the IOP's memory and voice status, sets flag bit 0 and clears the sound bank record. Ends
- * with sound_reset and returns 0. */
+/* sound_init 0x15ead0: Starts the sound system (verified: disassembly; names of the configuration fields inferred).
+ * With a null configuration it only calls sound_reset. Else -5 if already initialised; clears the system block and
+ * copies the configuration's fields into it (the doppler scale becomes 1.0 if it was 0 or less; the stream count is
+ * the sum of the three groups); starts the IOP side (sound_rpc_init, -2 if it fails), resets the SPU, sets the media
+ * mode when the configuration has one and starts the streamer. Allocates the stream table and sets up the three groups
+ * of streams (group A: two channels each, group B: one channel each, group C: one channel, the same one for every
+ * stream of the group: the original does not advance it), sets the stream limit, queries the IOP's memory and voice
+ * status, sets flag bit 0 and clears the sound bank record. Ends with sound_reset and returns 0.
+ * Written this way to match: the stream address is written as stream*56 + (int)sound_streams (offset first, in both
+ * group loops) and group A's stores are channel2 (channel+1), channel, buffer_base in that order. */
 #include "sound.h"
 #include "system.h"
 

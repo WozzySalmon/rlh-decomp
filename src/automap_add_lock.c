@@ -1,11 +1,9 @@
-/* automap_add_lock 0x165398: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C: it
- * returns mem_layer_pop's result, which is why the original calls it (jal) and returns where a call whose result
- * is dropped becomes a tail call (j)). OWN
- * automap_loaded (gp-relative), and the floor read through automap_floor_table.floor.
- * When the automap is loaded, adds a locked door's position to the floor's lock list unless one is there already,
- * and then returns mem_layer_pop's result (inferred from the call's form); on the early returns nothing is
- * returned (verified: v0 is not set there).
- */
+/* automap_add_lock 0x165398: OWN automap_loaded (gp-relative), and the floor read through automap_floor_table.floor.
+ * When the automap is loaded, adds a locked door's position to the floor's lock list unless one is there already, and
+ * then returns mem_layer_pop's result (inferred from the call's form); on the early returns nothing is returned
+ * (verified: v0 is not set there).
+ * Written this way to match: it returns mem_layer_pop's result, which is why the original calls it (jal) and returns
+ * where a call whose result is dropped becomes a tail call (j). */
 #include "automap.h"
 
 OWN(0x40fbb0, int automap_loaded);

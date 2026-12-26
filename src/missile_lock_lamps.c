@@ -1,8 +1,8 @@
-/* missile_lock_lamps 0x171c30: byte for byte the original's (match_check.py: MATCH, 2026-12-25, since the two levels are one
- * record, missile_lamp_alpha).
- * Sets the alpha of the missile HUD's two lock lamps (CenterRing and InnerRing materials, once both are
- * filed): the first is bright when `locked` is nonzero, else dim; the second likewise, but when locked it blends from dim to bright by
- * `progress` (bright from 1 up, dim up to 0) (verified from the words; roles inferred). */
+/* missile_lock_lamps 0x171c30: Sets the alpha of the missile HUD's two lock lamps (CenterRing and InnerRing materials,
+ * once both are filed): the first is bright when `locked` is nonzero, else dim; the second likewise, but when locked
+ * it blends from dim to bright by `progress` (bright from 1 up, dim up to 0) (verified from the words; roles
+ * inferred).
+ * Written this way to match: the two levels are one record, missile_lamp_alpha. */
 #include "hud.h"
 
 OWN(0x40fe58, MissileLampAlpha missile_lamp_alpha);   /* hud.h names it */

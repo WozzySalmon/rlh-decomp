@@ -1,12 +1,11 @@
-/* actor_send_message 0x18fc40: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the centre is
- * worked out by small vector helpers over three 16-byte vectors, and the sum's helper returns the address it wrote
- * to).
- * Delivers a message to an actor: its kind's handler (Actor.message) first, unless the actor is deleted, and if the
- * handler leaves it unanswered a set of generic messages every actor answers (voice-over, sound, state query, centre
- * point, health percentage, flags, view cone). Roles of the message numbers are inferred, the logic verified. The
- * game's own file defines it with no return value: the early exits set no v0 and the switch's cases leave v0 to
- * whatever they computed (the original's epilogue never writes it); no caller uses a result (2026-11-20:
- * include/actor.h declares it void too, which gives its callers the original's registers after the call). */
+/* actor_send_message 0x18fc40: Delivers a message to an actor: its kind's handler (Actor.message) first, unless the
+ * actor is deleted, and if the handler leaves it unanswered a set of generic messages every actor answers (voice-over,
+ * sound, state query, centre point, health percentage, flags, view cone). Roles of the message numbers are inferred,
+ * the logic verified. The game's own file defines it with no return value: the early exits set no v0 and the switch's
+ * cases leave v0 to whatever they computed (the original's epilogue never writes it); no caller uses a result
+ * (2026-11-20: include/actor.h declares it void too, which gives its callers the original's registers after the call).
+ * Written this way to match: the centre is worked out by small vector helpers over three 16-byte vectors, and the
+ * sum's helper returns the address it wrote to. */
 #include "actor_update.h"
 #include "system.h"
 #include "timer.h"

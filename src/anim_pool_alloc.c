@@ -1,7 +1,6 @@
-/* anim_pool_alloc 0x19a800: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the count is this
- * file's own gp-relative data, and the loop breaks out and re-tests i < count, which gives the original's peeled
- * first record and pointer walk).
- * The first record of the animation pool whose +0x70 word is 0 (free), or 0 when none is. */
+/* anim_pool_alloc 0x19a800: The first record of the animation pool whose +0x70 word is 0 (free), or 0 when none is.
+ * Written this way to match: the count is this file's own gp-relative data, and the loop breaks out and re-tests i <
+ * count, which gives the original's peeled first record and pointer walk. */
 #include "anim.h"
 
 OWN(0x4101a4, int anim_pool_count);   /* anim.h names it */

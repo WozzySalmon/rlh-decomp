@@ -1,9 +1,7 @@
-/* persist_data_size 0x1cc6a8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since its debug
- * message is the original's text, "persist data size: %d\n" (the string at 0x3fb420; the earlier file printed
- * "persist_data_size: %d")).
- * Saves or loads the level's persistent data
- * in order (the voice counter, trigger flags, actors, path actions,
- * triggers, automap), prints the size and returns it. */
+/* persist_data_size 0x1cc6a8: Saves or loads the level's persistent data in order (the voice counter, trigger flags,
+ * actors, path actions, triggers, automap), prints the size and returns it.
+ * Written this way to match: its debug message is the original's text, "persist data size: %d\n" (the string at
+ * 0x3fb420; the earlier file printed "persist_data_size: %d"). */
 #include "save.h"
 #include "system.h"
 #include "automap.h"

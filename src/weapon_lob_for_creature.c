@@ -1,12 +1,11 @@
-/* weapon_lob_for_creature 0x14b888: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the model
- * group is an enumeration, so its load waits for nothing the record's ints store, and the throw and the place each
- * have a block of their own).
- * A creature throws a lobbed shot (projectile type 0x7c). Fills an AmmoRecord: the model group of the creature's
- * animation, the type, the three arguments (+0x1c, +0x2c, +0x30, +0x34), the speed = the length of the throw vector,
- * a random spin of 2.5 to 7.5 (+0x7c), flags 0x80081, the life in seconds and in updates, and the velocity: the
- * throw along the ground, 45 degrees up. The actor (kind 19) is made at the creature's attach position (or its own)
- * with the attach matrix (or its own rows) and copies its model scale and pose; `del` deletes the creature
- * afterwards. Returns the new actor (verified from the words; the arguments' roles inferred). */
+/* weapon_lob_for_creature 0x14b888: A creature throws a lobbed shot (projectile type 0x7c). Fills an AmmoRecord: the
+ * model group of the creature's animation, the type, the three arguments (+0x1c, +0x2c, +0x30, +0x34), the speed = the
+ * length of the throw vector, a random spin of 2.5 to 7.5 (+0x7c), flags 0x80081, the life in seconds and in updates,
+ * and the velocity: the throw along the ground, 45 degrees up. The actor (kind 19) is made at the creature's attach
+ * position (or its own) with the attach matrix (or its own rows) and copies its model scale and pose; `del` deletes
+ * the creature afterwards. Returns the new actor (verified from the words; the arguments' roles inferred).
+ * Written this way to match: the model group is an enumeration, so its load waits for nothing the record's ints store,
+ * and the throw and the place each have a block of their own. */
 #include "ammo.h"
 #include "actor_kind.h"
 #include "attach.h"

@@ -1,6 +1,5 @@
-/* trig_tables_init 0x1b7780: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Builds the sine, cosine and tangent tables once (verified: the flag at 0x4104b0 is set first,
- * then 2048 steps of i * 2pi * (1/2048) go through sinf, cosf and tanf). */
+/* trig_tables_init 0x1b7780: Builds the sine, cosine and tangent tables once (verified: the flag at 0x4104b0 is set
+ * first, then 2048 steps of i * 2pi * (1/2048) go through sinf, cosf and tanf). */
 #include "maths.h"
 #include "system.h"
 

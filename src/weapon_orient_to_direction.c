@@ -1,11 +1,9 @@
-/* weapon_orient_to_direction 0x14bf20: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
- * VU0 unit vector is inline in the body with the buffer's address in a register (an asm taking the pointer and
- * the buffer as a read-write memory operand), the first axis is negated in place, and the three rows are copied
- * through an inline pointer copy).
- * Turns the actor so its forward axis is `direction`: the first
- * axis is the unit (-z, 0, x) of the direction, the second the cross product of that with the
- * direction, matrix_from_axes builds the three rows from them, and they replace the actor's right, up
- * and forward (verified from the disassembly). */
+/* weapon_orient_to_direction 0x14bf20: Turns the actor so its forward axis is `direction`: the first axis is the unit
+ * (-z, 0, x) of the direction, the second the cross product of that with the direction, matrix_from_axes builds the
+ * three rows from them, and they replace the actor's right, up and forward (verified from the disassembly).
+ * Written this way to match: the VU0 unit vector is inline in the body with the buffer's address in a register (an asm
+ * taking the pointer and the buffer as a read-write memory operand), the first axis is negated in place, and the three
+ * rows are copied through an inline pointer copy. */
 #include "ammo.h"
 #include "maths.h"
 

@@ -1,14 +1,11 @@
-/* effect_zone_test 0x17c700: byte for byte the original's (match_check.py: MATCH, 2026-11-21, in plain C: the VU0
- * distance is written out with maths.h's VU0_DISTANCE_T8 on an aligned float[8] among the locals, every write in
- * bounds; before, it wrote the second point past the end of a 16-byte block).
- * What it needs: the verdict is one local
- * set to 0 before each test group and to 1 at the end, so every failure is a plain jump to the one epilogue, and
- * region_contains_point is called with the original's argument order through a cast so its a0 copy precedes the
- * height's move to f12.
- * Whether the player is inside an effect zone: every test the zone gives must
- * pass (both flags set; the player inside its region by the region rule; within its distance), and a zone with no
- * test never passes (verified).
- */
+/* effect_zone_test 0x17c700: Whether the player is inside an effect zone: every test the zone gives must pass (both
+ * flags set; the player inside its region by the region rule; within its distance), and a zone with no test never
+ * passes (verified).
+ * Written this way to match: the VU0 distance is written out with maths.h's VU0_DISTANCE_T8 on an aligned float[8]
+ * among the locals, every write in bounds; before, it wrote the second point past the end of a 16-byte block; the
+ * verdict is one local set to 0 before each test group and to 1 at the end, so every failure is a plain jump to the
+ * one epilogue, and region_contains_point is called with the original's argument order through a cast so its a0 copy
+ * precedes the height's move to f12. */
 #include "effect.h"
 #include "creature.h"
 #include "trigger.h"

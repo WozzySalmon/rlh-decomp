@@ -1,5 +1,5 @@
-/* send_to_kind_in_radius 0x190308: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Sends a message to every actor of `kind` within `radius` of the source; returns how many got it. */
+/* send_to_kind_in_radius 0x190308: Sends a message to every actor of `kind` within `radius` of the source; returns how
+ * many got it. */
 #include "actor_update.h"
 
 int send_to_kind_in_radius(Actor *source, int message, int data, int kind, float radius, void *reply)

@@ -1,5 +1,8 @@
-/* fx_light_pipeline_create_instance 0x189988: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Builds the lit-geometry render pipeline: a pipeline (its header's plugin_id set to 1 before locking), locked, with the allmat fragment, the library's xyz, uv, rgba and normal clusters in slots 0, 1, 3, 4, triangle VU buffer sizes (4, 69, 23), unlocked; then pipeline id 276 and material callbacks in slots 1 and 3 to 8. Returns the pipeline, or 0 after destroying it when locking or unlocking failed (verified from the words; roles inferred). */
+/* fx_light_pipeline_create_instance 0x189988: Builds the lit-geometry render pipeline: a pipeline (its header's
+ * plugin_id set to 1 before locking), locked, with the allmat fragment, the library's xyz, uv, rgba and normal
+ * clusters in slots 0, 1, 3, 4, triangle VU buffer sizes (4, 69, 23), unlocked; then pipeline id 276 and material
+ * callbacks in slots 1 and 3 to 8. Returns the pipeline, or 0 after destroying it when locking or unlocking failed
+ * (verified from the words; roles inferred). */
 #include "fx_light.h"
 
 void *fx_light_pipeline_create_instance(void)

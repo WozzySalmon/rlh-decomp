@@ -1,17 +1,14 @@
-/* boss5a_update 0x10ae68: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its vectors sit in
- * blocks of their own, state by state, the push is worked out in both arms of its test, and the egg sack is a
- * pointer, and it is built as C++).
- * Per-update behaviour of boss 0x5a, run by creature_update with the boss stage (the stage-1 fight only; other
- * stages return 0). The first update picks the nearest target (boss5a_flag). Returns 0 while the state has
- * CREATURE_STATE_DEAD_MASK (dying; the animation's rate and root scale are set to 1.0). A new stage resets
+/* boss5a_update 0x10ae68: Per-update behaviour of boss 0x5a, run by creature_update with the boss stage (the stage-1
+ * fight only; other stages return 0). The first update picks the nearest target (boss5a_flag). Returns 0 while the
+ * state has CREATURE_STATE_DEAD_MASK (dying; the animation's rate and root scale are set to 1.0). A new stage resets
  * boss_phase, makes the player the creature's target and boss5a_egg_sack the first actor of kind 0x48. Stage 1 takes
  * the flat distance to the player (the VU0 distance, the boss's y set to the player's) and runs the state machine on
  * Creature.boss_phase (the jump table at 0x3f57f0, 13 entries; 2 and 11 do nothing), always returning 1 (verified:
  * disassembly; roles of the states inferred from the clips and messages):  0  runs toward the player at 30
- * (boss_move_toward_target); arrived: state 1, idle.  1  within 3.75: state 9; else turns to the player; turned:
- * clip 152, state 3.  3  within 3.75: state 9; else when the clip is done: state 4.  4  runs at 7; arrived: state 5,
- * clip 42 (rate 1.5), timer 2.  5  within 2.4: asks the player (113); if he is not down and in front (dot of the
- * unit direction with the forward     axis above 0.7071) hits him twice (message 10: damage 2 type 12, then 150 type
+ * (boss_move_toward_target); arrived: state 1, idle.  1  within 3.75: state 9; else turns to the player; turned: clip
+ * 152, state 3.  3  within 3.75: state 9; else when the clip is done: state 4.  4  runs at 7; arrived: state 5, clip
+ * 42 (rate 1.5), timer 2.  5  within 2.4: asks the player (113); if he is not down and in front (dot of the unit
+ * direction with the forward     axis above 0.7071) hits him twice (message 10: damage 2 type 12, then 150 type
  * 0) and sets the hit flag; else     if he is alive pushes him sideways by the armour record's +0x08 along the
  * negated right axis (last_pos kept,     actor_set_body_position, flags2 0x40000). Further away, with flags2
  * 0x20000: turns along the wall normal     (+0x150 / +0x158) or, when it is not within 0.7071 of the forward axis,
@@ -23,7 +20,9 @@
  * the flag set and him within 3.75 and (message 113) caught drags him by (forward - right) x 0.7071 x the armour
  * speed; when the clip is done: state 12 (clip 12, timer 3) if the flag is set, else state 0. 12  the timer runs
  * down; at 0 clip 1 and state 0; with the flag set the player within 3.75 is dragged again, or     the flag cleared
- * when he is not caught. */
+ * when he is not caught.
+ * Written this way to match: its vectors sit in blocks of their own, state by state, the push is worked out in both
+ * arms of its test, and the egg sack is a pointer, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "creature_update.h"
 #include "actor_kind.h"

@@ -1,10 +1,9 @@
-/* effect_create 0x17d610: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the instance's
- * flag bits are one 64-bit bitfield word (ld/sd, a local struct), the identity matrix is VU0's vmr32/sqc2, and the
- * stores to scale, emitters, particles, the old list head's prev and the new next are untyped (a union/cast),
- * which orders GCC's schedule like the original's).
- * Makes a live effect from the definition with this name: an identity matrix, scale 1, one running emitter per
- * part (its timers a random share of the emitter's range from VU0's R register), linked first in the active list.
- * Returns its handle, or 0 (unknown name, no free record). */
+/* effect_create 0x17d610: Makes a live effect from the definition with this name: an identity matrix, scale 1, one
+ * running emitter per part (its timers a random share of the emitter's range from VU0's R register), linked first in
+ * the active list. Returns its handle, or 0 (unknown name, no free record).
+ * Written this way to match: the instance's flag bits are one 64-bit bitfield word (ld/sd, a local struct), the
+ * identity matrix is VU0's vmr32/sqc2, and the stores to scale, emitters, particles, the old list head's prev and the
+ * new next are untyped (a union/cast), which orders GCC's schedule like the original's. */
 #include "effect.h"
 
 /* the instance's last 8 bytes (+0x68..+0x6f) as the original reads them: one 64-bit word (verified: ld/sd) */

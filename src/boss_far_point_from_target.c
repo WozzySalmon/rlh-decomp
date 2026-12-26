@@ -1,8 +1,8 @@
-/* boss_far_point_from_target 0x1074f0: byte for byte the original's (match_check.py: MATCH, 2026-11-20, since the
- * final stores are a do-while (0) block of their own, a nudge, in place of the pin and empty asm).
- * A path point of the ambush group that is clear and farthest from
- * `target`, into `out`; the target's own position when there is none.
- * Returns out (verified). */
+/* boss_far_point_from_target 0x1074f0: A path point of the ambush group that is clear and farthest from `target`, into
+ * `out`; the target's own position when there is none.
+ * Returns out (verified).
+ * Written this way to match: the final stores are a do-while (0) block of their own, a nudge, in place of the pin and
+ * empty asm. */
 #include "boss.h"
 #include "creature_update.h"
 

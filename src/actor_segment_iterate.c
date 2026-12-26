@@ -1,9 +1,8 @@
-/* actor_segment_iterate 0x197a58: byte for byte the original's (match_check.py: MATCH, 2026-11-22 ).
- * What it needs: the inlined box helpers read each component into a local before storing it, which keeps the original's
- * order and its dead first half-vector stores.
- * The next actor along a segment search: the zone actor first (once), then the
- * actors of the grid cells around the segment's bounding sphere (radius + 4 after the first call), each kept when
- * actor_segment_test accepts it. Returns 0 when done. */
+/* actor_segment_iterate 0x197a58: The next actor along a segment search: the zone actor first (once), then the actors
+ * of the grid cells around the segment's bounding sphere (radius + 4 after the first call), each kept when
+ * actor_segment_test accepts it. Returns 0 when done.
+ * Written this way to match: the inlined box helpers read each component into a local before storing it, which keeps
+ * the original's order and its dead first half-vector stores. */
 #include "path.h"
 #include "trigger.h"
 #include "system.h"

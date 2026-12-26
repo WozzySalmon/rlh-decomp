@@ -1,12 +1,9 @@
-/* light_animate 0x127910: byte for byte the original's (match_check.py: MATCH, 2026-11-22 ).
- * What it needs: the ambient
- * lerp keeps its differences and its result in local RwV3d structs (the dead stores to the stack) and the packed
- * colour's type is read into a local first, which puts it in $a1 before the store.
- * One step of an animated light (data word +0x38 is
- * its phase): the phase clock runs 1/30 s a step; at a phase's end the next
- * phase starts (sounds, the one-shot switch-off, the start effect); then the
- * colour of the current phase is worked out, given to the world light, and
- * for an ambient light set as the room ambient. */
+/* light_animate 0x127910: One step of an animated light (data word +0x38 is its phase): the phase clock runs 1/30 s a
+ * step; at a phase's end the next phase starts (sounds, the one-shot switch-off, the start effect); then the colour of
+ * the current phase is worked out, given to the world light, and for an ambient light set as the room ambient.
+ * Written this way to match: the ambient lerp keeps its differences and its result in local RwV3d structs (the dead
+ * stores to the stack) and the packed colour's type is read into a local first, which puts it in $a1 before the
+ * store. */
 #include "light.h"
 #include "item.h"
 #include "rand.h"

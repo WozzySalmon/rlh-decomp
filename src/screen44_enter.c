@@ -1,5 +1,4 @@
-/* screen44_enter 0x17adf0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Starts the black screen tint in over 10 updates (verified). */
+/* screen44_enter 0x17adf0: Starts the black screen tint in over 10 updates (verified). */
 #include "screen.h"
 
 void screen44_enter(void)

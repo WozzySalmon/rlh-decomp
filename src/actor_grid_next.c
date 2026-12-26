@@ -1,8 +1,7 @@
-/* actor_grid_next 0x195aa0: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C: the row's
- * end is found in its own local (stop), counted down from row_end, and row_end is reset at the loop's tail from a
- * saved copy of query->end (without that copy it is 23 words off)).
- * The head of the next non-empty cell of a box walk (rows of 32 cells), or 0 when the walk is done (verified from
- * the words). */
+/* actor_grid_next 0x195aa0: The head of the next non-empty cell of a box walk (rows of 32 cells), or 0 when the walk
+ * is done (verified from the words).
+ * Written this way to match: the row's end is found in its own local (stop), counted down from row_end, and row_end is
+ * reset at the loop's tail from a saved copy of query->end (without that copy it is 23 words off). */
 #include "grid.h"
 
 Actor *actor_grid_next(void *grid_, void *query_)

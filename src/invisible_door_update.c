@@ -1,10 +1,8 @@
-/* invisible_door_update 0x12db38: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the body
- * pointer is declared in each case arm, two pseudos: the original loads it into v1 in the state 2 arm and into a0
- * in the state 0 arm, one local shared by both arms had put both in a0).
- * An invisible door (state at +0x188) opens
- * (state 2, trigger +0x1c set) when both its trigger flags are set and
- * closes again when either clears; while closed it keeps the wall callback
- * collision_box_walls on its body. */
+/* invisible_door_update 0x12db38: An invisible door (state at +0x188) opens (state 2, trigger +0x1c set) when both its
+ * trigger flags are set and closes again when either clears; while closed it keeps the wall callback
+ * collision_box_walls on its body.
+ * Written this way to match: the body pointer is declared in each case arm, two pseudos: the original loads it into v1
+ * in the state 2 arm and into a0 in the state 0 arm, one local shared by both arms had put both in a0. */
 #include "collision.h"
 #include "gameplay.h"
 #include "door.h"

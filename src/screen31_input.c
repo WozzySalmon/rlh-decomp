@@ -1,6 +1,5 @@
-/* screen31_input 0x169238: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Advances menu models 295 to 319; when model 312's clip is no longer playing it pops the screen and clears
- * game_sub_mode (verified: disassembly). */
+/* screen31_input 0x169238: Advances menu models 295 to 319; when model 312's clip is no longer playing it pops the
+ * screen and clears game_sub_mode (verified: disassembly). */
 #include "screen.h"
 
 void screen31_input(void)

@@ -1,6 +1,5 @@
-/* movie_timestamp_push 0x1638b0: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * Builds an IpuStamp on the stack (first, second, position minus the ring's buffer start, length) and pushes it on the
- * timestamp queue at 0x2dbf08 (verified: disassembly; roles inferred). */
+/* movie_timestamp_push 0x1638b0: Builds an IpuStamp on the stack (first, second, position minus the ring's buffer
+ * start, length) and pushes it on the timestamp queue at 0x2dbf08 (verified: disassembly; roles inferred). */
 #include "movie.h"
 #include "ipu.h"
 

@@ -1,8 +1,5 @@
-/* boss58_phase_hide 0x109b60: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the vectors go
- * through inline copy, add and scale helpers and maths.h's inline VU0 ones, with one 16-byte slot used in turn for
- * the step, the new facing, the distance and the hit).
- * Boss 0x58's hide phase (the port's note, inferred). Each update the first timer (boss58_point_x) falls and the
- * second (boss58_point_y) rises by 1/30. When the first is under 0 the boss
+/* boss58_phase_hide 0x109b60: Boss 0x58's hide phase (the port's note, inferred). Each update the first timer
+ * (boss58_point_x) falls and the second (boss58_point_y) rises by 1/30. When the first is under 0 the boss
  * leaves its phase: in CREATURE_STATE_BOSS58_RETREAT it goes idle (sub-phase
  * 5, with a new 7 to 9 timer, CREATURE_STATE_IDLE) or starts clip 11 (new 1
  * to 2 timer, sub-phase 5); in any state but CREATURE_STATE_MELEE it calls
@@ -16,8 +13,14 @@
  * straight to the store). Last, with the blend
  * value over 1e-6 and the player within 2.5, it hits the player (messages 10 twice: {3, 12, 0}, then damage 80 x
  * the gun damage scale + 0.5) and keeps the first timer at 4 or more; returns 1.
-
-The sub-phase is a six-entry jump table (0x3f57b0): 0 to 3 are the bodies above and 4 and 5 go to the same place as the default (verified: the table's words read out of the executable). The phase word and the gun damage scale are reached off the +0x168 data block pointer, as the original does (verified). The three axis-row copies go through file-local inlined helpers. Claims about what the numbers mean are inferred; the arithmetic, branches, calls and stores are verified against the disassembly. */
+ *
+ * The sub-phase is a six-entry jump table (0x3f57b0): 0 to 3 are the bodies above and 4 and 5 go to the same place as
+ * the default (verified: the table's words read out of the executable). The phase word and the gun damage scale are
+ * reached off the +0x168 data block pointer, as the original does (verified). The three axis-row copies go through
+ * file-local inlined helpers. Claims about what the numbers mean are inferred; the arithmetic, branches, calls and
+ * stores are verified against the disassembly.
+ * Written this way to match: the vectors go through inline copy, add and scale helpers and maths.h's inline VU0 ones,
+ * with one 16-byte slot used in turn for the step, the new facing, the distance and the hit. */
 #include "creature_update.h"
 #include "rand.h"
 #include "player.h"

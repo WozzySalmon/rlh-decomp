@@ -1,9 +1,8 @@
-/* egg_spawner_manager 0x12e0f8: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Runs while egg spawning is on (manager state running; verified: disassembly, roles inferred). For each launch
- * slot whose egg is gone or dead (health not above 0) it picks an unused spawner (egg_spawner_pick), marks it used
- * and launches an egg from it into the slot (egg_spawner_launch); the spawner then plays its clip (data +0x18) and
- * goes to state 2, or straight to state 3 when the level has no such clip. When no spawner is left the slot is
- * cleared and counted; once every slot is, the state becomes finished. */
+/* egg_spawner_manager 0x12e0f8: Runs while egg spawning is on (manager state running; verified: disassembly, roles
+ * inferred). For each launch slot whose egg is gone or dead (health not above 0) it picks an unused spawner
+ * (egg_spawner_pick), marks it used and launches an egg from it into the slot (egg_spawner_launch); the spawner then
+ * plays its clip (data +0x18) and goes to state 2, or straight to state 3 when the level has no such clip. When no
+ * spawner is left the slot is cleared and counted; once every slot is, the state becomes finished. */
 #include "egg.h"
 #include "gameplay.h"
 

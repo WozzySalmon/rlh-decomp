@@ -1,12 +1,11 @@
-/* text_draw_glyph 0x1b1178: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since each channel is a
- * clamping macro with the blend written out twice).
- * Draws one character into the target raster with alpha blending and advances the pen: a space just advances the pen
- * x by 8. Otherwise the glyph (character - 33) of the current font is copied from the font texture
- * (bitmap_slots[25], the texture table at 0x3c1060; RwRasterLock'ed for reading) into the target (locked for
+/* text_draw_glyph 0x1b1178: Draws one character into the target raster with alpha blending and advances the pen: a
+ * space just advances the pen x by 8. Otherwise the glyph (character - 33) of the current font is copied from the font
+ * texture (bitmap_slots[25], the texture table at 0x3c1060; RwRasterLock'ed for reading) into the target (locked for
  * writing) at the pen position: for each pixel of the glyph's width x height, the source pixel's alpha / 255 blends
  * its colour with the destination's, per channel, clamped, on a 15-bit (format 0x100, 2 bytes) or 24/32-bit (0x600 /
  * 0x500, 3 or 4 bytes) target; a pixel of alpha 0 is skipped. Then the pen x advances by text_code_advance and both
- * rasters are unlocked. Verified from the words; the 15-bit pixel is 1:5:5:5 with the top bit set on write. */
+ * rasters are unlocked. Verified from the words; the 15-bit pixel is 1:5:5:5 with the top bit set on write.
+ * Written this way to match: each channel is a clamping macro with the blend written out twice. */
 
 #include "text.h"
 #include "renderware.h"

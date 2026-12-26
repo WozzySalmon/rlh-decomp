@@ -1,7 +1,7 @@
-/* mem_tracking_remove 0x1bb758: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the
- * tracking record's pointer is a pointer, stored after the size's load, not an unsigned int; mem.h).
- * Clears a pointer's tracking record and takes its size off the totals; returns its
- * layer, 13 if it was not tracked. */
+/* mem_tracking_remove 0x1bb758: Clears a pointer's tracking record and takes its size off the totals; returns its
+ * layer, 13 if it was not tracked.
+ * Written this way to match: the tracking record's pointer is a pointer, stored after the size's load, not an unsigned
+ * int; mem.h. */
 #include "mem.h"
 
 int mem_tracking_remove(unsigned int pointer)

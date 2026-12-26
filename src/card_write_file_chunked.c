@@ -1,6 +1,11 @@
-/* card_write_file_chunked 0x1a2350: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- *
- * Writes size bytes of data to the open file in chunks of at most 0x6000: asserts (CurrentPort>=0 line 1053, buffer 1054, bytes_to_write>0 1055), returns -1 when the card's free space (free_blocks * 1024) is below size, then while the card is ready (flag 4), the file open, the last result positive, bytes remain and tries remain, writes the chunk with sceMcWrite (retrying, finishing with sceMcSync; asserts chunk_size>0, line 1088); a short write seeks back to the written count (sceMcSeek) and uses up one of the outer tries; at the end sceMcFlush (result unused) and returns the bytes written, or the failing result (verified: the words; roles inferred). The next chunk is the rest or the size just written, whichever is smaller (verified: the `slt` on size - written and the `movz`). */
+/* card_write_file_chunked 0x1a2350:
+ * Writes size bytes of data to the open file in chunks of at most 0x6000: asserts (CurrentPort>=0 line 1053, buffer
+ * 1054, bytes_to_write>0 1055), returns -1 when the card's free space (free_blocks * 1024) is below size, then while
+ * the card is ready (flag 4), the file open, the last result positive, bytes remain and tries remain, writes the chunk
+ * with sceMcWrite (retrying, finishing with sceMcSync; asserts chunk_size>0, line 1088); a short write seeks back to
+ * the written count (sceMcSeek) and uses up one of the outer tries; at the end sceMcFlush (result unused) and returns
+ * the bytes written, or the failing result (verified: the words; roles inferred). The next chunk is the rest or the
+ * size just written, whichever is smaller (verified: the `slt` on size - written and the `movz`). */
 #include "card.h"
 
 int card_write_file_chunked(CardObject *card, void *data, int size)

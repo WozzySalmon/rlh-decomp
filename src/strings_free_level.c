@@ -1,7 +1,6 @@
-/* strings_free_level 0x1de620: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ; it returns the
- * loop index, -1).
- * Clears the decal pool and the smoke streak slots, then frees level_text_records[count-1 .. 0].buffer, clearing
- * each and counting level_text_count down (verified). */
+/* strings_free_level 0x1de620: Clears the decal pool and the smoke streak slots, then frees level_text_records[count-1
+ * .. 0].buffer, clearing each and counting level_text_count down (verified).
+ * Written this way to match: it returns the loop index, -1. */
 #include "level.h"
 #include "strings.h"
 #include "decal.h"

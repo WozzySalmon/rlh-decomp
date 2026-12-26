@@ -1,10 +1,9 @@
-/* actor_segment_test 0x1975c8: byte for byte the original's (match_check.py: MATCH).
- * Whether the query's current actor meets its segment (from -> to), after the filters (not the ignored actor,
- * has class bits, flags & 0x1000001 clear, the body's +0x154 not negative in mode bit 1, kind, type and
- * category tests). A box actor (+0x110 == 1) is tested by the segment's entry into its box; water (kind 0x18)
- * by water_segment_test; anything else by the closest point of the segment to its position within its height
- * and radius. On a hit it records the fraction and hit point and asks the actor (message 0x84) unless mode
- * bit 3 is set; returns the actor, else 0. */
+/* actor_segment_test 0x1975c8: Whether the query's current actor meets its segment (from -> to), after the filters
+ * (not the ignored actor, has class bits, flags & 0x1000001 clear, the body's +0x154 not negative in mode bit 1, kind,
+ * type and category tests). A box actor (+0x110 == 1) is tested by the segment's entry into its box; water (kind 0x18)
+ * by water_segment_test; anything else by the closest point of the segment to its position within its height and
+ * radius. On a hit it records the fraction and hit point and asks the actor (message 0x84) unless mode bit 3 is set;
+ * returns the actor, else 0. */
 #include "creature.h"
 #include "actor_kind.h"
 #include "attach.h"

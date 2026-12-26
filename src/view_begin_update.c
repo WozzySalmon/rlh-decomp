@@ -1,5 +1,4 @@
-/* view_begin_update 0x1d0348: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written).
- * Starts the drawing camera's update for the frame. It first reclaims the DMA queue
+/* view_begin_update 0x1d0348: Starts the drawing camera's update for the frame. It first reclaims the DMA queue
  * entries the hardware finished with; on every other update (update_counter odd, so once a frame) it then waits for
  * the DMA's frame pacing, and it always resyncs the dirty frame hierarchies and begins the camera's update (verified
  * from the calls and the test; the pacing's role is inferred from RenderWare's own comment on it). */

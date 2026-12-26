@@ -1,10 +1,8 @@
-/* serialize_actor_base 0x1cc3c8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the three
- * matrix rows are copied by a file-local float-pointer vec3_from_floats helper, as in player_weapon_attach, which makes
- * the x/y/z loads and stores interleave exactly as the original does).
- * Saves or loads what every actor has: two
- * masked flag words, the world section, the matrix and position (the
- * attached parent's when attached), and the health; after a load it
- * re-seats the body and the grid cell. Returns the bytes used. */
+/* serialize_actor_base 0x1cc3c8: Saves or loads what every actor has: two masked flag words, the world section, the
+ * matrix and position (the attached parent's when attached), and the health; after a load it re-seats the body and the
+ * grid cell. Returns the bytes used.
+ * Written this way to match: the three matrix rows are copied by a file-local float-pointer vec3_from_floats helper,
+ * as in player_weapon_attach, which makes the x/y/z loads and stores interleave exactly as the original does. */
 #include "gameplay.h"
 #include "attach.h"
 #include "save.h"

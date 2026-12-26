@@ -1,8 +1,5 @@
-/* weapon_detonation_effects 0x14a7b0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the query
- * reads back the stored position (one load per component serves both stores), the mark block's cleared words are
- * zeroed, the owner is a conditional expression, and the up vector's middle word stores through its base).
- * A blast with no target: it makes the kind 0x35 actor on the floor below the shot (0.15 above
- * it, sized by its radius), then 2 to 5 smoke streaks at random spots around it (verified from the
+/* weapon_detonation_effects 0x14a7b0: A blast with no target: it makes the kind 0x35 actor on the floor below the shot
+ * (0.15 above it, sized by its radius), then 2 to 5 smoke streaks at random spots around it (verified from the
  * disassembly; roles inferred).
  *
  * The locals are laid out as the original's frame: actor_init copies 256 bytes from the data block,
@@ -12,7 +9,10 @@
  * The words the header keeps as byte blocks are written through casts: the original clears +0x14, +0x18,
  * +0x20, +0x28, +0x38 and +0x44 (verified). The up vector's middle word is the original's one store
  * through its base register (verified: 4(s3) at +0x1b4, sp-relative for x and z), so up is assigned and
- * only that word goes through it. */
+ * only that word goes through it.
+ * Written this way to match: the query reads back the stored position (one load per component serves both stores), the
+ * mark block's cleared words are zeroed, the owner is a conditional expression, and the up vector's middle word stores
+ * through its base. */
 #include "ammo.h"
 #include "actor_kind.h"
 #include "actor_create.h"

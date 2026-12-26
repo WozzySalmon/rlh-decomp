@@ -1,5 +1,4 @@
-/* model_instance_setup 0x152278: byte for byte the original's (match_check.py: MATCH, 2026-11-25).
- * RenderWare PS2 atomic pipeline callback that prepares a model instance for
+/* model_instance_setup 0x152278: RenderWare PS2 atomic pipeline callback that prepares a model instance for
  * drawing: finds its cached mesh data, notes what changed since the last draw, builds the draw flags and type from
  * the mesh header and a frustum test of the atomic's sphere, and applies the world lights. Returns 1. */
 #include "model_instance.h"

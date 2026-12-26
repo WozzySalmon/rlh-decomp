@@ -1,12 +1,11 @@
-/* automap_persist_save 0x168670: byte for byte the original's (match_check.py: MATCH, 2026-12-24, once compiled by
- * the original's own compiler, SN Systems' build: plain loops, each count declared where it is used).
- * Writes every state's per-floor records into
- * `buffer`: a header (checksum, total length), the state count, then for
- * each state its floor count and for each floor the state, vertex count,
- * explored bits (only for the current state, else length 0), legend, label
- * and lock lists. Returns the total length, 0 with no states (verified).
+/* automap_persist_save 0x168670: Writes every state's per-floor records into `buffer`: a header (checksum, total
+ * length), the state count, then for each state its floor count and for each floor the state, vertex count, explored
+ * bits (only for the current state, else length 0), legend, label and lock lists. Returns the total length, 0 with no
+ * states (verified).
  * Original bug kept (verified, automap-rules.md): the lock writer never
- * advances its node, so it writes the first lock's position `count` times. */
+ * advances its node, so it writes the first lock's position `count` times.
+ * Written this way to match: once compiled by the original's own compiler, SN Systems' build: plain loops, each count
+ * declared where it is used. */
 #include "automap.h"
 #include "save.h"
 #include "screen.h"

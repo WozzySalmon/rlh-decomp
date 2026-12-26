@@ -1,6 +1,4 @@
-/* fog_set_range 0x1d1970: byte for byte the original's (match_check.py: MATCH, 2026-11-12, its own gp-relative
- * globals declared OWN (own_fix.py)).
- * Stores the fog's near and far distances. */
+/* fog_set_range 0x1d1970: Stores the fog's near and far distances. */
 #include "screenfx.h"
 OWN(0x410638, float fog_near);   /* reached gp-relative in the original (own_fix.py) */
 

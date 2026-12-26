@@ -1,8 +1,7 @@
-/* container_update 0x100c50: byte for byte the original's (match_check.py: MATCH, 2026-11-20, with maths.h's
- * vec3_distance_inline).
- * Once its opening clip is done it gives the items (state 2); while closed and its
- * flags allow, a user of the right type triggers container_give when it has no range; and it tells the receiver
- * (message 0x42, with the pending actor or none) when the player enters or leaves its range. */
+/* container_update 0x100c50: Once its opening clip is done it gives the items (state 2); while closed and its flags
+ * allow, a user of the right type triggers container_give when it has no range; and it tells the receiver (message
+ * 0x42, with the pending actor or none) when the player enters or leaves its range.
+ * Written this way to match: with maths.h's vec3_distance_inline. */
 #include "container.h"
 #include "maths.h"
 

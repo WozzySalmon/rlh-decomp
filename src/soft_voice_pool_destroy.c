@@ -1,6 +1,5 @@
-/* soft_voice_pool_destroy 0x15c8f0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Releases every voice still on the in-use list, frees the pool and clears the pool's pointer and free-list
- * words (verified: disassembly; the port's note). */
+/* soft_voice_pool_destroy 0x15c8f0: Releases every voice still on the in-use list, frees the pool and clears the
+ * pool's pointer and free-list words (verified: disassembly; the port's note). */
 #include "sound.h"
 
 OWN(0x40fb28, SoundVoice *sound_voices);                /* the voice pool (verified: gp-relative here; the header's name) */

@@ -1,9 +1,8 @@
-/* player_state_machine 0x139e10: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its vectors
- * sit in blocks of their own, its cases stand in the original's order, and the step helpers take their speed before
- * the clip, and it is built as C++).
- * Nick's state machine, run each update: picks up a carried item, counts his timers, runs the upper body, then does
- * the current state (idle, talk, wait, stun, use, melee, walks, turns, ladder, script); at the end plays the breath
- * effect on its timer. */
+/* player_state_machine 0x139e10: Nick's state machine, run each update: picks up a carried item, counts his timers,
+ * runs the upper body, then does the current state (idle, talk, wait, stun, use, melee, walks, turns, ladder, script);
+ * at the end plays the breath effect on its timer.
+ * Written this way to match: its vectors sit in blocks of their own, its cases stand in the original's order, and the
+ * step helpers take their speed before the clip, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "sound.h"
 #include "actor_kind.h"

@@ -1,15 +1,13 @@
-/* movie_alloc_buffers 0x1581a8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, from the
- * permuter's try: the carve steps read through a pointer to q).
- * Empties RenderWare's resource arena and takes one 0x447000-byte entry (verified); when that fails, shows
- * "PlayMovie Error: RW Arena failed allocation" and goes on (verified). Clears the entry, then carves it into
- * the movie's frame images, frame records and work areas, each piece 64-aligned, kept in the movie.h globals;
- * then allocates three tracked blocks on memory layer 1 (verified). The caller passes its mode in a0; unused
+/* movie_alloc_buffers 0x1581a8: Empties RenderWare's resource arena and takes one 0x447000-byte entry (verified); when
+ * that fails, shows "PlayMovie Error: RW Arena failed allocation" and goes on (verified). Clears the entry, then
+ * carves it into the movie's frame images, frame records and work areas, each piece 64-aligned, kept in the movie.h
+ * globals; then allocates three tracked blocks on memory layer 1 (verified). The caller passes its mode in a0; unused
  * here (verified).
  * Matching tricks, for the clean-up pass (each one tested 2026-11-16: without it, no match):
  * - `step` points at q, and each step's length is read back through it: this gives the original's registers
  *   (plain q: 28 words differ).
  * - t is the first step's temporary, on its own: the original makes that add in the constant's register.
- */
+ * Written this way to match: the carve steps read through a pointer to q. */
 #include "movie.h"
 #include "system.h"
 #include "mem.h"
@@ -18,7 +16,7 @@ OWN(0x40f9e8, void *movie_res_entry);
 
 void movie_alloc_buffers(int mode)
 {
-    long *step;  /* points at q: each carve step reads its length through it (the permuter's form) */
+    long *step;  /* points at q: each carve step reads its length through it */
     long p;
     long q;      /* a carve step's length added to the running value */
     long t;      /* the first step's, on its own: the original makes that add in the constant's register */

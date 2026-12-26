@@ -1,10 +1,10 @@
-/* effects_bucket_by_section 0x18a6b8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, written,
- * since the section record is written as the array subscript twice: GCC common-subexpressions it into one load and
- * one multiply, and the index keeps v0; a named WorldSection pointer local gave the table's base v0 instead).
- * Walks the live effects and pushes each one onto its world section's translucent chain (the plugin data's +0x04,
- * linked through EffectInstance.sort_next), so that the draw can walk a section's effects; an effect whose
- * section is -1, or whose section has no world loaded, is skipped (verified from the words; the chain's role is
- * inferred from effect_depth_sort, which walks sort_next). */
+/* effects_bucket_by_section 0x18a6b8: Walks the live effects and pushes each one onto its world section's translucent
+ * chain (the plugin data's +0x04, linked through EffectInstance.sort_next), so that the draw can walk a section's
+ * effects; an effect whose section is -1, or whose section has no world loaded, is skipped (verified from the words;
+ * the chain's role is inferred from effect_depth_sort, which walks sort_next).
+ * Written this way to match: the section record is written as the array subscript twice: GCC common-subexpressions it
+ * into one load and one multiply, and the index keeps v0; a named WorldSection pointer local gave the table's base v0
+ * instead. */
 #include "effect.h"
 #include "world.h"
 #include "engine_init.h"

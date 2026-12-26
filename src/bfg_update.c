@@ -1,8 +1,7 @@
-/* bfg_update 0x1068f0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Per-update of the BFG (the actor's update hook). On the first update (flag 2) creates the beam, the dart, missile
- * and shot guns, and clears the in-flight count, overcharge and charge; then runs the handler of its state (+0x270):
- * 0 bfg_idle, 1 bfg_charge, 2 the beam routine (bfg_beam_update, unexported), 3 bfg_missile_recoil, 4 bfg_shot_recoil
- * (jump table at 0x3f5730; each a tail call) (verified: disassembly). */
+/* bfg_update 0x1068f0: Per-update of the BFG (the actor's update hook). On the first update (flag 2) creates the beam,
+ * the dart, missile and shot guns, and clears the in-flight count, overcharge and charge; then runs the handler of its
+ * state (+0x270): 0 bfg_idle, 1 bfg_charge, 2 the beam routine (bfg_beam_update, unexported), 3 bfg_missile_recoil, 4
+ * bfg_shot_recoil (jump table at 0x3f5730; each a tail call) (verified: disassembly). */
 #include "bfg.h"
 #include "gameplay.h"
 

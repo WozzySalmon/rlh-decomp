@@ -1,14 +1,12 @@
-/* screen43_draw 0x17a960: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the digit table
- * initialised in a block starting after the matrix stores (the original's copy is emitted there), the colour
- * copied from a 4-byte Rgba, model_records for all seven clumps (offset 0x40 in the load), rest = rest / 10 after
- * the render call (gives the second divide's check), and a ModelRecord pointer before the loop's render (the clump
- * base in a1, the quotient in a3)).
- * Draws the keypad puzzle: the six keypad models
- * (groups 425, 424, 416, 418, 420, 422), a digit model for each digit
- * entered so far, last digit first, moving left, and the prompt text
- * (verified from the disassembly; roles inferred).
+/* screen43_draw 0x17a960: Draws the keypad puzzle: the six keypad models (groups 425, 424, 416, 418, 420, 422), a
+ * digit model for each digit entered so far, last digit first, moving left, and the prompt text (verified from the
+ * disassembly; roles inferred).
  * The digit table's block starts after the matrix stores because the original emits the table's
- * copy there, between the entered count and ui_camera_begin (verified: the 20 bytes' ldl/ldr copy). */
+ * copy there, between the entered count and ui_camera_begin (verified: the 20 bytes' ldl/ldr copy).
+ * Written this way to match: the digit table initialised in a block starting after the matrix stores (the original's
+ * copy is emitted there), the colour copied from a 4-byte Rgba, model_records for all seven clumps (offset 0x40 in the
+ * load), rest = rest / 10 after the render call (gives the second divide's check), and a ModelRecord pointer before
+ * the loop's render (the clump base in a1, the quotient in a3). */
 #include "ui_draw.h"
 #include "hud.h"
 #include "keypad.h"

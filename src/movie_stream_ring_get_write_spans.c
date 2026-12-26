@@ -1,5 +1,5 @@
-/* movie_stream_ring_get_write_spans 0x163818: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * Tail-calls ipu_ring_get_write_spans on the bitstream ring, MovieMpeg.stream_ring at +0x48 (verified). */
+/* movie_stream_ring_get_write_spans 0x163818: Tail-calls ipu_ring_get_write_spans on the bitstream ring,
+ * MovieMpeg.stream_ring at +0x48 (verified). */
 #include "movie.h"
 #include "ipu.h"
 

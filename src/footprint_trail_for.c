@@ -1,10 +1,9 @@
-/* footprint_trail_for 0x1b2520: byte for byte the original's (match_check.py: MATCH, 2026-11-21, plain for loop
- * and non-aliasing pointer dereference for print_effect).
- * The footprint trail of this creature and
+/* footprint_trail_for 0x1b2520: The footprint trail of this creature and
  * puddle: the one already tied to them, else the least recently claimed of the
  * 8, set up for them. Only the player (kind 5) and types 3, 0x19, 0x1a leave
  * prints. Returns 0 when the creature's kind has no print effect. Every trail
- * the search passes without a match has in_use cleared, the match has it set. */
+ * the search passes without a match has in_use cleared, the match has it set.
+ * Written this way to match: plain for loop and non-aliasing pointer dereference for print_effect. */
 #include "footprint.h"
 #include "actor_kind.h"
 #include "level.h"

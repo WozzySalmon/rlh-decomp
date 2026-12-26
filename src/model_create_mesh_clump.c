@@ -1,16 +1,15 @@
-/* model_create_mesh_clump 0x1c2000: byte for byte the original's (match_check.py: MATCH, 2026-12-24, once compiled
- * by the game's own compiler, SN Systems' build, with RpGeometryTriangleSetMaterial declared as returning nothing).
- * Builds a clump of one atomic from a mesh: vertex_count positions (16-byte slots), triangle_count triples of vertex
- * indices, optional texture coordinates, a texture slot (bitmap_slots; negative none) and a packed colour. The
- * material is made with RpMaterialCreate; if `donor` (a clump) is given its first material's texture and surface
- * properties are used, else the defaults (ambient 1, specular 0.05, diffuse 1) and the texture slot's texture (its
- * word at +0x54 set to 2). The geometry (flags 0x70, +4 with a texture, +8 when `one`) gets the triangles (vertex
- * indices and the material), vertex normals summed from the triangles' cross products, texture coordinates,
- * per-vertex prelit colour (the colour's bytes reordered) or the material colour, the morph target's bounding
- * sphere, and goes into a new clump with a frame identity and a child frame for the atomic. Returns the clump, 0
- * when the geometry could not be made (inferred from the words; roles inferred). The triangle loop's second half
- * reads the vertex indices at idx[i], [i+1], [i+2] (stride one, not three), as the original does, and every index
- * load is unsigned (lhu) (verified from the words). */
+/* model_create_mesh_clump 0x1c2000: Builds a clump of one atomic from a mesh: vertex_count positions (16-byte slots),
+ * triangle_count triples of vertex indices, optional texture coordinates, a texture slot (bitmap_slots; negative none)
+ * and a packed colour. The material is made with RpMaterialCreate; if `donor` (a clump) is given its first material's
+ * texture and surface properties are used, else the defaults (ambient 1, specular 0.05, diffuse 1) and the texture
+ * slot's texture (its word at +0x54 set to 2). The geometry (flags 0x70, +4 with a texture, +8 when `one`) gets the
+ * triangles (vertex indices and the material), vertex normals summed from the triangles' cross products, texture
+ * coordinates, per-vertex prelit colour (the colour's bytes reordered) or the material colour, the morph target's
+ * bounding sphere, and goes into a new clump with a frame identity and a child frame for the atomic. Returns the
+ * clump, 0 when the geometry could not be made (inferred from the words; roles inferred). The triangle loop's second
+ * half reads the vertex indices at idx[i], [i+1], [i+2] (stride one, not three), as the original does, and every index
+ * load is unsigned (lhu) (verified from the words).
+ * Written this way to match: with RpGeometryTriangleSetMaterial declared as returning nothing. */
 #include "model.h"
 #include "bitmap.h"
 #include "light.h"

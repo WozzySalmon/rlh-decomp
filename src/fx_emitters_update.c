@@ -1,7 +1,6 @@
-/* fx_emitters_update 0x1bd6a0: byte for byte the original's (match_check.py: MATCH, 2026-11-19).
- * Each update, for every active burst emitter: spawn per_update jittered particles while ticks_left > 0, then age
- * and move its particles (colour steps clamped to 0..255, alpha below 0 kills the particle, velocity with drag,
- * spin wrapped to +-2048); an emitter with no live particle is disabled (verified from the words).
+/* fx_emitters_update 0x1bd6a0: Each update, for every active burst emitter: spawn per_update jittered particles while
+ * ticks_left > 0, then age and move its particles (colour steps clamped to 0..255, alpha below 0 kills the particle,
+ * velocity with drag, spin wrapped to +-2048); an emitter with no live particle is disabled (verified from the words).
  *
  * The shape the match needed (each verified by match_check): every burst field read as (&particle_bursts[i])->field
  * (the original multiplies i by 160 again in each block and adds the field offset last); the spawn velocity

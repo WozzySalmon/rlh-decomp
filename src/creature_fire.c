@@ -1,14 +1,10 @@
-/* creature_fire 0x119798: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the distance and
- * the unit vector are maths.h's inline helpers with their volatile scratch buffers, and the distance and the
- * direction are inline helpers of their own).
- * The creature's shooting step. Asks its target
- * for its centre (message 126). A type 31 holding a gun toggles the gun's
- * alternate-mode bit (mode_flags bit 31) by the distance to the target
- * against the gun's range window and ai_flags 0x2000 / 0x4000; a type 58
- * stops when its weapon answers message 73 with 0. Then, for `primary`
- * (and again for `secondary` with the second muzzle) it takes the muzzle
- * position, aims at the target's centre (VU0 unit vector) and calls
- * weapon_hitscan. */
+/* creature_fire 0x119798: The creature's shooting step. Asks its target for its centre (message 126). A type 31
+ * holding a gun toggles the gun's alternate-mode bit (mode_flags bit 31) by the distance to the target against the
+ * gun's range window and ai_flags 0x2000 / 0x4000; a type 58 stops when its weapon answers message 73 with 0. Then,
+ * for `primary` (and again for `secondary` with the second muzzle) it takes the muzzle position, aims at the target's
+ * centre (VU0 unit vector) and calls weapon_hitscan.
+ * Written this way to match: the distance and the unit vector are maths.h's inline helpers with their volatile scratch
+ * buffers, and the distance and the direction are inline helpers of their own. */
 #include "creature.h"
 #include "weapon.h"
 #include "maths.h"

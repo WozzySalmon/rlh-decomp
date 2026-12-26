@@ -1,8 +1,8 @@
-/* iris_door_contact 0x1b5c28: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the vectors go
- * through inline copy, negate and subtract helpers, and the last position is read from the actor each time).
- * An actor touching an iris door (closed, or open with a nonzero word 29 and not a kind-7 actor): if its body's
- * radius reaches the door's plane and it moved across it since its last position, puts it at the bounce point
- * (inferred). */
+/* iris_door_contact 0x1b5c28: An actor touching an iris door (closed, or open with a nonzero word 29 and not a kind-7
+ * actor): if its body's radius reaches the door's plane and it moved across it since its last position, puts it at the
+ * bounce point (inferred).
+ * Written this way to match: the vectors go through inline copy, negate and subtract helpers, and the last position is
+ * read from the actor each time. */
 #include "iris_door.h"
 #include "actor_kind.h"
 #include "system.h"

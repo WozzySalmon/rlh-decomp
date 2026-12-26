@@ -1,11 +1,10 @@
-/* actor_point_ahead 0x192d00: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the forward
- * axis is copied by an inline helper in both arms of the attach test and scaled by another, and the sum is worked
- * out before it is stored).
- * The point `distance` ahead of the actor: its forward vector (the attached path point's matrix row at +0x20, else
- * Actor.forward at +0x80) times the distance, added to its position (actor_target_position of the attachment, else
- * Actor.pos). Written through a0 (as a hidden struct-return pointer would be; v0 is not set) (verified from the
- * disassembly). The three vectors live on the stack as the original's do (forward at sp+0x20, offset at sp+0x10, the
- * result copy at sp+0): the multiplies re-read forward after the copy. */
+/* actor_point_ahead 0x192d00: The point `distance` ahead of the actor: its forward vector (the attached path point's
+ * matrix row at +0x20, else Actor.forward at +0x80) times the distance, added to its position (actor_target_position
+ * of the attachment, else Actor.pos). Written through a0 (as a hidden struct-return pointer would be; v0 is not set)
+ * (verified from the disassembly). The three vectors live on the stack as the original's do (forward at sp+0x20,
+ * offset at sp+0x10, the result copy at sp+0): the multiplies re-read forward after the copy.
+ * Written this way to match: the forward axis is copied by an inline helper in both arms of the attach test and scaled
+ * by another, and the sum is worked out before it is stored. */
 #include "path.h"
 #include "camera_actor.h"
 

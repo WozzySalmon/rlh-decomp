@@ -1,13 +1,10 @@
-/* hud_panel_draw 0x173d88: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the page test is one
- * else ('page > 0 && page < 4' sets shown), so fade is assigned once and wins the allocator's third slot;
- * journal_state_flag is the file's own gp-relative data).
- * Draws the HUD's panels for the player while he
- * lives and no level change is pending: the email icon, then the health
- * frame, armour, health and weapon while the panels are faded in
- * (hud_panel_fade) or the menu's page is the combine page (mode 1, only
- * pages 1-3); mode 1 draws them slightly higher (verified from the
- * disassembly; roles inferred). journal_state_flag is this file's own
- * gp-relative data (the original reads it as lw -28836(gp)). */
+/* hud_panel_draw 0x173d88: Draws the HUD's panels for the player while he lives and no level change is pending: the
+ * email icon, then the health frame, armour, health and weapon while the panels are faded in (hud_panel_fade) or the
+ * menu's page is the combine page (mode 1, only pages 1-3); mode 1 draws them slightly higher (verified from the
+ * disassembly; roles inferred). journal_state_flag is this file's own gp-relative data (the original reads it as lw
+ * -28836(gp)).
+ * Written this way to match: the page test is one else ('page > 0 && page < 4' sets shown), so fade is assigned once
+ * and wins the allocator's third slot; journal_state_flag is the file's own gp-relative data. */
 #include "hud.h"
 #include "actor.h"
 #include "gameplay.h"

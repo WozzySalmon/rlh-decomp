@@ -1,17 +1,17 @@
-/* shadow_draw_blob 0x154530: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since r698/r912:
- * local function-pointer cast for the 4-byte RwRGBA argument, and shadow.h's int return).
- * Draws an actor's blob shadow: a square of half the actor's bounding radius a side,
- * turned with the actor and lying 0.2 above its position, in the `circle` texture of bitmap slot 53, black and
- * opaque, as two immediate-mode triangles. Gives up (returning 0; 1 when it draws) when the actor is farther from
- * the camera than the far plane (across the floor), when its flags have 0x60000, or when the texture can't be
- * loaded (verified from the words: the two early returns put v0 = 0 in their branch-delay slots and the tail sets
- * v0 = 1 after the draw, so the header needs `int`, not `void`; its callers ignore the value).
+/* shadow_draw_blob 0x154530: Draws an actor's blob shadow: a square of half the actor's bounding radius a side, turned
+ * with the actor and lying 0.2 above its position, in the `circle` texture of bitmap slot 53, black and opaque, as two
+ * immediate-mode triangles. Gives up (returning 0; 1 when it draws) when the actor is farther from the camera than the
+ * far plane (across the floor), when its flags have 0x60000, or when the texture can't be loaded (verified from the
+ * words: the two early returns put v0 = 0 in their branch-delay slots and the tail sets v0 = 1 after the draw, so the
+ * header needs `int`, not `void`; its callers ignore the value).
  *
  * Matched with the header's second shadow_im2d_vertex_set parameter changed from `unsigned int` to `RwRGBA`: the
  * original copies a 4-byte colour into a second local before every vertex and passes it as a struct by value, and
  * that whole-struct pass is what puts `and a1,a1,s1` (the mask 0xffffffff materialised once, in s1) in each call's
  * delay slot. The local shapes below are load-bearing: the order of the declarations and of the corner statements
- * is what gives the original's f20-f29 allocation and its instruction order. */
+ * is what gives the original's f20-f29 allocation and its instruction order.
+ * Written this way to match: r698/r912: local function-pointer cast for the 4-byte RwRGBA argument, and shadow.h's int
+ * return. */
 #include "shadow.h"
 #include "bitmap.h"
 #include "camera.h"

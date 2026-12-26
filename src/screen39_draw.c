@@ -1,11 +1,10 @@
-/* screen39_draw 0x174558: byte for byte the original's (match_check.py: MATCH, 2026-11-09). Draws the load list
- * (screen 39) (inferred): the panel models (records 412, 413), five row-bar models stepped down 0.034 each with the
- * cursor bar (record 332) at the cursor row, the two title texts, and the shown rows (up to 4 from the top entry,
- * 35 pixels apart) of the save slot table at 0x41e0a8 (verified from the disassembly; the screen's role is inferred).
- * The clamp's arm also resets the loop counter: that store is dead (the for loop sets it) and is there to keep GCC's
- * jump pass from turning the clamp into a conditional move, which the original's branch shows it did not (inferred:
- * the source form; verified: the branch). The original keeps the 0.068 and 0.034 steps in
- * $f21 and $f20 and the cursor row's y in $f0 (verified from the words). */
+/* screen39_draw 0x174558: Draws the load list (screen 39) (inferred): the panel models (records 412, 413), five
+ * row-bar models stepped down 0.034 each with the cursor bar (record 332) at the cursor row, the two title texts, and
+ * the shown rows (up to 4 from the top entry, 35 pixels apart) of the save slot table at 0x41e0a8 (verified from the
+ * disassembly; the screen's role is inferred). The clamp's arm also resets the loop counter: that store is dead (the
+ * for loop sets it) and is there to keep GCC's jump pass from turning the clamp into a conditional move, which the
+ * original's branch shows it did not (inferred: the source form; verified: the branch). The original keeps the 0.068
+ * and 0.034 steps in $f21 and $f20 and the cursor row's y in $f0 (verified from the words). */
 #include "ui_draw.h"
 #include "hud.h"
 #include "card_menu.h"

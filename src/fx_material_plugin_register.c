@@ -1,5 +1,6 @@
-/* fx_material_plugin_register 0x180440: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Registers the effects material plugin (id 0x31489fa, 8 bytes, constructor fx_material_plugin_ctor, destructor fx_material_plugin_dtor, no copy) and keeps the data offset it returns (verified from the words). */
+/* fx_material_plugin_register 0x180440: Registers the effects material plugin (id 0x31489fa, 8 bytes, constructor
+ * fx_material_plugin_ctor, destructor fx_material_plugin_dtor, no copy) and keeps the data offset it returns (verified
+ * from the words). */
 
 /* This file defines fx_material_plugin_offset (gp-relative, stored here): its OWN under renderware.h's name. */
 #include "renderware.h"

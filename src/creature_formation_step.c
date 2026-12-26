@@ -1,18 +1,18 @@
-/* creature_formation_step 0x123500: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the
- * leader's forward axis is copied by an inline helper in both arms of the attach test and added by another, in place
- * of the one-statement blocks).
- * The per-update step of a formation follower (verified from the words; names inferred). With no formation (index
- * negative), no leader, or itself the leader, it takes CREATURE_STATE_IDLE. Otherwise it reads the leader's alert
- * level, asks formation_offsets for the squad and spacing (spacing halved), and when the leader is in
- * CREATURE_STATE_MELEE or CREATURE_STATE_SELF_DESTRUCT, or came from CREATURE_STATE_SELF_DESTRUCT, attacks the
- * leader's target and stops. Else it takes its slot position in the formation (formation_slot_position; its own
- * position stays when it has none) and walks to it (path_step_walk, at alert level 0) or runs to it (path_step_run,
- * radius the spacing). With a move target set (y above -1000) it changes the formation's speed limit by (distance
- * now - distance before + run speed) / run speed, the distances to the slot taken on VU0 from the previous position
- * (+0xe0) and from the current one. When the step returned nonzero at alert 0 it turns toward its own position plus
- * the leader's forward vector; once the turn is done it plays clip 1 (mode 17) or, when clip 1 already plays with
- * nothing watched, an idle fidget (mode 18). The move target ends as the slot position. The block at +0x168 is
- * addressed through one base register (formation index +0xc8, watched actor +0x70), as the original does. */
+/* creature_formation_step 0x123500: The per-update step of a formation follower (verified from the words; names
+ * inferred). With no formation (index negative), no leader, or itself the leader, it takes CREATURE_STATE_IDLE.
+ * Otherwise it reads the leader's alert level, asks formation_offsets for the squad and spacing (spacing halved), and
+ * when the leader is in CREATURE_STATE_MELEE or CREATURE_STATE_SELF_DESTRUCT, or came from
+ * CREATURE_STATE_SELF_DESTRUCT, attacks the leader's target and stops. Else it takes its slot position in the
+ * formation (formation_slot_position; its own position stays when it has none) and walks to it (path_step_walk, at
+ * alert level 0) or runs to it (path_step_run, radius the spacing). With a move target set (y above -1000) it changes
+ * the formation's speed limit by (distance now - distance before + run speed) / run speed, the distances to the slot
+ * taken on VU0 from the previous position (+0xe0) and from the current one. When the step returned nonzero at alert 0
+ * it turns toward its own position plus the leader's forward vector; once the turn is done it plays clip 1 (mode 17)
+ * or, when clip 1 already plays with nothing watched, an idle fidget (mode 18). The move target ends as the slot
+ * position. The block at +0x168 is addressed through one base register (formation index +0xc8, watched actor +0x70),
+ * as the original does.
+ * Written this way to match: the leader's forward axis is copied by an inline helper in both arms of the attach test
+ * and added by another, in place of the one-statement blocks. */
 #include "creature_update.h"
 #include "path.h"
 #include "attach.h"

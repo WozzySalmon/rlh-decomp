@@ -1,9 +1,8 @@
-/* collision_circle_vs_wall 0x1a3498: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the
- * difference and the push each a stack struct of their own (so the difference keeps its two fields in memory
- * across the double compare), and the overlap test one `if` whose failure returns 0 at the end).
- * Whether the circle overlaps the wall's x/z segment; on overlap writes the push (along the circle centre minus
- * the nearest point, to clear by the radius) to *push and returns 1. Without `end_caps` a nearest point at either
- * end of the segment does not count (verified). */
+/* collision_circle_vs_wall 0x1a3498: Whether the circle overlaps the wall's x/z segment; on overlap writes the push
+ * (along the circle centre minus the nearest point, to clear by the radius) to *push and returns 1. Without `end_caps`
+ * a nearest point at either end of the segment does not count (verified).
+ * Written this way to match: the difference and the push each a stack struct of their own (so the difference keeps its
+ * two fields in memory across the double compare), and the overlap test one `if` whose failure returns 0 at the end. */
 #include "collision.h"
 #include "maths.h"
 #include "system.h"

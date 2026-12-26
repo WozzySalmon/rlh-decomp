@@ -1,10 +1,9 @@
-/* weapon_shot_trail 0x146230: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its colours and
- * vectors go to beam_create and explosion_spawn as copies made at the call, its frame is scoped 16-byte vectors with
- * maths.h's inline VU0 helpers, and it is built as C++).
- * The visible trail of a shot from the muzzle (or `from`) to `end`, by the weapon's mode_flags: 0x100 a beam (made
- * once, then moved) and a flash at the end, 0x400 a row of smoke streaks along the shot, otherwise (every third
- * shot) a spark streak. Weapons with neither bit leave nothing. `point`, when given, is the hit position for the
- * flash (inferred). */
+/* weapon_shot_trail 0x146230: The visible trail of a shot from the muzzle (or `from`) to `end`, by the weapon's
+ * mode_flags: 0x100 a beam (made once, then moved) and a flash at the end, 0x400 a row of smoke streaks along the
+ * shot, otherwise (every third shot) a spark streak. Weapons with neither bit leave nothing. `point`, when given, is
+ * the hit position for the flash (inferred).
+ * Written this way to match: its colours and vectors go to beam_create and explosion_spawn as copies made at the call,
+ * its frame is scoped 16-byte vectors with maths.h's inline VU0 helpers, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "ammo.h"
 #include "explosion.h"

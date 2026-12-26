@@ -1,7 +1,7 @@
-/* anim_compressed_key_stream_read 0x1d2b48: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Reads an animation's compressed keys from a RenderWare stream: allocates count * 0x18 bytes, then per key the
- * time (swapped word), seven 16-bit values (quat[4], trans[3]) and the previous-key index, which it turns back
- * into a pointer; returns the animation, 0 on failure (verified from the words; the names are inferred). */
+/* anim_compressed_key_stream_read 0x1d2b48: Reads an animation's compressed keys from a RenderWare stream: allocates
+ * count * 0x18 bytes, then per key the time (swapped word), seven 16-bit values (quat[4], trans[3]) and the
+ * previous-key index, which it turns back into a pointer; returns the animation, 0 on failure (verified from the
+ * words; the names are inferred). */
 #include "animkey.h"
 #include "mem.h"
 #include "renderware.h"

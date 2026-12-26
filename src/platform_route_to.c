@@ -1,8 +1,5 @@
-/* platform_route_to 0x1cd460: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the stop's own
- * +0x168 record built once, the early return's two stores written in the original's order, and the next_link test
- * written as the positive one).
- * Sets the platform's next stop on the way to
- * `target`, a stop. At the target already: no target stop, no destination.
+/* platform_route_to 0x1cd460: Sets the platform's next stop on the way to `target`, a stop. At the target already: no
+ * target stop, no destination.
  * Else it walks the platform's chain of stops (first_stop, then each stop's
  * next_link); at the stop it is on, the next stop is the one after it, or
  * the one before it when the target came earlier in the chain. Destination
@@ -12,7 +9,9 @@
  * The shapes the original's words need: the stop's own record at +0x168 is
  * built once and its next_link read off that base, the two stores of the
  * early return come out in the reverse of the natural order, and the
- * next_link test is written as the positive one. */
+ * next_link test is written as the positive one.
+ * Written this way to match: the stop's own +0x168 record built once, the early return's two stores written in the
+ * original's order, and the next_link test written as the positive one. */
 #include "platform.h"
 
 void platform_route_to(Actor *target, Actor *platform)

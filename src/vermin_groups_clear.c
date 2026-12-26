@@ -1,7 +1,6 @@
-/* vermin_groups_clear 0x1433a0: byte for byte the original's (match_check.py: MATCH, 2026-11-09, since
- * VerminGroup's slots are an array: pass 2, batch 034).
- * Frees all four vermin groups (no owner, no count, both slots empty, the second first) and forgets the shared vermin
- * texture (verified from the words). */
+/* vermin_groups_clear 0x1433a0: Frees all four vermin groups (no owner, no count, both slots empty, the second first)
+ * and forgets the shared vermin texture (verified from the words).
+ * Written this way to match: VerminGroup's slots are an array: pass 2. */
 #include "vermin.h"
 
 void vermin_groups_clear(void)

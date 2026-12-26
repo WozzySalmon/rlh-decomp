@@ -1,9 +1,8 @@
-/* impact_spark_streak_add 0x1c4a30: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since a point
- * is stored by a do-while macro, as in impact_sparks).
- * Starts the next of the 32 spark bursts with one particle at `position` flying at velocity / 30 an update: life
- * seconds x 30 updates (truncated), gravity -g / 900, five colour keys from `colour` (alpha rising or falling over
- * the keys, or the default keys when colour is 0); a streak (mote 0) also gets four trail segments at the start
- * point. The texture is read as bitmap_slots[1], the same word as fx.h's particle_texture. */
+/* impact_spark_streak_add 0x1c4a30: Starts the next of the 32 spark bursts with one particle at `position` flying at
+ * velocity / 30 an update: life seconds x 30 updates (truncated), gravity -g / 900, five colour keys from `colour`
+ * (alpha rising or falling over the keys, or the default keys when colour is 0); a streak (mote 0) also gets four
+ * trail segments at the start point. The texture is read as bitmap_slots[1], the same word as fx.h's particle_texture.
+ * Written this way to match: a point is stored by a do-while macro, as in impact_sparks. */
 #include "rlh.h"
 OWN(0x41057c, int spark_burst_next);
 OWN(0x410580, int spark_particle_next);

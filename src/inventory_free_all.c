@@ -1,11 +1,11 @@
-/* inventory_free_all 0x1b3a58: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the -1 is
- * held in a local before the class-slot loop and the loop's index is written classes[i = n]).
- * Frees every actor in the item table (40) and the weapon table (20), clears both
- * tables and the parallel ammo reserve, and resets the three weapon-class slots to -1 (inferred: function-notes;
- * counts and tables verified from the words). The original reaches all of them off item_table's base (they are one
+/* inventory_free_all 0x1b3a58: Frees every actor in the item table (40) and the weapon table (20), clears both tables
+ * and the parallel ammo reserve, and resets the three weapon-class slots to -1 (inferred: function-notes; counts and
+ * tables verified from the words). The original reaches all of them off item_table's base (they are one
  * block there: item_table[40..59] = weapon_slots, [60..79] = ammo_reserve, [80..82] = weapon_class_slots), so
  * they are indexed from item_table here; the class slots' loop indexes that block as a record, which is what makes
- * the original add their whole 328 to the base in one instruction. */
+ * the original add their whole 328 to the base in one instruction.
+ * Written this way to match: the -1 is held in a local before the class-slot loop and the loop's index is written
+ * classes[i = n]. */
 #include "inventory.h"
 
 /* item_table and the weapon, ammo and class tables after it as the one record the original addresses (the layout

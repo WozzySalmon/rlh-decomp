@@ -1,11 +1,11 @@
-/* hud_level_setup 0x172c18: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
- * RpClumpForAllAtomics call is made as a function returning a short and the screen loop steps its pointer in both
- * arms of the callback test).
- * At level load: clears the HUD's menu models 260 to 369 (hud objects, 110 of 0xd0 bytes), and
- * for each whose model group has a clump: files its materials' colours (RpClumpForAllAtomics with model_for_each_material), sets its
- * animation to the group and clump, finds the joint frame with id 17 and, when that has a skin hierarchy, attaches the skin to it
- * (else sets the callbacks up), and sets its animation rate to 3.0 (1.0 for 320, 321 and 325). Then runs every screen's level-setup
- * callback (slot 6, +0x18) (verified from the words; roles inferred). */
+/* hud_level_setup 0x172c18: At level load: clears the HUD's menu models 260 to 369 (hud objects, 110 of 0xd0 bytes),
+ * and for each whose model group has a clump: files its materials' colours (RpClumpForAllAtomics with
+ * model_for_each_material), sets its animation to the group and clump, finds the joint frame with id 17 and, when that
+ * has a skin hierarchy, attaches the skin to it (else sets the callbacks up), and sets its animation rate to 3.0 (1.0
+ * for 320, 321 and 325). Then runs every screen's level-setup callback (slot 6, +0x18) (verified from the words; roles
+ * inferred).
+ * Written this way to match: the RpClumpForAllAtomics call is made as a function returning a short and the screen loop
+ * steps its pointer in both arms of the callback test. */
 #include "level.h"
 #include "screen.h"
 #include "anim.h"
@@ -55,7 +55,7 @@ void hud_level_setup(void)
         ScreenEntry *screen = *entry;
 
         /* nudge: the pointer step is written in both arms of a test of the callback, the way the original's code
-           reads it (the permuter's form) */
+           reads it */
         if (screen->level_setup)
             entry++;
         else

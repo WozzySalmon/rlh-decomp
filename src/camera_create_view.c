@@ -1,8 +1,8 @@
-/* camera_create_view 0x19ff88: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Makes the RenderWare camera the game draws with (verified: disassembly): in memory layer 4, a camera, its frame and
- * a 512 by 448 colour raster (type 2) and depth raster (type 1) (type numbers: inferred); on any failure it returns
- * leaving `game_view` as it was made. Then the file's near and far planes, a 60 degree window (aspect 1.4286 =
- * 0x3fb6db6e) through camera_set_view_window, and marks the camera (debug_draw_enabled = 1, placed = 0). */
+/* camera_create_view 0x19ff88: Makes the RenderWare camera the game draws with (verified: disassembly): in memory
+ * layer 4, a camera, its frame and a 512 by 448 colour raster (type 2) and depth raster (type 1) (type numbers:
+ * inferred); on any failure it returns leaving `game_view` as it was made. Then the file's near and far planes, a 60
+ * degree window (aspect 1.4286 = 0x3fb6db6e) through camera_set_view_window, and marks the camera (debug_draw_enabled
+ * = 1, placed = 0). */
 #include "camera.h"
 #include "mem.h"
 #include "renderware.h"

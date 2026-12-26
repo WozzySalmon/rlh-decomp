@@ -1,6 +1,6 @@
-/* cheat_rifle_mod_chips 0x1ad020: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Cheat action: if weapon slot 1 is held, raises the weapon's damage to its maximum (the difference also goes to the alternate fire's damage)
- * and its burst_limit to its maximum, then logs "Whoopee RifleFillModChips" (verified from the words; names inferred from weapon.h). */
+/* cheat_rifle_mod_chips 0x1ad020: Cheat action: if weapon slot 1 is held, raises the weapon's damage to its maximum
+ * (the difference also goes to the alternate fire's damage) and its burst_limit to its maximum, then logs "Whoopee
+ * RifleFillModChips" (verified from the words; names inferred from weapon.h). */
 #include "cheat.h"
 #include "weapon.h"
 #include "system.h"

@@ -1,7 +1,7 @@
-/* npc_held_items_follow_hand 0x131700: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Each frame, every item (kind 5 or 6) in the character's hand list (Actor.first_child, then next_child) is detached from its
- * parent and placed at the hand (npc_hand_position, hand 0): its position, flag 0x2000000, and its body's position at +0xe0
- * (verified: disassembly; roles inferred from the port's note). */
+/* npc_held_items_follow_hand 0x131700: Each frame, every item (kind 5 or 6) in the character's hand list
+ * (Actor.first_child, then next_child) is detached from its parent and placed at the hand (npc_hand_position, hand 0):
+ * its position, flag 0x2000000, and its body's position at +0xe0 (verified: disassembly; roles inferred from the
+ * port's note). */
 #include "npc.h"
 #include "actor_kind.h"
 #include "actor_create.h"

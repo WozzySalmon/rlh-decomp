@@ -1,9 +1,10 @@
-/* decal_add 0x1deb98: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since each corner works out its
- * own edge, centre plus or minus the up axis, and the colour and the position of a vertex are macros of their own).
- * Puts a decal (a square of `size`, from the 4x4 sheet cell `kind`) on the surface at `position`, facing `normal`, in
- * the next slot of the round-robin decal pool. Nothing before the particle texture has loaded (bitmap_slots[1], fx.h's
+/* decal_add 0x1deb98: Puts a decal (a square of `size`, from the 4x4 sheet cell `kind`) on the surface at `position`,
+ * facing `normal`, in the next slot of the round-robin decal pool. Nothing before the particle texture has loaded
+ * (bitmap_slots[1], fx.h's
  * particle_texture: the pointer itself is tested, then its first word taken; verified). Random axes in the surface
- * plane orient it; the square sits 0.01 along the normal. */
+ * plane orient it; the square sits 0.01 along the normal.
+ * Written this way to match: each corner works out its own edge, centre plus or minus the up axis, and the colour and
+ * the position of a vertex are macros of their own. */
 #include "decal.h"
 #include "fx.h"
 #include "bitmap.h"

@@ -1,10 +1,10 @@
-/* water_ripple_step 0x1e46d0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, once compiled by the
- * game's own compiler, SN Systems' build: settled set only when no rebuild was asked for).
- * One step of a water grid's ripple simulation. Each point pulls its eight neighbours (four straight, four at 1/sqrt
- * 2 of the coupling; a cylinder grid wraps its columns) towards its height into an acceleration buffer; velocity +=
- * 0.02 acceleration, height += velocity + gain acceleration, then the model's vertices are moved along the normal (a
+/* water_ripple_step 0x1e46d0: One step of a water grid's ripple simulation. Each point pulls its eight neighbours
+ * (four straight, four at 1/sqrt 2 of the coupling; a cylinder grid wraps its columns) towards its height into an
+ * acceleration buffer; velocity += 0.02 acceleration, height += velocity + gain acceleration, then the model's
+ * vertices are moved along the normal (a
  * cylinder: scaled about its centre) and heights damped. Tracks the amplitude and marks the grid at rest when every
- * height is under 5e-5. Rebuilds the surface when asked, or when it has just come to rest (verified). */
+ * height is under 5e-5. Rebuilds the surface when asked, or when it has just come to rest (verified).
+ * Written this way to match: settled set only when no rebuild was asked for. */
 #include "water.h"
 
 /* One point of the grid's mesh (16 bytes). */

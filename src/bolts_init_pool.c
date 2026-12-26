@@ -1,5 +1,8 @@
-/* bolts_init_pool 0x185f70: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Shuts the pool down; with count > 0 builds the pipeline (failing with 0 if it can't), allocates count 0x90-byte records, stores the array and count, free list = the first record, active list empty, generation 0, then links records 0 to count-2 through their next (+0x88) with generation (+0x80) 0 and the previous-link (+0x84) 0, the last linked record's next 0; returns 0 on success and 1 on failure (no pipeline, no memory, or count <= 0) (verified: the last record is never initialised, so the pool holds count-1 usable records). */
+/* bolts_init_pool 0x185f70: Shuts the pool down; with count > 0 builds the pipeline (failing with 0 if it can't),
+ * allocates count 0x90-byte records, stores the array and count, free list = the first record, active list empty,
+ * generation 0, then links records 0 to count-2 through their next (+0x88) with generation (+0x80) 0 and the
+ * previous-link (+0x84) 0, the last linked record's next 0; returns 0 on success and 1 on failure (no pipeline, no
+ * memory, or count <= 0) (verified: the last record is never initialised, so the pool holds count-1 usable records). */
 #include "bolt.h"
 #include "mem.h"
 

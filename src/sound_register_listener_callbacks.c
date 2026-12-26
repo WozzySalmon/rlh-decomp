@@ -1,7 +1,6 @@
-/* sound_register_listener_callbacks 0x15f4d8: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Registers the two listener hooks (verified: disassembly; role inferred): -4 if sound is off; 0 (nothing done) if
- * already registered (flags bit 4); -2 if either function pointer is null; else stores them in this file's
- * two words and sets flags bit 4. Returns 0. */
+/* sound_register_listener_callbacks 0x15f4d8: Registers the two listener hooks (verified: disassembly; role inferred):
+ * -4 if sound is off; 0 (nothing done) if already registered (flags bit 4); -2 if either function pointer is null;
+ * else stores them in this file's two words and sets flags bit 4. Returns 0. */
 #include "sound.h"
 
 OWN(0x40fafc, void (*sound_user_position_cb)(int user, RwV3d *out));

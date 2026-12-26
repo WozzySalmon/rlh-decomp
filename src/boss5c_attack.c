@@ -1,24 +1,20 @@
-/* boss5c_attack 0x10f2d0: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the hand-laid frame
- * is gone for scoped 16-byte vectors, inline helpers and maths.h's inline VU0 ones, and it is built as C++, as the
- * original was: its sibling scopes share stack slots).
- * The strike of boss 0x5c, run each update by boss5c_update in phases 3 and 4
- * (the port's note, inferred). Works out the flat unit direction to the
- * player and the boss's own forward axis (read through its attach record's
- * matrix when it has one), and asks the player message 113 (answer in a
- * local). Its aim is the forward axis, or in phase 3 the forward axis x 15
- * plus the direction to the player; flattened (y = 0) and made a unit vector
- * on VU0. Its reach is the armour record's word +8 (x 1.5 outside phase 3)
- * plus the body radius. It traces a ray 0.5 above the boss along the aim:
- * on a world hit it stops a radius short of the hit and reflects the aim in
- * the surface; else a segment query (limit 2.0, mode 26) for an actor other
- * than the player turns the aim round, and the boss moves one reach along it.
+/* boss5c_attack 0x10f2d0: The strike of boss 0x5c, run each update by boss5c_update in phases 3 and 4 (the port's
+ * note, inferred). Works out the flat unit direction to the player and the boss's own forward axis (read through its
+ * attach record's matrix when it has one), and asks the player message 113 (answer in a local). Its aim is the forward
+ * axis, or in phase 3 the forward axis x 15 plus the direction to the player; flattened (y = 0) and made a unit vector
+ * on VU0. Its reach is the armour record's word +8 (x 1.5 outside phase 3) plus the body radius. It traces a ray 0.5
+ * above the boss along the aim: on a world hit it stops a radius short of the hit and reflects the aim in the surface;
+ * else a segment query (limit 2.0, mode 26) for an actor other than the player turns the aim round, and the boss moves
+ * one reach along it.
  * It then follows the player's position (last_pos), sets the body there, faces
  * along the aim (matrix_from_direction, flags2 0x40000) and, if the player's
  * answer was 0: within 2.0 of the player hits it twice (message 10: {1, 12, 0}
  * then the armour's word +0xa4 x 100 + 0.5 as damage), raises
  * boss5c_timer to 1.5 at least and goes to phase 4; in phase 3 within 3.0 and
  * facing the player (dot > 0.99) sets phase 4 and boss5c_timer to
- * 4.5 / (1.5 x reach x 30) (inferred). */
+ * 4.5 / (1.5 x reach x 30) (inferred).
+ * Written this way to match: the hand-laid frame is gone for scoped 16-byte vectors, inline helpers and maths.h's
+ * inline VU0 ones, and it is built as C++, as the original was: its sibling scopes share stack slots. */
 #define BUILT_AS_CXX
 #include "creature_update.h"
 #include "camera_actor.h"

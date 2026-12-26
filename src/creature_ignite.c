@@ -1,16 +1,15 @@
-/* creature_ignite 0x11ca18: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the slot walk
- * is the original's entry test as a guard then a do/while pointer walk (the pointer built after the branch, `i =
- * 0` in the branch's delay slot) and effect_start's prototype has the scale after the position and follow flag,
- * which is the order its argument moves come out in (a0, a1, a2, a3, f12); the entry's stores go in_use, then n,
- * then count, then creature).
- * sets a creature on fire (inferred: roles; verified: the branches and stores). Puts out any entry the creature
- * already has in the eight-slot burning table (0x2b5690, BurnEntry, 52 bytes), takes the first free slot (in-use
- * word at +0x30 clear; none free: nothing), marks it in use, stores the creature and an effect count (at least 10:
- * the given count when above 9), and starts that many fire effects of effect id `effect` on the creature, each at
- * the joint named by the next word of creature_burn_joints, keeping the handles in the entry from +0x08.
- * The original's moves for a call's arguments (a0, a1, a2, a3, f12) are emitted in the callee's declared parameter
- * order, and its call site sets f12 after a3: include/effect_start.h declares the scale after the position and the
- * follow flag (2026-11-21; this file spelled that order with a cast of its own before). */
+/* creature_ignite 0x11ca18: Sets a creature on fire (inferred: roles; verified: the branches and stores). Puts out any
+ * entry the creature already has in the eight-slot burning table (0x2b5690, BurnEntry, 52 bytes), takes the first free
+ * slot (in-use word at +0x30 clear; none free: nothing), marks it in use, stores the creature and an effect count (at
+ * least 10: the given count when above 9), and starts that many fire effects of effect id `effect` on the creature,
+ * each at the joint named by the next word of creature_burn_joints, keeping the handles in the entry from +0x08. The
+ * original's moves for a call's arguments (a0, a1, a2, a3, f12) are emitted in the callee's declared parameter order,
+ * and its call site sets f12 after a3: include/effect_start.h declares the scale after the position and the follow
+ * flag (2026-11-21; this file spelled that order with a cast of its own before).
+ * Written this way to match: the slot walk is the original's entry test as a guard then a do/while pointer walk (the
+ * pointer built after the branch, `i = 0` in the branch's delay slot) and effect_start's prototype has the scale after
+ * the position and follow flag, which is the order its argument moves come out in (a0, a1, a2, a3, f12); the entry's
+ * stores go in_use, then n, then count, then creature. */
 #include "creature.h"
 #include "effect.h"
 

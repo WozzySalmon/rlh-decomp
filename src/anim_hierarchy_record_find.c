@@ -1,7 +1,7 @@
-/* anim_hierarchy_record_find 0x19a868: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the four
- * tests in one if, with the record named by base plus the byte offset, keep the original's a1 accumulator and one
- * return).
- * The record of the 128-record table (5 words) that holds `handle` in word 1, 2, 0 or (when non-zero) 3, or 0. */
+/* anim_hierarchy_record_find 0x19a868: The record of the 128-record table (5 words) that holds `handle` in word 1, 2,
+ * 0 or (when non-zero) 3, or 0.
+ * Written this way to match: the four tests in one if, with the record named by base plus the byte offset, keep the
+ * original's a1 accumulator and one return. */
 #include "anim_hierarchy_types.h"
 
 HierarchyRecord *anim_hierarchy_record_find(Hierarchy *handle)

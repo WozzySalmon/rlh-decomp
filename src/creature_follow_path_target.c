@@ -1,11 +1,11 @@
-/* creature_follow_path_target 0x11c828: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the
- * move-target arm's load/store pairs are held apart by a one-pass do-while and the z pair is one assignment
- * (nudges)).
- * Update of a creature following its target. (inferred: roles; verified: the branches)
- * Target of kind 0x37: follows its path; at the end of the route (route flag 0x40000000 clear) runs to its move target at the
+/* creature_follow_path_target 0x11c828: Update of a creature following its target. (inferred: roles; verified: the
+ * branches)
+ * Target of kind 0x37: follows its path; at the end of the route (route flag 0x40000000 clear) runs to its move target
+ * at the
  * radius in word +0x1d0, then idles and goes to CREATURE_STATE_HEAL; with the flag set it goes to
  * CREATURE_STATE_IDLE.
- * Any other target: takes a point (the move target when it has none, the target's attach position when it has one, else its position)
+ * Any other target: takes a point (the move target when it has none, the target's attach position when it has one,
+ * else its position)
  * and keeps away from it by word +0x1d0, going to CREATURE_STATE_IDLE when the hold-off is done, or at once
  * when its AI record's help_health is below its health (AiInfo, creature.h; every creature_ai_table entry's +8 points
  * at one: verified, the table's data).
@@ -13,7 +13,9 @@
  * The move-target arm reads the point through a pointer into two temporaries, x and z in one and y in the other: that
  * gives the original's registers (x in f1, y in f0, z in f1 again) and its base register for the y and z loads, with
  * the x load folded back to the direct offset. Its two load/store pairs are held apart by a one-pass do-while
- * (inferred from the words; verified: every word). */
+ * (inferred from the words; verified: every word).
+ * Written this way to match: the move-target arm's load/store pairs are held apart by a one-pass do-while and the z
+ * pair is one assignment (nudges). */
 #include "creature_update.h"
 #include "actor_kind.h"
 #include "path.h"

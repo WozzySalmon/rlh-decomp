@@ -1,6 +1,5 @@
-/* npc_hit_clip 0x132320: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * The hit reaction clip for the side the attacker is on (table npc_hit_clips), clip 0x3c when the model lacks it.
- */
+/* npc_hit_clip 0x132320: The hit reaction clip for the side the attacker is on (table npc_hit_clips), clip 0x3c when
+ * the model lacks it. */
 #include "npc.h"
 #include "creature.h"
 

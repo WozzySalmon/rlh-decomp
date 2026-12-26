@@ -1,5 +1,5 @@
-/* inventory_recipe_matches 0x1b3960: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Nonzero when both items are craftable (types 0x88 to 0xd3) and one of the first's two ingredient ids (data +0x184,
+/* inventory_recipe_matches 0x1b3960: Nonzero when both items are craftable (types 0x88 to 0xd3) and one of the first's
+ * two ingredient ids (data +0x184,
  * +0x18c) equals the second's template id (+0x174) (inferred: function-notes; offsets and compares verified). */
 #include "inventory.h"
 

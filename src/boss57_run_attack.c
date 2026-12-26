@@ -1,10 +1,9 @@
-/* boss57_run_attack 0x1082f0: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the positions
- * and the forward axis are copied by an inline helper (the axis in both arms of the attach test), and the direction
- * is an inline subtract).
- * Boss 0x57's run attack. Runs clip 42 at the speed of its armour record's word +0x08; on the upper clip's frame 14,
- * if the controlled actor is closer than 3x the boss's scale and in front of it (dot of the boss's forward with the
- * unit direction to it above 0.2), sends it two hits (message 10): damage 3 type 12, then its gun damage scale x 20
- * + 0.5 type 0 (verified). */
+/* boss57_run_attack 0x1082f0: Boss 0x57's run attack. Runs clip 42 at the speed of its armour record's word +0x08; on
+ * the upper clip's frame 14, if the controlled actor is closer than 3x the boss's scale and in front of it (dot of the
+ * boss's forward with the unit direction to it above 0.2), sends it two hits (message 10): damage 3 type 12, then its
+ * gun damage scale x 20 + 0.5 type 0 (verified).
+ * Written this way to match: the positions and the forward axis are copied by an inline helper (the axis in both arms
+ * of the attach test), and the direction is an inline subtract. */
 #include "creature.h"
 #include "attach.h"
 #include "gameplay.h"

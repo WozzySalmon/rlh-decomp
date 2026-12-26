@@ -1,8 +1,8 @@
-/* ingame_menu_input_journal_tab 0x16bcc8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since
- * reading the pressed word through the pad_ports record (pad_ports[0].pressed) gives the record base and its 264
- * displacement the original has, where the flat pad_pressed symbol loads with %lo in the load).
- * Pad bit 4 goes to page 3, bit 8 to
- * page 0, bit 0x4000 to page 4 (goals), bit 0x10 closes the menu (verified). The pressed bits are pad_ports[0].pressed, the same word as pad_pressed. */
+/* ingame_menu_input_journal_tab 0x16bcc8: Pad bit 4 goes to page 3, bit 8 to page 0, bit 0x4000 to page 4 (goals), bit
+ * 0x10 closes the menu (verified). The pressed bits are pad_ports[0].pressed, the same word as pad_pressed.
+ * Written this way to match: reading the pressed word through the pad_ports record (pad_ports[0].pressed) gives the
+ * record base and its 264 displacement the original has, where the flat pad_pressed symbol loads with %lo in the
+ * load. */
 #include "ingame_menu.h"
 
 void ingame_menu_input_journal_tab(MenuView *view)

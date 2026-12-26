@@ -1,8 +1,7 @@
-/* cnd_test_actor_attacked 0x1c87c8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * the actor-attacked condition, written straight-line as the original is (the words are unrolled and clear the
- * terms first). Six terms from cnd_eval_attacked(actor, attacker), the attacker an actor argument at args[3 + 2i];
- * the word args[4 + 2i] is the operator joining it to the next, combined by cnd_combine; returns args[0xe] if
- * true, else args[0xf] (verified from the words). `args` is the action record + 4. */
+/* cnd_test_actor_attacked 0x1c87c8: The actor-attacked condition, written straight-line as the original is (the words
+ * are unrolled and clear the terms first). Six terms from cnd_eval_attacked(actor, attacker), the attacker an actor
+ * argument at args[3 + 2i]; the word args[4 + 2i] is the operator joining it to the next, combined by cnd_combine;
+ * returns args[0xe] if true, else args[0xf] (verified from the words). `args` is the action record + 4. */
 #include "script.h"
 #include "system.h"
 

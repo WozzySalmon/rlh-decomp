@@ -1,6 +1,5 @@
-/* world_add_sway 0x19f5f8: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Registers an actor for vertex sway (verified: disassembly); a kind 0x15 prop's amplitude is its
- * sway_amplitude (verified use). */
+/* world_add_sway 0x19f5f8: Registers an actor for vertex sway (verified: disassembly); a kind 0x15 prop's amplitude is
+ * its sway_amplitude (verified use). */
 #include "gameplay.h"
 #include "actor_kind.h"
 #include "sway.h"

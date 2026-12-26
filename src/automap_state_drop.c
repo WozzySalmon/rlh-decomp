@@ -1,7 +1,6 @@
-/* automap_state_drop 0x168060: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Drops the current game state's cached automap sections (unlinks the list node and frees its sections) unless the
- * state is one of the 21 levels the automap keeps (13 15 19 20 21 25 27 28 30 33 37 43 45 46 47 48 52 53 62 64 69;
- * verified from the jump table). */
+/* automap_state_drop 0x168060: Drops the current game state's cached automap sections (unlinks the list node and frees
+ * its sections) unless the state is one of the 21 levels the automap keeps (13 15 19 20 21 25 27 28 30 33 37 43 45 46
+ * 47 48 52 53 62 64 69; verified from the jump table). */
 #include "automap.h"
 #include "screen.h"
 

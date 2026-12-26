@@ -1,9 +1,8 @@
-/* actor_anim_tick 0x191b90: byte for byte the original's (match_check.py: MATCH).
- * Runs the actor's animation one update (anim_update) and turns the root motion it reports into the actor's
- * velocity (+0xf0): scaled by the actor's speed (+0x50); with flags2 0x40000000 (a circling move around the
- * follow target or point at +0x280) as the new offset round that point; with 0x400000 as a length multiplying
- * the velocity; else rotated by the actor's matrix (its attachment's, if attached) and, with flags2 0x800000,
- * added to the velocity instead of replacing it. Then plays the lower and upper clips' sound events. */
+/* actor_anim_tick 0x191b90: Runs the actor's animation one update (anim_update) and turns the root motion it reports
+ * into the actor's velocity (+0xf0): scaled by the actor's speed (+0x50); with flags2 0x40000000 (a circling move
+ * around the follow target or point at +0x280) as the new offset round that point; with 0x400000 as a length
+ * multiplying the velocity; else rotated by the actor's matrix (its attachment's, if attached) and, with flags2
+ * 0x800000, added to the velocity instead of replacing it. Then plays the lower and upper clips' sound events. */
 #include "actor.h"
 #include "actor_update.h"
 #include "maths.h"

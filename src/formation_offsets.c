@@ -1,5 +1,5 @@
-/* formation_offsets 0x126840: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Gives formation n's squad index and spacing scale (verified); nothing for n of 32 or more. */
+/* formation_offsets 0x126840: Gives formation n's squad index and spacing scale (verified); nothing for n of 32 or
+ * more. */
 #include "creature.h"
 
 void formation_offsets(int n, int *squad, float *spacing)

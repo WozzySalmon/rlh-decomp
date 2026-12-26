@@ -1,10 +1,5 @@
-/* creature_melee_hit 0x119b80: byte for byte the original's (match_check.py: MATCH, 2026-11-20, with maths.h's
- * vec3_distance_inline).
- * What it needs: the creature's data block at +0x168 is read from its base (ACTOR_DATA), the reach is tested before the
- * strike test's two arms, the clip comparison is kept as a value (xor, sltiu 1, beqz) and the message's words are
- * built from the record's damage first.
- * The creature's melee attack step (CREATURE_STATE_ATTACK),
- * run each update while the chosen attack record (attack_cache) plays.
+/* creature_melee_hit 0x119b80: The creature's melee attack step (CREATURE_STATE_ATTACK), run each update while the
+ * chosen attack record (attack_cache) plays.
  * Record words (verified from this function; roles inferred): +0 clip,
  * +4 frames (low byte the strike frame, next byte a second one, negative
  * means a ranged shot), +8 reach, +0x14 kind (6 = a lunge that does not
@@ -12,7 +7,10 @@
  * the strike frame it finds the two bodies' closest points; if they are
  * inside the reach and in the target's view cone it sends message 10
  * (damage); else a miss sound. At the clip's end it returns to a new
- * attack choice (CREATURE_STATE_ATTACK is rewritten). Returns 1 while still swinging. */
+ * attack choice (CREATURE_STATE_ATTACK is rewritten). Returns 1 while still swinging.
+ * Written this way to match: with maths.h's vec3_distance_inline; the creature's data block at +0x168 is read from its
+ * base (ACTOR_DATA), the reach is tested before the strike test's two arms, the clip comparison is kept as a value
+ * (xor, sltiu 1, beqz) and the message's words are built from the record's damage first. */
 #include "creature.h"
 #include "maths.h"
 #include "system.h"

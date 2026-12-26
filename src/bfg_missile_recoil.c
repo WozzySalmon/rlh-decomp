@@ -1,10 +1,9 @@
-/* bfg_missile_recoil 0x106720: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
- * BFG state 3 (missile recoil). While clip 0x99 plays: at the clip's event frame it sets the overcharge-effect
- * handle (+0x98) and the burst (+0x94) to -1 (one store: the original jumps to the tail's store of the value -1);
- * before it (frame below the event frame) it emits a missile-exhaust trail from model frame 4: the unit forward
- * axis (the attach point's, else the actor's) scaled by -4 / 2 is the direction, two colours from 0x40f550 and
- * 0x40f558 set the particle colour range, and particle_missile_exhaust adds 4 particles (cone 15, life 2, size
- * 0.1, rate 0.5) into the burst kept at +0x94. Any other clip, or the clip done, returns to state 0 (verified:
+/* bfg_missile_recoil 0x106720: BFG state 3 (missile recoil). While clip 0x99 plays: at the clip's event frame it sets
+ * the overcharge-effect handle (+0x98) and the burst (+0x94) to -1 (one store: the original jumps to the tail's store
+ * of the value -1); before it (frame below the event frame) it emits a missile-exhaust trail from model frame 4: the
+ * unit forward axis (the attach point's, else the actor's) scaled by -4 / 2 is the direction, two colours from
+ * 0x40f550 and 0x40f558 set the particle colour range, and particle_missile_exhaust adds 4 particles (cone 15, life 2,
+ * size 0.1, rate 0.5) into the burst kept at +0x94. Any other clip, or the clip done, returns to state 0 (verified:
  * disassembly; roles inferred). */
 #include "bfg.h"
 #include "gameplay.h"

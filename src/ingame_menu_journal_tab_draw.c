@@ -1,12 +1,11 @@
-/* ingame_menu_journal_tab_draw 0x16ae98: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since
- * the page is read through menu_page_models[5], its labels through menu_automap_texts[90] with a pen pointer 8
- * bytes into each line, and the colours are this file's own gp data (decomp-permuter)).
- * The journal page: its models (the first two fade to 0x40, the third to full; models
- * 0x194 and 0x17f are drawn at their own places on an identity matrix, the others on the view), then the labels: the first
- * dim, the rest bright (verified from the disassembly). The page's lists are the 100th model and the 90th text of the
- * automap page's tables (the pages' tables are one array: 20 models 0xe0 bytes and 6 texts 12 bytes apart; the game indexes
- * it so). The pen loop steps a pointer 8 bytes into each 12-byte line record (verified from the words: the string loads at
- * -8, x at -4 and y at 0 from it), as ingame_menu_goals_tab_draw's does. */
+/* ingame_menu_journal_tab_draw 0x16ae98: The journal page: its models (the first two fade to 0x40, the third to full;
+ * models 0x194 and 0x17f are drawn at their own places on an identity matrix, the others on the view), then the
+ * labels: the first dim, the rest bright (verified from the disassembly). The page's lists are the 100th model and the
+ * 90th text of the automap page's tables (the pages' tables are one array: 20 models 0xe0 bytes and 6 texts 12 bytes
+ * apart; the game indexes it so). The pen loop steps a pointer 8 bytes into each 12-byte line record (verified from
+ * the words: the string loads at -8, x at -4 and y at 0 from it), as ingame_menu_goals_tab_draw's does.
+ * Written this way to match: the page is read through menu_page_models[5], its labels through menu_automap_texts[90]
+ * with a pen pointer 8 bytes into each line, and the colours are this file's own gp data. */
 #include "ui_draw.h"
 #include "ingame_menu.h"
 

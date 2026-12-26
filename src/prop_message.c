@@ -1,10 +1,8 @@
-/* prop_message 0x12d508: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the cases all
- * break to one return 1 after the switch, the 0x2e position and 0x2f vectors are copied member by member through
- * pointers, and the data pointer is used directly (no float* local)).
- * A prop's message handler: toggle its sound (1),
- * delete (0x12), a clip (0x1d, 0x8b), set position (0x2e) or matrix
- * (0x2f), change state (0x47), start a turn (0x6c), answer a value
- * (0x74). Returns 1 when handled, 0 for any other message. */
+/* prop_message 0x12d508: A prop's message handler: toggle its sound (1), delete (0x12), a clip (0x1d, 0x8b), set
+ * position (0x2e) or matrix (0x2f), change state (0x47), start a turn (0x6c), answer a value (0x74). Returns 1 when
+ * handled, 0 for any other message.
+ * Written this way to match: the cases all break to one return 1 after the switch, the 0x2e position and 0x2f vectors
+ * are copied member by member through pointers, and the data pointer is used directly (no float* local). */
 #include "gameplay.h"
 #include "body.h"
 

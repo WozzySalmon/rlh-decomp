@@ -1,11 +1,9 @@
-/* actor_model_center 0x194a18: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the two
- * arms copy the position and box centre through their own static inline helpers, which gives the original's
- * address bases and register copies without a pin).
- * The centre of the actor's model box: its
- * position plus the box centre (+0x120), minus it instead when the actor
- * is upside down (its matrix's up axis points down) (verified).
+/* actor_model_center 0x194a18: The centre of the actor's model box: its position plus the box centre (+0x120), minus
+ * it instead when the actor is upside down (its matrix's up axis points down) (verified).
  * Each arm copies the position and the box centre through its own inline helper (verified: the
- * two copies compile to the original's separate address bases and register copies). */
+ * two copies compile to the original's separate address bases and register copies).
+ * Written this way to match: the two arms copy the position and box centre through their own static inline helpers,
+ * which gives the original's address bases and register copies without a pin. */
 #include "path.h"
 
 static __inline__ void centre_add(RwV3d *pos, Actor *actor, RwV3d *out)

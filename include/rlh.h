@@ -28,7 +28,7 @@
  *
  * The match build (MATCH_BUILD, set by scripts/match_check.py) is the
  * game's own form instead, for files that match the original byte for
- * byte (verified, research/matching-trial 2026-11-08):
+ * byte (verified, 2026-11-08):
  *   AT(address)      expands to nothing: a plain extern, which the game
  *                    reaches with the assembler's macro (`lui at` for a
  *                    store, the loaded register for a load).

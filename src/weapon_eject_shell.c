@@ -1,25 +1,20 @@
-/* weapon_eject_shell 0x147d60: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the upward speed
- * is also assigned to fx in the same statement (found by the permuter)).
- * What it needs: the weapon's data block is
- * one base (ACTOR_DATA) for every field it reads and mode_flags is read again at each test, the forward row's x is
- * copied in each attach arm and the right row is negated through a helper that keeps its three loads apart from
- * the negations and the stores (so the second arm's y store is the shared tail), the model id is an if/else of two
- * stores, and the shell's position is written through one base pointer.
- * A shot throws a spent shell casing. At the
- * weapon's ejection frame (model frame 9 when mode_flags is negative, then
- * frame 3) it makes a kind 0x1b actor with a random velocity (mostly along
- * the weapon's negated right axis), a random spin and the floor height 10
- * below, in the model 0x75 / 0x76 / 0x77 the weapon calls for, tilted about
- * X. The template record handed to actor_create is only written in part,
- * as in the original (the rest is whatever the stack held; the checker
- * clears it).
+/* weapon_eject_shell 0x147d60: A shot throws a spent shell casing. At the weapon's ejection frame (model frame 9 when
+ * mode_flags is negative, then frame 3) it makes a kind 0x1b actor with a random velocity (mostly along the weapon's
+ * negated right axis), a random spin and the floor height 10 below, in the model 0x75 / 0x76 / 0x77 the weapon calls
+ * for, tilted about X. The template record handed to actor_create is only written in part, as in the original (the
+ * rest is whatever the stack held; the checker clears it).
  *
  * The original picks the forward row (the path point's `at`, or the
  * actor's forward) and the right row (the path point's `right` row, or the
  * actor's right) with two separate attach tests, and calls
  * path_point_position for each; the two rows are copied member by member,
  * never as a block. `angle` is not set on every path: the original reads
- * $f23 there, the caller's value (its prologue saves $f23 for that). */
+ * $f23 there, the caller's value (its prologue saves $f23 for that).
+ * Written this way to match: the upward speed is also assigned to fx in the same statement;
+ * the weapon's data block is one base (ACTOR_DATA) for every field it reads and mode_flags is read again at each test,
+ * the forward row's x is copied in each attach arm and the right row is negated through a helper that keeps its three
+ * loads apart from the negations and the stores (so the second arm's y store is the shared tail), the model id is an
+ * if/else of two stores, and the shell's position is written through one base pointer. */
 #include "attach.h"
 #include "actor_kind.h"
 #include "actor_create.h"

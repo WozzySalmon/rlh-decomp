@@ -1,10 +1,9 @@
-/* impact_spray 0x1c30f8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the original's
- * shape: sqrtf written directly (one sqrt.s and its libm fallback), the 16-byte vec4s and rnd[4] that give its
- * frame, one VU0 buffer normalised twice through a pointer, the loop's Vec4f reused as the flash burst's zero
- * vector, and the cosine's table load before the sine's).
- * A spray of `count` coloured particles from `position`, thrown around the direction `dir` within a cone of
- * `degrees` (the cone of impact_spread_vectors, inlined here, scaled by the direction's length), then a short
- * flash burst at the spot. */
+/* impact_spray 0x1c30f8: A spray of `count` coloured particles from `position`, thrown around the direction `dir`
+ * within a cone of `degrees` (the cone of impact_spread_vectors, inlined here, scaled by the direction's length), then
+ * a short flash burst at the spot.
+ * Written this way to match: the original's shape: sqrtf written directly (one sqrt.s and its libm fallback), the
+ * 16-byte vec4s and rnd[4] that give its frame, one VU0 buffer normalised twice through a pointer, the loop's Vec4f
+ * reused as the flash burst's zero vector, and the cosine's table load before the sine's. */
 #include "fx.h"
 #include "burst.h"
 #include "explosion.h"

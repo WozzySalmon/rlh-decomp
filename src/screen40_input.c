@@ -1,11 +1,11 @@
-/* screen40_input 0x174c98: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the up-step has
- * the
- * down-step's shape: store row + 1, test it (the original's bne to the join, the store in its delay slot) and restore
- * from the field; the tail reads the fields too, so a loaded byte stays in one register). The save list's input (screen
+/* screen40_input 0x174c98: The save list's input (screen
  * 40) (inferred). The same card-status check as screen39_input; D-pad up/down move the row and the first entry shown,
  * the up-step limited by the count at 0x40fed4 and the selected-entry checks by the count at 0x40fed0; 0x10 pops; 0x80
  * pushes screen 47 when an entry is selected and plays sound 343; 0x40 on an entry clears the choice and pushes screen
- * 41, otherwise pushes screen 60 (verified from the disassembly; meanings of the screens inferred). */
+ * 41, otherwise pushes screen 60 (verified from the disassembly; meanings of the screens inferred).
+ * Written this way to match: the up-step has the down-step's shape: store row + 1, test it (the original's bne to the
+ * join, the store in its delay slot) and restore from the field; the tail reads the fields too, so a loaded byte stays
+ * in one register. */
 #include "ui_draw.h"
 #include "hud.h"
 #include "input.h"

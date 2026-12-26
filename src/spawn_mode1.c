@@ -1,11 +1,10 @@
-/* spawn_mode1 0x1036f8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since spawn_copy's result
- * goes through a copy local, template_decl is a named int* base, each loop has its own counter, and the refill is
- * one guarded block: an early `return spawned` there adds two words, as GCC returns a literal zero).
- * Spawner mode 1: reaps the slots whose creature is
- * gone; with a delay, once every emptied template slot is empty (all
- * defined slots were reaped) it starts the countdown; when there is no
- * delay or the countdown is 0, refills each empty slot with a template.
- * Returns the last copy made (0 if none). */
+/* spawn_mode1 0x1036f8: Spawner mode 1: reaps the slots whose creature is gone; with a delay, once every emptied
+ * template slot is empty (all defined slots were reaped) it starts the countdown; when there is no delay or the
+ * countdown is 0, refills each empty slot with a template.
+ * Returns the last copy made (0 if none).
+ * Written this way to match: spawn_copy's result goes through a copy local, template_decl is a named int* base, each
+ * loop has its own counter, and the refill is one guarded block: an early `return spawned` there adds two words, as
+ * GCC returns a literal zero. */
 #include "scriptent.h"
 
 Actor *spawn_mode1(Actor *spawner)

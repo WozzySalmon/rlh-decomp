@@ -1,12 +1,10 @@
-/* ammo_lob_at_target 0x14e830: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the length is
- * one of maths.h's inline VU0 helpers, with their volatile scratch buffer).
- * Sets the velocity of a lobbed shot (flag 1) so it lands on `target`.
- * The target answers message 0x7e with its aim point. With a target level with the shot (within 1)
- * a flag 8 shot flies at 45 degrees, its speed cut to sqrt(distance x 9.8) when that is lower;
- * otherwise the angle is the record's (lob_angle, degrees) and, when the distance asks for less than
- * the speed allows, the low arc asin(distance x 9.8 / speed^2) / 2. A target at another height
- * gets its speed from ammo_ballistic_speed (stored in the record). The velocity is the speed
- * split by that angle over the horizontal direction to the target (verified). */
+/* ammo_lob_at_target 0x14e830: Sets the velocity of a lobbed shot (flag 1) so it lands on `target`. The target answers
+ * message 0x7e with its aim point. With a target level with the shot (within 1) a flag 8 shot flies at 45 degrees, its
+ * speed cut to sqrt(distance x 9.8) when that is lower; otherwise the angle is the record's (lob_angle, degrees) and,
+ * when the distance asks for less than the speed allows, the low arc asin(distance x 9.8 / speed^2) / 2. A target at
+ * another height gets its speed from ammo_ballistic_speed (stored in the record). The velocity is the speed split by
+ * that angle over the horizontal direction to the target (verified).
+ * Written this way to match: the length is one of maths.h's inline VU0 helpers, with their volatile scratch buffer. */
 #include "ammo.h"
 #include "attach.h"
 #include "maths.h"

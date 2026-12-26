@@ -1,11 +1,11 @@
-/* level_data_load 0x1ea250: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the header's tables
- * are pointers to types of their own and the item count is the low half of a word, level_data.h).
- * Loads a level's data file: reads the 16-byte start, allocates the whole header block in memory layer 2,
- * reads the rest into it, then turns every offset in the header into a pointer (adds the block's address), points
- * the level's tables (fonts, paths, splines, models, bitmaps, sections, animation clips, effects, sounds, movies,
- * lip sync, text ...) at the relocated records, and calls level_world_load to build the world (verified from the
- * code; the role of each table is in level_data.h). The movie name
- * table is spelled as a char pointer, which gives the loop the original's a1 base. */
+/* level_data_load 0x1ea250: Loads a level's data file: reads the 16-byte start, allocates the whole header block in
+ * memory layer 2, reads the rest into it, then turns every offset in the header into a pointer (adds the block's
+ * address), points the level's tables (fonts, paths, splines, models, bitmaps, sections, animation clips, effects,
+ * sounds, movies, lip sync, text ...) at the relocated records, and calls level_world_load to build the world
+ * (verified from the code; the role of each table is in level_data.h). The movie name table is spelled as a char
+ * pointer, which gives the loop the original's a1 base.
+ * Written this way to match: the header's tables are pointers to types of their own and the item count is the low half
+ * of a word, level_data.h. */
 #include "level_data.h"
 
 OWN(0x410a10, int level_file);

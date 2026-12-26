@@ -1,10 +1,9 @@
-/* body_resolve_contact 0x1a49f0: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its vectors
- * sit in blocks of their own, the tests are helpers, and the flat push is worked out from the two places, and it is
- * built as C++).
- * Two bodies' contact this update. The pair is tested (flags, masks, owners, sphere, body_pair_push_vector); a side
- * with a contact callback only has it called, else both are moved apart by the penetration in proportion to the
- * other's mass (an immovable side keeps a slide direction instead). Flags below are inferred from the code and the
- * port's collision-research.md. */
+/* body_resolve_contact 0x1a49f0: Two bodies' contact this update. The pair is tested (flags, masks, owners, sphere,
+ * body_pair_push_vector); a side with a contact callback only has it called, else both are moved apart by the
+ * penetration in proportion to the other's mass (an immovable side keeps a slide direction instead). Flags below are
+ * inferred from the code and the port's collision-research.md.
+ * Written this way to match: its vectors sit in blocks of their own, the tests are helpers, and the flat push is
+ * worked out from the two places, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "collision.h"
 #include "attach.h"

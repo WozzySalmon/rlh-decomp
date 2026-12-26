@@ -1,9 +1,8 @@
-/* anim_has_joint 0x19cae8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the instance
- * test is the if whose else is the anim_hierarchy call (its then arm holds the no-hierarchy break) and the index
- * is written only when a hierarchy exists).
- * Whether the model has a joint or frame with `id`: ids of 1000 and up are looked up in the hierarchy (a hit
- * returns 1), else (or on a miss) the clump's frames are walked with the frame search (anim_find_frame_cb) and its
- * done flag is returned. */
+/* anim_has_joint 0x19cae8: Whether the model has a joint or frame with `id`: ids of 1000 and up are looked up in the
+ * hierarchy (a hit returns 1), else (or on a miss) the clump's frames are walked with the frame search
+ * (anim_find_frame_cb) and its done flag is returned.
+ * Written this way to match: the instance test is the if whose else is the anim_hierarchy call (its then arm holds the
+ * no-hierarchy break) and the index is written only when a hierarchy exists. */
 #include "anim_frames.h"
 #include "anim_hierarchy_types.h"
 #include "renderware.h"

@@ -1,9 +1,9 @@
-/* creature_first_update_gun_alt 0x11d778: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since
- * it works from the kind's data block (ACTOR_DATA, the original's addiu s2,actor,360) and keeps the stores in
- * creature_first_update_gun's order).
- * First update of the alternate gun creature: when flag 2 is set it creates the gun-fire actor (kind 12,
+/* creature_first_update_gun_alt 0x11d778: First update of the alternate gun creature: when flag 2 is set it creates
+ * the gun-fire actor (kind 12,
  * 306) from the first record of its attack table 0x2b4960, with damage scaled by gun_damage_scale and the
- * type's damage factor, holds it as the weapon, installs creature_update as the update hook, and runs it. */
+ * type's damage factor, holds it as the weapon, installs creature_update as the update hook, and runs it.
+ * Written this way to match: it works from the kind's data block (ACTOR_DATA, the original's addiu s2,actor,360) and
+ * keeps the stores in creature_first_update_gun's order. */
 #include "creature_update.h"
 #include "actor_kind.h"
 #include "system.h"

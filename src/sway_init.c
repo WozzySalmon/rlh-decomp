@@ -1,5 +1,5 @@
-/* sway_init 0x19f4d0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Clears the ten records of the sway table (520 bytes, verified) and builds the sine table (verified); returns 1 (verified). */
+/* sway_init 0x19f4d0: Clears the ten records of the sway table (520 bytes, verified) and builds the sine table
+ * (verified); returns 1 (verified). */
 #include "sway.h"
 #include "system.h"
 

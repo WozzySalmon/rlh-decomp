@@ -1,11 +1,10 @@
-/* pad_update_ports 0x1ab9c8: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it reaches the
- * port as (pad_ports + port)-> throughout, the mapped buttons are declared in each block, and rumble_small_pulse has
- * a third argument).
- * The per-frame pad update. For each enabled port: a failed request clears its state
- * and after 16 failures closes and reopens the port; a pad that is not ready clears its state (and runs the
- * controller-removed screen check); a ready one is read with scePadRead, its button word remapped for modes 5 and
- * 2, its sticks and pressure stored, and the button edges, rumble and stick floats worked out (verified from the
- * disassembly). */
+/* pad_update_ports 0x1ab9c8: The per-frame pad update. For each enabled port: a failed request clears its state and
+ * after 16 failures closes and reopens the port; a pad that is not ready clears its state (and runs the
+ * controller-removed screen check); a ready one is read with scePadRead, its button word remapped for modes 5 and 2,
+ * its sticks and pressure stored, and the button edges, rumble and stick floats worked out (verified from the
+ * disassembly).
+ * Written this way to match: it reaches the port as (pad_ports + port)-> throughout, the mapped buttons are declared
+ * in each block, and rumble_small_pulse has a third argument. */
 #include "input.h"
 #include "system.h"
 #include "screen.h"

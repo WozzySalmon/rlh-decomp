@@ -1,9 +1,8 @@
-/* anim_find_frame_by_id 0x19cf88: byte for byte the original's (match_check.py: MATCH, 2026-11-12, reusing id for
- * the below-1000 test put the comparison in the argument register, and one anim_hierarchy call shared by both
- * paths (a goto: GCC 2.9 has no cross-jumping)).
- * Looks up the model's frame with `id`: ids below 1000 by walking the clump's frames with anim_find_frame_cb (the
- * result is the last frame visited when the search finished, else 0), ids of 1000 and up by the skin hierarchy's
- * node index. Returns the frame or 0. */
+/* anim_find_frame_by_id 0x19cf88: Looks up the model's frame with `id`: ids below 1000 by walking the clump's frames
+ * with anim_find_frame_cb (the result is the last frame visited when the search finished, else 0), ids of 1000 and up
+ * by the skin hierarchy's node index. Returns the frame or 0.
+ * Written this way to match: reusing id for the below-1000 test put the comparison in the argument register, and one
+ * anim_hierarchy call shared by both paths (a goto: GCC 2.9 has no cross-jumping). */
 #include "anim_frames.h"
 #include "anim_hierarchy_types.h"
 #include "renderware.h"

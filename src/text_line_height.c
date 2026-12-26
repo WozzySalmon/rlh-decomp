@@ -1,5 +1,5 @@
-/* text_line_height 0x1b1028: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the font's
-   address is built as offset + table and line_height's low byte is read). The current font's line height plus 1. */
+/* text_line_height 0x1b1028: The current font's line height plus 1.
+ * Written this way to match: the font's    address is built as offset + table and line_height's low byte is read. */
 #include "text.h"
 
 OWN(0x410408, Font *font_table);

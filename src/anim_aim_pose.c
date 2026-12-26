@@ -1,9 +1,6 @@
-/* anim_aim_pose 0x19d088: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since every
- * vector is a 16-byte frame block a VU0 operand is reached through, the elevation is its own variable, and the two
- * early exits are the enclosing ifs: a `return result` there adds two words).
- * Turns a model's aim joint (hierarchy node 0x447) about x by the angle that
- * vec2_rotate_toward turned `facing` toward the target, and blends the upper body's aim-up / aim-down
- * clip (0x116 / 0x117) in by the pitch / 35 degrees. Returns 0 when the pitch was clamped, else 1.
+/* anim_aim_pose 0x19d088: Turns a model's aim joint (hierarchy node 0x447) about x by the angle that
+ * vec2_rotate_toward turned `facing` toward the target, and blends the upper body's aim-up / aim-down clip (0x116 /
+ * 0x117) in by the pitch / 35 degrees. Returns 0 when the pitch was clamped, else 1.
  *
  * The shape the original's words need (verified: they are its instructions): every vector lives in a
  * 16-byte block of the frame (`AIM_BLOCK`, 16-byte aligned, 4 floats) that a VU0 operand is read and
@@ -13,7 +10,9 @@
  * atan2f argument goes to f12 there; the dx/dy/dz the two unit vectors are built from are then computed
  * again after the atan2f call. The degrees are `deg` and the /35 share `pitch`, so the
  * degrees stay in the acosf call's own register and `pitch` gets the callee-saved one. `fabsf` is the
- * blend's weight. */
+ * blend's weight.
+ * Written this way to match: every vector is a 16-byte frame block a VU0 operand is reached through, the elevation is
+ * its own variable, and the two early exits are the enclosing ifs: a `return result` there adds two words. */
 #include "anim_hierarchy.h"
 #include "camera_actor.h"
 #include "player.h"

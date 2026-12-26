@@ -1,6 +1,5 @@
-/* sndcmd_set_master 0x15c1b0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the arguments are
- * read as shorts, which is the sign extension the original does).
- * Command 61 (set master volume), two arguments. */
+/* sndcmd_set_master 0x15c1b0: Command 61 (set master volume), two arguments.
+ * Written this way to match: the arguments are read as shorts, which is the sign extension the original does. */
 #include "sound.h"
 
 void sndcmd_set_master(int a, int b)

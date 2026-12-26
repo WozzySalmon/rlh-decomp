@@ -1,8 +1,6 @@
-/* sound_actor_active 0x12af58: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the region's
- * answer starts at 0 and is set only when the actor has a region).
- * Whether a sound actor should be playing now:
- * its triggers are set and the controlled actor and/or the camera are in
- * its range and region, with the last tests kept for hysteresis. */
+/* sound_actor_active 0x12af58: Whether a sound actor should be playing now: its triggers are set and the controlled
+ * actor and/or the camera are in its range and region, with the last tests kept for hysteresis.
+ * Written this way to match: the region's answer starts at 0 and is set only when the actor has a region. */
 #include "gameplay.h"
 #include "sound.h"
 #include "camera.h"

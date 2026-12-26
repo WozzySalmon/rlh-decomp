@@ -1,8 +1,7 @@
-/* spawn_mode2 0x1038d0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since spawn_copy's result
- * goes through a local of its own, as in spawn_mode1).
- * Spawner mode 2: respawns the whole group. Reaps gone creatures; does nothing while any template slot still has a
- * creature; otherwise, with a delay it starts the countdown when something was reaped, and when there is no delay or
- * the countdown is 0 it refills every template slot. Returns the last copy made (0 if none). */
+/* spawn_mode2 0x1038d0: Spawner mode 2: respawns the whole group. Reaps gone creatures; does nothing while any
+ * template slot still has a creature; otherwise, with a delay it starts the countdown when something was reaped, and
+ * when there is no delay or the countdown is 0 it refills every template slot. Returns the last copy made (0 if none).
+ * Written this way to match: spawn_copy's result goes through a local of its own, as in spawn_mode1. */
 #include "scriptent.h"
 
 Actor *spawn_mode2(Actor *spawner)

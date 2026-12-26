@@ -1,11 +1,9 @@
-/* particle_burst_create 0x1bced0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, burst_ring_next
- * and burst_alt_next declared OWN (the original reaches them gp-relative, so they are this file's own), and the
- * two flag-byte stores written cell_count then atlas_first_cell to come out in the original's order).
- * Allocates a burst of `count` particles
- * (particle_burst_alloc with the two floats and no extra arguments), puts
- * its particles in the second 128-entry ring instead of the main one
- * (giving the main ring back what alloc took), binds the texture and sets
- * the burst's two flag bytes. Returns the slot, negative if none. */
+/* particle_burst_create 0x1bced0: Allocates a burst of `count` particles (particle_burst_alloc with the two floats and
+ * no extra arguments), puts its particles in the second 128-entry ring instead of the main one (giving the main ring
+ * back what alloc took), binds the texture and sets the burst's two flag bytes. Returns the slot, negative if none.
+ * Written this way to match: burst_ring_next and burst_alt_next declared OWN (the original reaches them gp-relative,
+ * so they are this file's own), and the two flag-byte stores written cell_count then atlas_first_cell to come out in
+ * the original's order. */
 #include "explosion.h"
 #include "burst.h"
 #include "bitmap.h"

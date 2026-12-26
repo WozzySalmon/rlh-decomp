@@ -1,6 +1,6 @@
-/* sway_remove_alt 0x19f8c8: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Like sway_remove (verified: disassembly) but calls the record's saved free hook (free_hook) instead, clears the
- * record with a call (not a tail call) and then clears the file's flag that the sway table has been initialised. */
+/* sway_remove_alt 0x19f8c8: Like sway_remove (verified: disassembly) but calls the record's saved free hook
+ * (free_hook) instead, clears the record with a call (not a tail call) and then clears the file's flag that the sway
+ * table has been initialised. */
 #include "sway.h"
 #include "system.h"
 #include "save.h"

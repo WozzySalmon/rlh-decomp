@@ -1,9 +1,8 @@
-/* player_reload 0x138008: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the player's and
- * the weapon's data blocks are read off one base each (+0x168), the weapon-type and ammo-slot indexes are shared
- * locals, and the reserve is a member of ItemAndWeaponTables (needs the header proposal)).
- * The upper-body reload (mode 0x19): plays the
- * weapon's reload clip, at its event frame loads the magazine from the
- * reserve (message 0x19 to the weapon), and returns 1 when the clip ends. */
+/* player_reload 0x138008: The upper-body reload (mode 0x19): plays the weapon's reload clip, at its event frame loads
+ * the magazine from the reserve (message 0x19 to the weapon), and returns 1 when the clip ends.
+ * Written this way to match: the player's and the weapon's data blocks are read off one base each (+0x168), the
+ * weapon-type and ammo-slot indexes are shared locals, and the reserve is a member of ItemAndWeaponTables (needs the
+ * header proposal). */
 #include "player.h"
 #include "inventory.h"
 

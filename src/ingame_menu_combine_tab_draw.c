@@ -1,11 +1,10 @@
-/* ingame_menu_combine_tab_draw 0x16a9a0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since
- * the model and label tables are one table of 20-model and 18-line pages reached from
- * menu_automap_models/menu_automap_texts with the page offset kept as a load displacement, the labels walk from
- * each line's y (reads at -8/-4/0), the fade's argument is written 'choice == 1 ? -1 : 64' (movn), and the model's
- * record goes through a ModelRecord * local).
- * The combine page: its models (the Yes button, model 0x169, fades to full
- * when the choice is 1 and No, 0x16a, when it is 0, else 0x40), the page's own draw, then the labels: with no choice
- * the first three are dim, else the chosen one of the first two and the third are bright (verified). */
+/* ingame_menu_combine_tab_draw 0x16a9a0: The combine page: its models (the Yes button, model 0x169, fades to full when
+ * the choice is 1 and No, 0x16a, when it is 0, else 0x40), the page's own draw, then the labels: with no choice the
+ * first three are dim, else the chosen one of the first two and the third are bright (verified).
+ * Written this way to match: the model and label tables are one table of 20-model and 18-line pages reached from
+ * menu_automap_models/menu_automap_texts with the page offset kept as a load displacement, the labels walk from each
+ * line's y (reads at -8/-4/0), the fade's argument is written 'choice == 1 ? -1 : 64' (movn), and the model's record
+ * goes through a ModelRecord * local. */
 #include "ui_draw.h"
 #include "ingame_menu.h"
 

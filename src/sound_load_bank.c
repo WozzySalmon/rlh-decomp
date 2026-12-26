@@ -1,13 +1,10 @@
-/* sound_load_bank 0x15f6e8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change
- * decomp-permuter found (2026-11-13; research/permuter/tries/sound_load_bank.c)).
- * Loads a sound bank file into `bank` (verified: disassembly; names inferred). Mutes the master, opens `name`,
- * reads the 32-byte header (word 0 must be "SFX0", word 1 the version 1.8, else a message is formed and
- * sent to sound_status_error_callback; both failures return 0), reads the sample table (count << 5 bytes,
- * 0x20 per sample, at bank + 0x20; an old table is freed), waiting for each read with sceIoctl. Then
- * registers the file with the IOP for every stream, passes each sample's SPU address (offset + the stream
- * buffers' bytes + 0x5010) to the IOP in batches of 200 samples with a vblank between, sets the bank's SPU
- * address and file window, starts a stream channel and waits for it to finish, closes the file, restores the
- * master volume and returns 1. */
+/* sound_load_bank 0x15f6e8: Loads a sound bank file into `bank` (verified: disassembly; names inferred). Mutes the
+ * master, opens `name`, reads the 32-byte header (word 0 must be "SFX0", word 1 the version 1.8, else a message is
+ * formed and sent to sound_status_error_callback; both failures return 0), reads the sample table (count << 5 bytes,
+ * 0x20 per sample, at bank + 0x20; an old table is freed), waiting for each read with sceIoctl. Then registers the
+ * file with the IOP for every stream, passes each sample's SPU address (offset + the stream buffers' bytes + 0x5010)
+ * to the IOP in batches of 200 samples with a vblank between, sets the bank's SPU address and file window, starts a
+ * stream channel and waits for it to finish, closes the file, restores the master volume and returns 1. */
 #include "sound.h"
 #include "file.h"
 #include "screen.h"

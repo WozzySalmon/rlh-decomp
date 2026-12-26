@@ -1,8 +1,7 @@
-/* cheat_match 0x1ad2b8: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Looks the ten recorded presses up among the registered cheats: an entry whose ten button words (CheatEntry.presses)
- * all equal the presses is the match; its index goes to cheat->matched and the result is 1, else 0 (verified from the
- * words). The registered count (+0x64) and the entry list's real length (10) sit beyond cheat.h's struct (verified:
- * cheat_register), so they are read by offset. */
+/* cheat_match 0x1ad2b8: Looks the ten recorded presses up among the registered cheats: an entry whose ten button words
+ * (CheatEntry.presses) all equal the presses is the match; its index goes to cheat->matched and the result is 1, else
+ * 0 (verified from the words). The registered count (+0x64) and the entry list's real length (10) sit beyond cheat.h's
+ * struct (verified: cheat_register), so they are read by offset. */
 #include "cheat.h"
 
 int cheat_match(CheatInput *cheat)

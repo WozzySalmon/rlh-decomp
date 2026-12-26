@@ -1,15 +1,14 @@
-/* rwsky_light_pipeline_build_packet 0x189370: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since
- * it is written plainly over an array of field records, the attribute word is an enum read afresh in each test, and
- * the setup is one do { } while (0)).
- * Material callback (slot 4) of the lit-geometry pipeline: writes the mesh's
- * vertices into its cached packet, one attribute at a time: the position, the texture coordinates, the colour and the
- * normal (its floats times 127, as bytes), each when the instance asks for it and the vertices have it (the flags in the
- * atomic's first word). An attribute's vertices lie in batches: a full one holds the field's `count`, and the next starts
- * `overlap` vertices back (2 for a strip); the last, short one is moved back by `reverse`. The vertex numbers come from
- * the mesh's index table or, with the mesh's flag 0x100, are made by the byte table at 0x3f90b0: for each corner of a
- * triangle a shift for the lookup, a shift for what is added to it and a step, with the order of the corners in `cycle`.
- * Returns 1 (verified: the instructions; the fields' meanings are inferred). The setup is one `do { } while (0)`, a macro
- * in the original (inferred: only so do the registers come out). */
+/* rwsky_light_pipeline_build_packet 0x189370: Material callback (slot 4) of the lit-geometry pipeline: writes the
+ * mesh's vertices into its cached packet, one attribute at a time: the position, the texture coordinates, the colour
+ * and the normal (its floats times 127, as bytes), each when the instance asks for it and the vertices have it (the
+ * flags in the atomic's first word). An attribute's vertices lie in batches: a full one holds the field's `count`, and
+ * the next starts `overlap` vertices back (2 for a strip); the last, short one is moved back by `reverse`. The vertex
+ * numbers come from the mesh's index table or, with the mesh's flag 0x100, are made by the byte table at 0x3f90b0: for
+ * each corner of a triangle a shift for the lookup, a shift for what is added to it and a step, with the order of the
+ * corners in `cycle`. Returns 1 (verified: the instructions; the fields' meanings are inferred). The setup is one `do
+ * { } while (0)`, a macro in the original (inferred: only so do the registers come out).
+ * Written this way to match: it is written plainly over an array of field records, the attribute word is an enum read
+ * afresh in each test, and the setup is one do { } while (0). */
 #include "fx_light.h"
 #include "renderware.h"
 

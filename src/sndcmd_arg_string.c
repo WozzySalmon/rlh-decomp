@@ -1,7 +1,7 @@
-/* sndcmd_arg_string 0x15a838: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Copies a C string into the open sound command's argument buffer at the current word and moves the word count on past
- * the string and its terminator, rounded up to whole 16-bit words: (length + 2) / 2 (verified: the words; the extra
- * store of the terminator after strcpy is the original's). The count is this file's own gp-relative word. */
+/* sndcmd_arg_string 0x15a838: Copies a C string into the open sound command's argument buffer at the current word and
+ * moves the word count on past the string and its terminator, rounded up to whole 16-bit words: (length + 2) / 2
+ * (verified: the words; the extra store of the terminator after strcpy is the original's). The count is this file's
+ * own gp-relative word. */
 #include "sound.h"
 #include "system.h"
 

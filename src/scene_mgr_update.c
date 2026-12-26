@@ -1,8 +1,7 @@
-/* scene_mgr_update 0x141560: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since each way out of
- * the bars scene ends it itself and returns, the array pointers are set after the time and the current scene, and
- * the random range is worked out before rand() is called).
- * One update of the scene manager: waits for its trigger to start, then runs the
- * struggle scene (mode 2) or the bars scene (mode 3: moving bars the player stops with the button). */
+/* scene_mgr_update 0x141560: One update of the scene manager: waits for its trigger to start, then runs the struggle
+ * scene (mode 2) or the bars scene (mode 3: moving bars the player stops with the button).
+ * Written this way to match: each way out of the bars scene ends it itself and returns, the array pointers are set
+ * after the time and the current scene, and the random range is worked out before rand() is called. */
 #include "scene_mgr.h"
 #include "system.h"
 #include "screen.h"

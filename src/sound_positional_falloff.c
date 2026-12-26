@@ -1,12 +1,11 @@
-/* sound_positional_falloff 0x15ce90: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the near
- * distance and the spread are one variable, the roots are the compiler's own sqrtf, a pan target is one conditional
- * expression, and the third row is read before the other two are copied).
- * Works out how loud a voice is on the left and the right (pan_target) from its
+/* sound_positional_falloff 0x15ce90: Works out how loud a voice is on the left and the right (pan_target) from its
  * volume, its distance from the listener and, with output_mode 1 (the surround table) or 2 (by the cosine to the
- * listener's side), the way it lies (verified). A voice with no place in the world is panned by its own pan and
- * spread instead, or, when that is off, gets one loudness for all, which its pan now takes too.
- * The one volatile vector (across) is probably the original's own (inferred; GPT-6.3 Astra's ruling, 2026-12-26): the
- * cosine is loaded again at every use, as maths.h's vector helpers do with theirs. */
+ * listener's side), the way it lies (verified). A voice with no place in the world is panned by its own pan and spread
+ * instead, or, when that is off, gets one loudness for all, which its pan now takes too. The one volatile vector
+ * (across) is probably the original's own (inferred; GPT-6.3 Astra's ruling, 2026-12-26): the cosine is loaded again
+ * at every use, as maths.h's vector helpers do with theirs.
+ * Written this way to match: the near distance and the spread are one variable, the roots are the compiler's own
+ * sqrtf, a pan target is one conditional expression, and the third row is read before the other two are copied. */
 #include "sound.h"
 #include "system.h"
 #include "renderware.h"

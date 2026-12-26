@@ -1,11 +1,10 @@
-/* brightness_apply 0x1d09d0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written).
- * One frame's overlays and its presentation. When `draw_overlays` is nonzero it draws
- * the screen fade (while it runs or fades out), then, in a cinematic with no menu waiting on it, the letterbox and
- * (while subtitles_on is set) the subtitle, then the HUD's minigame overlays and the heap report. It then ends
- * the view, draws the brightness overlay while `apply_brightness` is nonzero and the brightness is not 128: a
- * whole-frame rectangle whose three colour bytes are the brightness above 128 (a GS register set to 72) or minus it
- * below (129). Last, once two vblanks have passed, it clears the count, shows the raster on the display and keeps
- * the frame clock's totals (verified from the words; the render state and GS register meanings are inferred). */
+/* brightness_apply 0x1d09d0: One frame's overlays and its presentation. When `draw_overlays` is nonzero it draws the
+ * screen fade (while it runs or fades out), then, in a cinematic with no menu waiting on it, the letterbox and (while
+ * subtitles_on is set) the subtitle, then the HUD's minigame overlays and the heap report. It then ends the view,
+ * draws the brightness overlay while `apply_brightness` is nonzero and the brightness is not 128: a whole-frame
+ * rectangle whose three colour bytes are the brightness above 128 (a GS register set to 72) or minus it below (129).
+ * Last, once two vblanks have passed, it clears the count, shows the raster on the display and keeps the frame clock's
+ * totals (verified from the words; the render state and GS register meanings are inferred). */
 #include "screenfx.h"
 #include "screen.h"
 #include "camera.h"

@@ -1,17 +1,14 @@
-/* actor_can_target 0x195cd8: byte for byte the original's (match_check.py: MATCH, 2026-11-21, in plain C: the VU0
- * distance is written out with maths.h's VU0_DISTANCE_T8 on an aligned float[8] among the locals, every write in
- * bounds).
- * What it needs: the kind record's
- * base is built once (ACTOR_DATA) before the model test, the position pointers are ternaries (which is where the
- * original's jump over the else block and its duplicated load come from), and the actor's flags2 is shifted as an int
- * in three steps.
- * Whether `self` can target `target` within
+/* actor_can_target 0x195cd8: Whether `self` can target `target` within
  * max_distance: the target has a model, one of the sections it is in is
  * needed or drawn, it passes the optional flag tests, is alive and is not
  * `self`, and a clear line of sight reaches it. The distance goes to
  * *distance.
  * `flags` (verified from the disassembly): 4 skips the height test, 0x10
- * skips a target whose flags2 bit 12 is set, 0x20 skips type 0x19. */
+ * skips a target whose flags2 bit 12 is set, 0x20 skips type 0x19.
+ * Written this way to match: the VU0 distance is written out with maths.h's VU0_DISTANCE_T8 on an aligned float[8]
+ * among the locals, every write in bounds; the kind record's base is built once (ACTOR_DATA) before the model test,
+ * the position pointers are ternaries (which is where the original's jump over the else block and its duplicated load
+ * come from), and the actor's flags2 is shifted as an int in three steps. */
 #include "path.h"
 #include "actor_kind.h"
 #include "cone.h"

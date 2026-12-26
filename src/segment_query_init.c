@@ -1,7 +1,6 @@
-/* segment_query_init 0x197440: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since it returns
- * the query pointer, so the reset call has its own epilogue instead of being a sibling call, and copies from and to
- * one field at a time through the struct's from and to pointers).
- * Starts a search for actors along the segment `from` -> `to`, with every filter cleared. */
+/* segment_query_init 0x197440: Starts a search for actors along the segment `from` -> `to`, with every filter cleared.
+ * Written this way to match: it returns the query pointer, so the reset call has its own epilogue instead of being a
+ * sibling call, and copies from and to one field at a time through the struct's from and to pointers. */
 #include "path.h"
 
 SegmentQuery *segment_query_init(SegmentQuery *query, RwV3d *from, RwV3d *to)

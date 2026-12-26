@@ -1,12 +1,9 @@
-/* screen14_draw 0x178ef0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the line buffer
- * is 256 bytes (the original's 368-byte frame), the clump comes from model_records (the record base, MODEL_CLUMP),
- * the item address is the index added to the base, and the count guard is the for loop's own test (no enclosing
- * if)).
- * Draws the pickup receipt screen: the receipt
- * model (group 322), while the receipt is active the heading and one
- * "<count> x <name>" line for each item, then the "continue" prompt
- * (verified from the disassembly; strings are STRINGS.RES offsets
- * 0x6960 and 0x6c2e, inferred from their use). */
+/* screen14_draw 0x178ef0: Draws the pickup receipt screen: the receipt model (group 322), while the receipt is active
+ * the heading and one "<count> x <name>" line for each item, then the "continue" prompt (verified from the
+ * disassembly; strings are STRINGS.RES offsets 0x6960 and 0x6c2e, inferred from their use).
+ * Written this way to match: the line buffer is 256 bytes (the original's 368-byte frame), the clump comes from
+ * model_records (the record base, MODEL_CLUMP), the item address is the index added to the base, and the count guard
+ * is the for loop's own test (no enclosing if). */
 #include "ui_draw.h"
 #include "hud.h"
 #include "receipt.h"

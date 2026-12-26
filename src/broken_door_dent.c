@@ -1,15 +1,15 @@
-/* broken_door_dent 0x1e7a80: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the column is
- * picked in the variable that later counts the triangles and vertices, the far face's cell is worked out twice in
- * the rows' first arm, and the VU0 normalize names only the vector as written).
- * Dents the broken door's mesh (verified: disassembly; roles inferred). The mesh is two faces of 117 vertices (a
- * grid 9 wide, 13 high; the second face 117 vertices on). Picks a column (2..5) and a row (2..9) that differ from
- * the last ones used, locks the geometry (flags 6) and pushes the z of the 3 x 3 vertices around that cell by depth
- * (centre), 3/4 depth (the four neighbours) and 1/2 depth (the diagonals), on both faces. It then shifts the y of
- * the other vertices of the cell's columns' rows by depth/10 (the cell's column) and depth/15 (the columns either
- * side), down above the cell's row and up below it, and the x of the columns by the same amounts along the row (the
- * "after the cell" test compares the column index with row + 1: as the original does). Then the normals are rebuilt
- * as iris_door_deform does, but with the z edge components times 3 and the first face's normals subtracted, the
- * second's added; each is normalised on VU0. */
+/* broken_door_dent 0x1e7a80: Dents the broken door's mesh (verified: disassembly; roles inferred). The mesh is two
+ * faces of 117 vertices (a grid 9 wide, 13 high; the second face 117 vertices on). Picks a column (2..5) and a row
+ * (2..9) that differ from the last ones used, locks the geometry (flags 6) and pushes the z of the 3 x 3 vertices
+ * around that cell by depth (centre), 3/4 depth (the four neighbours) and 1/2 depth (the diagonals), on both faces. It
+ * then shifts the y of the other vertices of the cell's columns' rows by depth/10 (the cell's column) and depth/15
+ * (the columns either side), down above the cell's row and up below it, and the x of the columns by the same amounts
+ * along the row (the "after the cell" test compares the column index with row + 1: as the original does). Then the
+ * normals are rebuilt as iris_door_deform does, but with the z edge components times 3 and the first face's normals
+ * subtracted, the second's added; each is normalised on VU0.
+ * Written this way to match: the column is picked in the variable that later counts the triangles and vertices, the
+ * far face's cell is worked out twice in the rows' first arm, and the VU0 normalize names only the vector as
+ * written. */
 #define BUILT_AS_CXX
 #include "broken_door.h"
 #include "model.h"

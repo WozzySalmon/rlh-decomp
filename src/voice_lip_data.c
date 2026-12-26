@@ -1,10 +1,9 @@
-/* voice_lip_data 0x1eb518: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the
- * levels-then-length and step-then-handle store order with the for loop's own first-iteration test as the count
- * guard gives the original's two entry moves (line out of $4, handle into it), and the two lip globals are OWN so
- * their loads are gp-relative).
- * Looks a voice line up in the level's lip table; when found fills *out (levels, step 0,
- * length or 99999, the handle), pauses the voice (sound_lip_data) and returns 1; else clears out->levels and
- * returns 0. */
+/* voice_lip_data 0x1eb518: Looks a voice line up in the level's lip table; when found fills *out (levels, step 0,
+ * length or 99999, the handle), pauses the voice (sound_lip_data) and returns 1; else clears out->levels and returns
+ * 0.
+ * Written this way to match: the levels-then-length and step-then-handle store order with the for loop's own
+ * first-iteration test as the count guard gives the original's two entry moves (line out of $4, handle into it), and
+ * the two lip globals are OWN so their loads are gp-relative. */
 #include "anim_frames.h"
 #include "sound.h"
 

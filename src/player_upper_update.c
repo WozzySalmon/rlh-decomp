@@ -1,21 +1,16 @@
-/* player_upper_update 0x139848: byte for byte the original's (match_check.py: MATCH, 2026-12-25, since the
- * player's data block at +0x168 is built once (ACTOR_DATA) for the weapon, the upper request and the weapon type,
- * the switch's case 0 is written out (the original's table covers 0..25) with its arms in the original's order,
- * the switch reads the state through the player again, and the
- * pending reload clears the request before the weapon).
- * The upper-body machine, run each update by
- * the player state machine (anim +0x64): UPPER_HOLD, UPPER_RESTART, UPPER_AIM, UPPER_FIRE,
- * UPPER_DRAW, UPPER_RELOAD_PENDING, UPPER_RELOAD (the port's player-rules.md; verified here).
- * The held weapon, the upper request and the weapon type are read off the
- * player's own data block at +0x168 (the original builds that base once:
- * addiu s1,p,360, then lw 116(s1), 164(s1), 108(s1)); his state, state
- * return and aim target off the player itself (624, 628, 636(s0)). The
- * switch covers 0..25 (the original's table at 0x3f6620 has an entry for 0,
- * whose body is the same return as default), so case 0 is spelled out, and
- * its arms are in the original's order: hold, restart, fire, aim, pending
- * reload, reload, draw (GCC 2.9 lays switch bodies out in source order). The pending reload's request clear is stored before the
- * weapon clear (the original's order; the other way round GCC makes it share
- * the end of the else-if chain). */
+/* player_upper_update 0x139848: The upper-body machine, run each update by the player state machine (anim +0x64):
+ * UPPER_HOLD, UPPER_RESTART, UPPER_AIM, UPPER_FIRE, UPPER_DRAW, UPPER_RELOAD_PENDING, UPPER_RELOAD (the port's
+ * player-rules.md; verified here). The held weapon, the upper request and the weapon type are read off the player's
+ * own data block at +0x168 (the original builds that base once: addiu s1,p,360, then lw 116(s1), 164(s1), 108(s1));
+ * his state, state return and aim target off the player itself (624, 628, 636(s0)). The switch covers 0..25 (the
+ * original's table at 0x3f6620 has an entry for 0, whose body is the same return as default), so case 0 is spelled
+ * out, and its arms are in the original's order: hold, restart, fire, aim, pending reload, reload, draw (GCC 2.9 lays
+ * switch bodies out in source order). The pending reload's request clear is stored before the weapon clear (the
+ * original's order; the other way round GCC makes it share the end of the else-if chain).
+ * Written this way to match: the player's data block at +0x168 is built once (ACTOR_DATA) for the weapon, the upper
+ * request and the weapon type, the switch's case 0 is written out (the original's table covers 0..25) with its arms in
+ * the original's order, the switch reads the state through the player again, and the pending reload clears the request
+ * before the weapon. */
 #include "player.h"
 
 OWN(0x40f744, int player_alt_fire);

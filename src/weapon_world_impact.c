@@ -1,10 +1,9 @@
-/* weapon_world_impact 0x1468a8: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the facing
- * vector is copied whole by an inline helper in both arms of the attach test (GCC merges the y and z tails, and x
- * lands in $f1)).
- * A shot hits the world at `position` with surface `normal`. Unless hit_kind is 9 it leaves a decal (dark, or pale
- * and twice the size for kind 3; none for kind 4) with 40 sparks, then 3 sparks thrown along the holder's forward;
- * hit_kind 9 leaves a decal of two fixed colours instead. Then plays one of three hit sounds there (the alternate
- * when mode_flags is negative and it is set). */
+/* weapon_world_impact 0x1468a8: A shot hits the world at `position` with surface `normal`. Unless hit_kind is 9 it
+ * leaves a decal (dark, or pale and twice the size for kind 3; none for kind 4) with 40 sparks, then 3 sparks thrown
+ * along the holder's forward; hit_kind 9 leaves a decal of two fixed colours instead. Then plays one of three hit
+ * sounds there (the alternate when mode_flags is negative and it is set).
+ * Written this way to match: the facing vector is copied whole by an inline helper in both arms of the attach test
+ * (GCC merges the y and z tails, and x lands in $f1). */
 #include "decal.h"
 #include "attach.h"
 #include "weapon.h"

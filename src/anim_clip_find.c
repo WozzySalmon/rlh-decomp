@@ -1,8 +1,8 @@
-/* anim_clip_find 0x19abc0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the registry walked by
- * a moving ClipEntry pointer (e++, advanced in the loop-back branch's delay slot) instead of an index, which the
- * compiler strength-reduces to the original's addiu 20; the index only counts passes).
- * The registered animation for `clip` of model group `group` (0 when clip is 0 or none), and with `record`
- * non-zero stores the entry's clip record there. */
+/* anim_clip_find 0x19abc0: The registered animation for `clip` of model group `group` (0 when clip is 0 or none), and
+ * with `record` non-zero stores the entry's clip record there.
+ * Written this way to match: the registry walked by a moving ClipEntry pointer (e++, advanced in the loop-back
+ * branch's delay slot) instead of an index, which the compiler strength-reduces to the original's addiu 20; the index
+ * only counts passes. */
 #include "anim.h"
 
 void *anim_clip_find(int group, int clip, ClipRecord **record)

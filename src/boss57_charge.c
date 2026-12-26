@@ -1,15 +1,12 @@
-/* boss57_charge 0x107de0: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the VU0
- * distance is written out at its call with maths.h's VU0_DISTANCE_T8 on an aligned float[8] among the locals).
- * What it needs: the two points are copied once more into locals before the distance, the player's height is set before
- * the message call, mode = 0 is set after the idle call, and
- * the walk/run test is written as !(range * 1.2f < distance).
- * Boss 0x57 closes on the player. Asks the player
- * its state (message 0x39); the distance on the ground plane is compared
- * with 3x the boss's scale (verified). Within it and with the state under
- * 1.0 the boss stops (idle) when its clip is 41 or 42 and the player is
- * inside 0.9 of it; the move mode is 0 (turn) there, 2 (run) when the
- * state is 2.0, when clip 42 is on and the player is beyond the range, or
- * when the player is beyond 1.2x it, else 1 (walk). Then it closes in and returns that call's result. */
+/* boss57_charge 0x107de0: Boss 0x57 closes on the player. Asks the player its state (message 0x39); the distance on
+ * the ground plane is compared with 3x the boss's scale (verified). Within it and with the state under 1.0 the boss
+ * stops (idle) when its clip is 41 or 42 and the player is inside 0.9 of it; the move mode is 0 (turn) there, 2 (run)
+ * when the state is 2.0, when clip 42 is on and the player is beyond the range, or when the player is beyond 1.2x it,
+ * else 1 (walk). Then it closes in and returns that call's result.
+ * Written this way to match: the VU0 distance is written out at its call with maths.h's VU0_DISTANCE_T8 on an aligned
+ * float[8] among the locals; the two points are copied once more into locals before the distance, the player's height
+ * is set before the message call, mode = 0 is set after the idle call, and the walk/run test is written as !(range *
+ * 1.2f < distance). */
 #include "creature.h"
 #include "gameplay.h"
 #include "creature_update.h"

@@ -1,6 +1,6 @@
-/* timer_on_trigger 0x104ee0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the state is
- * set by an if/else (COUNTED or FOREVER), not a ternary).
- * Message 0x29: a running timer counts; a finished one clears its two triggers; an idle one starts. */
+/* timer_on_trigger 0x104ee0: Message 0x29: a running timer counts; a finished one clears its two triggers; an idle one
+ * starts.
+ * Written this way to match: the state is set by an if/else (COUNTED or FOREVER), not a ternary. */
 #include "timer.h"
 
 void timer_on_trigger(Actor *actor)

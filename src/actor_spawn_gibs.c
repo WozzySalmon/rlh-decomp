@@ -1,9 +1,8 @@
-/* actor_spawn_gibs 0x18d650: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the matrix copy is
- * eight 8-byte words, the record fields are stored through a pointer to the record in the original's order, and
- * the velocity stores come after the other fields).
- * Makes one gib actor (kind 0x3b) at `pos` with a random chunk model, launch velocity `velocity`, a random spin
- * and speed scale; it takes the source's matrix (its attachment's, when it has one), tint and model scale; returns
- * it (verified). */
+/* actor_spawn_gibs 0x18d650: Makes one gib actor (kind 0x3b) at `pos` with a random chunk model, launch velocity
+ * `velocity`, a random spin and speed scale; it takes the source's matrix (its attachment's, when it has one), tint
+ * and model scale; returns it (verified).
+ * Written this way to match: the matrix copy is eight 8-byte words, the record fields are stored through a pointer to
+ * the record in the original's order, and the velocity stores come after the other fields. */
 #include "gib.h"
 #include "actor_kind.h"
 #include "attach.h"

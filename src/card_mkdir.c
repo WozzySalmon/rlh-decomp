@@ -1,6 +1,8 @@
-/* card_mkdir 0x1a1da8: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- *
- * Makes the save directory BA + game code + name on the port's card: refreshes the status, and when the slot's flag 4 is set builds the path "/" + region prefix + game code + name, calls sceMcMkdir (retrying card->retries times, finishing each with sceMcSync) and returns its result, else -1 (verified: the words). The path buffer is 1023 bytes initialised from the string "/" at 0x3f9600. */
+/* card_mkdir 0x1a1da8:
+ * Makes the save directory BA + game code + name on the port's card: refreshes the status, and when the slot's flag 4
+ * is set builds the path "/" + region prefix + game code + name, calls sceMcMkdir (retrying card->retries times,
+ * finishing each with sceMcSync) and returns its result, else -1 (verified: the words). The path buffer is 1023 bytes
+ * initialised from the string "/" at 0x3f9600. */
 #include "card.h"
 #include "system.h"
 

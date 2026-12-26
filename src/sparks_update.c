@@ -1,12 +1,11 @@
-/* sparks_update 0x1c4df0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since each quad vertex's
- * sum is a macro of its own and the trail's segments are reached by index).
- * Each update, for each of the 32 spark bursts alive: move every particle (velocity +=
+/* sparks_update 0x1c4df0: Each update, for each of the 32 spark bursts alive: move every particle (velocity +=
  * (accel_x, gravity, accel_z), position += velocity), then rebuild its drawing vertices: a mote becomes a
  * camera-facing quad of six vertices (0.02 across, from the view's first two columns), a streak a trail of four
- * segments shifted along half the velocity; vertex colours come from the five colour keys, alpha scaled by the
- * life left (verified: disassembly; roles inferred). The burst is
- * indexed afresh where the original multiplies b * 0x90 again, and the particle's address is an int sum with the
- * multiply first (the original's operand order). */
+ * segments shifted along half the velocity; vertex colours come from the five colour keys, alpha scaled by the life
+ * left (verified: disassembly; roles inferred). The burst is indexed afresh where the original multiplies b * 0x90
+ * again, and the particle's address is an int sum with the multiply first (the original's operand order).
+ * Written this way to match: each quad vertex's sum is a macro of its own and the trail's segments are reached by
+ * index. */
 #include "fx.h"
 #include "camera.h"
 

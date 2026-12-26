@@ -1,11 +1,10 @@
-/* sound_descriptor_volume 0x15fca0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the
- * voice's flags are bit-fields of 64-bit words, one short holds the pitch's random amount and then the volume's, and
- * only the missing descriptor's release stands at the end).
- * Takes a soft voice for a sound descriptor and fills it in: the sound, its flags,
- * a random delay, the pitch, the volume and the pan, each with its random amount, and what the sample says of itself
+/* sound_descriptor_volume 0x15fca0: Takes a soft voice for a sound descriptor and fills it in: the sound, its flags, a
+ * random delay, the pitch, the volume and the pan, each with its random amount, and what the sample says of itself
  * (verified). A descriptor that wants it takes over a playing voice of the same key and sound instead. Returns the
- * handle (the serial in the high half, the voice's index in the low), -4 when sound is off, -1 when no voice is
- * free, -2 for no descriptor, no sound or no sample. */
+ * handle (the serial in the high half, the voice's index in the low), -4 when sound is off, -1 when no voice is free,
+ * -2 for no descriptor, no sound or no sample.
+ * Written this way to match: the voice's flags are bit-fields of 64-bit words, one short holds the pitch's random
+ * amount and then the volume's, and only the missing descriptor's release stands at the end. */
 #include "sound.h"
 #include "system.h"
 

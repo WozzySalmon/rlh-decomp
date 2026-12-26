@@ -1,7 +1,6 @@
-/* sif_dma_copy_wait 0x156c80: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Copies `size` bytes from the EE buffer to the IOP address by one SIF DMA transfer,
- * flushing the data cache first, and waits until sceSifDmaStat says the transfer is done (verified: disassembly).
- * Does nothing when size <= 0. Returns size, 0 when nothing was copied (verified). */
+/* sif_dma_copy_wait 0x156c80: Copies `size` bytes from the EE buffer to the IOP address by one SIF DMA transfer,
+ * flushing the data cache first, and waits until sceSifDmaStat says the transfer is done (verified: disassembly). Does
+ * nothing when size <= 0. Returns size, 0 when nothing was copied (verified). */
 #include "movie_audio.h"
 #include "scratchpad.h"
 

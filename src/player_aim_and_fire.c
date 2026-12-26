@@ -1,9 +1,8 @@
-/* player_aim_and_fire 0x13e650: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the player's
- * and weapon's data blocks are read through their own base, the animation state is read afresh each time, and
- * send_to_kind_in_radius takes the radius before the reply).
- * The player's whole input handler (message 0x73 with the input bits): the screen buttons, the health item, the
- * reload button, the chase run, then by state the dodge / stun / fire / aim paths, the use buttons and the weapon
- * switch (verified from the disassembly; the port's player-rules.md). */
+/* player_aim_and_fire 0x13e650: The player's whole input handler (message 0x73 with the input bits): the screen
+ * buttons, the health item, the reload button, the chase run, then by state the dodge / stun / fire / aim paths, the
+ * use buttons and the weapon switch (verified from the disassembly; the port's player-rules.md).
+ * Written this way to match: the player's and weapon's data blocks are read through their own base, the animation
+ * state is read afresh each time, and send_to_kind_in_radius takes the radius before the reply. */
 #include "player.h"
 #include "actor_kind.h"
 #include "screen.h"

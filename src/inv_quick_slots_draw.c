@@ -1,8 +1,7 @@
-/* inv_quick_slots_draw 0x16b338: MATCH (match_check.py).
- * The weapons page's quick slots: the label of each empty slot (scale 1.2, at x 200 and y 172, 148, 124), the
- * quick-slot model (414), then the page's labels: the first dim, the rest bright (verified).
- * i is set before the call, not in the `for`: the loop's top then follows the call at once, which costs the compiler
- * an issue slot there (verified: nothing else gives the order of the instructions before the call). */
+/* inv_quick_slots_draw 0x16b338: The weapons page's quick slots: the label of each empty slot (scale 1.2, at x 200 and
+ * y 172, 148, 124), the quick-slot model (414), then the page's labels: the first dim, the rest bright (verified). i
+ * is set before the call, not in the `for`: the loop's top then follows the call at once, which costs the compiler an
+ * issue slot there (verified: nothing else gives the order of the instructions before the call). */
 #include "ui_draw.h"
 #include "ingame_menu.h"
 #include "inventory.h"

@@ -1,7 +1,5 @@
-/* actor_sound_stop 0x195138: byte for byte the original's (match_check.py: MATCH, 2026-11-21).
- * Stops the sounds a track serial owns, fading
- * over `fade` seconds, and drops the track: the last track moves into its
- * place (no duck release, unlike anim_tick's removal). */
+/* actor_sound_stop 0x195138: Stops the sounds a track serial owns, fading over `fade` seconds, and drops the track:
+ * the last track moves into its place (no duck release, unlike anim_tick's removal). */
 #include "rlh.h"
 OWN(0x410114, int sound_track_count);
 #include "gameplay.h"

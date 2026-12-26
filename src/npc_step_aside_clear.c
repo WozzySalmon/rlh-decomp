@@ -1,7 +1,7 @@
-/* npc_step_aside_clear 0x1326f0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the clear
- * case is the if's body with return 0 after it, and the point is copied member by member).
- * Whether the character can step to `point`: the world line from it is clear and no actor of the categories 0x27
- * (other than itself) is on the segment. */
+/* npc_step_aside_clear 0x1326f0: Whether the character can step to `point`: the world line from it is clear and no
+ * actor of the categories 0x27 (other than itself) is on the segment.
+ * Written this way to match: the clear case is the if's body with return 0 after it, and the point is copied member by
+ * member. */
 #include "npc.h"
 #include "creature.h"
 #include "collision.h"

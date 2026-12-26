@@ -1,8 +1,6 @@
-/* inventory_weapons_refresh 0x178600: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ; from the
- * matching trial).
- * Sends message 39 to every weapon and item the
- * player carries, then message 40 to the one under the menu cursor (the item at item_index while the cursor record is
- * on the item list, else the weapon at weapon_index), falling back to the first one when that slot is empty. */
+/* inventory_weapons_refresh 0x178600: Sends message 39 to every weapon and item the player carries, then message 40 to
+ * the one under the menu cursor (the item at item_index while the cursor record is on the item list, else the weapon
+ * at weapon_index), falling back to the first one when that slot is empty. */
 #include "inventory_menu.h"
 #include "actor.h"
 

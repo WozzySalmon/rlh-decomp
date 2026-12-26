@@ -1,17 +1,17 @@
-/* beam_update_all 0x1c5a28: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its points are
- * 16-byte vectors, each vertex is set by do-while macros that find the beam again, one width, u and v serve all
- * three parts, and the square's corners are worked out in the original's order, and it is built as C++).
- * One update of the 32 beams (800 bytes each at 0x38c4c0). A live beam (life, +0x60) loses one update, moves its
- * texture phase (the phase at +0x58 by the record's scroll (+0x5c) / 30, wrapped into 0 to 1) and adds its fade
- * (+0x88) to its alpha (+0x74): an alpha of 0 or less ends the beam, one above 255 is held at 255. It then writes
- * the 18 vertices of its draw (+0x8c, SparkVertex): a camera-facing square at each end of the beam, its corners
- * start_width (or end_width, +0x10 and +0x30) along the view's right and up axes out, only when the record's +0x40
- * word is set, then the body between them, `repeat` (+0x54) wide, each end's width direction the cross of the beam
- * axis with the vector from the camera eye to that end, its u from the phase on to the phase plus the beam's length
- * and its v from the row (+0x50) to the row + 0.5. A square's texture coordinates run over 0 to 0.25 (the far end's
- * starting at its +0x34 word, with its +0x38 word as the v base); the vertices are 12 for the two caps then 6 for
- * the body (verified from the words: the twelve start at +0x8c, the six at +0x23c, which is what beam_draw_all
- * draws, 12 then 6 as triangle lists). */
+/* beam_update_all 0x1c5a28: One update of the 32 beams (800 bytes each at 0x38c4c0). A live beam (life, +0x60) loses
+ * one update, moves its texture phase (the phase at +0x58 by the record's scroll (+0x5c) / 30, wrapped into 0 to 1)
+ * and adds its fade (+0x88) to its alpha (+0x74): an alpha of 0 or less ends the beam, one above 255 is held at 255.
+ * It then writes the 18 vertices of its draw (+0x8c, SparkVertex): a camera-facing square at each end of the beam, its
+ * corners start_width (or end_width, +0x10 and +0x30) along the view's right and up axes out, only when the record's
+ * +0x40 word is set, then the body between them, `repeat` (+0x54) wide, each end's width direction the cross of the
+ * beam axis with the vector from the camera eye to that end, its u from the phase on to the phase plus the beam's
+ * length and its v from the row (+0x50) to the row + 0.5. A square's texture coordinates run over 0 to 0.25 (the far
+ * end's starting at its +0x34 word, with its +0x38 word as the v base); the vertices are 12 for the two caps then 6
+ * for the body (verified from the words: the twelve start at +0x8c, the six at +0x23c, which is what beam_draw_all
+ * draws, 12 then 6 as triangle lists).
+ * Written this way to match: its points are 16-byte vectors, each vertex is set by do-while macros that find the beam
+ * again, one width, u and v serve all three parts, and the square's corners are worked out in the original's order,
+ * and it is built as C++. */
 #define BUILT_AS_CXX
 #include "fx.h"
 #include "camera.h"

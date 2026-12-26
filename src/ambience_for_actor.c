@@ -1,15 +1,15 @@
-/* ambience_for_actor 0x128b28: byte for byte the original's (match_check.py: MATCH, 2026-12-24, built as C++, since
- * the colour's parts are taken into variables that are then multiplied in place by the tint's).
- * The lighting an actor gets from the level's ambience volumes, and the luminance of it kept
- * at the actor's +0x1c (tone_b). Walks the kind-34 list newest first: the first volume that is on, names the actor
- * (word 8, -1 any) and does not exclude it by kind, by Actor.type or by declaration index (words 13-24) fills in its
- * colour, its intensity at the actor and its radius. Radius 0 (word 11) gives the strength everywhere; otherwise the
- * actor must be nearer than the radius, using the positions of the actor and of the volume (their attachments' targets
- * when attached), and the strength holds to half the radius and falls to nothing at the edge; word 12 (the inner
- * fraction) starts the fade later (the same fade as ambience_message's message 0xc). The answer's colour is then
+/* ambience_for_actor 0x128b28: The lighting an actor gets from the level's ambience volumes, and the luminance of it
+ * kept at the actor's +0x1c (tone_b). Walks the kind-34 list newest first: the first volume that is on, names the
+ * actor (word 8, -1 any) and does not exclude it by kind, by Actor.type or by declaration index (words 13-24) fills in
+ * its colour, its intensity at the actor and its radius. Radius 0 (word 11) gives the strength everywhere; otherwise
+ * the actor must be nearer than the radius, using the positions of the actor and of the volume (their attachments'
+ * targets when attached), and the strength holds to half the radius and falls to nothing at the edge; word 12 (the
+ * inner fraction) starts the fade later (the same fade as ambience_message's message 0xc). The answer's colour is then
  * multiplied channel by channel by the actor's tint, kind 27 never gets below half white, and the colour and the
  * intensity are turned into light_current_colour, whose luminance goes to the actor (verified; the record is a room
- * ambient's shape, whose +0xc is the intensity the fade goes to). */
+ * ambient's shape, whose +0xc is the intensity the fade goes to).
+ * Written this way to match: built as C++, since the colour's parts are taken into variables that are then multiplied
+ * in place by the tint's. */
 #define BUILT_AS_CXX
 #include "light.h"
 #include "actor_kind.h"

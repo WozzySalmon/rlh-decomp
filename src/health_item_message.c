@@ -1,9 +1,8 @@
-/* health_item_message 0x126bd0: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the amount
- * is read off the item's +0x168 data block base and the 0x23 test is a branch, not the conditional move the two
- * plain stores had made of it).
- * Message MSG_USE sends the player MSG_HEAL with the item's amount
- * (inferred: heal); 0x22 sends the item MSG_DELETE (consume one); 0x23 acts as MSG_USE; the rest is
- * the shared item_message. Returns 1 for MSG_USE, 0x22 and 0x23. */
+/* health_item_message 0x126bd0: Message MSG_USE sends the player MSG_HEAL with the item's amount (inferred: heal);
+ * 0x22 sends the item MSG_DELETE (consume one); 0x23 acts as MSG_USE; the rest is the shared item_message. Returns 1
+ * for MSG_USE, 0x22 and 0x23.
+ * Written this way to match: the amount is read off the item's +0x168 data block base and the 0x23 test is a branch,
+ * not the conditional move the two plain stores had made of it. */
 #include "item.h"
 
 int health_item_message(Actor *actor, Actor *sender, int message, int data, void *reply)

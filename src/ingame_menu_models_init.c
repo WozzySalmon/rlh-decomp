@@ -1,5 +1,5 @@
-/* ingame_menu_models_init 0x16b4b0: byte for byte the original's (match_check.py: MATCH, 2026-11-24).
- * Fills the in-game menu pages' model lists (menu_automap_models and the tab bar's menu_tab_models,
+/* ingame_menu_models_init 0x16b4b0: Fills the in-game menu pages' model lists (menu_automap_models and the tab bar's
+ * menu_tab_models,
  * which follow it: 20 entries of 224 bytes a page, in the order automap, combine, items, weapons, goals, journal,
  * tab bar) with the models each page draws (indices into model_groups), each list ended by a 0 (the tab bar's by
  * its fifth entry's 0) (verified from the words: 62 word stores; the first entries of the combine and journal

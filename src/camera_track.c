@@ -1,11 +1,9 @@
-/* camera_track 0x111908: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is built as C++
- * with every vector in a slot of its own, and path_spline_nearest takes the tangent last).
- * The scene camera's tracking, run each update for the camera in force. Its class (word 3, '@'..'J'; 'I' while the
- * combat override is on) picks how it is placed: '@' and 'D' look at the subject from where they stand, 'A' sits at
- * the subject looking back, 'B' keeps its own rows, 'C' follows the subject (eased, swung round by the shoulder
- * buttons, free look), 'E' / 'F' ride a spline beside the subject, 'G' / 'H' walk a spline, 'I' locks on to a
- * target, 'J' hangs from a joint. A scope or guided view releases every scene camera instead. The end records the
- * class and blends the fog by the distance from the camera's start.
+/* camera_track 0x111908: The scene camera's tracking, run each update for the camera in force. Its class (word 3,
+ * '@'..'J'; 'I' while the combat override is on) picks how it is placed: '@' and 'D' look at the subject from where
+ * they stand, 'A' sits at the subject looking back, 'B' keeps its own rows, 'C' follows the subject (eased, swung
+ * round by the shoulder buttons, free look), 'E' / 'F' ride a spline beside the subject, 'G' / 'H' walk a spline, 'I'
+ * locks on to a target, 'J' hangs from a joint. A scope or guided view releases every scene camera instead. The end
+ * records the class and blends the fog by the distance from the camera's start.
  *
  * Built as C++ (inferred: the original's language). What its shape needed, each verified by match_check:
  * - every vector a 16-byte slot of its own, worked on by small inline helpers that take pointers; the slots' order
@@ -16,7 +14,9 @@
  * - level_offset taking the actor, not its position: the point's address is then kept over the call that finds the
  *   position;
  * - the shoulder buttons' chain of tests, and the fog's three assignments, in the order written here;
- * - path_spline_nearest's tangent as its last argument (camera_track.h). */
+ * - path_spline_nearest's tangent as its last argument (camera_track.h).
+ * Written this way to match: it is built as C++ with every vector in a slot of its own, and path_spline_nearest takes
+ * the tangent last. */
 #define BUILT_AS_CXX
 #include "camera_track.h"
 #include "camera_blend.h"

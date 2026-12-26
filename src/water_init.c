@@ -1,14 +1,14 @@
-/* water_init 0x1e5260: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since its vectors go through
- * whole-vector inline helpers, and the header's parameter order was wrong).
- * Starts a water actor (kind 0x18) by building its ripple grid (verified: disassembly; names inferred). A type
- * 0x61 water is a cylinder: corner a is the origin, b holds its cylinder_radius and cylinder_height. Any other
- * type is a plane through the three corner nodes (corner_node; -1 prints "No nodes specified"): the actor moves to
- * the centre of the corners (the middle of the first and third for mode 3, else the mean of all three), flags |=
- * 0x2000000, and a, b, c become the second, third and first corners relative to it. Then it builds the vertex
+/* water_init 0x1e5260: Starts a water actor (kind 0x18) by building its ripple grid (verified: disassembly; names
+ * inferred). A type 0x61 water is a cylinder: corner a is the origin, b holds its cylinder_radius and cylinder_height.
+ * Any other type is a plane through the three corner nodes (corner_node; -1 prints "No nodes specified"): the actor
+ * moves to the centre of the corners (the middle of the first and third for mode 3, else the mean of all three), flags
+ * |= 0x2000000, and a, b, c become the second, third and first corners relative to it. Then it builds the vertex
  * colour from the colour word's RGB and the opacity percent (clamped to 0..100 and stored back), picks the texture
  * from the mode, calls water_grid_create with the grid's amplitude_limit, coupling, damping, velocity_gain, columns
- * and rows, stores the slot in grid, sets the grid's level (0 when the water is already down, else 1) and step
- * (1 / (fade_seconds * 30)), and sets the actor's class bits. */
+ * and rows, stores the slot in grid, sets the grid's level (0 when the water is already down, else 1) and step (1 /
+ * (fade_seconds * 30)), and sets the actor's class bits.
+ * Written this way to match: its vectors go through whole-vector inline helpers, and the header's parameter order was
+ * wrong. */
 #include "water.h"
 #include "path.h"
 

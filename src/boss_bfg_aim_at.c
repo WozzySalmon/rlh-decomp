@@ -1,10 +1,10 @@
-/* boss_bfg_aim_at 0x10c958: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the facing vector
- * is copied whole by an inline helper in both arms of the attach test (GCC merges the y and z tails, and x lands in
- * $f1)).
- * Writes into *out one of the two tangent points from the boss's position (the attach point's when attached) to the
- * circle at `to` of radius `y` (tangent_points_to_circle_xz, the second point being the boss's position, or the
- * attach matrix's row at +32, when attached): the one nearer to `ref` in the ground plane (x and z). Returns out
- * (verified: disassembly; the parameters' roles are inferred, the prototype's names are the older guess). */
+/* boss_bfg_aim_at 0x10c958: Writes into *out one of the two tangent points from the boss's position (the attach
+ * point's when attached) to the circle at `to` of radius `y` (tangent_points_to_circle_xz, the second point being the
+ * boss's position, or the attach matrix's row at +32, when attached): the one nearer to `ref` in the ground plane (x
+ * and z). Returns out (verified: disassembly; the parameters' roles are inferred, the prototype's names are the older
+ * guess).
+ * Written this way to match: the facing vector is copied whole by an inline helper in both arms of the attach test
+ * (GCC merges the y and z tails, and x lands in $f1). */
 #include "creature_update.h"
 #include "attach.h"
 #include "ammo.h"

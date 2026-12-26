@@ -1,11 +1,9 @@
-/* creature_weapon_lob_range 0x14fad0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the
- * weapon's data block at +0x168 is one base, the two mode-flag tests are one || with a shared lobs = 1, and both
- * lock-range returns test the slot for zero).
- * How far a creature's shot (slot 0 primary, else alternate)
- * reaches. A weapon that does not lob it fires with (mode_flags 0x20 for the primary, 0x40 for the
- * alternate) gives its lock range; one that lobs has its projectile type's defaults made
- * (ammo_defaults on a scratch record of the shell kind), and if that projectile is lobbed (flag 1)
- * the range is speed^2 x sin(2 x angle) / 9.8, else the lock range (verified). */
+/* creature_weapon_lob_range 0x14fad0: How far a creature's shot (slot 0 primary, else alternate) reaches. A weapon
+ * that does not lob it fires with (mode_flags 0x20 for the primary, 0x40 for the alternate) gives its lock range; one
+ * that lobs has its projectile type's defaults made (ammo_defaults on a scratch record of the shell kind), and if that
+ * projectile is lobbed (flag 1) the range is speed^2 x sin(2 x angle) / 9.8, else the lock range (verified).
+ * Written this way to match: the weapon's data block at +0x168 is one base, the two mode-flag tests are one || with a
+ * shared lobs = 1, and both lock-range returns test the slot for zero. */
 #include "ammo.h"
 #include "creature.h"
 #include "maths.h"

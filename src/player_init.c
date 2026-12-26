@@ -1,12 +1,11 @@
-/* player_init 0x1370d8: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the data block's
- * fields have their real types: the shorts are the low halves of whole words, and the run lock is
- * an enum).
- * The player kind's init: clears the talk and run-lock globals, loads the model from the data block's first word
- * when it differs from the actor's, makes him the controlled actor (upper-body state UPPER_HOLD), sets the
- * pre-update hook to player_build_input and the flags, copies the saved health/sight values into the stat block,
- * resets the timers, then attaches the shield effect to the model's first atomic. State and animation state are set
- * whatever the model (verified: the branch at +0x2c skips only the actor_change_model call; raw words checked with
- * rlh-dis.sh). Otherwise verified from the disassembly; names inferred. */
+/* player_init 0x1370d8: The player kind's init: clears the talk and run-lock globals, loads the model from the data
+ * block's first word when it differs from the actor's, makes him the controlled actor (upper-body state UPPER_HOLD),
+ * sets the pre-update hook to player_build_input and the flags, copies the saved health/sight values into the stat
+ * block, resets the timers, then attaches the shield effect to the model's first atomic. State and animation state are
+ * set whatever the model (verified: the branch at +0x2c skips only the actor_change_model call; raw words checked with
+ * rlh-dis.sh). Otherwise verified from the disassembly; names inferred.
+ * Written this way to match: the data block's fields have their real types: the shorts are the low halves of whole
+ * words, and the run lock is an enum. */
 #include "player.h"
 #include "npc.h"
 #include "model.h"

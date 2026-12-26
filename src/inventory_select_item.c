@@ -1,7 +1,5 @@
-/* inventory_select_item 0x175e38: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Chooses an inventory entry: a weapon is
- * remembered for the menu's close, any other item is sent message 0x20
- * (use); plays sound 0x158 and returns the reply (verified). */
+/* inventory_select_item 0x175e38: Chooses an inventory entry: a weapon is remembered for the menu's close, any other
+ * item is sent message 0x20 (use); plays sound 0x158 and returns the reply (verified). */
 #include "inventory_menu.h"
 
 int inventory_select_item(Actor *item)

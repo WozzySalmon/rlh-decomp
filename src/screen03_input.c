@@ -1,7 +1,7 @@
-/* screen03_input 0x16c888: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * The brightness screen's input: pad bit 0x8000 (left) lowers the level (0 to 10) and 0x2000 raises
- * it, each setting the display brightness to level * step + 78 and playing sound 0x158; bit 0x10 (cancel) pops the screen with sound 0x15a;
- * bit 0x40 (confirm) stores the brightness into the block's saved word and pops with sound 0x15a (verified from the words). */
+/* screen03_input 0x16c888: The brightness screen's input: pad bit 0x8000 (left) lowers the level (0 to 10) and 0x2000
+ * raises it, each setting the display brightness to level * step + 78 and playing sound 0x158; bit 0x10 (cancel) pops
+ * the screen with sound 0x15a; bit 0x40 (confirm) stores the brightness into the block's saved word and pops with
+ * sound 0x15a (verified from the words). */
 #include "screen.h"
 
 

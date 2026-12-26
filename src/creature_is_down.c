@@ -1,7 +1,5 @@
-/* creature_is_down 0x116790: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change
- * decomp-permuter found (2026-11-13; research/permuter/tries/creature_is_down.c)).
- * Whether the AI state is a hit reaction or
- * fall (CREATURE_STATE_KNOCKED, CREATURE_STATE_SIDE_HIT, CREATURE_STATE_GET_UP). */
+/* creature_is_down 0x116790: Whether the AI state is a hit reaction or fall (CREATURE_STATE_KNOCKED,
+ * CREATURE_STATE_SIDE_HIT, CREATURE_STATE_GET_UP). */
 #include "creature.h"
 
 int creature_is_down(Creature *creature)

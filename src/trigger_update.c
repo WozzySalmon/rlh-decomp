@@ -1,13 +1,11 @@
-/* trigger_update 0x19e850: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the two arms without
- * an early return, falling to the changed test, and seen cleared after the setter so the first call's setup
- * schedules as the original's).
- * One update of a trigger (the port's
- * script-rules.md, "The NPC-watching forms"): actors of a type near it,
- * or every nearby character on its own edge, or the one watched actor.
+/* trigger_update 0x19e850: One update of a trigger (the port's script-rules.md, "The NPC-watching forms"): actors of a
+ * type near it, or every nearby character on its own edge, or the one watched actor.
  * No arm returns early: the actor-type arm leaves `changed` 0 when no one is
  * left, and the other two arms fall to the `if (changed)` with it still 0,
  * as the original's branches do (inferred from the disassembly); `seen = 0`
- * is written after the setter, where the original's schedule has it. */
+ * is written after the setter, where the original's schedule has it.
+ * Written this way to match: the two arms without an early return, falling to the changed test, and seen cleared after
+ * the setter so the first call's setup schedules as the original's. */
 #include "actor.h"
 #include "trigger.h"
 

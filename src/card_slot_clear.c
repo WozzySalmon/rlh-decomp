@@ -1,6 +1,5 @@
-/* card_slot_clear 0x1a0ad8: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Clears one save slot record (verified: disassembly): the attribute half-word, the size and status words and the
- * 0x14-byte name. Returns the slot. */
+/* card_slot_clear 0x1a0ad8: Clears one save slot record (verified: disassembly): the attribute half-word, the size and
+ * status words and the 0x14-byte name. Returns the slot. */
 #include "card.h"
 #include "system.h"
 

@@ -1,8 +1,7 @@
-/* translucent_draw_section 0x18a590: byte for byte the original's (match_check.py: MATCH, 2026-12-25).
- * Draws a world section's translucent geometry for the current camera: assigns
- * the nearest lights to the section's bounds, depth-sorts its effect particles against the camera frame's matrix,
- * then draws the plane-split tree back to front with those particles and flushes the immediate queue (verified from
- * the words; roles from the callees). The section's translucent plugin data gives the tree root (+0) and the effect
+/* translucent_draw_section 0x18a590: Draws a world section's translucent geometry for the current camera: assigns the
+ * nearest lights to the section's bounds, depth-sorts its effect particles against the camera frame's matrix, then
+ * draws the plane-split tree back to front with those particles and flushes the immediate queue (verified from the
+ * words; roles from the callees). The section's translucent plugin data gives the tree root (+0) and the effect
  * instances (+4, the list effects_bucket_by_section links through sort_next); the depth sort's threshold is the
  * camera's near plane, and its matrix is the camera frame's own with the fourth column set to (0, 0, 0, 1). */
 #include "bsp.h"

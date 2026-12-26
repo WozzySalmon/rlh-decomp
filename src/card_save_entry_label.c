@@ -1,8 +1,9 @@
-/* card_save_entry_label 0x1aed40: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * The save list's row text for save `index` of `port` (vtable 0x3fa350 slot 0xc; the third parameter is unused): writes the save's name
- * ("%-.19s "), then its date in the console's order (sceScfGetDateNotation: 0 year/month/day, 1 month/day/year, anything else day/month/year),
- * then its time, 24-hour or with am/pm (sceScfGetTimeNotation). Returns -1 for an index past the port's count or a status 2 entry (nothing written), else 0
- * (all verified from the words). The `case 2:` label in front of `default:` is what makes GCC order the switch's tests as the original does. */
+/* card_save_entry_label 0x1aed40: The save list's row text for save `index` of `port` (vtable 0x3fa350 slot 0xc; the
+ * third parameter is unused): writes the save's name ("%-.19s "), then its date in the console's order
+ * (sceScfGetDateNotation: 0 year/month/day, 1 month/day/year, anything else day/month/year), then its time, 24-hour or
+ * with am/pm (sceScfGetTimeNotation). Returns -1 for an index past the port's count or a status 2 entry (nothing
+ * written), else 0 (all verified from the words). The `case 2:` label in front of `default:` is what makes GCC order
+ * the switch's tests as the original does. */
 
 #include "card.h"
 #include "system.h"

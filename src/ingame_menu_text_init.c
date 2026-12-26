@@ -1,7 +1,7 @@
-/* ingame_menu_text_init 0x16b700: byte for byte the original's (match_check.py: MATCH).
- * Fills the in-game menu pages' label lists (12-byte records: a string pointer, then the pen's x and y as words)
- * for the automap, weapons, quick slots, items, combine, goals, journal and tab bar, each list ended by a record
- * with no text (verified: the stores and their values decoded from the words; which label is which is open). */
+/* ingame_menu_text_init 0x16b700: Fills the in-game menu pages' label lists (12-byte records: a string pointer, then
+ * the pen's x and y as words) for the automap, weapons, quick slots, items, combine, goals, journal and tab bar, each
+ * list ended by a record with no text (verified: the stores and their values decoded from the words; which label is
+ * which is open). */
 #include "ui_draw.h"
 #include "ingame_menu.h"
 

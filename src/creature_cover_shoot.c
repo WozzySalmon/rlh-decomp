@@ -1,12 +1,12 @@
-/* creature_cover_shoot 0x11af28: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its frame is
- * scoped 16-byte vectors with inline helpers, and the side step's test takes the actor's left three times, once for
- * each part, and it is built as C++).
- * Update of a creature shooting from its ambush point. Within 2 units of the target it attacks at once. Otherwise,
- * by boss_phase (verified from the disassembly, roles inferred): 0 walk to its move target (side-step clip 230 /
- * 231), 1 wait for the clip, 2 turn toward the target when the line is blocked-free and pick the attack (clip 112
- * when the segment meets a type 7 actor), 3 play the attack and fire on its two frames, 4 within 5 units go back to
- * CREATURE_STATE_ATTACK, else pick a point beside the ambush point, 5 turn to it and walk to the ambush point, 6
- * wait, pause a random time and idle (CREATURE_STATE_AMBUSH_COVER). Dead at health < 2 outside phases 1 and 6. */
+/* creature_cover_shoot 0x11af28: Update of a creature shooting from its ambush point. Within 2 units of the target it
+ * attacks at once. Otherwise, by boss_phase (verified from the disassembly, roles inferred): 0 walk to its move target
+ * (side-step clip 230 / 231), 1 wait for the clip, 2 turn toward the target when the line is blocked-free and pick the
+ * attack (clip 112 when the segment meets a type 7 actor), 3 play the attack and fire on its two frames, 4 within 5
+ * units go back to CREATURE_STATE_ATTACK, else pick a point beside the ambush point, 5 turn to it and walk to the
+ * ambush point, 6 wait, pause a random time and idle (CREATURE_STATE_AMBUSH_COVER). Dead at health < 2 outside phases
+ * 1 and 6.
+ * Written this way to match: its frame is scoped 16-byte vectors with inline helpers, and the side step's test takes
+ * the actor's left three times, once for each part, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "creature_update.h"
 #include "actor_kind.h"

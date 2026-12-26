@@ -1,12 +1,11 @@
-/* ammo_steer_to_target 0x14c538: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the unit
- * vectors are maths.h's inline VU0 helpers, with their volatile scratch buffer, and the summed direction is a local
- * of the block after the first).
- * The step of a projectile steered at its target (flag 0x400). Asks the target (AMMO_TARGET) for its aim point
- * (message 0x7e), takes the unit vector from the projectile's position (attach point or own) to it, adds the
- * projectile's forward axis (the attach matrix's at row, or its own forward) scaled by the record's heading_weight,
- * normalises the sum, turns the projectile to it with weapon_orient_to_direction when flag 0x100 is set, and
- * writes the step (that direction x speed / 30) to `out`. Returns `out` (verified from the words; the roles
- * inferred). `fwd.x` and `fwd.y` are set inside both arms to keep the original's per-arm x load. */
+/* ammo_steer_to_target 0x14c538: The step of a projectile steered at its target (flag 0x400). Asks the target
+ * (AMMO_TARGET) for its aim point (message 0x7e), takes the unit vector from the projectile's position (attach point
+ * or own) to it, adds the projectile's forward axis (the attach matrix's at row, or its own forward) scaled by the
+ * record's heading_weight, normalises the sum, turns the projectile to it with weapon_orient_to_direction when flag
+ * 0x100 is set, and writes the step (that direction x speed / 30) to `out`. Returns `out` (verified from the words;
+ * the roles inferred). `fwd.x` and `fwd.y` are set inside both arms to keep the original's per-arm x load.
+ * Written this way to match: the unit vectors are maths.h's inline VU0 helpers, with their volatile scratch buffer,
+ * and the summed direction is a local of the block after the first. */
 #include "ammo.h"
 #include "attach.h"
 #include "maths.h"

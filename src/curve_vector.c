@@ -1,8 +1,7 @@
-/* curve_vector 0x17dfe8: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the lookup reads
- * the keys through an address-taken pointer and the interpolated key's base is the byte offset added to the
- * address as two integers (nudges)).
- * A vector (key words 0-2 of 16-byte keys: x, y, z, time at +0xc) of a keyframe curve at t, interpolated linearly
- * between the two keys around t, written to out (verified). */
+/* curve_vector 0x17dfe8: A vector (key words 0-2 of 16-byte keys: x, y, z, time at +0xc) of a keyframe curve at t,
+ * interpolated linearly between the two keys around t, written to out (verified).
+ * Written this way to match: the lookup reads the keys through an address-taken pointer and the interpolated key's
+ * base is the byte offset added to the address as two integers (nudges). */
 #include "effect.h"
 
 void curve_vector(Curve *curve, float t, float *out)

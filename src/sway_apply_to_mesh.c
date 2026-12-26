@@ -1,9 +1,9 @@
-/* sway_apply_to_mesh 0x19f268: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the mesh branch's
- * five loads into named temps with its stores in the original's order, phase_a stated before phase_b, no count>0
- * test (the loop's own test is the original's), the sine indices named ia/ib so GCC does not fold each into its
- * phase's register, and the store of RpGeometryUnlock's result).
- * Moves a mesh's vertices along their normals by the change of two sine waves (phases from the tick, per-vertex
- * offsets from a byte table); a welded vertex copies the position of the one it is welded to. */
+/* sway_apply_to_mesh 0x19f268: Moves a mesh's vertices along their normals by the change of two sine waves (phases
+ * from the tick, per-vertex offsets from a byte table); a welded vertex copies the position of the one it is welded
+ * to.
+ * Written this way to match: the mesh branch's five loads into named temps with its stores in the original's order,
+ * phase_a stated before phase_b, no count>0 test (the loop's own test is the original's), the sine indices named ia/ib
+ * so GCC does not fold each into its phase's register, and the store of RpGeometryUnlock's result. */
 #include "sway.h"
 #include "model.h"
 

@@ -1,11 +1,10 @@
-/* biogrowth_update 0x12f888: byte for byte the original's (match_check.py: MATCH, 2026-11-21, a clump local,
- * the store order, and model_apply_growth declared with its two parameters).
- * Once, when the Biogrowth is shown (flag 2) and
- * has a clump, gives the clump its growth parameters (the actor's words from
+/* biogrowth_update 0x12f888: Once, when the Biogrowth is shown (flag 2) and has a clump, gives the clump its growth
+ * parameters (the actor's words from
  * +0x168 on, see the port's biogrowth.md) and sets the actor's fx_mode to 3.
  * Stores g.w[1..3] before g.w[4..6] and g.w[20] before
  * g.w[16..17] to match the original's register assignment and schedule (nudge: store order).
- */
+ * Written this way to match: a clump local, the store order, and model_apply_growth declared with its two
+ * parameters. */
 #include "bitmap.h"
 #include "gameplay.h"
 

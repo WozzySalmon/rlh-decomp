@@ -1,21 +1,20 @@
-/* actor_draw 0x18eb30: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its colours and
- * matrices sit in blocks of their own, the armour test puts the health fraction first, and the child loop reads the
- * actor's kind before it sets the tint, and it is built as C++).
- * Draws one actor for one pass of actor_draw_pass. Hidden actors and the trigger and node-line kinds return at once,
- * and so does one whose flags2 word says it is never drawn. In pass 0 an actor whose flags2 bit 0x80 asks for it
- * gets the red lock marker (its alpha the health fraction) unless a scope view is up. The pass gate follows: pass 0
- * draws the actors NOT marked near the camera, pass 1 the marked ones, and passes 2 and 3 every actor. A per-frame
- * debug cube (flag 0x200, or the debug global) is drawn in a colour made from the kind's bits, then the flag is
- * cleared. The draw then needs an animation, a clump and the pass gate. An actor with flag 8 gives its clump's frame
- * the matrix (the model group's axis matrix times the actor's world matrix, or the joint's when it is attached) and
- * draws nothing here. Every other actor's draw needs its box centre in view: the sphere test runs unless the kind
- * data's bit 1 says always, and a dead type-4 actor passes the kind's type; game state 23's type 4 takes a fixed
- * point instead of the transformed box centre. The drawn flag 0x400 is then set and the actor's ambience applied,
- * the clump is drawn at the same matrix turned by the model group's axis matrix and scaled by the model scale, after
- * its lights are chosen; kinds 26 and 54 set the GS ALPHA register around it and kind data bit 0 sets render state
- * 20 to 2 around it. Last, if the drawn flag is set the children are walked: each takes the actor's tint, has its
- * near-camera mark set or cleared for this pass, and is drawn recursively. The order, the constants and the offsets
- * are the words' (verified); the roles are inferred. */
+/* actor_draw 0x18eb30: Draws one actor for one pass of actor_draw_pass. Hidden actors and the trigger and node-line
+ * kinds return at once, and so does one whose flags2 word says it is never drawn. In pass 0 an actor whose flags2 bit
+ * 0x80 asks for it gets the red lock marker (its alpha the health fraction) unless a scope view is up. The pass gate
+ * follows: pass 0 draws the actors NOT marked near the camera, pass 1 the marked ones, and passes 2 and 3 every actor.
+ * A per-frame debug cube (flag 0x200, or the debug global) is drawn in a colour made from the kind's bits, then the
+ * flag is cleared. The draw then needs an animation, a clump and the pass gate. An actor with flag 8 gives its clump's
+ * frame the matrix (the model group's axis matrix times the actor's world matrix, or the joint's when it is attached)
+ * and draws nothing here. Every other actor's draw needs its box centre in view: the sphere test runs unless the kind
+ * data's bit 1 says always, and a dead type-4 actor passes the kind's type; game state 23's type 4 takes a fixed point
+ * instead of the transformed box centre. The drawn flag 0x400 is then set and the actor's ambience applied, the clump
+ * is drawn at the same matrix turned by the model group's axis matrix and scaled by the model scale, after its lights
+ * are chosen; kinds 26 and 54 set the GS ALPHA register around it and kind data bit 0 sets render state 20 to 2 around
+ * it. Last, if the drawn flag is set the children are walked: each takes the actor's tint, has its near-camera mark
+ * set or cleared for this pass, and is drawn recursively. The order, the constants and the offsets are the words'
+ * (verified); the roles are inferred.
+ * Written this way to match: its colours and matrices sit in blocks of their own, the armour test puts the health
+ * fraction first, and the child loop reads the actor's kind before it sets the tint, and it is built as C++. */
 #define BUILT_AS_CXX
 
 #include "actor.h"

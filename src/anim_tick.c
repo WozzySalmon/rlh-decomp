@@ -1,7 +1,6 @@
-/* anim_tick 0x195230: byte for byte the original's (match_check.py: MATCH, 2026-11-25).
- * One update of the playing sound tracks: each steps a frame and plays that frame's events. A track past its last
- * frame loops (to its loop frame) while its channel group has sounds, else it is removed: the last entry moves
- * into its place and is ticked next (verified). Then the voice-over and the finished sounds. */
+/* anim_tick 0x195230: One update of the playing sound tracks: each steps a frame and plays that frame's events. A
+ * track past its last frame loops (to its loop frame) while its channel group has sounds, else it is removed: the last
+ * entry moves into its place and is ticked next (verified). Then the voice-over and the finished sounds. */
 #include "rlh.h"
 OWN(0x410114, int sound_track_count);
 #include "sound.h"

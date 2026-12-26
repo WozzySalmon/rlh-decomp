@@ -1,8 +1,7 @@
-/* debug_line_vertex_set 0x1aac08: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the colour
- * and the position are stored by do-while macros).
- * Fills one 0x24-byte immediate-mode vertex for the debug shape drawers (the port's note): colour bytes 0, 1, 2 from
- * `colour` with alpha 255, the two texture coordinates at +0x1c / +0x20 from `uv`, and the position copied through a
- * temporary (verified from the words; the argument roles are inferred). */
+/* debug_line_vertex_set 0x1aac08: Fills one 0x24-byte immediate-mode vertex for the debug shape drawers (the port's
+ * note): colour bytes 0, 1, 2 from `colour` with alpha 255, the two texture coordinates at +0x1c / +0x20 from `uv`,
+ * and the position copied through a temporary (verified from the words; the argument roles are inferred).
+ * Written this way to match: the colour and the position are stored by do-while macros. */
 #include "system.h"
 #include "renderware.h"
 

@@ -1,10 +1,8 @@
-/* spawn_tick 0x103b98: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the switch arms assigning
- * one spawned local that the single return at the end reads, with the cases in the original's layout order 1, 3,
- * 2).
- * One spawner update. Stops when it has reached its
- * total (max_total > 0); counts its respawn countdown down by 1/30 s; then
- * runs the mode's routine (1, 3, 2 and default 0; mode 4 does nothing).
- * Returns the creature spawned, or 0. */
+/* spawn_tick 0x103b98: One spawner update. Stops when it has reached its total (max_total > 0); counts its respawn
+ * countdown down by 1/30 s; then runs the mode's routine (1, 3, 2 and default 0; mode 4 does nothing).
+ * Returns the creature spawned, or 0.
+ * Written this way to match: the switch arms assigning one spawned local that the single return at the end reads, with
+ * the cases in the original's layout order 1, 3, 2. */
 #include "scriptent.h"
 
 Actor *spawn_tick(Actor *spawner)

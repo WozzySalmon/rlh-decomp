@@ -1,6 +1,5 @@
-/* mem_alloc_tracked 0x1bb7c8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Allocates 16-aligned memory from the current layer (layer 0 if that fails) and records it in the tracking table.
- */
+/* mem_alloc_tracked 0x1bb7c8: Allocates 16-aligned memory from the current layer (layer 0 if that fails) and records
+ * it in the tracking table. */
 #include "mem.h"
 
 void *mem_alloc_tracked(int size)

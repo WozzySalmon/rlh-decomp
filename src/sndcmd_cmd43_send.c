@@ -1,6 +1,6 @@
-/* sndcmd_cmd43_send 0x15baa8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, reads the stream
- * limit gp-relative (the file's own OWN word) and passes the two 16-bit arguments to sndcmd_arg).
- * Command 43 (channel, a, u32 b); complains if the channel is not below the stream limit. */
+/* sndcmd_cmd43_send 0x15baa8: Command 43 (channel, a, u32 b); complains if the channel is not below the stream limit.
+ * Written this way to match: reads the stream limit gp-relative (the file's own OWN word) and passes the two 16-bit
+ * arguments to sndcmd_arg. */
 #include "sound.h"
 #include "system.h"
 

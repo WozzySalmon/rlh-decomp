@@ -1,16 +1,18 @@
-/* sound_iop_report_handler 0x15b038: byte for byte the original's (match_check.py: MATCH, 2026-11-20, one variable
- * holds two values, as in the original (found by a merge scan)).
- * What it needs: the voice-stream block declares the channel-byte pointer before the base, which puts the base's high
- * half in a0 as the original has it.
- * Handles one report from the IOP sound driver (verified: the words; every name and role open). The buffer (sound_rpc_receive) is read as words, each at its byte offset:
- * [0] the number of channel reports n; then 5 words per report; then, at k = 5n, a serial in word k + 1. The serial is stored in
- * sound_frame_serial; if it is the one last seen the function returns at once. Otherwise: channel states of 1 go to 0 and voice->stream
- * links other than 153 are reset to 255; each report (word 1: bits 0-1 an event, 2-3, channel in bits 4-9, a voice in bits 10-15, a halfword
- * in 16-31; words 2-5 stored in the per-channel tables) sets the channel's state (4 if it was 3, else 1), and links the channel to its voice
- * (or marks it 80 when the report's byte is nonzero). Then channel states 4 go to 3 and 3 to 0; the ack words, the bank SPU address and
- * a status word come from words k + 2 to k + 5; three words k + 6 to k + 8 hold the 48 voices' 2-bit states (a nonzero value is stored, a zero
- * turns state 3 into 4 and clears anything else); then 36 words are copied in four runs of nine into the report arrays, and the status block follows
- * (CD error, stall and valid bits from the bit field of its word 10). Ends by tail-calling sound_reap_finished_voices. */
+/* sound_iop_report_handler 0x15b038: Handles one report from the IOP sound driver (verified: the words; every name and
+ * role open). The buffer (sound_rpc_receive) is read as words, each at its byte offset: [0] the number of channel
+ * reports n; then 5 words per report; then, at k = 5n, a serial in word k + 1. The serial is stored in
+ * sound_frame_serial; if it is the one last seen the function returns at once. Otherwise: channel states of 1 go to 0
+ * and voice->stream links other than 153 are reset to 255; each report (word 1: bits 0-1 an event, 2-3, channel in
+ * bits 4-9, a voice in bits 10-15, a halfword in 16-31; words 2-5 stored in the per-channel tables) sets the channel's
+ * state (4 if it was 3, else 1), and links the channel to its voice (or marks it 80 when the report's byte is
+ * nonzero). Then channel states 4 go to 3 and 3 to 0; the ack words, the bank SPU address and a status word come from
+ * words k + 2 to k + 5; three words k + 6 to k + 8 hold the 48 voices' 2-bit states (a nonzero value is stored, a zero
+ * turns state 3 into 4 and clears anything else); then 36 words are copied in four runs of nine into the report
+ * arrays, and the status block follows (CD error, stall and valid bits from the bit field of its word 10). Ends by
+ * tail-calling sound_reap_finished_voices.
+ * Written this way to match: one variable holds two values, as in the original (found by a merge scan); the
+ * voice-stream block declares the channel-byte pointer before the base, which puts the base's high half in a0 as the
+ * original has it. */
 #include "sound.h"
 
 #define r(i) (*(int *)(sound_rpc_receive + ((i) << 2)))   /* the report buffer as words */

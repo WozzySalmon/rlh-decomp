@@ -1,5 +1,8 @@
-/* static_pipeline_build 0x183688: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Builds the static overlay's render node: creates and locks a pipeline, adds the allmat fragment, copies the library's user1 cluster into static_cluster_user1 with flags 0x6c00000d and generates it in slot 5, sets the triangle VU buffer sizes (1, 12, 4), unlocks, finds the node again, sets pipeline id 12, the VU code array (32) and the callbacks in slots 1 to 7. Returns the pipeline, or 0 when it could not be created (verified from the words; roles inferred). */
+/* static_pipeline_build 0x183688: Builds the static overlay's render node: creates and locks a pipeline, adds the
+ * allmat fragment, copies the library's user1 cluster into static_cluster_user1 with flags 0x6c00000d and generates it
+ * in slot 5, sets the triangle VU buffer sizes (1, 12, 4), unlocks, finds the node again, sets pipeline id 12, the VU
+ * code array (32) and the callbacks in slots 1 to 7. Returns the pipeline, or 0 when it could not be created (verified
+ * from the words; roles inferred). */
 #include "overlay.h"
 
 void *static_pipeline_build(void)

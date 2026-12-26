@@ -1,8 +1,7 @@
-/* actor_start_idle 0x198f00: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the zero
- * vector copy is a static inline helper, which keeps the two component loads and the epilogue's ld ra in the
- * original's order).
- * Starts the idle clip (1, mode 0x11) unless it is playing, and zeroes the actor's
- * per-update movement offset. */
+/* actor_start_idle 0x198f00: Starts the idle clip (1, mode 0x11) unless it is playing, and zeroes the actor's
+ * per-update movement offset.
+ * Written this way to match: the zero vector copy is a static inline helper, which keeps the two component loads and
+ * the epilogue's ld ra in the original's order. */
 #include "npc.h"
 
 /* The inlined copy keeps the second component load out of the first one's CSE and lets the epilogue's `ld ra` land

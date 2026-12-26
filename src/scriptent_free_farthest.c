@@ -1,7 +1,7 @@
-/* scriptent_free_farthest 0x102fe0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Frees up to the first four actors of the far-actor list (the farthest): each one's spawned children first, then
- * for a kind-7 actor the actor its word +0x1dc points at (inferred: an attached extra actor), then the actor itself;
- * the live-creature counter (creature.h's creature_spawned_count, 0x40f53c) falls for each (verified: disassembly). */
+/* scriptent_free_farthest 0x102fe0: Frees up to the first four actors of the far-actor list (the farthest): each one's
+ * spawned children first, then for a kind-7 actor the actor its word +0x1dc points at (inferred: an attached extra
+ * actor), then the actor itself; the live-creature counter (creature.h's creature_spawned_count, 0x40f53c) falls for
+ * each (verified: disassembly). */
 #include "scriptent.h"
 #include "actor_kind.h"
 

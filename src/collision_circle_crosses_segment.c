@@ -1,7 +1,6 @@
-/* collision_circle_crosses_segment 0x1a2df8: byte for byte the original's (match_check.py: MATCH, 2026-11-10,
- * adopted).
- * Whether the line through a and b meets the circle (x and z) about centre of the radius: the discriminant of |a +
- * t(b-a) - c|^2 = r^2, 4AC < B*B (the original returns 1 for that; verified). */
+/* collision_circle_crosses_segment 0x1a2df8: Whether the line through a and b meets the circle (x and z) about centre
+ * of the radius: the discriminant of |a + t(b-a) - c|^2 = r^2, 4AC < B*B (the original returns 1 for that;
+ * verified). */
 #include "collision.h"
 
 int collision_circle_crosses_segment(RwV3d *a, RwV3d *b, RwV3d *centre, float radius)

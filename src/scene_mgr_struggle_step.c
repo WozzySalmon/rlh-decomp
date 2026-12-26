@@ -1,9 +1,8 @@
-/* scene_mgr_struggle_step 0x141208: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the
- * manager's own data block is built as one base ((char *)mgr + 0x168), scene_struggle_flag is this file's
- * gp-relative data (OWN), the message buffer is 32 bytes, and the clip's half length is the length over FRAME_TIME
- * in a local that outlives the frame call).
- * Watches the struggle clip of actor a: past half its length it sets the struggle flag; when it ends (or a1 is 0
- * and the flag is set) it clears the flag and sends message 0x47 to the live actors. */
+/* scene_mgr_struggle_step 0x141208: Watches the struggle clip of actor a: past half its length it sets the struggle
+ * flag; when it ends (or a1 is 0 and the flag is set) it clears the flag and sends message 0x47 to the live actors.
+ * Written this way to match: the manager's own data block is built as one base ((char *)mgr + 0x168),
+ * scene_struggle_flag is this file's gp-relative data (OWN), the message buffer is 32 bytes, and the clip's half
+ * length is the length over FRAME_TIME in a local that outlives the frame call. */
 #include "scene_mgr.h"
 
 OWN(0x40f818, int scene_struggle_flag);   /* scene_mgr.h names it */

@@ -1,14 +1,12 @@
-/* path_node_run_actions 0x1c7598: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the arm
- * re-reads the route node for its second target test).
- * Steps an actor along its route toward `target` (0 for none). Arriving at the target clears the route node.
- * Otherwise it finds a route to the target (flag 0x40000000 when there is none, 0x80000000 when there is one), or
- * takes the next node and runs that node's actions (mode 8). Returns 1 when the actor may carry on, 0 when it was
- * just given a node.
+/* path_node_run_actions 0x1c7598: Steps an actor along its route toward `target` (0 for none). Arriving at the target
+ * clears the route node. Otherwise it finds a route to the target (flag 0x40000000 when there is none, 0x80000000 when
+ * there is one), or takes the next node and runs that node's actions (mode 8). Returns 1 when the actor may carry on,
+ * 0 when it was just given a node.
  * The `if (!next) goto carry_on` is the one goto left, and it is needed for the match: written as `return 1`, GCC
  * gives each of the three carry-on returns a `li v0,1` of its own and the function comes out a word short.
  * `target` is tested again inside its own arm (the original's second `beq a2,zero` at +0x40, verified in the
  * words). The route node is read again for that test, giving the pointer in a0 that the original copies at +0x20.
- */
+ * Written this way to match: the arm re-reads the route node for its second target test. */
 #include "script.h"
 #include "path.h"
 

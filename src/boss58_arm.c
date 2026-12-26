@@ -1,9 +1,8 @@
-/* boss58_arm 0x1096a0: byte for byte the original's (match_check.py: MATCH, 2026-11-09). Boss 0x58 makes the
- * gun-fire actor (kind 12, 306) it fires with, at its attach point (or its own position and axes), with damage 75
- * and fire setting 123, keeps it in boss58_weapon and makes itself its owner (verified: the stores and calls).
- * The gun reaches boss58_weapon as a 4-byte block copy, not a plain assignment: a plain assignment's store is
- * scheduled after the epilogue loads, the block copy's comes before the owner store as the original's does
- * (verified: both, by compiling them; the original's source is unknown). */
+/* boss58_arm 0x1096a0: Boss 0x58 makes the gun-fire actor (kind 12, 306) it fires with, at its attach point (or its
+ * own position and axes), with damage 75 and fire setting 123, keeps it in boss58_weapon and makes itself its owner
+ * (verified: the stores and calls). The gun reaches boss58_weapon as a 4-byte block copy, not a plain assignment: a
+ * plain assignment's store is scheduled after the epilogue loads, the block copy's comes before the owner store as the
+ * original's does (verified: both, by compiling them; the original's source is unknown). */
 #include "creature_update.h"
 #include "actor_kind.h"
 #include "system.h"

@@ -1,12 +1,12 @@
-/* special_item_message 0x141c08: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the holder
- * test is if(!attach)/else-if arms, the data block pointer is assigned inside the type test of the 0x8f and 0x90
- * cases, the amount is read off the actor inline, and item_screen_record is the file's own gp-relative OWN).
- * Messages of the special items. Types
+/* special_item_message 0x141c08: Messages of the special items. Types
  * 0x118-0x11c: on message 6 (picked up) with no holder, gives the player
  * the item's amount (message 0x26), tells the sender the pickup's template
  * word (message 0x8e) and deletes itself. Types 0x111-0x113: message 0x20
  * opens a text screen. Type 0x117: message 0x8f switches an effect and a
- * sound on, 0x90 off. Everything else goes to item_message. */
+ * sound on, 0x90 off. Everything else goes to item_message.
+ * Written this way to match: the holder test is if(!attach)/else-if arms, the data block pointer is assigned inside
+ * the type test of the 0x8f and 0x90 cases, the amount is read off the actor inline, and item_screen_record is the
+ * file's own gp-relative OWN. */
 #include "item.h"
 #include "effect.h"
 #include "screen.h"

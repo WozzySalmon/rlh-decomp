@@ -1,13 +1,10 @@
-/* player_serialize 0x137218: byte for byte the original's (match_check.py: MATCH, 2026-12-24, once compiled by the
- * original's own compiler, SN Systems' build: every call written out, mode bit 1 tested where it is used).
- * Saves or loads the player (mode bit 1 loads,
- * bit 3 (8) includes the actor base and +0x180). Fields in order: +0x190,
- * the held weapon, its type, +0x1f4, +0x17c, +0x228, +0x224, the model,
- * the three weapon-class slots, the switch lock, the weapon enable flags
- * packed as two bit masks, then (mode 8) the actor base and +0x180, and
- * the journal. After a load: the model is forced to 8, two shorts go to
- * the stat block, the weapon is looked up again by its type, and the enable
- * table is unpacked. Returns the bytes used. */
+/* player_serialize 0x137218: Saves or loads the player (mode bit 1 loads, bit 3 (8) includes the actor base and
+ * +0x180). Fields in order: +0x190, the held weapon, its type, +0x1f4, +0x17c, +0x228, +0x224, the model, the three
+ * weapon-class slots, the switch lock, the weapon enable flags packed as two bit masks, then (mode 8) the actor base
+ * and +0x180, and the journal. After a load: the model is forced to 8, two shorts go to the stat block, the weapon is
+ * looked up again by its type, and the enable table is unpacked. Returns the bytes used.
+ * Written this way to match: once compiled by the original's own compiler, SN Systems' build: every call written out,
+ * mode bit 1 tested where it is used. */
 #include "player.h"
 #include "save.h"
 #include "inventory.h"

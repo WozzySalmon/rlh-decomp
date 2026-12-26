@@ -1,6 +1,6 @@
-/* impact_random_perpendicular_pair 0x1c2db8: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
- * Two unit vectors a and b perpendicular to `axis` and to each other: a = axis x (a random vector), b = axis x a;
- * both normalised on VU0 (verified from the words; same shape as random_cross_axes). */
+/* impact_random_perpendicular_pair 0x1c2db8: Two unit vectors a and b perpendicular to `axis` and to each other: a =
+ * axis x (a random vector), b = axis x a; both normalised on VU0 (verified from the words; same shape as
+ * random_cross_axes). */
 #include "fx.h"
 #include "system.h"
 

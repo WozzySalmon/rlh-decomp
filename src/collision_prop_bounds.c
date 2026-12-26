@@ -1,5 +1,4 @@
-/* collision_prop_bounds 0x1a7260: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
- *
+/* collision_prop_bounds 0x1a7260:
  * Debug draw: refreshes the body's bounds, copies its frame's right, up and at rows through temporaries (0x10
  * apart on the stack), puts the body's position plus (0, size.y / 2, 0) as the centre row, and draws the oriented
  * box (debug_draw_box) with the body's size (+0x70) (verified: the words; the argument roles are inferred). */

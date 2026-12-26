@@ -1,16 +1,16 @@
-/* hud_scope_draw 0x170ed8: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the target's
- * position is an if/else like the from position: with the default set first, the aim block loaded its target into
- * v1 where the original has v0, 3 words off). Writing the from position as an if/else, so
- * the aim block's join has two entries, keeps GCC's cse from carrying the earlier base across the jump there.
- * draws the sniper-scope HUD. The first time it files the scope model's atomics (hud_scope_models_draw); then it
- * draws
- * the scope model (372) on the reticle matrix moved to z -0.1, the range ("%6.2fm", "999.99m" from 1000 up) at 25, 20, the held weapon's
- * rounds (message 19: two counts, shown as "%5d/%5d" with the second added to the first) at 10, 408, the zoom ("%4.1fx" below 10, else
- * "%4.0fx") at 452, 73, the two angle readouts at 477, 20 and 477, 35, the name of the target in the sights (string_lookup in item_names) at
- * 25, 35, in red for target kind 6, the ready bar (scope_ready_bar), and the offset gauge and centre lamp: with a target, the angle between
- * the controlled actor's facing (the unit vectors from scope_forward) and the direction from it to the target gives the offset (acos of
- * the dot product with the first vector, times 10, capped at 1, negative when the dot product with the second is), the lamp is on when
- * the target is kind 6; with none the gauge gets 1000 (verified from the words; roles inferred). */
+/* hud_scope_draw 0x170ed8: Writing the from position as an if/else, so the aim block's join has two entries, keeps
+ * GCC's cse from carrying the earlier base across the jump there. draws the sniper-scope HUD. The first time it files
+ * the scope model's atomics (hud_scope_models_draw); then it draws the scope model (372) on the reticle matrix moved
+ * to z -0.1, the range ("%6.2fm", "999.99m" from 1000 up) at 25, 20, the held weapon's rounds (message 19: two counts,
+ * shown as "%5d/%5d" with the second added to the first) at 10, 408, the zoom ("%4.1fx" below 10, else "%4.0fx") at
+ * 452, 73, the two angle readouts at 477, 20 and 477, 35, the name of the target in the sights (string_lookup in
+ * item_names) at 25, 35, in red for target kind 6, the ready bar (scope_ready_bar), and the offset gauge and centre
+ * lamp: with a target, the angle between the controlled actor's facing (the unit vectors from scope_forward) and the
+ * direction from it to the target gives the offset (acos of the dot product with the first vector, times 10, capped at
+ * 1, negative when the dot product with the second is), the lamp is on when the target is kind 6; with none the gauge
+ * gets 1000 (verified from the words; roles inferred).
+ * Written this way to match: the target's position is an if/else like the from position: with the default set first,
+ * the aim block loaded its target into v1 where the original has v0, 3 words off. */
 #include "hud.h"
 #include "actor_kind.h"
 #include "ui_draw.h"

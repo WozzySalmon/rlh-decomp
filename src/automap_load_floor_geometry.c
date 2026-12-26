@@ -1,9 +1,8 @@
-/* automap_load_floor_geometry 0x1666c0: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * For each of up to 11 floor model groups (interface groups 522 on, whose clump is 0 when the level has no such
- * floor), makes the next floor from the clump's geometry: its atomic and geometry, every mesh's material colour
- * painted into the vertex colours (automap_paint_vertices), every material whitened (automap_material_whiten), the
- * raw vertices from the geometry's first morph target; sets automap_loaded and counts the floor (verified:
- * disassembly; the port's note). */
+/* automap_load_floor_geometry 0x1666c0: For each of up to 11 floor model groups (interface groups 522 on, whose clump
+ * is 0 when the level has no such floor), makes the next floor from the clump's geometry: its atomic and geometry,
+ * every mesh's material colour painted into the vertex colours (automap_paint_vertices), every material whitened
+ * (automap_material_whiten), the raw vertices from the geometry's first morph target; sets automap_loaded and counts
+ * the floor (verified: disassembly; the port's note). */
 #include "automap.h"
 #include "anim.h"
 #include "model.h"

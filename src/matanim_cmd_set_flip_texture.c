@@ -1,9 +1,8 @@
-/* matanim_cmd_set_flip_texture 0x1504f0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, reached
- * through the matanim data record, whose slots base the original keeps in one register and adds 0x4008 to for the
- * UV entry).
- * Matanim loader command: sets a UV-scroll step of the material's entry (which 0: du, else dv); warns when the
- * material has no entry. The slot table and the UV table are the matanim data record's, reached from one base
- * (`slots`, which the original also adds 0x4008 to for the UV entry; verified). */
+/* matanim_cmd_set_flip_texture 0x1504f0: Matanim loader command: sets a UV-scroll step of the material's entry (which
+ * 0: du, else dv); warns when the material has no entry. The slot table and the UV table are the matanim data
+ * record's, reached from one base (`slots`, which the original also adds 0x4008 to for the UV entry; verified).
+ * Written this way to match: reached through the matanim data record, whose slots base the original keeps in one
+ * register and adds 0x4008 to for the UV entry. */
 #include "matanim.h"
 #include "system.h"
 

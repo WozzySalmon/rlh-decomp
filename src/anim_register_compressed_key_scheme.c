@@ -1,8 +1,7 @@
-/* anim_register_compressed_key_scheme 0x1d2f58: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Registers keyframe scheme 2 (24-byte keys) with RenderWare: fills a table of the scheme's id, key size and eight
- * callbacks (key to matrix, blend, interpolate, add, multiply by reciprocal, stream read, write and size) and
- * hands it to RtAnimRegisterInterpolationScheme, returning its result (verified from the words; the callbacks'
- * roles are inferred from RenderWare's table order). */
+/* anim_register_compressed_key_scheme 0x1d2f58: Registers keyframe scheme 2 (24-byte keys) with RenderWare: fills a
+ * table of the scheme's id, key size and eight callbacks (key to matrix, blend, interpolate, add, multiply by
+ * reciprocal, stream read, write and size) and hands it to RtAnimRegisterInterpolationScheme, returning its result
+ * (verified from the words; the callbacks' roles are inferred from RenderWare's table order). */
 #include "animkey.h"
 
 typedef struct CompressedKeyScheme {   /* the table on the stack: RenderWare's RtAnimInterpolatorInfo (inferred) */

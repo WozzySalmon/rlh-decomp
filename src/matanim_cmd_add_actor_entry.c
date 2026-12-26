@@ -1,8 +1,7 @@
-/* matanim_cmd_add_actor_entry 0x150b10: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since
- * both tables are reached through the 0x2c33f8 record (MATANIM_RECORD), which lets GCC keep the slot base in s2
- * and reach the colour table at 30724(s2)).
- * Matanim loader command: gets or allocates the material's slot and, if it has no colour entry yet, takes a free
- * one and stores the count (the entry's first halfword). */
+/* matanim_cmd_add_actor_entry 0x150b10: Matanim loader command: gets or allocates the material's slot and, if it has
+ * no colour entry yet, takes a free one and stores the count (the entry's first halfword).
+ * Written this way to match: both tables are reached through the 0x2c33f8 record (MATANIM_RECORD), which lets GCC keep
+ * the slot base in s2 and reach the colour table at 30724(s2). */
 #include "matanim.h"
 
 void matanim_cmd_add_actor_entry(void *material, int section, float count)

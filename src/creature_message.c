@@ -1,11 +1,11 @@
-/* creature_message 0x1215d8: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its vectors sit
- * in blocks of their own, its messages' words have types of their own, and the skipped-update test works the data
- * block's address out again, and it is built as C++).
- * The creature kind's message handler (Actor.message). Dispatches on the message number (7..0x93, a jump table at
- * 0x3f5e10): hits (10), state changes from scripts (0x1a..0x4d, 0x6a, 0x7d ...), voice lines and their lip sync,
- * queries that answer through the data record or the reply word, and so on. Returns 1 when handled, 0 for an unknown
- * message (and for some queries that cannot answer). Before the switch a boss model's own hook sees the message
- * first. Written from the disassembly; the roles of the messages are inferred from the port's notes. */
+/* creature_message 0x1215d8: The creature kind's message handler (Actor.message). Dispatches on the message number
+ * (7..0x93, a jump table at 0x3f5e10): hits (10), state changes from scripts (0x1a..0x4d, 0x6a, 0x7d ...), voice lines
+ * and their lip sync, queries that answer through the data record or the reply word, and so on. Returns 1 when
+ * handled, 0 for an unknown message (and for some queries that cannot answer). Before the switch a boss model's own
+ * hook sees the message first. Written from the disassembly; the roles of the messages are inferred from the port's
+ * notes.
+ * Written this way to match: its vectors sit in blocks of their own, its messages' words have types of their own, and
+ * the skipped-update test works the data block's address out again, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "creature_update.h"
 #include "actor_kind.h"

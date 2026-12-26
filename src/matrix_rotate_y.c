@@ -1,8 +1,7 @@
-/* matrix_rotate_y 0x1b8ff8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ; the export's range
- * has 8 more words past the return, dead code that is not compared).
- * matrix_turn_y with the angle in radians (verified: angle * 2048 / 2pi truncated, masked to the
- * table): out = in with the x and z rows turned about y; the y row and the w column are copied. out may be in: the input is copied to
- * the scratch matrix first (verified from the disassembly). */
+/* matrix_rotate_y 0x1b8ff8: matrix_turn_y with the angle in radians (verified: angle * 2048 / 2pi truncated, masked to
+ * the table): out = in with the x and z rows turned about y; the y row and the w column are copied. out may be in: the
+ * input is copied to the scratch matrix first (verified from the disassembly).
+ * Written this way to match: the export's range has 8 more words past the return, dead code that is not compared. */
 #include "maths.h"
 
 /* a matrix as an 8-byte aligned block, so the copy is a plain ld / sd run (the original's; inferred) */

@@ -1,11 +1,10 @@
-/* spawn_copy 0x103268: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the new actor is also
- * kept in a variable of its own, which is what is returned).
- * Creates a copy of the actor named by the spawner's template slot i (actor_create with the template's kind and data
- * block) at the spawner's (or the template's) position and matrix. Creatures (kind 7) are refused when the creature
- * cap would be exceeded and no room can be made; the vermin count towards it. The copy remembers the spawner
- * (+0x178) and gets message 0x2b with the slot's value; the spawner's counters rise and its pending clip plays.
- * Returns the copy, or 0 when refused. The actor's kind is read as an enum (inferred: it is kept past the int stores
- * of the loop). */
+/* spawn_copy 0x103268: Creates a copy of the actor named by the spawner's template slot i (actor_create with the
+ * template's kind and data block) at the spawner's (or the template's) position and matrix. Creatures (kind 7) are
+ * refused when the creature cap would be exceeded and no room can be made; the vermin count towards it. The copy
+ * remembers the spawner (+0x178) and gets message 0x2b with the slot's value; the spawner's counters rise and its
+ * pending clip plays. Returns the copy, or 0 when refused. The actor's kind is read as an enum (inferred: it is kept
+ * past the int stores of the loop).
+ * Written this way to match: the new actor is also kept in a variable of its own, which is what is returned. */
 #include "scriptent.h"
 #include "actor_kind.h"
 #include "screen.h"

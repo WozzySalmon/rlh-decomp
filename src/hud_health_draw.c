@@ -1,11 +1,11 @@
-/* hud_health_draw 0x173898: byte for byte the original's (match_check.py: MATCH, 2026-11-20, since the four colour
- * words are stored straight from the source arrays, without r/g/b/a locals, as in hud_armor_draw).
- * The two health colours are AT_ABS so their four-byte copies build their addresses apart, and the
- * call's two colour addresses come before the float.
+/* hud_health_draw 0x173898: The two health colours are AT_ABS so their four-byte copies build their addresses apart,
+ * and the call's two colour addresses come before the float.
  * Draws the health bar at height `y`: one
  * segment (model 368) per tenth of the maximum, ceiling, coloured by the
  * health fraction, or fading to the heal flash colour while player_last_heal
- * is set (verified from the disassembly; roles inferred). */
+ * is set (verified from the disassembly; roles inferred).
+ * Written this way to match: the four colour words are stored straight from the source arrays, without r/g/b/a locals,
+ * as in hud_armor_draw. */
 #include "hud.h"
 #include "ui_draw.h"
 #include "actor.h"

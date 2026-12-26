@@ -1,7 +1,6 @@
-/* actor_look_at_actor 0x19a518: byte for byte the original's (match_check.py: MATCH).
- * Turns the actor to face another. The directions are flat (y zeroed) between the two body-centre points (message
- * 0x7e). Facing within 0.999 of exactly returns 1 after starting the idle clip; otherwise, when the facing is
- * outside the `degrees` tolerance or a turn clip (0x11 / 0x12) is playing, turns toward the target
+/* actor_look_at_actor 0x19a518: Turns the actor to face another. The directions are flat (y zeroed) between the two
+ * body-centre points (message 0x7e). Facing within 0.999 of exactly returns 1 after starting the idle clip; otherwise,
+ * when the facing is outside the `degrees` tolerance or a turn clip (0x11 / 0x12) is playing, turns toward the target
  * (actor_close_in_on_target mode 0) and returns 1 (idling) once that turn reaches it; else 0. (verified from the
  * disassembly; the roles are inferred) */
 #include "npc.h"

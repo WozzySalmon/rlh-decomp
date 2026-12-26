@@ -1,7 +1,5 @@
-/* level_sound_occluded 0x1ad9b0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Whether the line from the listener to a
- * sound source (raised 0.5) is blocked by the level or by a door (the kind-9
- * actors); if so it zeroes *volume and returns 1. */
+/* level_sound_occluded 0x1ad9b0: Whether the line from the listener to a sound source (raised 0.5) is blocked by the
+ * level or by a door (the kind-9 actors); if so it zeroes *volume and returns 1. */
 #include "sound.h"
 #include "actor_kind.h"
 #include "actor.h"

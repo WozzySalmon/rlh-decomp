@@ -1,14 +1,13 @@
-/* water_add_ripple 0x1e4150: byte for byte the original's (match_check.py: MATCH, 2026-11-20, written from the
- * disassembly).
- * Adds a ripple of the given strength to a water grid at a point (relative to the
- * water). A cylinder grid raises the height of its nearest point by strength times (1 - d) for each of the four
- * smallest squared distances d under 1; a plane grid spreads it over the four points of the cell the point falls
- * in, weighted by sqrt of the offsets (verified). Clears the grid's at-rest flag. Returns nothing (verified: the
- * original never sets v0, and no caller reads it).
+/* water_add_ripple 0x1e4150: Adds a ripple of the given strength to a water grid at a point (relative to the water). A
+ * cylinder grid raises the height of its nearest point by strength times (1 - d) for each of the four smallest squared
+ * distances d under 1; a plane grid spreads it over the four points of the cell the point falls in, weighted by sqrt
+ * of the offsets (verified). Clears the grid's at-rest flag. Returns nothing (verified: the original never sets v0,
+ * and no caller reads it).
  * Matches the original (match_check.py). Its shape, from the disassembly: the slot is the argument decremented in
  * place; the cylinder's loop and the plane's last four updates index the grid afresh (WATER_GRID, the original's
  * multiply each time), the rest goes through `grid`; a point's address is an int sum with the multiply first (the
- * original's operand order); both square-root weights are if / else. */
+ * original's operand order); both square-root weights are if / else.
+ * Written this way to match: from the disassembly. */
 #include "water.h"
 
 /* A grid by its slot, written where the original indexes the grid again (inferred). */

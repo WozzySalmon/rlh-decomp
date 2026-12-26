@@ -1,6 +1,5 @@
-/* machinery_message 0x129bc0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Message 5 (verified): machine 0x53 sends the sender message 0x15 with the vector (12.1, 24, 10.1); returns 1 for
- * message 5, 0 for the others. */
+/* machinery_message 0x129bc0: Message 5 (verified): machine 0x53 sends the sender message 0x15 with the vector (12.1,
+ * 24, 10.1); returns 1 for message 5, 0 for the others. */
 #include "machinery.h"
 
 int machinery_message(Actor *actor, Actor *sender, int message, int data, void *reply)

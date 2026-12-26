@@ -1,7 +1,6 @@
-/* screen_tint_draw 0x16ed00: byte for byte the original's (match_check.py: MATCH, 2026-11-12, adopted).
- * Draws the screen tint as a full-screen rectangle (0,0 to 640,448, no texture) in the tint record's
- * colour, its alpha the maximum scaled by how much of the fade is left (or what is left of the maximum, when the tint is held), then
- * counts the fade down by one (verified from the disassembly). */
+/* screen_tint_draw 0x16ed00: Draws the screen tint as a full-screen rectangle (0,0 to 640,448, no texture) in the tint
+ * record's colour, its alpha the maximum scaled by how much of the fade is left (or what is left of the maximum, when
+ * the tint is held), then counts the fade down by one (verified from the disassembly). */
 #include "ui_draw.h"
 
 void screen_tint_draw(int unused)

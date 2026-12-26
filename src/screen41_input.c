@@ -1,8 +1,7 @@
-/* screen41_input 0x175230: byte for byte the original's (match_check.py: MATCH, 2026-11-08,
- * with the game's assembler). The confirm prompt's input (screen 41) (inferred). A changed
- * card status pops the screen and pushes 62; D-pad left / right (0x8000 / 0x2000) flip the choice between 0 and 1 (sound
- * 344); 0x10 pops; 0x40 pops (choice 0), or pops, pushes screen 60 and then 59 (choice 1) (verified from the
- * disassembly). */
+/* screen41_input 0x175230: The confirm prompt's input (screen 41) (inferred). A changed card status pops the screen
+ * and pushes 62; D-pad left / right (0x8000 / 0x2000) flip the choice between 0 and 1 (sound 344); 0x10 pops; 0x40
+ * pops (choice 0), or pops, pushes screen 60 and then 59 (choice 1) (verified from the disassembly).
+ * Written this way to match: with the game's assembler. */
 #include "ui_draw.h"
 #include "hud.h"
 #include "input.h"

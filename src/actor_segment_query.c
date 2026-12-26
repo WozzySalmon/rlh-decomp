@@ -1,9 +1,8 @@
-/* actor_segment_query 0x1944f8: byte for byte the original's (match_check.py: MATCH, 2026-11-24).
- * The nearest actor the segment p0 -> p1 meets, closer than `limit` (a share of the segment's length): returns it
- * and writes the hit point to `out`, else returns 0. `mode` bits: 1 and 2 and 0x20 widen what is skipped (the
- * query's excluded categories), 4 asks for category 0x20 only (else 0xa7), 8 lets water count, 0x10 skips actors
- * with no body or a dead one, 0x40 tests doors and the like by their own state, not by line of sight (read from
- * the disassembly; the meanings are inferred). Actors with flags 0x100000d are skipped (verified). */
+/* actor_segment_query 0x1944f8: The nearest actor the segment p0 -> p1 meets, closer than `limit` (a share of the
+ * segment's length): returns it and writes the hit point to `out`, else returns 0. `mode` bits: 1 and 2 and 0x20 widen
+ * what is skipped (the query's excluded categories), 4 asks for category 0x20 only (else 0xa7), 8 lets water count,
+ * 0x10 skips actors with no body or a dead one, 0x40 tests doors and the like by their own state, not by line of sight
+ * (read from the disassembly; the meanings are inferred). Actors with flags 0x100000d are skipped (verified). */
 #include "path.h"
 #include "actor_kind.h"
 #include "collision.h"

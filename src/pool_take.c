@@ -1,8 +1,7 @@
-/* pool_take 0x1babd8: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the element's read is a
- * block of its own (a do-while(0), presumably a macro's; found by the permuter)).
- * What it needs: the bound test is repeated after the refill (which gives the original's single return 0),
- * and the cursor advances inside the index (items[next++]).
- * Hands out the next free element of a pool, calling its refill routine first when all are out; 0 if none. */
+/* pool_take 0x1babd8: Hands out the next free element of a pool, calling its refill routine first when all are out; 0
+ * if none.
+ * Written this way to match: the element's read is a block of its own (a do-while(0), presumably a macro's); the bound test is repeated after the refill (which gives the original's single return 0), and the
+ * cursor advances inside the index (items[next++]). */
 #include "pool.h"
 
 void *pool_take(Pool *pool)

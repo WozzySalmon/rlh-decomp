@@ -1,7 +1,6 @@
-/* level_reset_actors 0x18b0b8: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Resets the actor side of a level load (verified from the disassembly; roles inferred): clears the controlled
- * actor, the 600-pointer declaration table (decl_actors), the trigger flags, cinematic mode and the per-kind
- * limits, turns chase stick steering on, and ends with a tail call to persist_reset. */
+/* level_reset_actors 0x18b0b8: Resets the actor side of a level load (verified from the disassembly; roles inferred):
+ * clears the controlled actor, the 600-pointer declaration table (decl_actors), the trigger flags, cinematic mode and
+ * the per-kind limits, turns chase stick steering on, and ends with a tail call to persist_reset. */
 #include "actor_create.h"
 #include "actor_update.h"
 #include "camera_actor.h"

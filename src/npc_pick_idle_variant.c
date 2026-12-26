@@ -1,9 +1,7 @@
-/* npc_pick_idle_variant 0x130c60: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the
- * loop's start index is loaded into the induction register and decremented in place (i = count; i--) like the
- * original's lw s0/addiu s0).
- * Picks at random one entry of the type's
- * row of `table` that has no flag and whose clip the model group has;
- * returns its address, or 0. */
+/* npc_pick_idle_variant 0x130c60: Picks at random one entry of the type's row of `table` that has no flag and whose
+ * clip the model group has; returns its address, or 0.
+ * Written this way to match: the loop's start index is loaded into the induction register and decremented in place (i
+ * = count; i--) like the original's lw s0/addiu s0. */
 #include "gameplay.h"
 #include "rand.h"
 

@@ -1,7 +1,5 @@
-/* ambience_update 0x1286d0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change
- * decomp-permuter found (2026-11-13; research/permuter/tries/ambience_update.c)).
- * An ambience volume switches itself on or off
- * (messages 1 and 2) as its two triggers change. */
+/* ambience_update 0x1286d0: An ambience volume switches itself on or off (messages 1 and 2) as its two triggers
+ * change. */
 #include "light.h"
 
 void ambience_update(Actor *actor)

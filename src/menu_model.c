@@ -1,7 +1,6 @@
-/* menu_model 0x169f00: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the address is built
- * as the 0x104th entry (0x2e1bc0) less 0xd340 in an int local, as hud_object does).
- * Menu model record number `index` (0xd0 bytes each,
- * table at 0x2d4880; verified). */
+/* menu_model 0x169f00: Menu model record number `index` (0xd0 bytes each, table at 0x2d4880; verified).
+ * Written this way to match: the address is built as the 0x104th entry (0x2e1bc0) less 0xd340 in an int local, as
+ * hud_object does. */
 #include "screen.h"
 
 MenuModel *menu_model(int index)

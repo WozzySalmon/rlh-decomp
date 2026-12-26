@@ -1,11 +1,10 @@
-/* body_collide_walls 0x1a63b0: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its frame is
- * scoped 16-byte vectors, points of the floor plan are two-float vectors with inline helpers, and the actor's flags
- * are tested as bits, and it is built as C++).
- * A body's move across the floor this update (start -> pos) against the walls near it (the port's findings.md, "Wall
- * sweep"): a sweep through the world to the actor's point, then the end pushed out of the walls in steps of 0.75 x
- * radius along the move, the remainder last. If the straight path to the pushed-out end crosses a wall, the body
- * goes back to its start and keeps its slide. Flags2 bits say whether it met a wall and whether it then moved under
- * 0.01. */
+/* body_collide_walls 0x1a63b0: A body's move across the floor this update (start -> pos) against the walls near it
+ * (the port's findings.md, "Wall sweep"): a sweep through the world to the actor's point, then the end pushed out of
+ * the walls in steps of 0.75 x radius along the move, the remainder last. If the straight path to the pushed-out end
+ * crosses a wall, the body goes back to its start and keeps its slide. Flags2 bits say whether it met a wall and
+ * whether it then moved under 0.01.
+ * Written this way to match: its frame is scoped 16-byte vectors, points of the floor plan are two-float vectors with
+ * inline helpers, and the actor's flags are tested as bits, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "attach.h"
 #include "body.h"

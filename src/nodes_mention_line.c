@@ -1,9 +1,8 @@
-/* nodes_mention_line 0x1cbee8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ; declared `int`,
- * the return register counted as live at the end and the loop's closing branch was `bnel`, so actor_update.h now
- * says `void`).
- * For message 0x88 runs actions_mention_line over the script actions of every path node, with the line `data` and
- * the answer slot `reply` (verified from the words). actions_mention_line really takes six arguments (reply in t1;
- * its prototype in trigger.h has five), so it is called through a cast. */
+/* nodes_mention_line 0x1cbee8: For message 0x88 runs actions_mention_line over the script actions of every path node,
+ * with the line `data` and the answer slot `reply` (verified from the words). actions_mention_line really takes six
+ * arguments (reply in t1; its prototype in trigger.h has five), so it is called through a cast.
+ * Written this way to match: declared `int`, the return register counted as live at the end and the loop's closing
+ * branch was `bnel`, so actor_update.h now says `void`. */
 #include "actor_update.h"
 #include "path.h"
 #include "trigger.h"

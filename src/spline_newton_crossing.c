@@ -1,6 +1,5 @@
-/* spline_newton_crossing 0x1d7bd0: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
- * Up to ten Newton steps along the walker's spline toward where its distance to the target equals the radius;
- * stops when a step is shorter than `tolerance`. */
+/* spline_newton_crossing 0x1d7bd0: Up to ten Newton steps along the walker's spline toward where its distance to the
+ * target equals the radius; stops when a step is shorter than `tolerance`. */
 #include "spline.h"
 #include "system.h"
 

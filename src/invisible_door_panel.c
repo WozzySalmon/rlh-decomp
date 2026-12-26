@@ -1,8 +1,9 @@
-/* invisible_door_panel 0x1a9510: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Gives an invisible door its collision body (the port's barrier.rs cites it): takes a body from the pool when the actor has none (cleared, 352 bytes,
- * pointing at the actor, its frame the attached actor's matrix or the actor's own axes), then, when the panel has a size (x or y above 1e-6, and z above
- * 1e-6; the compares are on doubles, soft float), stores the half sizes x and y and the height z in the actor's box and copies the box to the body (a vector copy, member by member), and sets the body's
- * pre-callback to collision_box_walls (verified from the words; the parameter roles are inferred from invisible_door_init's call). */
+/* invisible_door_panel 0x1a9510: Gives an invisible door its collision body (the port's barrier.rs cites it): takes a
+ * body from the pool when the actor has none (cleared, 352 bytes, pointing at the actor, its frame the attached
+ * actor's matrix or the actor's own axes), then, when the panel has a size (x or y above 1e-6, and z above 1e-6; the
+ * compares are on doubles, soft float), stores the half sizes x and y and the height z in the actor's box and copies
+ * the box to the body (a vector copy, member by member), and sets the body's pre-callback to collision_box_walls
+ * (verified from the words; the parameter roles are inferred from invisible_door_init's call). */
 #include "door.h"
 #include "collision.h"
 #include "attach.h"

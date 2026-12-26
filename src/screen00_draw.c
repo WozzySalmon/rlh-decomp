@@ -1,9 +1,7 @@
-/* screen00_draw 0x172698: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since hud_reticle_frame
- * is the file's OWN data and each arm ends with its own gs_reg_set(1,1)/hud_end, gs_reg_set called through an int
- * cast).
- * Draws the gameplay HUD for the player: the lock-on
- * reticle's projection, then the scope, the missile view or the panels
- * (verified from the disassembly; roles inferred from the port's notes). */
+/* screen00_draw 0x172698: Draws the gameplay HUD for the player: the lock-on reticle's projection, then the scope, the
+ * missile view or the panels (verified from the disassembly; roles inferred from the port's notes).
+ * Written this way to match: hud_reticle_frame is the file's OWN data and each arm ends with its own
+ * gs_reg_set(1,1)/hud_end, gs_reg_set called through an int cast. */
 #include "hud.h"
 #include "actor_kind.h"
 #include "actor.h"

@@ -1,18 +1,17 @@
-/* vec2_rotate_toward 0x1e1fb8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the VU0
- * buffer goes through a plain pointer local (not an empty asm pin, which let a.y's store schedule above the
- * max_angle copy) and the last block fills perp after the ca products, with c loaded before s and no register
- * pins: that put every product and sum in the original's register and order).
- * Turns v about y toward the direction of target (both flattened to xz and normalised
- * on VU0) by at most max_angle; returns the signed angle turned. When the target's flat direction lies within
- * max_angle of v's, v takes that direction and the result is the angle times the sign; else v is turned by
- * sign * max_angle through the 2048-step sin/cos tables, the sign taken from the y of the flattened cross product
- * (verified from the original's words).
+/* vec2_rotate_toward 0x1e1fb8: Turns v about y toward the direction of target (both flattened to xz and normalised on
+ * VU0) by at most max_angle; returns the signed angle turned. When the target's flat direction lies within max_angle
+ * of v's, v takes that direction and the result is the angle times the sign; else v is turned by sign * max_angle
+ * through the 2048-step sin/cos tables, the sign taken from the y of the flattened cross product (verified from the
+ * original's words).
  *
  * The original keeps all of its vectors in the frame: the flattened copies a and b, the 16 bytes at t the VU0
  * normalise works on (lqc2/sqc2 0(v0) with v0 = its address), and the last block's quarter-turn copy perp with the
  * cos and sin products ca and sv. The cross product's x and z, all of perp, ca and sv, and b.y before it is zeroed
  * are stored and never read again; the original writes them anyway (verified: its words store all of them; that
- * nothing reads them is inferred). */
+ * nothing reads them is inferred).
+ * Written this way to match: the VU0 buffer goes through a plain pointer local (not an empty asm pin, which let a.y's
+ * store schedule above the max_angle copy) and the last block fills perp after the ca products, with c loaded before s
+ * and no register pins: that put every product and sum in the original's register and order. */
 #include "water.h"
 
 /* The unit vector of a 16-byte vector buffer on VU0: lqc2, vmul, vaddy/vaddz, vrsqrt, vmulq, sqc2, in place

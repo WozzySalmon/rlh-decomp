@@ -1,11 +1,9 @@
-/* sparks_draw 0x1c5568: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is written
- * plainly, a for loop that reaches each burst as (spark_bursts + i)->).
- * Draws the live spark bursts as immediate-mode geometry:
- * one line list of eight vertices per burst (a streak's four trail segments)
- * or a triangle list of six (a mote's quad), bound to the burst's raster.
+/* sparks_draw 0x1c5568: Draws the live spark bursts as immediate-mode geometry: one line list of eight vertices per
+ * burst (a streak's four trail segments) or a triangle list of six (a mote's quad), bound to the burst's raster.
  * The render states set once are the blend and depth ones; the burst's own
  * raster is bound per burst (state 1) and unbound again at the end, and
- * gs_reg_set's register 0 is opened and closed around the loop. */
+ * gs_reg_set's register 0 is opened and closed around the loop.
+ * Written this way to match: it is written plainly, a for loop that reaches each burst as (spark_bursts + i)->. */
 #include "fx.h"
 #include "renderware.h"
 #include "hud.h"

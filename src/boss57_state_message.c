@@ -1,7 +1,5 @@
-/* boss57_state_message 0x109678: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Boss 0x57's creature message 0x47 whose
- * data word +0x0c is 0x11 clears boss57_state_flag; returns 1 if handled,
- * else 0 (verified). */
+/* boss57_state_message 0x109678: Boss 0x57's creature message 0x47 whose data word +0x0c is 0x11 clears
+ * boss57_state_flag; returns 1 if handled, else 0 (verified). */
 #include "creature_update.h"
 #include "player.h"
 

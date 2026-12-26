@@ -1,10 +1,10 @@
-/* cnd_test_actor_state 0x1c88f8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since it is
- * written unrolled with a zeroed local t and a separate copy u passed to cnd_combine).
- * The actor-state condition. Six terms from
- * cnd_eval_actor_state(actor, args[...], args[...]) (words +0x08/+0x0c,
+/* cnd_test_actor_state 0x1c88f8: The actor-state condition. Six terms from cnd_eval_actor_state(actor, args[...],
+ * args[...]) (words +0x08/+0x0c,
  * +0x14/+0x18, ... stride 3, the third the operator), combined by
  * cnd_combine; returns +0x4c if true, else +0x50 (verified). `args` is
- * the action record + 4. */
+ * the action record + 4.
+ * Written this way to match: it is written unrolled with a zeroed local t and a separate copy u passed to
+ * cnd_combine. */
 #include "script.h"
 
 int cnd_test_actor_state(Actor *actor, int *args)

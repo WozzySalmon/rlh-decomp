@@ -1,9 +1,9 @@
-/* particle_trail_emit 0x1c3e80: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its vectors
- * are 16-byte ones declared where they are used, with whole-vector helpers and the game's inline length, and it is
- * built as C++).
- * Adds `count` particles to the trail burst `handle` along one update (1/30 s): each starts where the moving point
- * is at its fraction of the step (position and velocity advanced by the acceleration), with a random velocity across
- * the direction of travel scaled by its length, a random spin and the trail colour range's start colour. */
+/* particle_trail_emit 0x1c3e80: Adds `count` particles to the trail burst `handle` along one update (1/30 s): each
+ * starts where the moving point is at its fraction of the step (position and velocity advanced by the acceleration),
+ * with a random velocity across the direction of travel scaled by its length, a random spin and the trail colour
+ * range's start colour.
+ * Written this way to match: its vectors are 16-byte ones declared where they are used, with whole-vector helpers and
+ * the game's inline length, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "ammo.h"
 #include "burst.h"

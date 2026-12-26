@@ -1,12 +1,11 @@
-/* fx_bsp_draw_back_to_front 0x18a1a8: byte for byte the original's (match_check.py: MATCH, 2026-12-24, once compiled
- * by the game's own compiler, SN Systems' build; no change to the code).
- * Draws a translucent BSP tree's triangles and its depth-sorted particles back to front from the eye at draw->eye:
- * splits the pair range [first, end) on each node's plane into the pairs behind it (kept at the front) and in front
- * (swapped to the back), draws the far side first, then queues the node's own polygons (fx_im3d_queue_triangle_list)
- * and draws the near side; at an empty node it flushes the immediate queue, sorts the range by depth and draws its
- * particles. Returns nothing (inferred from the words; roles from the port's note and translucent_draw_section's
- * call). The draw's next-level record sits in a later block, so its slot is at sp+16, after the 8-byte list/swap
- * slot. */
+/* fx_bsp_draw_back_to_front 0x18a1a8: Draws a translucent BSP tree's triangles and its depth-sorted particles back to
+ * front from the eye at draw->eye: splits the pair range [first, end) on each node's plane into the pairs behind it
+ * (kept at the front) and in front (swapped to the back), draws the far side first, then queues the node's own
+ * polygons (fx_im3d_queue_triangle_list) and draws the near side; at an empty node it flushes the immediate queue,
+ * sorts the range by depth and draws its particles. Returns nothing (inferred from the words; roles from the port's
+ * note and translucent_draw_section's call). The draw's next-level record sits in a later block, so its slot is at
+ * sp+16, after the 8-byte list/swap slot.
+ * Written this way to match: no change to the code. */
 #include "bsp.h"
 #include "effect.h"
 

@@ -1,7 +1,6 @@
-/* sound_master_fade 0x15f238: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Starts a fade of the master volume (verified: disassembly): -4 if sound is off; else the target (clamped
- * 0..1) becomes the fade's end, the current volume its start, `ticks` its length and what is left of it,
- * flag 0x20 (a fade is running) is set. Returns 0. sound_master_fade_step runs it. */
+/* sound_master_fade 0x15f238: Starts a fade of the master volume (verified: disassembly): -4 if sound is off; else the
+ * target (clamped 0..1) becomes the fade's end, the current volume its start, `ticks` its length and what is left of
+ * it, flag 0x20 (a fade is running) is set. Returns 0. sound_master_fade_step runs it. */
 #include "sound.h"
 
 int sound_master_fade(int ticks, float target)

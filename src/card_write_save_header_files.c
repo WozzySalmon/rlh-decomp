@@ -1,6 +1,9 @@
-/* card_write_save_header_files 0x1a2618: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- *
- * Makes the save directory current and writes its two header files: when the slot's flag 4 is set, builds "/" + prefix + game code + name, sceMcChdir to it (retrying, finishing with sceMcSync); on success card_create_and_write_file("icon.sys", card->icon_sys, 964 bytes), then the second file (name icons[0].info.name, data pointer icons[0].icon_data, size icons[0].info.size); returns the last result, -1 on any failure or when not ready (verified: the words; roles inferred). */
+/* card_write_save_header_files 0x1a2618:
+ * Makes the save directory current and writes its two header files: when the slot's flag 4 is set, builds "/" + prefix
+ * + game code + name, sceMcChdir to it (retrying, finishing with sceMcSync); on success
+ * card_create_and_write_file("icon.sys", card->icon_sys, 964 bytes), then the second file (name icons[0].info.name,
+ * data pointer icons[0].icon_data, size icons[0].info.size); returns the last result, -1 on any failure or when not
+ * ready (verified: the words; roles inferred). */
 #include "card.h"
 #include "system.h"
 

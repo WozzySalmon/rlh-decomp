@@ -1,5 +1,4 @@
-/* file_write_all 0x157c30: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * opens `name` for writing (flags 0x602: create, truncate), prints a message when the open
+/* file_write_all 0x157c30: Opens `name` for writing (flags 0x602: create, truncate), prints a message when the open
  * fails (and goes on to write to the bad handle), writes the buffer and closes it by a tail call (verified:
  * disassembly). */
 #include "file.h"

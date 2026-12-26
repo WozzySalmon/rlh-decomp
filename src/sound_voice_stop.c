@@ -1,7 +1,6 @@
-/* sound_voice_stop 0x160fc8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the two
- * branches return after their calls, making both tail jumps, and the original reads bits_80 and bits_84 as one
- * 64-bit word (ld, dsrl32) with the result cast to unsigned int).
- * Stops the voice: its stream channel when stream-backed, else keys its SPU voice off. */
+/* sound_voice_stop 0x160fc8: Stops the voice: its stream channel when stream-backed, else keys its SPU voice off.
+ * Written this way to match: the two branches return after their calls, making both tail jumps, and the original reads
+ * bits_80 and bits_84 as one 64-bit word (ld, dsrl32) with the result cast to unsigned int. */
 #include "sound.h"
 
 void sound_voice_stop(SoundVoice *v)

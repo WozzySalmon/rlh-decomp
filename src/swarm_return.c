@@ -1,7 +1,10 @@
-/* swarm_return 0x1448a0: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the unit vector is
- * maths.h's inline vec3_normalize_inline, whose volatile scratch buffer takes the freed slot of the product before
- * it).
- * State 3 of a swarm member: flies back to its hive (verified from the disassembly; roles inferred). The target is the hive's position lifted by the member's scale (data +0x19c). When the member is within +0x1a0 of it the step returns 1. Otherwise it turns toward the target: the new facing is the unit vector of (10 x its own forward axis + the unit vector to the target), it moves along its old forward axis by its speed (+0x198) and returns 0. */
+/* swarm_return 0x1448a0: State 3 of a swarm member: flies back to its hive (verified from the disassembly; roles
+ * inferred). The target is the hive's position lifted by the member's scale (data +0x19c). When the member is within
+ * +0x1a0 of it the step returns 1. Otherwise it turns toward the target: the new facing is the unit vector of (10 x
+ * its own forward axis + the unit vector to the target), it moves along its old forward axis by its speed (+0x198) and
+ * returns 0.
+ * Written this way to match: the unit vector is maths.h's inline vec3_normalize_inline, whose volatile scratch buffer
+ * takes the freed slot of the product before it. */
 #include "vermin.h"
 #include "attach.h"
 #include "maths.h"

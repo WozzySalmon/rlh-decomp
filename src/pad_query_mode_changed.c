@@ -1,7 +1,8 @@
-/* pad_query_mode_changed 0x1ac750: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the null
- * checks and a zero first mode all leave through one shared return 0, while the mode test returns 1 directly).
- * Asks the pad for its mode twice (scePadInfoMode, term 1) into *a and *b; returns 1 when the mode now in *a
- * differs from the one kept for the port, 0 otherwise or when a query gives nothing (verified). */
+/* pad_query_mode_changed 0x1ac750: Asks the pad for its mode twice (scePadInfoMode, term 1) into *a and *b; returns 1
+ * when the mode now in *a differs from the one kept for the port, 0 otherwise or when a query gives nothing
+ * (verified).
+ * Written this way to match: the null checks and a zero first mode all leave through one shared return 0, while the
+ * mode test returns 1 directly. */
 #include "input.h"
 
 int pad_query_mode_changed(int port, int *a, int *b)

@@ -1,5 +1,5 @@
-/* actor_enable_gravity 0x18d100: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Puts body_ground_probe (0x1a6a58) back in the body's callback word at +0x1c (verified). */
+/* actor_enable_gravity 0x18d100: Puts body_ground_probe (0x1a6a58) back in the body's callback word at +0x1c
+ * (verified). */
 #include "body.h"
 #include "actor_create.h"
 

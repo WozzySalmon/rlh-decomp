@@ -222,7 +222,7 @@ typedef struct AutomapRoomBuild {
 AutomapPart *automap_room_mesh_match(AutomapPart *mesh, int unused, AutomapRoomBuild *build);   /* 0x164ed8: a RpGeometryForAllMeshes callback (verified) */
 int automap_tri_box(RwV3d *a, RwV3d *b, RwV3d *c, RwV2d *box_min, RwV2d *box_max);   /* 0x164a50: 1 when the triangle (the x and y of its three vertices) overlaps the box (verified: disassembly; the port's note) */
 /* automap_tri_box's counters, another file's globals: the original reaches them absolute, gp-relative only in a branch
- * delay slot (verified: disassembly; pass 2, batch 084) */
+ * delay slot (verified: disassembly; pass 2 */
 extern int tri_box_corner_hits AT(0x40fbd4);    /* a triangle corner in the box */
 extern int tri_box_edge_hits AT(0x40fbd8);      /* an edge crossing a box edge */
 extern int tri_box_contain_hits AT(0x40fbdc);   /* the box inside the triangle */

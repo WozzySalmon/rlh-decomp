@@ -1,8 +1,7 @@
-/* examine_message 0x101a98: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the message handler
- * is a switch of the four cases, each breaking to one return 1 after it, which gives the original's compare tree
- * and its single shared return block).
- * Message 1 arms it, 2 disarms it, 0x29 fires it; 0x88 asks whether the id is one of its
- * three voice-over ids (reply 1); the rest are the shared script entity's. */
+/* examine_message 0x101a98: Message 1 arms it, 2 disarms it, 0x29 fires it; 0x88 asks whether the id is one of its
+ * three voice-over ids (reply 1); the rest are the shared script entity's.
+ * Written this way to match: the message handler is a switch of the four cases, each breaking to one return 1 after
+ * it, which gives the original's compare tree and its single shared return block. */
 #include "container.h"
 
 int examine_message(Actor *actor, Actor *sender, int message, int *data, int *reply)

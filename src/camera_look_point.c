@@ -1,17 +1,14 @@
-/* camera_look_point 0x1108b0: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the drop below the
- * height is its own value in h before rise = height - h (found by the permuter)).
- * What it needs: the out copy is three member assignments, the two caps are conditional expressions, the model-
- * centre call is the kind check's else with a return and the y adjustment follows the if, and the 0.6 factor is a
- * local.
- * The point a camera looks at on `target`: a joint of it (joint 1000 or more is passed to
- * actor_joint_world_position), else for a character (class_flags & 0x87) its position with y
- * raised by up to its eye height (box_centre_y) scaled down with the xz distance squared from
- * the viewer (capped at 36), else its model centre.
+/* camera_look_point 0x1108b0: The point a camera looks at on `target`: a joint of it (joint 1000 or more is passed to
+ * actor_joint_world_position), else for a character (class_flags & 0x87) its position with y raised by up to its eye
+ * height (box_centre_y) scaled down with the xz distance squared from the viewer (capped at 36), else its model
+ * centre.
  * The shapes the original's words show (verified from the disassembly): out is copied
  * member by member (lwc1/swc1, not a block move); the two caps are conditional
  * expressions; the y adjustment comes after the kind check's if/else, so the
  * model-centre tail call sits between the cap's arms and it; and the 0.6 factor is
- * a local. */
+ * a local.
+ * Written this way to match: the drop below the height is its own value in h before rise = height - h; the out copy is three member assignments, the two caps are conditional expressions, the model-centre call
+ * is the kind check's else with a return and the y adjustment follows the if, and the 0.6 factor is a local. */
 #include "camera_scene.h"
 #include "path.h"
 

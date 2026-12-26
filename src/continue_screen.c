@@ -1,10 +1,9 @@
-/* continue_screen 0x169428: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the pressed
- * word is read off the live pad port's base, 8 bytes wide for the first test and 4 for the second, and each path
- * writes the game_sub_mode store and screen_pop_to_game, so the checkpoint arm's save call shares the No arm's).
- * The continue screen's input (after death): Up
- * or Down toggles Yes / No; Cross plays sound 0x15a, waits for it (at most
- * 300 sound updates), resumes play and requests the level again (Yes: load
- * mode 4 with a checkpoint, else 1) or state 0 with load mode 1 (No) (verified). */
+/* continue_screen 0x169428: The continue screen's input (after death): Up or Down toggles Yes / No; Cross plays sound
+ * 0x15a, waits for it (at most 300 sound updates), resumes play and requests the level again (Yes: load mode 4 with a
+ * checkpoint, else 1) or state 0 with load mode 1 (No) (verified).
+ * Written this way to match: the pressed word is read off the live pad port's base, 8 bytes wide for the first test
+ * and 4 for the second, and each path writes the game_sub_mode store and screen_pop_to_game, so the checkpoint arm's
+ * save call shares the No arm's. */
 #include "screen.h"
 #include "gameplay.h"
 #include "save.h"

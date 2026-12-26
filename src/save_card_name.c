@@ -1,10 +1,9 @@
-/* save_card_name 0x1cc7e0: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since card.h's
- * CardInitEntry.fn returns a value, which gives the card's virtual call the original's registers). What it needs: the
- * zero loop's pointer is written i + save_name_buffer with i =
- * 0x12, so cc1 keeps the symbol's high half and adds the offset after it, instead of folding one address constant
- * and rebuilding it as (sym + 18) - 18 at the following strcpy.
- * Builds a card save name that no save on the card has: the game state's base name, then ".1", ".2" ...
- * while the name is taken (checked against every directory entry). Result in *name. */
+/* save_card_name 0x1cc7e0: Builds a card save name that no save on the card has: the game state's base name, then
+ * ".1", ".2" ... while the name is taken (checked against every directory entry). Result in *name.
+ * Written this way to match: card.h's CardInitEntry.fn returns a value, which gives the card's virtual call the
+ * original's registers; the zero loop's pointer is written i + save_name_buffer with i = 0x12, so cc1 keeps the
+ * symbol's high half and adds the offset after it, instead of folding one address constant and rebuilding it as (sym +
+ * 18) - 18 at the following strcpy. */
 #include "save.h"
 #include "card.h"
 #include "screen.h"

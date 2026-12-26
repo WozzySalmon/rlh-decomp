@@ -1,6 +1,5 @@
-/* movie_audio_start 0x1566c8: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Sets the SPU input volume to maximum, starts the streaming transfer from the movie's IOP buffer via a libsd
- * remote call (size rounded down to 1 KB; verified), and sets state 2 (verified). Trial: research/matching-trial. */
+/* movie_audio_start 0x1566c8: Sets the SPU input volume to maximum, starts the streaming transfer from the movie's IOP
+ * buffer via a libsd remote call (size rounded down to 1 KB; verified), and sets state 2 (verified). */
 #include "movie_audio.h"
 
 void movie_audio_start(MovieAudio *m)

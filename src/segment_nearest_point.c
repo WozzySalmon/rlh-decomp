@@ -1,11 +1,9 @@
-/* segment_nearest_point 0x1d8378: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the three
- * difference vectors are computed by a file-local inline that computes all three differences before storing any,
- * as spline_bisect_outside's vec_sub does, and the segment's share uses the same scale and dot inlines as
- * spline_polyline_nearest).
- * The nearest point to the walker's target
- * on the straight segment from control[1] to control[2]. *share gets its
- * share along the segment (0 before the start, 1 past the end); the
- * squared distance to the target is returned (verified). */
+/* segment_nearest_point 0x1d8378: The nearest point to the walker's target on the straight segment from control[1] to
+ * control[2]. *share gets its share along the segment (0 before the start, 1 past the end); the squared distance to
+ * the target is returned (verified).
+ * Written this way to match: the three difference vectors are computed by a file-local inline that computes all three
+ * differences before storing any, as spline_bisect_outside's vec_sub does, and the segment's share uses the same scale
+ * and dot inlines as spline_polyline_nearest. */
 #include "spline.h"
 
 /* p . q, the first two terms added before the third (the original's order:

@@ -1,8 +1,8 @@
-/* player_lockon_move 0x13b368: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its frame is
- * scoped 16-byte vectors with inline helpers, the camera heading is made unit in its own buffer and the matrix is
- * inverted in place, and it is built as C++).
- * The player's movement while locked on a target: faces the target, turns the lock view's direction, starts a dodge
- * roll from the stick, or steps 0.1 along the camera-relative left stick and picks the strafe state. */
+/* player_lockon_move 0x13b368: The player's movement while locked on a target: faces the target, turns the lock view's
+ * direction, starts a dodge roll from the stick, or steps 0.1 along the camera-relative left stick and picks the
+ * strafe state.
+ * Written this way to match: its frame is scoped 16-byte vectors with inline helpers, the camera heading is made unit
+ * in its own buffer and the matrix is inverted in place, and it is built as C++. */
 #define BUILT_AS_CXX
 #define OWN_ZERO PLAYER_AIM_OFF   /* rlh.h: player_aim_flag_774 is an enum */
 #include "player.h"

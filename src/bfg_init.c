@@ -1,7 +1,6 @@
-/* bfg_init 0x105130: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Init of the BFG: clears its mode and charge, sets the three particle-effect handles to -1, clears the four gun and
- * beam actor pointers and arms it (state +0x270 = 1) (verified: disassembly; the overcharge, +0x8c of the data, is
- * left alone). */
+/* bfg_init 0x105130: Init of the BFG: clears its mode and charge, sets the three particle-effect handles to -1, clears
+ * the four gun and beam actor pointers and arms it (state +0x270 = 1) (verified: disassembly; the overcharge, +0x8c of
+ * the data, is left alone). */
 #include "bfg.h"
 #include "gameplay.h"
 

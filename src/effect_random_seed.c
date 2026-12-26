@@ -1,6 +1,6 @@
-/* effect_random_seed 0x17caa8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * seeds the effect system's random numbers with the argument: VU0's R register (vrinit, from the seed as a float),
- * the C library's srand, and the particle seed word; returns 1 (verified from the words; role inferred). */
+/* effect_random_seed 0x17caa8: Seeds the effect system's random numbers with the argument: VU0's R register (vrinit,
+ * from the seed as a float), the C library's srand, and the particle seed word; returns 1 (verified from the words;
+ * role inferred). */
 #include "effect.h"
 #include "system.h"
 #include "rand.h"

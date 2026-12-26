@@ -1,13 +1,12 @@
-/* invisible_door_init 0x12d9c0: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C; the
- * body_shape
- * store is written as a pointer store (the original's alias set: as an int store it heads the body stores' chain
- * and is scheduled above the centre stores) and the centre stores are written 0, 0.1, 0).
- * Invisible door init (verified: disassembly; roles inferred). Sets the output trigger (data +0x1c) to whether
- * the door starts open (state 2), sizes the panel, and gives the actor a collision body of its own box: a size of
- * x = data +0x2c by height = data +0x30, a centre at the origin in x and z (0.1 in y), the body's callbacks
- * (init: body_place_from_actor; bounds: collision_prop_bounds for kind 0x15, else collision_cylinder_bounds), and
- * the wall flag bits chosen by the option word at data +0x28 (bit 0 clear, bit 1, 2 and 0x10 set turn bits off).
- * Starting open it also clears the actor's class flags and the body's pre callback. */
+/* invisible_door_init 0x12d9c0: Invisible door init (verified: disassembly; roles inferred). Sets the output trigger
+ * (data +0x1c) to whether the door starts open (state 2), sizes the panel, and gives the actor a collision body of its
+ * own box: a size of x = data +0x2c by height = data +0x30, a centre at the origin in x and z (0.1 in y), the body's
+ * callbacks (init: body_place_from_actor; bounds: collision_prop_bounds for kind 0x15, else
+ * collision_cylinder_bounds), and the wall flag bits chosen by the option word at data +0x28 (bit 0 clear, bit 1, 2
+ * and 0x10 set turn bits off). Starting open it also clears the actor's class flags and the body's pre callback.
+ * Written this way to match: the body_shape store is written as a pointer store (the original's alias set: as an int
+ * store it heads the body stores' chain and is scheduled above the centre stores) and the centre stores are written 0,
+ * 0.1, 0. */
 #include "collision.h"
 #include "actor_kind.h"
 #include "gameplay.h"
@@ -50,7 +49,7 @@ void invisible_door_init(Actor *actor)
     /* A pointer store, as the original's schedule shows: written as an int store it shares the alias set of the
      * body's int stores (through a base register the compiler can't show is different), which gives it the store
      * chain's priority and hoists it above the centre stores; with the pointer type's own alias set it stays after
-     * them, and the two 0.0 centre stores keep their written order (batch 161: 3 words to 0). */
+     * them, and the two 0.0 centre stores keep their written order: 3 words to 0). */
     *(void **)&actor->body_shape = (void *)field40;
     body->init_cb = body_place_from_actor;
     body->actor = actor;

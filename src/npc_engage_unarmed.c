@@ -1,14 +1,10 @@
-/* npc_engage_unarmed 0x1352a8: byte for byte the original's (match_check.py: MATCH, 2026-11-21, in plain C: the
- * VU0
- * distance is written out with maths.h's VU0_DISTANCE_T8 on an aligned float[8] among the locals, every write in
- * bounds).
- * What it needs: the stuck timer is read off the data block base (ACTOR_DATA).
- * An unarmed character's engage state. Finds a target (class 4, 360 degrees, within 999.9; none:
- * NPC_STATE_IDLE). Stuck against a wall (flags2 0x100000) for 3 s it goes idle and to NPC_STATE_IDLE;
- * otherwise the stuck timer is cleared unless flags2 0x20000. Asks itself (message 0x39) for a float: if
- * the target is nearer than 7 (5 when the answer
- * is under 1) it keeps away from it; else it starts idle when the answer is 1 or more and closes in on the target
- * (radius 1), going idle once it has arrived. */
+/* npc_engage_unarmed 0x1352a8: An unarmed character's engage state. Finds a target (class 4, 360 degrees, within
+ * 999.9; none: NPC_STATE_IDLE). Stuck against a wall (flags2 0x100000) for 3 s it goes idle and to NPC_STATE_IDLE;
+ * otherwise the stuck timer is cleared unless flags2 0x20000. Asks itself (message 0x39) for a float: if the target is
+ * nearer than 7 (5 when the answer is under 1) it keeps away from it; else it starts idle when the answer is 1 or more
+ * and closes in on the target (radius 1), going idle once it has arrived.
+ * Written this way to match: the VU0 distance is written out with maths.h's VU0_DISTANCE_T8 on an aligned float[8]
+ * among the locals, every write in bounds; the stuck timer is read off the data block base (ACTOR_DATA). */
 #include "npc.h"
 #include "cone.h"
 #include "path.h"

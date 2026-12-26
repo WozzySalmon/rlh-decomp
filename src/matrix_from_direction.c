@@ -1,9 +1,8 @@
-/* matrix_from_direction 0x1b7508: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the unit
- * vector runs inline on VU0 through a pointer to its 16-byte-aligned buffer, as in weapon_orient_to_direction, and
- * the side axis is negated in place after the cross product).
- * The matrix facing `direction`: the side axis is the unit (-z, 0, x) of the direction, the second the cross
- * product of that with the direction, and matrix_from_axes turns the two into the three rows (verified from the
- * disassembly). */
+/* matrix_from_direction 0x1b7508: The matrix facing `direction`: the side axis is the unit (-z, 0, x) of the
+ * direction, the second the cross product of that with the direction, and matrix_from_axes turns the two into the
+ * three rows (verified from the disassembly).
+ * Written this way to match: the unit vector runs inline on VU0 through a pointer to its 16-byte-aligned buffer, as in
+ * weapon_orient_to_direction, and the side axis is negated in place after the cross product. */
 #include "maths.h"
 
 void matrix_from_direction(RwMatrix *out, RwV3d *direction)

@@ -1,6 +1,5 @@
-/* spline_seek_clamped 0x1d6d88: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Moves a non-looping spline's walker to parameter `param`, held within 0..segments (just under the end), and
- * loads that segment. */
+/* spline_seek_clamped 0x1d6d88: Moves a non-looping spline's walker to parameter `param`, held within 0..segments
+ * (just under the end), and loads that segment. */
 #include "spline.h"
 
 void spline_seek_clamped(SplineWalker *w, float param)

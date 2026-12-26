@@ -1,10 +1,9 @@
-/* game_init 0x1adf98: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since
- * anim_register_compressed_key_scheme is declared as returning nothing).
- * The start-up routine the entry point calls (verified from the words): runs the global constructors, boots
- * RenderWare, reboots the IOP from IOPRP241.IMG and loads the IOP drivers, initialises pads, effects, strings, the
- * render subsystems and the tweaker script, sets the sound system up (the SoundSetup values are verified; their
- * meanings are in sound.h), makes the card object, loads the level, registers the cheats, then runs game_main_tick
- * until it returns 0 and shuts the pads and sound down. */
+/* game_init 0x1adf98: The start-up routine the entry point calls (verified from the words): runs the global
+ * constructors, boots RenderWare, reboots the IOP from IOPRP241.IMG and loads the IOP drivers, initialises pads,
+ * effects, strings, the render subsystems and the tweaker script, sets the sound system up (the SoundSetup values are
+ * verified; their meanings are in sound.h), makes the card object, loads the level, registers the cheats, then runs
+ * game_main_tick until it returns 0 and shuts the pads and sound down.
+ * Written this way to match: anim_register_compressed_key_scheme is declared as returning nothing. */
 #include "game_init.h"
 #include "card.h"
 #include "cheat.h"

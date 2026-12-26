@@ -1,9 +1,8 @@
-/* world_matpipe_build 0x1526f0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Builds the world's material-stage pipeline: creates and locks a pipeline, adds the allmat fragment, generates the
- * library's xyz, uv, rgba and normal clusters in material slots 0, 1, 3 and 4, sets the triangle VU buffer sizes
- * (4, 69, 23), unlocks, finds the node again, sets its pipeline id 276 (0x114), the VU code array (32) and the
- * callbacks in slots 2 to 5 (verified words; roles inferred). Returns the pipeline, or 0 if it couldn't be built
- * (a failed lock destroys it). */
+/* world_matpipe_build 0x1526f0: Builds the world's material-stage pipeline: creates and locks a pipeline, adds the
+ * allmat fragment, generates the library's xyz, uv, rgba and normal clusters in material slots 0, 1, 3 and 4, sets the
+ * triangle VU buffer sizes (4, 69, 23), unlocks, finds the node again, sets its pipeline id 276 (0x114), the VU code
+ * array (32) and the callbacks in slots 2 to 5 (verified words; roles inferred). Returns the pipeline, or 0 if it
+ * couldn't be built (a failed lock destroys it). */
 #include "world.h"
 #include "renderware.h"
 

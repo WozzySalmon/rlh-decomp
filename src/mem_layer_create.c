@@ -1,5 +1,5 @@
-/* mem_layer_create 0x1bb380: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * Allocates the layer's heap from the main heap, 64-aligned for layer 1 and at `align` otherwise, stores it in mem_state.heaps[layer] and returns it (verified). */
+/* mem_layer_create 0x1bb380: Allocates the layer's heap from the main heap, 64-aligned for layer 1 and at `align`
+ * otherwise, stores it in mem_state.heaps[layer] and returns it (verified). */
 #include "mem.h"
 
 MemBlock *mem_layer_create(int layer, unsigned int size, int align)

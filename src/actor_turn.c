@@ -1,10 +1,9 @@
-/* actor_turn 0x13d570: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its frame is scoped
- * 16-byte vectors with inline helpers, each small number is compared as a double, and the two stick frames are two
- * globals, and it is built as C++).
- * Turns the controlled actor to face the way the stick points, relative to the camera's stick frame. Keyboard bits
- * (flags) stand in for the stick unless bit 0x1000 asks for the pad's. Inside the stick's dead zone it does nothing
- * (0). Else the target heading comes from the stick vector, the actor's current heading from its forward axis, and
- * it turns toward the target by at most 30 degrees an update (verified from the disassembly). */
+/* actor_turn 0x13d570: Turns the controlled actor to face the way the stick points, relative to the camera's stick
+ * frame. Keyboard bits (flags) stand in for the stick unless bit 0x1000 asks for the pad's. Inside the stick's dead
+ * zone it does nothing (0). Else the target heading comes from the stick vector, the actor's current heading from its
+ * forward axis, and it turns toward the target by at most 30 degrees an update (verified from the disassembly).
+ * Written this way to match: its frame is scoped 16-byte vectors with inline helpers, each small number is compared as
+ * a double, and the two stick frames are two globals, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "player.h"
 #include "chase.h"

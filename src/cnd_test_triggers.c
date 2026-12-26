@@ -1,11 +1,8 @@
-/* cnd_test_triggers 0x1c8170: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since it is written
- * straight-line as its sibling conditions are: memset of a 44-byte terms record, six terms unrolled, then a copy
- * handed to cnd_combine).
- * The trigger-flag condition. Six terms, each
- * "trigger flag n equals v" (words +0x08/+0x0c, +0x14/+0x18, ... stride 3,
- * the third word of each the operator to the next), combined by
- * cnd_combine; returns the word at +0x4c if true, else the one at +0x50
- * (verified). `args` is the action record + 4. */
+/* cnd_test_triggers 0x1c8170: The trigger-flag condition. Six terms, each "trigger flag n equals v" (words
+ * +0x08/+0x0c, +0x14/+0x18, ... stride 3, the third word of each the operator to the next), combined by cnd_combine;
+ * returns the word at +0x4c if true, else the one at +0x50 (verified). `args` is the action record + 4.
+ * Written this way to match: it is written straight-line as its sibling conditions are: memset of a 44-byte terms
+ * record, six terms unrolled, then a copy handed to cnd_combine. */
 #include "script.h"
 #include "system.h"
 

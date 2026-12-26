@@ -1,13 +1,10 @@
-/* creature_self_destruct 0x11cba0: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the third
- * (0.33333334f) is a variable set early, and the height is 1.5f times the extent (found by the permuter)).
- * What it needs: the two PuddleData words written in
- * actor_create's data argument make the allocator hold a0 and a1 over the stores, so 99 goes to a3 and the section
- * to a1 as in the original.
- * The creature blows up. Turns off its gravity and tells its target (message 0x4a); takes the next of 16 fade
- * records (the old user of that slot is let go), sized by its pose's height x 1.5;
- * makes the blood puddle (kind 0x19) at its position and matrix; the floor below (10 units) goes into the record; plays sound 243;
- * then, with an effect id in death_effect, starts that effect (the fade
- * rate doubled), else spawns an explosion half a unit below it. */
+/* creature_self_destruct 0x11cba0: The creature blows up. Turns off its gravity and tells its target (message 0x4a);
+ * takes the next of 16 fade records (the old user of that slot is let go), sized by its pose's height x 1.5; makes the
+ * blood puddle (kind 0x19) at its position and matrix; the floor below (10 units) goes into the record; plays sound
+ * 243; then, with an effect id in death_effect, starts that effect (the fade rate doubled), else spawns an explosion
+ * half a unit below it.
+ * Written this way to match: the third (0.33333334f) is a variable set early, and the height is 1.5f times the extent; the two PuddleData words written in actor_create's data argument make the allocator hold a0
+ * and a1 over the stores, so 99 goes to a3 and the section to a1 as in the original. */
 #include "creature.h"
 #include "maths.h"
 #include "collision.h"

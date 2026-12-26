@@ -1,7 +1,7 @@
 /* creature_chase_check 0x117c88: UNCHECKED (match_check.py: NO MATCH, 5 words differ, ours 360 words, original
  * 360; bgez at +0x50c fills its delay slot with andi instead of nop (nop moves to +0x51c), and the route branch at
  * +0x568 is bne instead of bnel).
- * Only an empty asm that uses the route call's result was found to give the bnel (research/lead/astra/); it doesn't
+ * Only an empty asm that uses the route call's result was found to give the bnel (research/matching/open/); it doesn't
  * show what was written, so the plain C is kept. The update check of a chasing creature.
  * Drops an invalid target (CREATURE_STATE_IDLE). A player-type (kind 6) target without
  * a weapon in clear sight is attacked at once (returns 1). A creature whose

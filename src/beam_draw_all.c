@@ -1,14 +1,9 @@
-/* beam_draw_all 0x1c6b88: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since gs_reg_set is
- * called as returning int (decomp-permuter, 2026-11-13)).
- * Draws every live beam. Unless a menu is up (the
- * sub-mode is not 0 or -1; verified from the words) it first updates the
- * beams, then saves render state 20, sets the render states the beam draw
- * works in, and for each of the 32 slots whose life is above zero draws the
- * 12-vertex wide strip (only when the beam is wide, with the particle
- * texture) and the 6-vertex narrow strip (the beam texture), each through
- * the immediate-mode transform: when the transform accepts the strip it is
- * rendered and the batch ended. Finally it puts state 20, state 8 and the GS
- * register back. */
+/* beam_draw_all 0x1c6b88: Draws every live beam. Unless a menu is up (the sub-mode is not 0 or -1; verified from the
+ * words) it first updates the beams, then saves render state 20, sets the render states the beam draw works in, and
+ * for each of the 32 slots whose life is above zero draws the 12-vertex wide strip (only when the beam is wide, with
+ * the particle texture) and the 6-vertex narrow strip (the beam texture), each through the immediate-mode transform:
+ * when the transform accepts the strip it is rendered and the batch ended. Finally it puts state 20, state 8 and the
+ * GS register back. */
 #include "fx.h"
 #include "screen.h"
 #include "renderware.h"
@@ -42,7 +37,7 @@ void beam_draw_all(void)
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, rwBLENDINVSRCALPHA);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR);
     RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, rwTEXTUREADDRESSWRAP);
-    ((int (*)(int, int))gs_reg_set)(1, 0);   /* nudge: gs_reg_set returns an int; hud.h still says void, and changing it there changes three files that don't match yet */
+    gs_reg_set(1, 0);
     for (i = 0; i < 32; i++) {
         beam = &beams[i];
         offset = i * 800;
@@ -64,7 +59,7 @@ void beam_draw_all(void)
             RwIm3DEnd();
         }
     }
-    ((int (*)(int, int))gs_reg_set)(1, 1);
+    gs_reg_set(1, 1);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 1);
     RwRenderStateSet(rwRENDERSTATECULLMODE, saved);
 }

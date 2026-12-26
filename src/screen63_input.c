@@ -1,9 +1,8 @@
-/* screen63_input 0x175818: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is written
- * plainly: the test that closes the screen stands in both places, and GCC joins them).
- * Watches controller 1. Skipped while the player
- * is hidden in a fade, as the original tests. A controller that is back
- * (status 1) pops screen 0x3f; one that is gone (status 2) clears the pad
- * state, freezes sound and pushes screen 0x3f (verified). */
+/* screen63_input 0x175818: Watches controller 1. Skipped while the player is hidden in a fade, as the original tests.
+ * A controller that is back (status 1) pops screen 0x3f; one that is gone (status 2) clears the pad state, freezes
+ * sound and pushes screen 0x3f (verified).
+ * Written this way to match: it is written plainly: the test that closes the screen stands in both places, and GCC
+ * joins them. */
 #include "screen.h"
 #include "gameplay.h"
 

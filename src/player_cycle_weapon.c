@@ -1,16 +1,15 @@
-/* player_cycle_weapon 0x138600: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since one do loop
- * holds the type test (the goto exits and the goto-based back edge keep this compiler from rotating it), both
- * class reads and the weapon slots go through item_table's base, and the tail reuses the held variable in s1).
- * Switches the held weapon. With `type` it
- * searches the slots from that type onwards (stepping back or forward by
- * `backwards`); with 0 it steps to the next weapon class that has a weapon.
+/* player_cycle_weapon 0x138600: Switches the held weapon. With `type` it searches the slots from that type onwards
+ * (stepping back or forward by `backwards`); with 0 it steps to the next weapon class that has a weapon.
  * Holsters the old one (hidden flag), takes the new one, returns 1 if it
  * changed.
  *
  * The shape below is the original's, word for word (match_check.py: MATCH, 2026-11-16): one `do` loop that holds
  * the `type` test, so the test is the loop's head and the back edge returns to it; the search's result and the
  * three exits are `goto`s (a `break` and a `for (;;)` make this compiler rotate the loop and duplicate the test);
- * both class reads and the weapon slots are reached from `item_table`'s base. */
+ * both class reads and the weapon slots are reached from `item_table`'s base.
+ * Written this way to match: one do loop holds the type test (the goto exits and the goto-based back edge keep this
+ * compiler from rotating it), both class reads and the weapon slots go through item_table's base, and the tail reuses
+ * the held variable in s1. */
 #include "inventory_menu.h"
 #include "player.h"
 

@@ -1,12 +1,12 @@
-/* decal_draw 0x1de6d0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since each packet word's
- * store and the cursor's step are a macro of their own, apart from the joining of its halves).
- * Draws the pool's two kinds of quads (decal_blend_state_set, then fx_quads_draw), then the
- * level's line records (level_text_records, the 52-byte records strings_free_level frees; level_text_count of
- * them): with the first section's world loaded and a record's two flags set, and its sphere in the camera's
- * frustum, it binds the record's raster (uploading the record's image to the texture cache first when the raster's
- * flag bit asks for it), pushes two ALPHA_1 values and draws the record's vertices as a line list. Near clip 0.5,
- * far clip 1000; the fog-free states are set before the loop and put back after it (verified from the words; the
- * roles of the records are inferred). */
+/* decal_draw 0x1de6d0: Draws the pool's two kinds of quads (decal_blend_state_set, then fx_quads_draw), then the
+ * level's line records (level_text_records, the 52-byte records strings_free_level frees; level_text_count of them):
+ * with the first section's world loaded and a record's two flags set, and its sphere in the camera's frustum, it binds
+ * the record's raster (uploading the record's image to the texture cache first when the raster's flag bit asks for
+ * it), pushes two ALPHA_1 values and draws the record's vertices as a line list. Near clip 0.5, far clip 1000; the
+ * fog-free states are set before the loop and put back after it (verified from the words; the roles of the records are
+ * inferred).
+ * Written this way to match: each packet word's store and the cursor's step are a macro of their own, apart from the
+ * joining of its halves. */
 #include "decal.h"
 #include "strings.h"
 #include "world.h"

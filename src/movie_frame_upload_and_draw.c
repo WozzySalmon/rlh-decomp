@@ -1,17 +1,17 @@
-/* movie_frame_upload_and_draw 0x1572f8: byte for byte the original's (match_check.py: MATCH, 2026-12-24, the loops
- * written plainly; the transfer direction an unsigned int (its widening is the original's unused store at sp+0x50);
- * the rectangle set in every case of the movie mode, which the compiler merges, leaving the bare test).
- * Builds the GIF packet that uploads a decoded movie frame to the GS and draws
+/* movie_frame_upload_and_draw 0x1572f8: Builds the GIF packet that uploads a decoded movie frame to the GS and draws
  * it as one sprite (verified: disassembly; roles inferred). `packet` is the packet buffer (used through its uncached
  * alias); `image` is the frame (RGBA32, width x height), `whole_frame` the third argument (0: the frame is uploaded
  * here, in 16 x 16 pixel blocks, 1024 bytes each, one small GIF packet per block: BITBLTBUF, TRXREG once, then per
  * block TRXPOS, TRXDIR and an IMAGE tag referencing the block's memory; nonzero: not uploaded here). Then one more
- * packet draws the frame as a sprite: TEXFLUSH, TEX1_1, TEX0_1, PRIM, and the UV / XYZ2 pairs of the two corners
- * ((8, 8) to (width * 16 + 8, height * 16 + 8) on the texture; (0x6c00, 0x7900) and 0x2800 x 0xe00 on the screen,
- * 640 x 224 pixels in 1/16 units); with subtitles on (subtitles_on) that packet is opened as a CNT, otherwise
- * as an END. The rectangle is set by movie_mode, to the same numbers in all three cases (verified: the original still
- * tests the mode, for nothing). The transfer direction is an unsigned int (inferred: widening it to add_ad's 64 bits
- * leaves the original's unused store at sp+0x50). */
+ * packet draws the frame as a sprite: TEXFLUSH, TEX1_1, TEX0_1, PRIM, and the UV / XYZ2 pairs of the two corners ((8,
+ * 8) to (width * 16 + 8, height * 16 + 8) on the texture; (0x6c00, 0x7900) and 0x2800 x 0xe00 on the screen, 640 x 224
+ * pixels in 1/16 units); with subtitles on (subtitles_on) that packet is opened as a CNT, otherwise as an END. The
+ * rectangle is set by movie_mode, to the same numbers in all three cases (verified: the original still tests the mode,
+ * for nothing). The transfer direction is an unsigned int (inferred: widening it to add_ad's 64 bits leaves the
+ * original's unused store at sp+0x50).
+ * Written this way to match: the loops written plainly; the transfer direction an unsigned int (its widening is the
+ * original's unused store at sp+0x50); the rectangle set in every case of the movie mode, which the compiler merges,
+ * leaving the bare test. */
 #include "movie.h"
 #include "card.h"
 #include "sce_dma_pack.h"

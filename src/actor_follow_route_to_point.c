@@ -1,9 +1,8 @@
-/* actor_follow_route_to_point 0x193e48: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the
- * attach-position ternary written out at both calls instead of a static helper, and old read once after path_route
- * for both the test and the prev store, stored before the node store).
- * As actor_follow_route_to_actor, but toward a position: the node nearest
- * the actor toward `point`, run to, then the node nearest the point and
- * the next step on the route. Returns 1 while it has a way (verified). */
+/* actor_follow_route_to_point 0x193e48: As actor_follow_route_to_actor, but toward a position: the node nearest the
+ * actor toward `point`, run to, then the node nearest the point and the next step on the route. Returns 1 while it has
+ * a way (verified).
+ * Written this way to match: the attach-position ternary written out at both calls instead of a static helper, and old
+ * read once after path_route for both the test and the prev store, stored before the node store. */
 #include "path.h"
 
 int actor_follow_route_to_point(Actor *actor, RwV3d *point)

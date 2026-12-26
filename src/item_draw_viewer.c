@@ -1,11 +1,10 @@
-/* item_draw_viewer 0x126c48: byte for byte the original's (match_check.py: MATCH, 2026-11-19). Draws an item in
- * the viewer over scale / its pickup size (+0x180), about the group's box centre, turned a quarter turn about y
- * (-270 degrees, -0x600 steps) and moved to `position`, through the group's axis matrix (model record +0x80): the
- * axis matrix times that turned, scaled and moved matrix, then model_render with a zero world switch (so the
- * current world lights it; the port's hud-icon-light.md). The fourth argument is not read (verified from the
- * words; what the callers pass it for is open). The original also stores the negated centre to a second local it
- * never reads (offset; verified from the stores). The arithmetic and the calls are the original's (verified from
- * the words); the role of the axis matrix is the port's reading.
+/* item_draw_viewer 0x126c48: Draws an item in the viewer over scale / its pickup size (+0x180), about the group's box
+ * centre, turned a quarter turn about y (-270 degrees, -0x600 steps) and moved to `position`, through the group's axis
+ * matrix (model record +0x80): the axis matrix times that turned, scaled and moved matrix, then model_render with a
+ * zero world switch (so the current world lights it; the port's hud-icon-light.md). The fourth argument is not read
+ * (verified from the words; what the callers pass it for is open). The original also stores the negated centre to a
+ * second local it never reads (offset; verified from the stores). The arithmetic and the calls are the original's
+ * (verified from the words); the role of the axis matrix is the port's reading.
  *
  * What the original's shape needed (each verified by match_check):
  * - the model record re-indexed at each use, the centre through a pointer (the original's one base, 0x3650f0);

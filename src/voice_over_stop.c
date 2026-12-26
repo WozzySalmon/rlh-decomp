@@ -1,8 +1,6 @@
-/* voice_over_stop 0x155cd8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, voice_over_handle is
- * the file's own gp-relative global, so OWN(0x40f9bc) in this file).
- * Stops the current voice-over when `handle` is
- * it, or when `handle` is 0 and one is playing, and releases the ducking
- * of group 0x1f. */
+/* voice_over_stop 0x155cd8: Stops the current voice-over when `handle` is it, or when `handle` is 0 and one is
+ * playing, and releases the ducking of group 0x1f.
+ * Written this way to match: voice_over_handle is the file's own gp-relative global, so OWN(0x40f9bc) in this file. */
 #include "sound.h"
 
 OWN(0x40f9bc, int voice_over_handle);   /* sound.h names it */

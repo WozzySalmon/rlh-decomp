@@ -1,8 +1,6 @@
-/* hud_object 0x169f28: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the original builds the
- * address as two runtime sums: the record table's 0x104th entry (0x2e1bc0) plus -0x104 records (0xffff2cc0), added
- * before index*0xd0, which only an int address local gives).
- * The menu model of a HUD object index 0x104-0x171,
- * else 0 (verified). */
+/* hud_object 0x169f28: The menu model of a HUD object index 0x104-0x171, else 0 (verified).
+ * Written this way to match: the original builds the address as two runtime sums: the record table's 0x104th entry
+ * (0x2e1bc0) plus -0x104 records (0xffff2cc0), added before index*0xd0, which only an int address local gives. */
 #include "screen.h"
 
 MenuModel *hud_object(int index)

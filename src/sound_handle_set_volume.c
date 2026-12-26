@@ -1,13 +1,12 @@
-/* sound_handle_set_volume 0x160710: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the
- * two-sided clamp is the upper test as the outer arm with its limit in a named local whose + 1 folds into the
- * compare, the lookup is written out like sound_handle_stop's, and soft_voice_set_volume's prototype is
- * (SoundVoice *v, float gain, int ramp): its argument-move order is the original's).
- * Sets the handle's voice volume from a decibel step (clamped -40..6) via the gain table, unless the voice has
- * flag 0x200; ramp must be nonzero. -4 if sound is off, -2 for a zero ramp or a voice flagged 0x200, -3 for a bad
- * handle.
+/* sound_handle_set_volume 0x160710: Sets the handle's voice volume from a decibel step (clamped -40..6) via the gain
+ * table, unless the voice has flag 0x200; ramp must be nonzero. -4 if sound is off, -2 for a zero ramp or a voice
+ * flagged 0x200, -3 for a bad handle.
  * The voice lookup is sound_voice_of_handle (sound.h) written out against this file's own copy of the voice
  * array's pointer (the original reaches it gp-relative): v starts 0, and only a found voice that is non-null,
- * serial-matching and active replaces it (verified: disassembly, the same shape as sound_handle_stop). */
+ * serial-matching and active replaces it (verified: disassembly, the same shape as sound_handle_stop).
+ * Written this way to match: the two-sided clamp is the upper test as the outer arm with its limit in a named local
+ * whose + 1 folds into the compare, the lookup is written out like sound_handle_stop's, and soft_voice_set_volume's
+ * prototype is (SoundVoice *v, float gain, int ramp): its argument-move order is the original's. */
 #include "sound.h"
 
 OWN(0x40fb28, SoundVoice *sound_voices);   /* the voice pool (verified: gp-relative here; the header's name) */

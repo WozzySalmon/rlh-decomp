@@ -1,8 +1,7 @@
-/* cinematic_mode_set 0x1d0838: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since
- * cinematic_mode is the file's own gp-relative data (OWN) and mode 0 reads controlled_actor directly, not through
- * the shared player local).
- * Switches cinematic mode (1 on, 2 ending, 0 off): on hides the player and resets pads and shake; off clears the
- * letterbox and shows the player again. */
+/* cinematic_mode_set 0x1d0838: Switches cinematic mode (1 on, 2 ending, 0 off): on hides the player and resets pads
+ * and shake; off clears the letterbox and shows the player again.
+ * Written this way to match: cinematic_mode is the file's own gp-relative data (OWN) and mode 0 reads controlled_actor
+ * directly, not through the shared player local. */
 #include "screenfx.h"
 #include "gameplay.h"
 #include "input.h"

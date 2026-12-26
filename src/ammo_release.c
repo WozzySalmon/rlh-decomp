@@ -1,9 +1,9 @@
-/* ammo_release 0x14f448: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the identity matrix
- * and its copy into the actor's rows are written plainly, the copy in an inline helper).
- * A projectile is released. If it has flag 0x8000 it stops its two effects and, by type (0x6e, 0x71, 0x75, 0x76,
- * 0x7b, 0x7d, 0x7e, 0x83), starts an effect from the effect container's table at its position; with flag 0x20000
- * it spawns a special fx; it clears the controlled-projectile global if it is that one, releases its beam and
- * deletes its children. */
+/* ammo_release 0x14f448: A projectile is released. If it has flag 0x8000 it stops its two effects and, by type (0x6e,
+ * 0x71, 0x75, 0x76, 0x7b, 0x7d, 0x7e, 0x83), starts an effect from the effect container's table at its position; with
+ * flag 0x20000 it spawns a special fx; it clears the controlled-projectile global if it is that one, releases its beam
+ * and deletes its children.
+ * Written this way to match: the identity matrix and its copy into the actor's rows are written plainly, the copy in
+ * an inline helper. */
 #include "ammo.h"
 #include "attach.h"
 #include "item.h"

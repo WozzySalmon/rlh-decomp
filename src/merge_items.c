@@ -1,11 +1,10 @@
-/* merge_items 0x129c50: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the three weapon
- * tables are one record from item_table's base, the taken item reuses the item variable, the loop ends with i = 3,
- * and 'return 0' is the last block (the type test wraps the body)).
- * Merges two items (verified: disassembly): finds what the other item (sender) makes with this one from the two
- * partner words; a weapon result is spawned, takes its inventory slot (or is deleted if the type is already held), is
- * attached to the controlled actor; any other result is spawned, attached and replaces this item in the inventory.
- * Both source items are removed. Returns 0 when there is no recipe. The three tables after item_table are reached as
- * offsets of it (word 40 weapon_slots, 60 ammo_reserve, 80 weapon_class_slots; verified: one lui). */
+/* merge_items 0x129c50: Merges two items (verified: disassembly): finds what the other item (sender) makes with this
+ * one from the two partner words; a weapon result is spawned, takes its inventory slot (or is deleted if the type is
+ * already held), is attached to the controlled actor; any other result is spawned, attached and replaces this item in
+ * the inventory. Both source items are removed. Returns 0 when there is no recipe. The three tables after item_table
+ * are reached as offsets of it (word 40 weapon_slots, 60 ammo_reserve, 80 weapon_class_slots; verified: one lui).
+ * Written this way to match: the three weapon tables are one record from item_table's base, the taken item reuses the
+ * item variable, the loop ends with i = 3, and 'return 0' is the last block (the type test wraps the body). */
 #include "item.h"
 #include "player.h"
 #include "merge_item.h"

@@ -1,6 +1,4 @@
-/* actor_release_children 0x192b80: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Releases every actor attached to the
- * given one. */
+/* actor_release_children 0x192b80: Releases every actor attached to the given one. */
 #include "attach.h"
 
 void actor_release_children(Actor *parent)

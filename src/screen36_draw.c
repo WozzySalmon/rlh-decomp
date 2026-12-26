@@ -1,11 +1,9 @@
-/* screen36_draw 0x17b1d0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the group's clump is
- * read through model_records, the offset the original's code shows).
- * Draws the message box (shared by screens 0x24
- * and 0x25): runs its draw callback if it has one, the box model (group
- * 323), then, while the box is active, its text in the clip x 285-538
+/* screen36_draw 0x17b1d0: Draws the message box (shared by screens 0x24 and 0x25): runs its draw callback if it has
+ * one, the box model (group 323), then, while the box is active, its text in the clip x 285-538
  * and the prompt: "More" while text remains, else the Yes / No prompt
  * for a box that asks, else "Continue" (verified from the disassembly;
- * the strings are STRINGS.RES offsets 0x6c3c, 0x6be1 and 0x6c2e). */
+ * the strings are STRINGS.RES offsets 0x6c3c, 0x6be1 and 0x6c2e).
+ * Written this way to match: the group's clump is read through model_records, the offset the original's code shows. */
 #include "ui_draw.h"
 #include "hud.h"
 #include "message_box.h"

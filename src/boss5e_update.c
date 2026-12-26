@@ -1,22 +1,21 @@
-/* boss5e_update 0x10bfd8: byte for byte the original's (match_check.py: MATCH, 2026-11-25).
- * Per-update behaviour of boss 0x5e, run by
- * creature_update with the boss stage; stages other than 1 return 0.
+/* boss5e_update 0x10bfd8: Per-update behaviour of boss 0x5e, run by creature_update with the boss stage; stages other
+ * than 1 return 0.
  * The first update records the boss's owner (Actor.owner) and position,
  * starts clip 229 and CREATURE_STATE_FLEE. Returns 0 while the state has
  * CREATURE_STATE_DEAD_MASK (dying). Phases of Creature.boss_phase (verified):
- *  0  tells the owner message 114, turns to the player (boss5e_turn_to_path);
+ * 0  tells the owner message 114, turns to the player (boss5e_turn_to_path);
  *     if the owner left its payload nonzero: phase 1, tells itself message
  *     63 with the player, AI flag 1 set, countdown 1.
- *  1  waits for CREATURE_STATE_MELEE (an attack) to end; when the countdown is
+ * 1  waits for CREATURE_STATE_MELEE (an attack) to end; when the countdown is
  *     over: phase 2, CREATURE_STATE_RUN_PATH. (Returns 0 until then.)
- *  2  runs back to the recorded position (radius 2.0); there: idle,
+ * 2  runs back to the recorded position (radius 2.0); there: idle,
  *     CREATURE_STATE_TURN_TO_POINT, phase 3. On the way, when within 2.0 of the player: if the
  *     player (message 0x71) is not down and in front (dot with the unit
  *     direction above 0.7071) hits him twice (damage 1 type 12; damage 25
  *     type 0); if he is down and alive pushes him sideways by the armour
  *     record's +0x08 along the negated right axis (towards the side the
  *     direction leans to) and sets his flags2 0x40000.
- *  3  turns to the player; then phase 0, CREATURE_STATE_FLEE, clip 229, tells
+ * 3  turns to the player; then phase 0, CREATURE_STATE_FLEE, clip 229, tells
  *     its current owner (self->owner, not the recorded one) message 1.
  * Returns 1 when it handled the update. */
 #include "creature_update.h"

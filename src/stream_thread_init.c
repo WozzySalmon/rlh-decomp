@@ -1,6 +1,6 @@
-/* stream_thread_init 0x156568: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Clears a movie audio stream record, stores a1/a2/a3, allocates the IOP heap buffer (a3 bytes) and a 0x800-byte
- * control block, zeroes the control image and copies it to the IOP; returns 1 on success, 0 on failure (verified). */
+/* stream_thread_init 0x156568: Clears a movie audio stream record, stores a1/a2/a3, allocates the IOP heap buffer (a3
+ * bytes) and a 0x800-byte control block, zeroes the control image and copies it to the IOP; returns 1 on success, 0 on
+ * failure (verified). */
 #include "movie_audio.h"
 #include "system.h"
 

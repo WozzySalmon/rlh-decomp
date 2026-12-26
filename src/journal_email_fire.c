@@ -1,5 +1,5 @@
-/* journal_email_fire 0x102b00: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Fires a journal-email entity: journal_add_email with three values of its data (verified: a tail call). */
+/* journal_email_fire 0x102b00: Fires a journal-email entity: journal_add_email with three values of its data
+ * (verified: a tail call). */
 #include "scriptent.h"
 #include "script_actions.h"
 

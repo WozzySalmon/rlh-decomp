@@ -1,8 +1,7 @@
-/* clock_accumulate_elapsed 0x1b36b8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, both globals
- * are this file's own: declared OWN, the game's assembler reaches them gp-relative as the original does).
- * Adds the whole 3000-cycle units of the CPU Count register since the
- * last add to a running total, and returns the total (verified: card_prompt
- * stores the returned v0). */
+/* clock_accumulate_elapsed 0x1b36b8: Adds the whole 3000-cycle units of the CPU Count register since the last add to a
+ * running total, and returns the total (verified: card_prompt stores the returned v0).
+ * Written this way to match: both globals are this file's own: declared OWN, the game's assembler reaches them
+ * gp-relative as the original does. */
 #include "timer_clock.h"
 
 OWN(0x410464, unsigned int clock_last_count);   /* this file's own small data: the original reaches each with one

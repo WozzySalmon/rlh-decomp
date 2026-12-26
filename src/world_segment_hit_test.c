@@ -1,9 +1,6 @@
-/* world_segment_hit_test 0x1b70b8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since both
- * endpoints
- * are copied through one 12-byte temporary).
- * Traces the segment from -> to through a
- * RenderWare world, keeping the nearest hit (world_segment_hit_cb) in *hit;
- * on a hit hit->world is the world. Returns hit->hit. */
+/* world_segment_hit_test 0x1b70b8: Traces the segment from -> to through a RenderWare world, keeping the nearest hit
+ * (world_segment_hit_cb) in *hit; on a hit hit->world is the world. Returns hit->hit.
+ * Written this way to match: both endpoints are copied through one 12-byte temporary. */
 #include "collision.h"
 
 int world_segment_hit_test(void *world, RwV3d *from, RwV3d *to, WorldSegmentHit *hit)

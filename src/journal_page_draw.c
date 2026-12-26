@@ -1,8 +1,6 @@
-/* journal_page_draw 0x179a20: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since match_check
- * compares the code past its last return).
- * Draws the journal page for the view's
- * sub-page: the entry list (1), the open entry (2) or the goal list (3)
- * (verified from the disassembly). */
+/* journal_page_draw 0x179a20: Draws the journal page for the view's sub-page: the entry list (1), the open entry (2)
+ * or the goal list (3) (verified from the disassembly).
+ * Written this way to match: match_check compares the code past its last return. */
 #include "journal.h"
 
 void journal_page_draw(void)

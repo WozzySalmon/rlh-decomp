@@ -1,7 +1,6 @@
-/* region_contains_point 0x193348: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is plain
- * early returns).
- * Whether the body at `point` (feet) with `height` is inside region `index`: its height span meets the region's (one
- * unit of slack below) and (x, z) is inside the polygon (verified). */
+/* region_contains_point 0x193348: Whether the body at `point` (feet) with `height` is inside region `index`: its
+ * height span meets the region's (one unit of slack below) and (x, z) is inside the polygon (verified).
+ * Written this way to match: it is plain early returns. */
 #include "path.h"
 
 int region_contains_point(RwV3d *point, float height, int index)

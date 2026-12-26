@@ -1,6 +1,6 @@
-/* sound_register_error_callback 0x15f5c8: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Registers the function the sound system calls when its error flag is set (verified: disassembly; the
- * caller's role inferred from the port's note): -2 if null; else stores it in this file's word, returns 0. */
+/* sound_register_error_callback 0x15f5c8: Registers the function the sound system calls when its error flag is set
+ * (verified: disassembly; the caller's role inferred from the port's note): -2 if null; else stores it in this file's
+ * word, returns 0. */
 #include "sound.h"
 
 

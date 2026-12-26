@@ -1,10 +1,9 @@
-/* player_hit_clip 0x138b48: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the facing vector
- * is copied whole by an inline helper in both arms of the attach test (GCC merges the y and z tails, and x lands in
- * $f1)).
- * The clip for a hit on the player. While stunned (PLAYER_STUNNED) or dead (PLAYER_DEAD) it is one of two down clips
- * by the sign of a random bell number (only if the down flag is 1 or he is dead; else 0); otherwise it is the clip
- * for the side the hit came from, 248-251. *flag gets 1 when the side was worked out, *side the side (either may be
- * null). */
+/* player_hit_clip 0x138b48: The clip for a hit on the player. While stunned (PLAYER_STUNNED) or dead (PLAYER_DEAD) it
+ * is one of two down clips by the sign of a random bell number (only if the down flag is 1 or he is dead; else 0);
+ * otherwise it is the clip for the side the hit came from, 248-251. *flag gets 1 when the side was worked out, *side
+ * the side (either may be null).
+ * Written this way to match: the facing vector is copied whole by an inline helper in both arms of the attach test
+ * (GCC merges the y and z tails, and x lands in $f1). */
 #include "player.h"
 #include "rand.h"
 

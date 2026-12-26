@@ -1,12 +1,11 @@
-/* actor_query_state 0x18fa28: byte for byte the original's (match_check.py: MATCH, 2026-11-20, since result takes
- * the switch value as it is read and case 6 jumps to case 8's result = a).
- * Answers a numbered state question about an actor and writes the answer over the number: message 0x39's value
- * tests (0, at least 1 and under 2, 2), message 0x5a, the attacked-by query for kinds 7, 6 and 5, a flags test and
- * an animation clip test. The roles of the numbers are inferred, the logic verified.
+/* actor_query_state 0x18fa28: Answers a numbered state question about an actor and writes the answer over the number:
+ * message 0x39's value tests (0, at least 1 and under 2, 2), message 0x5a, the attacked-by query for kinds 7, 6 and 5,
+ * a flags test and an animation clip test. The roles of the numbers are inferred, the logic verified.
  *
  * The switch value goes into result as it is read, so result takes v1 and the answer a takes v0. Case 6 jumps to
  * case 8's `result = a`, and both fall into the shared answer store. The gotos and labels stay for the
- * original's block order. The flags and flags2 test reads the adjacent words as one 64-bit word. */
+ * original's block order. The flags and flags2 test reads the adjacent words as one 64-bit word.
+ * Written this way to match: result takes the switch value as it is read and case 6 jumps to case 8's result = a. */
 #include "actor_update.h"
 #include "actor_kind.h"
 

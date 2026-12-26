@@ -1,23 +1,23 @@
-/* shadow_draw_projected 0x153ca8: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its points
- * are 16-byte vectors with blocks of their own, the box, sphere and vectors start as empty structures (the memset
- * calls), and the box is made by do-while macros, and it is built as C++).
- * Draws the player's projected shadow for one frame. The shadow follows one light actor (the shadow entry's +4, with
- * its weight at +8): when no light is remembered the player's best light is taken (the call returns when he has
- * none), and while the remembered light is neither of the player's two current ones (+0x1fc the best, +0x200 the
- * second) and further than 5 across the floor, the shadow moves to the best light, or to the second when the best is
- * within 5; it takes that distance / 5 as its weight (held to at least 0.1) but only takes the new light when that
- * ratio is above one half. The strength it hands the shadow's pipeline (shadow_state's +0x78) is 135 while the light
- * is within three quarters of 5 x the weight (a weight above 1 held to 1), then falls as 1 - u squared over the last
- * quarter, and is 0 beyond. The raster's eye stands on the floor in the light's direction, the reach (5 at most)
- * away, 4 above the player's middle, and looks at that middle; the box of world triangles that receive the shadow is
- * the middle's radius, stretched 3 along the direction the last camera pass looked. Then the world's triangles in
- * the box are gathered, the shadow camera is aimed, the game camera's update is ended, the silhouette and the two
- * blur passes are drawn, the game camera is begun again and the shadow is blended, and the frame's projected-shadow
- * count is raised. Claims: the numbers, the order of the stores and the calls, and every branch are verified from
- * the disassembly; what a light is and what the strength and the weight mean are inferred from the port's shadow
- * notes. Every arm is written out; the replays reach all but these: the player's own attachment lookups (he wears
- * none in them, where the lights' do run), the weight's 0.1 floor, the strength held at 135 where 1 - u squared
- * would exceed 1, the skip of an unloaded world section, and the box's y axis growing downwards along the stretch. */
+/* shadow_draw_projected 0x153ca8: Draws the player's projected shadow for one frame. The shadow follows one light
+ * actor (the shadow entry's +4, with its weight at +8): when no light is remembered the player's best light is taken
+ * (the call returns when he has none), and while the remembered light is neither of the player's two current ones
+ * (+0x1fc the best, +0x200 the second) and further than 5 across the floor, the shadow moves to the best light, or to
+ * the second when the best is within 5; it takes that distance / 5 as its weight (held to at least 0.1) but only takes
+ * the new light when that ratio is above one half. The strength it hands the shadow's pipeline (shadow_state's +0x78)
+ * is 135 while the light is within three quarters of 5 x the weight (a weight above 1 held to 1), then falls as 1 - u
+ * squared over the last quarter, and is 0 beyond. The raster's eye stands on the floor in the light's direction, the
+ * reach (5 at most) away, 4 above the player's middle, and looks at that middle; the box of world triangles that
+ * receive the shadow is the middle's radius, stretched 3 along the direction the last camera pass looked. Then the
+ * world's triangles in the box are gathered, the shadow camera is aimed, the game camera's update is ended, the
+ * silhouette and the two blur passes are drawn, the game camera is begun again and the shadow is blended, and the
+ * frame's projected-shadow count is raised. Claims: the numbers, the order of the stores and the calls, and every
+ * branch are verified from the disassembly; what a light is and what the strength and the weight mean are inferred
+ * from the port's shadow notes. Every arm is written out; the replays reach all but these: the player's own attachment
+ * lookups (he wears none in them, where the lights' do run), the weight's 0.1 floor, the strength held at 135 where 1
+ * - u squared would exceed 1, the skip of an unloaded world section, and the box's y axis growing downwards along the
+ * stretch.
+ * Written this way to match: its points are 16-byte vectors with blocks of their own, the box, sphere and vectors
+ * start as empty structures (the memset calls), and the box is made by do-while macros, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "shadow.h"
 #include "world.h"

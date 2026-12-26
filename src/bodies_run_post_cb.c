@@ -1,7 +1,6 @@
-/* bodies_run_post_cb 0x1a7668: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the body
- * pool's walk is the inlined pool iterator: pool and cursor in one stack record, and the last index (count - 1)
- * computed before it is scaled).
- * Calls each body's post-update callback (+0x10) when it has one (verified). */
+/* bodies_run_post_cb 0x1a7668: Calls each body's post-update callback (+0x10) when it has one (verified).
+ * Written this way to match: the body pool's walk is the inlined pool iterator: pool and cursor in one stack record,
+ * and the last index (count - 1) computed before it is scaled. */
 #include "collision.h"
 #include "pool.h"
 

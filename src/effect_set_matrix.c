@@ -1,10 +1,10 @@
-/* effect_set_matrix 0x17d910: byte for byte the original's (match_check.py: MATCH, 2026-12-24, built as C++, since
- * the matrix and the kept position are volatile, the flags are bit-fields, and the copy counts from 3 down to -1).
- * Sets a live effect's matrix (each row's fourth word 0, the last one's 1), after keeping
+/* effect_set_matrix 0x17d910: Sets a live effect's matrix (each row's fourth word 0, the last one's 1), after keeping
  * the position it had (verified). When the position differs from the kept one it asks for the world section it is in,
- * with the last as a hint. The first time, the position itself is what is kept. Returns 0, or 2 for a dead handle.
- * The volatile vectors are probably the original's own (inferred; GPT-6.3 Astra's ruling, 2026-12-26): every word is
- * stored and loaded again in the order written, as in emitter_spawn and maths.h's helpers. */
+ * with the last as a hint. The first time, the position itself is what is kept. Returns 0, or 2 for a dead handle. The
+ * volatile vectors are probably the original's own (inferred; GPT-6.3 Astra's ruling, 2026-12-26): every word is
+ * stored and loaded again in the order written, as in emitter_spawn and maths.h's helpers.
+ * Written this way to match: built as C++, since the matrix and the kept position are volatile, the flags are
+ * bit-fields, and the copy counts from 3 down to -1. */
 /* the locals of sibling inline helpers share stack slots, as only C++ does it */
 #define BUILT_AS_CXX
 #include "effect.h"

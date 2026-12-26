@@ -1,8 +1,7 @@
-/* actor_list_unlink 0x195708: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the middle
- * case reads the element's links through one pointer into the link pair (link[1] is the next), and each end case
- * has its own local).
- * Takes an element out of an intrusive doubly
- * linked list (head, tail or middle) and uncounts it. */
+/* actor_list_unlink 0x195708: Takes an element out of an intrusive doubly linked list (head, tail or middle) and
+ * uncounts it.
+ * Written this way to match: the middle case reads the element's links through one pointer into the link pair (link[1]
+ * is the next), and each end case has its own local. */
 #include "actor.h"
 
 #define LINK_NEXT(list, e) (*(Actor **)((char *)(list)->link_offset + (int)(e) + 3))

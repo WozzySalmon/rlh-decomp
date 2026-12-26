@@ -1,8 +1,7 @@
-/* water_plane_segment_hit 0x1e2330: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
- * inputs are cached in float locals in a found declaration order, 0.0 is a double local, d is compared with 0.0
- * before 1e-6, and the hit point goes through three stack RwV3d).
- * Where the segment start -> end crosses a plane (normal, offset): 1 and the point in *hit; a parallel segment
- * writes FLT_MAX to *hit; 0 when the crossing is outside the segment. */
+/* water_plane_segment_hit 0x1e2330: Where the segment start -> end crosses a plane (normal, offset): 1 and the point
+ * in *hit; a parallel segment writes FLT_MAX to *hit; 0 when the crossing is outside the segment.
+ * Written this way to match: the inputs are cached in float locals in a found declaration order, 0.0 is a double
+ * local, d is compared with 0.0 before 1e-6, and the hit point goes through three stack RwV3d. */
 #include "water.h"
 
 int water_plane_segment_hit(RwV3d *start, RwV3d *end, RwV3d *normal, RwV3d *hit, float offset)

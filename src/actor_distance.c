@@ -1,8 +1,6 @@
-/* actor_distance 0x1921e0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, three named float
- * differences copied into the local d, as the original computes them).
- * The distance between two actors' positions
- * (an attached actor's through its parent), squared on the FPU and rooted
- * on VU0 (verified). */
+/* actor_distance 0x1921e0: The distance between two actors' positions (an attached actor's through its parent),
+ * squared on the FPU and rooted on VU0 (verified).
+ * Written this way to match: three named float differences copied into the local d, as the original computes them. */
 #include "attach.h"
 
 float actor_distance(Actor *a, Actor *b)

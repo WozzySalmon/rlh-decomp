@@ -1,8 +1,8 @@
-/* actor_in_view_cone 0x1966b8: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the forward
- * vector is copied whole by an inline helper in both arms of the attach test, and copied on by the same helper).
- * Whether `target` lies within a cone of `angle` degrees (full angle; 360 or more always passes) around the viewer's
- * forward axis, judged flat on the floor plane (by the cosine table, not acosf, as its sibling
- * actor_point_in_facing_cone). Outside the cone, *behind is set to 1 when the dot product is not negative. */
+/* actor_in_view_cone 0x1966b8: Whether `target` lies within a cone of `angle` degrees (full angle; 360 or more always
+ * passes) around the viewer's forward axis, judged flat on the floor plane (by the cosine table, not acosf, as its
+ * sibling actor_point_in_facing_cone). Outside the cone, *behind is set to 1 when the dot product is not negative.
+ * Written this way to match: the forward vector is copied whole by an inline helper in both arms of the attach test,
+ * and copied on by the same helper. */
 #include "cone.h"
 #include "attach.h"
 #include "creature.h"

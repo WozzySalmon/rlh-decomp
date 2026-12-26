@@ -1,8 +1,7 @@
-/* screen33_input 0x169820: byte for byte the original's (match_check.py: MATCH, 2026-11-24, MainMenuState struct
- * at 0x40fc20 keeps main_menu_state.row out of delay slots).
- * The main menu's input: any input restarts the idle clock; Up / Down move the row
- * (sound 0x158, wait for it); Cross opens New Game (row 0), Load (row 1: the card check) or Options (row 2);
- * 30 s idle plays the attract movie (unless in state 5) (verified). */
+/* screen33_input 0x169820: The main menu's input: any input restarts the idle clock; Up / Down move the row (sound
+ * 0x158, wait for it); Cross opens New Game (row 0), Load (row 1: the card check) or Options (row 2); 30 s idle plays
+ * the attract movie (unless in state 5) (verified).
+ * Written this way to match: MainMenuState struct at 0x40fc20 keeps main_menu_state.row out of delay slots. */
 #include "screen.h"
 #include "gameplay.h"
 #include "sound.h"

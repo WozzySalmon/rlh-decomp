@@ -1,10 +1,9 @@
-/* inventory_list_rows 0x175ea0: byte for byte the original's (match_check.py: MATCH, 2026-11-25).
- * Fills `list`, seven entries of the item or weapon list for the current menu page: entry 3 is the centre (the
- * cursor), 2..0 the entries before it counting up, 4..6 after it counting down; an index past the end wraps only
- * when four or more can be shown, and on the combine page the part already chosen is skipped; empty slots are -1
- * (verified from the disassembly; roles inferred from the port's notes). The switch has no default case, as the
- * original's: on any other page count and shown are never set and the original reads leftover registers (the
- * menu never draws this list on another page: inferred). The combine-page skip is an inline helper, so each use
+/* inventory_list_rows 0x175ea0: Fills `list`, seven entries of the item or weapon list for the current menu page:
+ * entry 3 is the centre (the cursor), 2..0 the entries before it counting up, 4..6 after it counting down; an index
+ * past the end wraps only when four or more can be shown, and on the combine page the part already chosen is skipped;
+ * empty slots are -1 (verified from the disassembly; roles inferred from the port's notes). The switch has no default
+ * case, as the original's: on any other page count and shown are never set and the original reads leftover registers
+ * (the menu never draws this list on another page: inferred). The combine-page skip is an inline helper, so each use
  * calls automap_show again, as the original does. */
 #include "inventory_menu.h"
 #include "actor_kind.h"

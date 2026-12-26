@@ -1,26 +1,25 @@
-/* boss58_phase_attack 0x10a560: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the VU0
- * length is written out where it is used, on a pointer to the frame slot).
- * Boss 0x58's attack phase (mode 3), run each update by boss58_update; returns 0 while the state has
- * CREATURE_STATE_DEAD_MASK
- * (dying: animation rate and root scale set to 1.0) and 1 otherwise. Each update the three timer globals move: the
- * wait timer boss58_point_x counts down by 1/30, boss58_point_y up, boss58_point_z down (verified; roles inferred).
- * It sets the state to CREATURE_STATE_BOSS58_ATTACK. When the wait timer runs out outside phase 4 it goes idle and either moves from
- * phase 2 to 3 (flags2 bit 4 cleared) or restarts at phase 0 with a 10 s wait (verified).
- * Phases (Creature.boss_phase, verified: jump table at 0x3f57d0, 0 to 5; 5 does nothing):
- *  0  plays clip 113, goes to 1, sets boss58_point_z to 1.15 and boss58_shots to 0.
- *  1  turns toward the player until the clip is done; then plays clip 95, starts an effect (the effect container's
+/* boss58_phase_attack 0x10a560: Boss 0x58's attack phase (mode 3), run each update by boss58_update; returns 0 while
+ * the state has CREATURE_STATE_DEAD_MASK (dying: animation rate and root scale set to 1.0) and 1 otherwise. Each
+ * update the three timer globals move: the wait timer boss58_point_x counts down by 1/30, boss58_point_y up,
+ * boss58_point_z down (verified; roles inferred). It sets the state to CREATURE_STATE_BOSS58_ATTACK. When the wait
+ * timer runs out outside phase 4 it goes idle and either moves from phase 2 to 3 (flags2 bit 4 cleared) or restarts at
+ * phase 0 with a 10 s wait (verified). Phases (Creature.boss_phase, verified: jump table at 0x3f57d0, 0 to 5; 5 does
+ * nothing): 0  plays clip 113, goes to 1, sets boss58_point_z to 1.15 and boss58_shots to 0. 1  turns toward the
+ * player until the clip is done; then plays clip 95, starts an effect (the effect container's
  *     data word +0x1c) one unit above itself and stores its handle at +0x264 (inferred: a charge-up effect), goes to 2,
  *     clears boss58_point_y and waits 7 to 9 s.
- *  2  animation rate = 1 + boss58_phase_value(); keeps the effect's matrix on itself; once the rate is 1.99 or more
+ * 2  animation rate = 1 + boss58_phase_value(); keeps the effect's matrix on itself; once the rate is 1.99 or more
  *     and boss58_point_z is not above 0 it fires (boss58_fire) and adds 0.15 to that timer. Within 5 of the player
  *     and at that rate: message 113 asks the player's state; if not down and within 2.5 it sends the player message 10
  *     twice ({3,12,0} then {80,0,0}) and raises the wait to 4 s; if down (and alive) it pushes the player's body
- *     along the flat direction to it by the armour's word +8 (inferred: drags him). Below rate 1.5 it turns to the player.
- *  3  stops the effect; plays clip 88 with its root scale set to (distance - 2 + 0.25) / (scale x clip 88's travel
+ *     along the flat direction to it by the armour's word +8 (inferred: drags him). Below rate 1.5 it turns to the
+ *     player.
+ * 3  stops the effect; plays clip 88 with its root scale set to (distance - 2 + 0.25) / (scale x clip 88's travel
  *     length), at most 4.5, and goes to 4 (verified).
- *  4  on clip frame 12 and within 2.0 of the player and facing him (view cone 100) sends him message 10 {100,2,0};
+ * 4  on clip frame 12 and within 2.0 of the player and facing him (view cone 100) sends him message 10 {100,2,0};
  *     when the clip is done plays clip 11, goes to 5 and waits 1 to 2 s (verified).
- * The locals are one 144-byte frame of 16-byte slots, reused by the cases (verified: offsets). */
+ * The locals are one 144-byte frame of 16-byte slots, reused by the cases (verified: offsets).
+ * Written this way to match: the VU0 length is written out where it is used, on a pointer to the frame slot. */
 #include "creature_update.h"
 #include "attach.h"
 #include "gameplay.h"

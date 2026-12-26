@@ -1,12 +1,9 @@
-/* rumble_envelope 0x1acb90: byte for byte the original's (match_check.py: MATCH, 2026-11-20, one store is a block
- * of its own, a do-while(0) (a soft nudge, presumably a macro's; found by the permuter)).
- * What it needs: the profile is read through rumble_profile at each case instead
- * of one local pointer (so it reloads per case), the clamps are conditional expressions and the stop block shares one
- * float zero.
- * Steps a rumble envelope record one frame (states: 1 start, 6 restart, 2 rise, 3 hold, 4 fall, 5 stop, 7 stopped)
- * and writes the level with rumble_set_level. `state` >= 0 first sets the state. The first record ever passed is
- * kept as the profile of limits and rates (+0x00..+0x24). Dead in retail except for the stop (cinematic mode 1;
- * the port's notes). Written from the disassembly (verified). */
+/* rumble_envelope 0x1acb90: Steps a rumble envelope record one frame (states: 1 start, 6 restart, 2 rise, 3 hold, 4
+ * fall, 5 stop, 7 stopped) and writes the level with rumble_set_level. `state` >= 0 first sets the state. The first
+ * record ever passed is kept as the profile of limits and rates (+0x00..+0x24). Dead in retail except for the stop
+ * (cinematic mode 1; the port's notes). Written from the disassembly (verified).
+ * Written this way to match: one store is a block of its own, a do-while(0) (a soft nudge, presumably a macro's); the profile is read through rumble_profile at each case instead of one local pointer (so it
+ * reloads per case), the clamps are conditional expressions and the stop block shares one float zero. */
 #include "input.h"
 
 /* this file's own gp-relative data (scripts/own_fix.py) */

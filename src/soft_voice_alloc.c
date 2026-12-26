@@ -1,9 +1,8 @@
-/* soft_voice_alloc 0x15c798: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the null prev
- * link is stored through an int view, which keeps it ahead of the voice count's load: stored as a pointer, the load
- * came first, 3 words off).
- * Takes a soft voice off the free list, initialises it, links it at the head of the in-use list and updates the
- * counts; returns it or 0. The three counts and the free list are this file's own gp-relative data (OWN; verified:
- * disassembly), and the sound_system copies are in address order. */
+/* soft_voice_alloc 0x15c798: Takes a soft voice off the free list, initialises it, links it at the head of the in-use
+ * list and updates the counts; returns it or 0. The three counts and the free list are this file's own gp-relative
+ * data (OWN; verified: disassembly), and the sound_system copies are in address order.
+ * Written this way to match: the null prev link is stored through an int view, which keeps it ahead of the voice
+ * count's load: stored as a pointer, the load came first, 3 words off. */
 #include "sound.h"
 
 OWN(0x40fb2c, SoundVoice *soft_voice_free_list);        /* gp-relative here (verified: disassembly) */

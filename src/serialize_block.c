@@ -1,10 +1,8 @@
-/* serialize_block 0x1cc268: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the buffer advanced
- * by the call's result and returned as buffer - start, which keeps the original's s1 (buffer) / s2 (start) pair
- * and its two subu exits).
- * Saves an actor reference as the actor's id
- * (+0x28; 0 for none). Loading (mode bit 1) with an id searches the actor
- * list for it and relinks the pointer; no match leaves it as it was
- * (verified). Returns the bytes used. */
+/* serialize_block 0x1cc268: Saves an actor reference as the actor's id (+0x28; 0 for none). Loading (mode bit 1) with
+ * an id searches the actor list for it and relinks the pointer; no match leaves it as it was (verified). Returns the
+ * bytes used.
+ * Written this way to match: the buffer advanced by the call's result and returned as buffer - start, which keeps the
+ * original's s1 (buffer) / s2 (start) pair and its two subu exits. */
 #include "save.h"
 
 int serialize_block(Actor **field, char *buffer, int mode)

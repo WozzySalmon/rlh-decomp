@@ -1,20 +1,17 @@
-/* inv_weapons_draw 0x176aa8: byte for byte the original's (match_check.py: MATCH, 2026-12-25, with the numbers written
- * where they are used, as the compiler lifts the repeated ones out of the loop itself, and each block's own variables).
- * The weapons page's carousel, then the quick slots
- * with L2 held. Seven list entries (inventory_list_rows) give five rows on
- * screen, the cursor's own in the middle (verified); each carried weapon is
- * sent message 0x24 with its place in the 24-byte record at sp+64 and a size
- * (verified: the stores and the call), laid out by the menu's slide (1.0, eased
- * to 0 after a move) so that each row starts at its neighbour's place and the
- * entry arriving or leaving comes from behind and to the side (verified stores;
- * the reading of what they mean is the port's). The two size thresholds
- * 1.7605634f and 1.7647058f pick a larger size for a weapon whose box is deeper
- * than that many times its height (thresholds verified; their role inferred).
+/* inv_weapons_draw 0x176aa8: The weapons page's carousel, then the quick slots with L2 held. Seven list entries
+ * (inventory_list_rows) give five rows on screen, the cursor's own in the middle (verified); each carried weapon is
+ * sent message 0x24 with its place in the 24-byte record at sp+64 and a size (verified: the stores and the call), laid
+ * out by the menu's slide (1.0, eased to 0 after a move) so that each row starts at its neighbour's place and the
+ * entry arriving or leaving comes from behind and to the side (verified stores; the reading of what they mean is the
+ * port's). The two size thresholds 1.7605634f and 1.7647058f pick a larger size for a weapon whose box is deeper than
+ * that many times its height (thresholds verified; their role inferred).
  * The centre entry also gets its rounds loaded and in reserve as "%d/%d"
  * (a tenth of them for type 0x126), its name from item_names, and the page's
  * own text (inv_info_draw). The quick slots draw each slot's weapon at
  * x -0.059, y 0.026 + 0.017 a slot; an empty slot's button is
- * inv_quick_slots_draw's. */
+ * inv_quick_slots_draw's.
+ * Written this way to match: with the numbers written where they are used, as the compiler lifts the repeated ones out
+ * of the loop itself, and each block's own variables. */
 #include "ui_draw.h"
 #include "ingame_menu.h"
 #include "container.h"

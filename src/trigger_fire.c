@@ -1,7 +1,6 @@
-/* trigger_fire 0x19e168: byte for byte the original's (match_check.py: MATCH, 2026-11-12, case 0 keeps its value
- * in one local that both arms assign (one trigger_set, plain bne)).
- * A trigger changed state: writes its output flag by type and mode, on entering clears its entry flag and sends
- * its message, then runs its actions (mask 1 entering, 2 leaving) with `actor` as owner. */
+/* trigger_fire 0x19e168: A trigger changed state: writes its output flag by type and mode, on entering clears its
+ * entry flag and sends its message, then runs its actions (mask 1 entering, 2 leaving) with `actor` as owner.
+ * Written this way to match: case 0 keeps its value in one local that both arms assign (one trigger_set, plain bne). */
 #include "script.h"
 #include "actor.h"
 #include "trigger.h"

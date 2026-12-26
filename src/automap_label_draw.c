@@ -1,15 +1,15 @@
-/* automap_label_draw 0x167168: byte for byte the original's (match_check.py: MATCH, 2026-11-18). What it took:
+/* automap_label_draw 0x167168: Draws one automap label at a map position (rewritten in place into the turned map
+ * position): the position is shifted by 256 on x and z, z negated, moved by the floor object's frame and turned half a
+ * turn about x and then y, then put through the map's scale and pan and the game view's matrix to a frame-buffer x and
+ * y for the text (verified: disassembly).
+ * Written this way to match:
  * - the automap globals as fields of automap_floor_table (automap.h), reached from one base register;
  * - the turn into map space as automap_to_map (automap.h), the inline function automap_locks_draw uses too
  *   (verified: the two functions' words for it are the same but for registers and stack offsets);
  * - the screen step as a second inline function, so its in and out vectors take the stack slots the first one's
  *   vectors used (the original's in sits at sp+80 like the turn's v, and out at sp+96 like its axis);
  * - delta, a vector the original computes and never reads (verified: its three stores at sp+64..72; the turn's
- *   zero is then reloaded from its z, which is why the original reads 0.0 from the stack there).
- * Draws one automap label at a map position (rewritten in place into the turned map position): the position is
- * shifted by 256 on x and z, z negated, moved by the floor object's frame and turned half a turn about x and then
- * y, then put through the map's scale and pan and the game view's matrix to a frame-buffer x and y for the text
- * (verified: disassembly). */
+ *   zero is then reloaded from its z, which is why the original reads 0.0 from the stack there). */
 #include "automap.h"
 #include "text.h"
 #include "camera.h"

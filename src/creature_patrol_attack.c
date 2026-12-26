@@ -1,13 +1,12 @@
-/* creature_patrol_attack 0x11b9c8: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its frame
- * is scoped 16-byte vectors with inline helpers, and the parts of the path along the creature's axes take the axis
- * three times each, and it is built as C++).
- * Update of a patrolling creature that has seen the player (the target is the controlled actor). Counts its two
- * timers (+0x250, +0x260) down; outside phases 0, 5 and 6, closer than 5 units it attacks at once. By boss_phase
- * (verified from the disassembly, roles inferred): 0 pick the path node route_index and route to it, 5 follow the
- * route, 6 walk to the node, 7 choose the next node from the graph, 1 wait for a clear line (or turn to the player),
- * 9 run the node's arrival actions, 2 walk to the move target turning and choosing the walk clip by the direction, 4
- * shoot with the event frame, 8 turn and pick an attack, 3 play the attack and fire on its two frames. Phase 7 / 2 /
- * 4 end by a random 2 to 5 s timer. */
+/* creature_patrol_attack 0x11b9c8: Update of a patrolling creature that has seen the player (the target is the
+ * controlled actor). Counts its two timers (+0x250, +0x260) down; outside phases 0, 5 and 6, closer than 5 units it
+ * attacks at once. By boss_phase (verified from the disassembly, roles inferred): 0 pick the path node route_index and
+ * route to it, 5 follow the route, 6 walk to the node, 7 choose the next node from the graph, 1 wait for a clear line
+ * (or turn to the player), 9 run the node's arrival actions, 2 walk to the move target turning and choosing the walk
+ * clip by the direction, 4 shoot with the event frame, 8 turn and pick an attack, 3 play the attack and fire on its
+ * two frames. Phase 7 / 2 / 4 end by a random 2 to 5 s timer.
+ * Written this way to match: its frame is scoped 16-byte vectors with inline helpers, and the parts of the path along
+ * the creature's axes take the axis three times each, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "creature_update.h"
 #include "collision.h"

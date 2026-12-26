@@ -1,9 +1,8 @@
-/* water_message 0x1e69c0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since its case bodies
- * come in reverse value order, 0x84 falls through 0x51, and 0x84 and 0x51 break to the one return 0 instead of
- * returning themselves).
- * The water actor's messages: 0x12 deletes it; 10 (a hit) plays the hit sound and ripples the water where the
- * attacker is, strength damage / 20 clamped to 0.01..20; 0x51 and 0x84 answer 1 unless it is down (0x84 answers 0
- * for type 0x62). Always returns 0. */
+/* water_message 0x1e69c0: The water actor's messages: 0x12 deletes it; 10 (a hit) plays the hit sound and ripples the
+ * water where the attacker is, strength damage / 20 clamped to 0.01..20; 0x51 and 0x84 answer 1 unless it is down
+ * (0x84 answers 0 for type 0x62). Always returns 0.
+ * Written this way to match: its case bodies come in reverse value order, 0x84 falls through 0x51, and 0x84 and 0x51
+ * break to the one return 0 instead of returning themselves. */
 #include "water.h"
 
 int water_message(Actor *actor, Actor *sender, int message, int *data, int data2)

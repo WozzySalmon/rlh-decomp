@@ -1,14 +1,13 @@
-/* menu_draw 0x16c0e8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the colour record's alpha
- * is a signed byte (its 255 is the original's -1), the original tests the loop's own condition again at the top
- * with its value in a saved register (the two dead else arms), and the text row's x is chosen as i < 3 rather than
- * i > 2, which changes which comparison the x test reuses).
- * The save / load list screen: the panel models, the title (by the game state) and the footer text, then the
- * six rows (two columns of three): a row marker, the cursor marker on the chosen row, and each row's name, the chosen one in full
- * alpha and the rest at 64; in game state 0 the first and third rows are red (verified from the disassembly; roles inferred).
- * The colour record's alpha is a signed byte: the original stores -1 there (verified: addiu v0,zero,-1 then sb), the three
- * colour bytes unsigned. The two `if (i < 6)` arms in the loop are the original's: it keeps the loop's own condition in a saved
- * register and tests it again at the top (verified from the words); inside the body i is always below 6, so their else arms are
- * never taken. */
+/* menu_draw 0x16c0e8: The save / load list screen: the panel models, the title (by the game state) and the footer
+ * text, then the six rows (two columns of three): a row marker, the cursor marker on the chosen row, and each row's
+ * name, the chosen one in full alpha and the rest at 64; in game state 0 the first and third rows are red (verified
+ * from the disassembly; roles inferred). The colour record's alpha is a signed byte: the original stores -1 there
+ * (verified: addiu v0,zero,-1 then sb), the three colour bytes unsigned. The two `if (i < 6)` arms in the loop are the
+ * original's: it keeps the loop's own condition in a saved register and tests it again at the top (verified from the
+ * words); inside the body i is always below 6, so their else arms are never taken.
+ * Written this way to match: the colour record's alpha is a signed byte (its 255 is the original's -1), the original
+ * tests the loop's own condition again at the top with its value in a saved register (the two dead else arms), and the
+ * text row's x is chosen as i < 3 rather than i > 2, which changes which comparison the x test reuses. */
 #include "ui_draw.h"
 #include "save_list.h"
 #include "strings.h"

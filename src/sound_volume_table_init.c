@@ -1,6 +1,5 @@
-/* sound_volume_table_init 0x15e860: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Fills the first 461 floats of sound_gain_table with 10^(x / 20) for x = -46.0 up in steps of 0.1 (the step
- * added to a float each time, not multiplied; verified: disassembly and the port's note). */
+/* sound_volume_table_init 0x15e860: Fills the first 461 floats of sound_gain_table with 10^(x / 20) for x = -46.0 up
+ * in steps of 0.1 (the step added to a float each time, not multiplied; verified: disassembly and the port's note). */
 #include "sound.h"
 #include "system.h"
 

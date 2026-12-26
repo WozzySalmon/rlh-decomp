@@ -1,6 +1,6 @@
-/* sway_remove 0x19f828: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * The removal hook of a swaying actor (verified: disassembly): frees the record's two arrays, puts the saved update
- * hook back in the actor, calls the record's saved teardown hook (destroy_hook) if any, and clears the record. */
+/* sway_remove 0x19f828: The removal hook of a swaying actor (verified: disassembly): frees the record's two arrays,
+ * puts the saved update hook back in the actor, calls the record's saved teardown hook (destroy_hook) if any, and
+ * clears the record. */
 #include "sway.h"
 #include "system.h"
 #include "save.h"

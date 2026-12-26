@@ -1,5 +1,5 @@
-/* screen14_input 0x1790c0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Cross starts the black tint out (10 frames) and pops the screen; then the controller check (verified). */
+/* screen14_input 0x1790c0: Cross starts the black tint out (10 frames) and pops the screen; then the controller check
+ * (verified). */
 #include "screen.h"
 
 void screen14_input(void)

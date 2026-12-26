@@ -1,11 +1,10 @@
-/* fire_update 0x1b0718: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its vectors are
- * scoped 16-byte locals moved by whole-vector inline helpers and maths.h's inline VU0 ones, and it is built as C++:
- * its sibling scopes share stack slots).
- * One update of a fire. Its triggers (A and B set, C clear) light it for FIRE_LIFETIME seconds (or until they end)
- * and it then burns for FIRE_DURATION, ramping up and down; while burning it can travel along a spline, alarm nearby
- * creatures (message 0x4d) and send message 10 (burn) to the actors of its classes in its radius or region, as many
- * as its strength allows. A fire that is out and was a timed one deletes itself (verified from the disassembly; the
- * meaning of the messages is inferred). */
+/* fire_update 0x1b0718: One update of a fire. Its triggers (A and B set, C clear) light it for FIRE_LIFETIME seconds
+ * (or until they end) and it then burns for FIRE_DURATION, ramping up and down; while burning it can travel along a
+ * spline, alarm nearby creatures (message 0x4d) and send message 10 (burn) to the actors of its classes in its radius
+ * or region, as many as its strength allows. A fire that is out and was a timed one deletes itself (verified from the
+ * disassembly; the meaning of the messages is inferred).
+ * Written this way to match: its vectors are scoped 16-byte locals moved by whole-vector inline helpers and maths.h's
+ * inline VU0 ones, and it is built as C++: its sibling scopes share stack slots. */
 #define BUILT_AS_CXX
 #include "fire.h"
 #include "actor_update.h"

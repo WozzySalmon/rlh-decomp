@@ -1,8 +1,7 @@
-/* atomic_apply_world_lights 0x1521a0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the
- * length and its inverse are two nested do-while macros, and the plain-matrix arm sets all three floats in one
- * chain).
- * Unless lighting is turned off, finds the atomic's world scale (the length of its inverse matrix's at vector, 1 for
- * a plain matrix) and applies the world lights to its mesh sphere. */
+/* atomic_apply_world_lights 0x1521a0: Unless lighting is turned off, finds the atomic's world scale (the length of its
+ * inverse matrix's at vector, 1 for a plain matrix) and applies the world lights to its mesh sphere.
+ * Written this way to match: the length and its inverse are two nested do-while macros, and the plain-matrix arm sets
+ * all three floats in one chain. */
 #include "model_instance.h"
 #include "light.h"
 #include "renderware.h"

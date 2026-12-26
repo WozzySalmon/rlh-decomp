@@ -1,9 +1,8 @@
-/* actor_tick 0x18e0f0: byte for byte the original's (match_check.py: MATCH, 2026-11-20, since the tint branch
- * stores the new amount before clamping it, into a limit local and a result local).
- * One update of an actor: message 0x7b may veto it,
- * then the timers, the kind's hooks and update function, the animation,
- * the move, message 0x43 for characters, its attached children and the
- * tint fade (message and flag roles inferred; the control flow verified). */
+/* actor_tick 0x18e0f0: One update of an actor: message 0x7b may veto it, then the timers, the kind's hooks and update
+ * function, the animation, the move, message 0x43 for characters, its attached children and the tint fade (message and
+ * flag roles inferred; the control flow verified).
+ * Written this way to match: the tint branch stores the new amount before clamping it, into a limit local and a result
+ * local. */
 #include "actor_update.h"
 
 void actor_tick(Actor *actor)

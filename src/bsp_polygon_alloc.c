@@ -1,5 +1,5 @@
-/* bsp_polygon_alloc 0x186c30: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Takes a polygon record off the free list, counts it (a float count), zeroes its 0x74 bytes and returns it; 0 when the list is empty (verified). */
+/* bsp_polygon_alloc 0x186c30: Takes a polygon record off the free list, counts it (a float count), zeroes its 0x74
+ * bytes and returns it; 0 when the list is empty (verified). */
 #include "bsp.h"
 #include "system.h"
 

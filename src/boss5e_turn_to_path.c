@@ -1,13 +1,10 @@
-/* boss5e_turn_to_path 0x10bdc0: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since each
- * side vector loads x, y, z into named locals, negates them in that order, and stores n.y inside its arm).
- * Turns boss 0x5e toward a path point at its
- * armour record's turn rate (+0x10) with actor_turn_at_rate (`away` is
- * passed on), at the boss's own height, and returns that result. Then picks
- * the clip by which side the point is on: the dot of the unit flat
- * direction to it with the negated right axis (+0x60, or the attachment's
- * first matrix row) is under 0.001 in size: clip 229; negative: 150;
- * otherwise 151; starting it (mode 1) unless it is already the lower
- * clip (verified). */
+/* boss5e_turn_to_path 0x10bdc0: Turns boss 0x5e toward a path point at its armour record's turn rate (+0x10) with
+ * actor_turn_at_rate (`away` is passed on), at the boss's own height, and returns that result. Then picks the clip by
+ * which side the point is on: the dot of the unit flat direction to it with the negated right axis (+0x60, or the
+ * attachment's first matrix row) is under 0.001 in size: clip 229; negative: 150; otherwise 151; starting it (mode 1)
+ * unless it is already the lower clip (verified).
+ * Written this way to match: each side vector loads x, y, z into named locals, negates them in that order, and stores
+ * n.y inside its arm. */
 #include "boss.h"
 #include "camera_actor.h"
 #include "creature_update.h"

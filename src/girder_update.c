@@ -1,7 +1,7 @@
-/* girder_update 0x1b35f8: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the state test is
- * a switch (a compare tree: beq 0, then beq 1) and girder_falling is the file's own gp-relative word (OWN)).
- * A girder waits for its trigger, then starts to
- * fall; each update of the fall steps it until it has landed. */
+/* girder_update 0x1b35f8: A girder waits for its trigger, then starts to fall; each update of the fall steps it until
+ * it has landed.
+ * Written this way to match: the state test is a switch (a compare tree: beq 0, then beq 1) and girder_falling is the
+ * file's own gp-relative word (OWN). */
 #include "girder.h"
 #include "trigger.h"
 

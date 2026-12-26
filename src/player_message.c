@@ -1,9 +1,8 @@
-/* player_message 0x13f878: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its cases stand in
- * the original's order, its data is read through its own base, and the player goes by one name, and it is built as
- * C++).
- * The player's message handler. A dead player (no hit points) answers only messages 0x70 and up and 0x73. Each case
- * sets his state, fields or answers (data = the message's block, reply = where an answer goes); the cases are noted
- * by message number. Unlisted messages return 0, handled ones 1. */
+/* player_message 0x13f878: The player's message handler. A dead player (no hit points) answers only messages 0x70 and
+ * up and 0x73. Each case sets his state, fields or answers (data = the message's block, reply = where an answer goes);
+ * the cases are noted by message number. Unlisted messages return 0, handled ones 1.
+ * Written this way to match: its cases stand in the original's order, its data is read through its own base, and the
+ * player goes by one name, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "player.h"
 #include "actor_kind.h"

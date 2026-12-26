@@ -1,12 +1,11 @@
-/* ring_fx_draw_quads 0x1d1b70: byte for byte the original's (match_check.py: MATCH).
- * Draws one ring-effect slot, a small quad (triangle strip) per particle, red fading with the slot's progress.
- * The first call fills the four vertices' uvs (a quarter-texture corner) and clears the pending flag. Every
- * call sets the red byte of all four vertices to red_start - (int)(progress * red_rate), the other colour
- * bytes 0 and alpha 255, sets the render states (flat shading, depth test off and depth write on, vertex alpha
- * off, the source and destination blends, linear filtering and texture 1 from bitmap slot 1, warning when that
- * is missing), then for each particle places the quad around origin + particle offset (y raised 0.1) with
- * half-size progress * progress * fade * particle size along x and z, and draws it when the immediate-mode
- * transform accepts it; it ends with depth testing on (verified from the words). */
+/* ring_fx_draw_quads 0x1d1b70: Draws one ring-effect slot, a small quad (triangle strip) per particle, red fading with
+ * the slot's progress. The first call fills the four vertices' uvs (a quarter-texture corner) and clears the pending
+ * flag. Every call sets the red byte of all four vertices to red_start - (int)(progress * red_rate), the other colour
+ * bytes 0 and alpha 255, sets the render states (flat shading, depth test off and depth write on, vertex alpha off,
+ * the source and destination blends, linear filtering and texture 1 from bitmap slot 1, warning when that is missing),
+ * then for each particle places the quad around origin + particle offset (y raised 0.1) with half-size progress *
+ * progress * fade * particle size along x and z, and draws it when the immediate-mode transform accepts it; it ends
+ * with depth testing on (verified from the words). */
 #include "screenfx.h"
 #include "bitmap.h"
 #include "renderware.h"

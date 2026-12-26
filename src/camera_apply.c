@@ -1,9 +1,8 @@
-/* camera_apply 0x1100c8: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the blend's start is
- * three globals, its vectors sit in blocks of their own, and vec3_lerp takes its fraction second, and it is built as
- * C++).
- * Puts the game camera where the scene camera wants it: eases the eye, look point (or view rows) and field of view
- * from where a blend began (smoothstep over word 21's seconds, in 1/30 steps), or sets them at once; finds the eye's
- * world section. */
+/* camera_apply 0x1100c8: Puts the game camera where the scene camera wants it: eases the eye, look point (or view
+ * rows) and field of view from where a blend began (smoothstep over word 21's seconds, in 1/30 steps), or sets them at
+ * once; finds the eye's world section.
+ * Written this way to match: the blend's start is three globals, its vectors sit in blocks of their own, and vec3_lerp
+ * takes its fraction second, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "camera_scene.h"
 #include "camera_blend.h"

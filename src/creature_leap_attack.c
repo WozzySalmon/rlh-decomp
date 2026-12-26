@@ -1,15 +1,11 @@
-/* creature_leap_attack 0x116e90: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the velocity
- * vector is filled through a pointer (so delta's copies are read back for the VU0 length), the kind data
- * base is built once (ACTOR_DATA) and the record's address stored through it, the record's velocity is written
- * through a pointer to it, the jump counter is gp-relative (OWN), and vel.y is assigned last).
- * A creature leaps at the point `to`. The flat distance d to it sets a
- * vertical speed sqrt(d * 19.6132) / 30 and a horizontal one half of that
- * scaled to the direction (VU0 roots); gravity
- * and collision are turned off, the next jump record is taken (landing its
- * old holder) and filled like creature_jump_start's, with the clip of the
- * type's pod attack record (creature_pod_attacks) played in mode 6 with
- * root scale 0 when anim_clip_lookup finds it; CREATURE_STATE_LEAP
- * (verified). */
+/* creature_leap_attack 0x116e90: A creature leaps at the point `to`. The flat distance d to it sets a vertical speed
+ * sqrt(d * 19.6132) / 30 and a horizontal one half of that scaled to the direction (VU0 roots); gravity and collision
+ * are turned off, the next jump record is taken (landing its old holder) and filled like creature_jump_start's, with
+ * the clip of the type's pod attack record (creature_pod_attacks) played in mode 6 with root scale 0 when
+ * anim_clip_lookup finds it; CREATURE_STATE_LEAP (verified).
+ * Written this way to match: the velocity vector is filled through a pointer (so delta's copies are read back for the
+ * VU0 length), the kind data base is built once (ACTOR_DATA) and the record's address stored through it, the record's
+ * velocity is written through a pointer to it, the jump counter is gp-relative (OWN), and vel.y is assigned last. */
 #include "creature.h"
 #include "collision.h"
 #include "script_actions.h"

@@ -1,8 +1,6 @@
-/* platform_serialize 0x1cf270: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Saves or loads a platform: the actor base,
- * then moving, rate, remaining, and the references to its previous, target
- * and current stops. On a load (mode bit 1) with a current stop, flag
- * 2 of the actor's flags is cleared. Returns the bytes used (verified). */
+/* platform_serialize 0x1cf270: Saves or loads a platform: the actor base, then moving, rate, remaining, and the
+ * references to its previous, target and current stops. On a load (mode bit 1) with a current stop, flag 2 of the
+ * actor's flags is cleared. Returns the bytes used (verified). */
 #include "platform.h"
 #include "save.h"
 

@@ -1,8 +1,7 @@
-/* automap_room_mesh_match 0x164ed8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * A RpGeometryForAllMeshes callback of automap_build_rooms: takes the name of the last room's material, replaces
- * what follows its last '_' with "rim", and when that matches the mesh's material name from the sixth character on
- * (case-insensitive) appends the mesh to the floor's parts; returns the mesh (verified: disassembly; the port's
- * note). */
+/* automap_room_mesh_match 0x164ed8: A RpGeometryForAllMeshes callback of automap_build_rooms: takes the name of the
+ * last room's material, replaces what follows its last '_' with "rim", and when that matches the mesh's material name
+ * from the sixth character on (case-insensitive) appends the mesh to the floor's parts; returns the mesh (verified:
+ * disassembly; the port's note). */
 #include "automap.h"
 #include "model.h"
 #include "system.h"

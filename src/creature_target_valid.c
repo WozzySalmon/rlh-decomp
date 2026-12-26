@@ -1,12 +1,9 @@
-/* creature_target_valid 0x117a88: byte for byte the original's (match_check.py: MATCH, 2026-11-21, in plain C: the
- * VU0 distance is written out with maths.h's VU0_DISTANCE_T8_V0 on an aligned float[8] among the locals, every write
- * in bounds).
- * What it needs: the creature's armour record goes through a local pointer.
- * Whether the creature may keep `target`:
- * it exists and is alive, is not flagged 0x1000001, and is within the
- * armour record's near range (word +0x14) or its sight range (word +0x1c)
- * scaled by the target's reply to message 0x39 (inferred: visibility).
- * A creature with ai_flags & 0x11 accepts any live target. */
+/* creature_target_valid 0x117a88: Whether the creature may keep `target`: it exists and is alive, is not flagged
+ * 0x1000001, and is within the armour record's near range (word +0x14) or its sight range (word +0x1c) scaled by the
+ * target's reply to message 0x39 (inferred: visibility).
+ * A creature with ai_flags & 0x11 accepts any live target.
+ * Written this way to match: the VU0 distance is written out with maths.h's VU0_DISTANCE_T8_V0 on an aligned float[8]
+ * among the locals, every write in bounds; the creature's armour record goes through a local pointer. */
 #include "creature.h"
 
 

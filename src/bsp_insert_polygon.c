@@ -1,17 +1,18 @@
-/* bsp_insert_polygon 0x187150: byte for byte the original's (match_check.py: MATCH, 2026-12-24, the debug flag the
- * checks set is a volatile local; the links and corners written plainly).
- * Inserts a triangle into the plane tree (verified from the words; the names of the cases are inferred).
- * A null node becomes a new node holding the triangle (bsp_node_init). Otherwise the triangle's three corners are measured
- * against the node's plane (distance = n . p - d, a distance within 0.01 of the plane counts as 0). If the triangle's plane
- * is the node's plane or its opposite (normal and d each within 0.01), it joins the node's polygon list. If no corner
- * is on the other side from another (s0*s1 and s0*s2 both >= 0) the whole triangle goes down the front link (+0x14) when the
- * distances sum below 0, else the link at +0x18. Otherwise it is cut: corner 0's side decides which link its piece
- * goes to (near_link) and the other link (far_link) is the opposite side; the cut edges are clipped with bsp_clip_vertex_at_plane
- * (the node starts with its plane, so it is passed as the plane) and the triangle becomes two pieces (a corner on the plane)
- * or three (every corner off it), each inserted below its side. The local copy of the triangle is the source of every piece.
- * Finally the node's list is walked, checking that no polygon appears twice and the count stays at or below 1000; a failure only
- * stores 4 in a local nothing reads (verified). That local's volatile is probably the original's own (inferred; GPT-6.3
- * Astra's ruling, 2026-12-26): an ordinary variable's stores are dropped, and an array's are moved. Returns the node. */
+/* bsp_insert_polygon 0x187150: Inserts a triangle into the plane tree (verified from the words; the names of the cases
+ * are inferred). A null node becomes a new node holding the triangle (bsp_node_init). Otherwise the triangle's three
+ * corners are measured against the node's plane (distance = n . p - d, a distance within 0.01 of the plane counts as
+ * 0). If the triangle's plane is the node's plane or its opposite (normal and d each within 0.01), it joins the node's
+ * polygon list. If no corner is on the other side from another (s0*s1 and s0*s2 both >= 0) the whole triangle goes
+ * down the front link (+0x14) when the distances sum below 0, else the link at +0x18. Otherwise it is cut: corner 0's
+ * side decides which link its piece goes to (near_link) and the other link (far_link) is the opposite side; the cut
+ * edges are clipped with bsp_clip_vertex_at_plane (the node starts with its plane, so it is passed as the plane) and
+ * the triangle becomes two pieces (a corner on the plane) or three (every corner off it), each inserted below its
+ * side. The local copy of the triangle is the source of every piece. Finally the node's list is walked, checking that
+ * no polygon appears twice and the count stays at or below 1000; a failure only stores 4 in a local nothing reads
+ * (verified). That local's volatile is probably the original's own (inferred; GPT-6.3 Astra's ruling, 2026-12-26): an
+ * ordinary variable's stores are dropped, and an array's are moved. Returns the node.
+ * Written this way to match: the debug flag the checks set is a volatile local; the links and corners written
+ * plainly. */
 #include "bsp.h"
 #include "system.h"
 

@@ -1,6 +1,4 @@
-/* get_follow_distance 0x19a7a8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, its own
- * gp-relative globals declared OWN (own_fix.py)).
- * Reads back the four stored follow distances (verified). */
+/* get_follow_distance 0x19a7a8: Reads back the four stored follow distances (verified). */
 #include "npc.h"
 OWN(0x410168, float follow_move_on_distance);   /* reached gp-relative in the original (own_fix.py) */
 OWN(0x41016c, float follow_stand_distance);   /* reached gp-relative in the original (own_fix.py) */

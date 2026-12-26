@@ -1,10 +1,10 @@
-/* matrix_identity 0x1b7888: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the two constants are
- * locals, and the sixteen stores are in the order that makes the scheduler emit them as the original's).
- * Sets a 4x4 matrix to the identity, every word written as a float (RenderWare's flags and
+/* matrix_identity 0x1b7888: Sets a 4x4 matrix to the identity, every word written as a float (RenderWare's flags and
  * pads included: 0, pad3 1.0).
  * The two constants are locals because the original writes them from registers (mtc1 zero, lui 0x3f80);
  * the sixteen stores are in the order that makes the scheduler emit them as the original's (found by
- * search over orders; the original's source order is not known). */
+ * search over orders; the original's source order is not known).
+ * Written this way to match: the two constants are locals, and the sixteen stores are in the order that makes the
+ * scheduler emit them as the original's. */
 #include "maths.h"
 
 void matrix_identity(RwMatrix *m)

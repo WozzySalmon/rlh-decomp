@@ -1,8 +1,7 @@
-/* journal_entry_draw 0x1792b8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since
- * journal_row_colour_bright is this file's own gp-relative data (OWN), so its address is one addiu from gp rather
- * than lui+addiu).
- * Draws the text of journal body `body` in the rect {x, y, width, height}, moved up by `scroll` (verified
- * from the disassembly; the original ends in a tail call of text_layout). */
+/* journal_entry_draw 0x1792b8: Draws the text of journal body `body` in the rect {x, y, width, height}, moved up by
+ * `scroll` (verified from the disassembly; the original ends in a tail call of text_layout).
+ * Written this way to match: journal_row_colour_bright is this file's own gp-relative data (OWN), so its address is
+ * one addiu from gp rather than lui+addiu. */
 #include "journal.h"
 #include "ui_draw.h"
 #include "strings.h"

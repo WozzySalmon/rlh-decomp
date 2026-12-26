@@ -1,10 +1,9 @@
-/* muzzle_light_template 0x145280: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since word0
- * (+0x00, the pointer field) is stored through a pointer type: its own alias set keeps the -1 store at +0xb4 and
- * the li 3 of flags in the original's order (before the alias-set split sched2 emitted sw a3,180 one slot above
- * addiu a2,zero,3, 2 words off)).
- * Fills the static record at 0x412e80 for
+/* muzzle_light_template 0x145280: Fills the static record at 0x412e80 for
  * a muzzle light: type 0x55, -1 in the words the others use as "none", the
- * given word 8 and two floats, the rest cleared. */
+ * given word 8 and two floats, the rest cleared.
+ * Written this way to match: word0 (+0x00, the pointer field) is stored through a pointer type: its own alias set
+ * keeps the -1 store at +0xb4 and the li 3 of flags in the original's order (before the alias-set split sched2 emitted
+ * sw a3,180 one slot above addiu a2,zero,3, 2 words off). */
 #include "weapon.h"
 
 void muzzle_light_template(int word8, float word10, float word12)

@@ -1,9 +1,9 @@
-/* model_instance_copy 0x1c2c38: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the size and
- * centre are copied whole, the fields follow in their own order, and the start record is copied as a word).
- * Copies a 0xc0-byte model record: the first 20 bytes of its name (the name, +0x00 to +0x13, byte by byte), the box
- * (size, centre), the clump, the words at +0x44 to +0x64, the 3 floats at +0x68 and the word at +0x74, then the 4x4
- * frame matrix (+0x80, as 8 doubles); +0x14 to +0x1f, +0x3c, +0x78 to +0x7f are not copied. Returns `to` (verified
- * from the words). */
+/* model_instance_copy 0x1c2c38: Copies a 0xc0-byte model record: the first 20 bytes of its name (the name, +0x00 to
+ * +0x13, byte by byte), the box (size, centre), the clump, the words at +0x44 to +0x64, the 3 floats at +0x68 and the
+ * word at +0x74, then the 4x4 frame matrix (+0x80, as 8 doubles); +0x14 to +0x1f, +0x3c, +0x78 to +0x7f are not
+ * copied. Returns `to` (verified from the words).
+ * Written this way to match: the size and centre are copied whole, the fields follow in their own order, and the start
+ * record is copied as a word. */
 #include "model.h"
 
 typedef struct { long word[8]; } Copy64;   /* 8-byte aligned, so the copy is ld/sd */

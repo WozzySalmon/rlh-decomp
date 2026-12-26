@@ -1,5 +1,5 @@
-/* card_object_init 0x1aea08: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Initialises a card object (verified from the words): the base state, the derived vtable (0x3fa350) at +0xbf4, the eight save headers' size set to -1, saved_progress 2; returns the card. */
+/* card_object_init 0x1aea08: Initialises a card object (verified from the words): the base state, the derived vtable
+ * (0x3fa350) at +0xbf4, the eight save headers' size set to -1, saved_progress 2; returns the card. */
 #include "card.h"
 
 CardObject *card_object_init(CardObject *card)

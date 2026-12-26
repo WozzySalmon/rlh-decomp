@@ -1,5 +1,5 @@
-/* corona_reset 0x1ae400: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Resets the corona pool: one free range of 256 points starting at 0, no coronas made, ready flag 1 (verified from the words). */
+/* corona_reset 0x1ae400: Resets the corona pool: one free range of 256 points starting at 0, no coronas made, ready
+ * flag 1 (verified from the words). */
 #include "corona.h"
 
 OWN(0x410320, int corona_count);

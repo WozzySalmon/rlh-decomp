@@ -1,7 +1,7 @@
-/* frame_world_position 0x1cfcb0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the
- * position is copied through a pointer to m->pos, three float copies, not *out = m->pos's block copy).
- * Writes the world position (translation of the cached world matrix) of a RenderWare frame into `out`.
- * The export's range also holds matrix_to_4x4 (0x1cfcf0), written below. */
+/* frame_world_position 0x1cfcb0: Writes the world position (translation of the cached world matrix) of a RenderWare
+ * frame into `out`. The export's range also holds matrix_to_4x4 (0x1cfcf0), written below.
+ * Written this way to match: the position is copied through a pointer to m->pos, three float copies, not *out =
+ * m->pos's block copy. */
 #include "renderware.h"
 
 void frame_world_position(void *frame, RwV3d *out)

@@ -1,8 +1,6 @@
-/* overlay_atomic_render 0x183c70: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
- * change decomp-permuter found (2026-11-13; research/permuter/tries/overlay_atomic_render.c)).
- * Draws an atomic through the overlay pipeline: records the record to draw, swaps the overlay pipeline into the
- * atomic, turns culling off, calls the atomic's own render function and puts its pipeline back; returns 0
- * (verified). */
+/* overlay_atomic_render 0x183c70: Draws an atomic through the overlay pipeline: records the record to draw, swaps the
+ * overlay pipeline into the atomic, turns culling off, calls the atomic's own render function and puts its pipeline
+ * back; returns 0 (verified). */
 #include "overlay.h"
 
 int overlay_atomic_render(RpAtomic *atomic, OverlayFlashes *source)

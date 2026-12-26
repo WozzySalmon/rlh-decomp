@@ -1,8 +1,7 @@
-/* collision_sphere_triangle_cb 0x1a6b00: byte for byte the original's (match_check.py: MATCH).
- * The world-intersect callback of collision_sphere_world. Builds the triangle's unit normal and the three
- * edge-side vectors (the normal turned to face the same way as normal x (a - c) crossed with b - a), asks
- * collision_triangle_sphere_test about the sphere (SpherePush) and, on contact, moves the sphere's centre by t x
- * the returned direction. Returns the triangle. Verified from the disassembly; roles inferred. */
+/* collision_sphere_triangle_cb 0x1a6b00: The world-intersect callback of collision_sphere_world. Builds the triangle's
+ * unit normal and the three edge-side vectors (the normal turned to face the same way as normal x (a - c) crossed with
+ * b - a), asks collision_triangle_sphere_test about the sphere (SpherePush) and, on contact, moves the sphere's centre
+ * by t x the returned direction. Returns the triangle. Verified from the disassembly; roles inferred. */
 #include "collision.h"
 #include "maths.h"
 

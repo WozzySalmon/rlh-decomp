@@ -1,10 +1,10 @@
-/* sound_track_frame 0x1915c8: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since a descriptor is
- * played by one inline helper that takes it by value, and the pick starts as the count).
- * Plays the sounds a clip's track has for one frame (verified). The track is a list of records (the frame, a count,
- * that many sound descriptors) that ends with frame 0. A descriptor whose number of alternatives is 0 plays; of those
- * with the same number one is picked at random, except 7 and up in a frame with a footstep. A volume replaces each
- * one's range. For a footstep it looks up the surface under the owner (the answer isn't used), and the footstep codes
- * go to the owner as a message, with a camera shake for actor kind 0x19. */
+/* sound_track_frame 0x1915c8: Plays the sounds a clip's track has for one frame (verified). The track is a list of
+ * records (the frame, a count, that many sound descriptors) that ends with frame 0. A descriptor whose number of
+ * alternatives is 0 plays; of those with the same number one is picked at random, except 7 and up in a frame with a
+ * footstep. A volume replaces each one's range. For a footstep it looks up the surface under the owner (the answer
+ * isn't used), and the footstep codes go to the owner as a message, with a camera shake for actor kind 0x19.
+ * Written this way to match: a descriptor is played by one inline helper that takes it by value, and the pick starts
+ * as the count. */
 #include "actor.h"
 #include "attach.h"
 #include "camera.h"

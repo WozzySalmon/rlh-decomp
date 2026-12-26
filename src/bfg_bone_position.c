@@ -1,7 +1,6 @@
-/* bfg_bone_position 0x105168: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * The world position of the model frame with the given id (anim_find_frame_by_id on the actor's animation record);
- * when it has no such frame, the actor's own position (the attached point's when attached). Written to *out, which is
- * returned (verified: disassembly). */
+/* bfg_bone_position 0x105168: The world position of the model frame with the given id (anim_find_frame_by_id on the
+ * actor's animation record); when it has no such frame, the actor's own position (the attached point's when attached).
+ * Written to *out, which is returned (verified: disassembly). */
 #include "bfg.h"
 #include "path.h"
 

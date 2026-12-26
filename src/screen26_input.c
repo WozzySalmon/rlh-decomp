@@ -1,6 +1,5 @@
-/* screen26_input 0x1784d8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Pops the whole stack to the game once menu model 289's clip has stopped, else steps the animations of models 260
- * to 268, then 269 to 289 (verified from the disassembly). */
+/* screen26_input 0x1784d8: Pops the whole stack to the game once menu model 289's clip has stopped, else steps the
+ * animations of models 260 to 268, then 269 to 289 (verified from the disassembly). */
 #include "inventory_menu.h"
 
 void screen26_input(void)

@@ -1,8 +1,7 @@
-/* world_draw_translucent 0x1e9a98: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written).
- * The world's translucent draw. Clears every section's portal-drawn flag and, for
+/* world_draw_translucent 0x1e9a98: The world's translucent draw. Clears every section's portal-drawn flag and, for
  * each section with a world, its translucent effect chain (translucent_reset_count); buckets the effects by section;
- * sets the two blend functions, cull mode and depth write; draws the camera's section and, through the portals,
- * its neighbours (sections_draw_portals); then puts culling and depth writing back (verified: the words). */
+ * sets the two blend functions, cull mode and depth write; draws the camera's section and, through the portals, its
+ * neighbours (sections_draw_portals); then puts culling and depth writing back (verified: the words). */
 #include "world.h"
 #include "camera.h"
 #include "engine_init.h"

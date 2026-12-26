@@ -1,8 +1,6 @@
-/* camera_follow_distance 0x111570: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since its VU0
- * distance and normalize are written out where they are used).
- * The distance copies its two points into dir and ev, then into an aligned float[8] (maths.h's VU0_DISTANCE_T8);
- * the normalize fills ev's slot through a float pointer (VU0_NORMALIZE_AT). The ease factor is local to each
- * branch and the distance stays out of eased until the inner test.
+/* camera_follow_distance 0x111570: The distance copies its two points into dir and ev, then into an aligned float[8]
+ * (maths.h's VU0_DISTANCE_T8); the normalize fills ev's slot through a float pointer (VU0_NORMALIZE_AT). The ease
+ * factor is local to each branch and the distance stays out of eased until the inner test.
  * The follow camera's eye distance from
  * its look point, eased. The probe pulls the desired eye in; then an actor
  * query (radius word 12 + 0.5, options 0x6c) from the look point to that
@@ -12,7 +10,8 @@
  * distance (camera_follow_eased) grows or shrinks by a fifth of the gap
  * relative to the new distance (at least 0.001, not past it) and is at
  * least 0.25. The eye is placed that far from the look point along the
- * look-to-desired-eye direction. Returns the distance. */
+ * look-to-desired-eye direction. Returns the distance.
+ * Written this way to match: its VU0 distance and normalize are written out where they are used. */
 #include "camera_actor.h"
 #include "actor_kind.h"
 

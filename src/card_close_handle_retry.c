@@ -1,8 +1,7 @@
-/* card_close_handle_retry 0x1a0c70: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Closes the open file's handle (card->handle), asking sceMcClose up to card->retries times and finishing each
- * accepted call with sceMcSync; then marks the handle closed (-1) and returns the last result (verified: the words).
- * The retry loop decrements `tries` before testing the result (the original's `addiu s0,s0,-1` sits in the `bgez` delay slot); `while (status < 0 && --tries)` does not give that.
- */
+/* card_close_handle_retry 0x1a0c70: Closes the open file's handle (card->handle), asking sceMcClose up to
+ * card->retries times and finishing each accepted call with sceMcSync; then marks the handle closed (-1) and returns
+ * the last result (verified: the words). The retry loop decrements `tries` before testing the result (the original's
+ * `addiu s0,s0,-1` sits in the `bgez` delay slot); `while (status < 0 && --tries)` does not give that. */
 #include "card.h"
 
 int card_close_handle_retry(CardObject *card)

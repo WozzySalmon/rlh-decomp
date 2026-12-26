@@ -1,18 +1,18 @@
-/* platform_setup 0x1cd7e0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the two VU0
- * points share one 8-float buffer (one base register, offsets 4 to 24) and each loop declares its own sd).
- * first-update setup of a platform. It walks the platform's chain of stops (first_stop, then each stop's
- * next_link), claiming each stop for itself (the stop's platform field, +0x34); a lift (no turntable) stops at the
- * first stop already claimed by another platform and picks the unclaimed stop nearest its own position (distance
- * taken on VU0; starts from 9999.9 as the bound), and moves its body there; a turntable takes the first stop's
- * position. The nearest stop becomes current_stop (previous_stop and target_stop cleared) and is sent message 22;
- * with none it prints "Unable to find summoner for platform" (verified from the words; the actor's world section,
+/* platform_setup 0x1cd7e0: first-update setup of a platform. It walks the platform's chain of stops (first_stop, then
+ * each stop's next_link), claiming each stop for itself (the stop's platform field, +0x34); a lift (no turntable)
+ * stops at the first stop already claimed by another platform and picks the unclaimed stop nearest its own position
+ * (distance taken on VU0; starts from 9999.9 as the bound), and moves its body there; a turntable takes the first
+ * stop's position. The nearest stop becomes current_stop (previous_stop and target_stop cleared) and is sent message
+ * 22; with none it prints "Unable to find summoner for platform" (verified from the words; the actor's world section,
  * d->section = actor +0x16c, is read after the walk and put back after the move unless it was -1, inferred). The
- * distance block keeps both of its points in one 8-float buffer, the VU0 quadwords v[0] and v[4]: the original
- * reaches five of the six stores off that buffer's base register (4(s1), 8(s1), 16(s1), 20(s1), 24(s1)) and only
- * the first from the frame (80(sp)), which one array with constant indices gives and two arrays do not (they
- * address the second vector off its own base). Each loop declares its own sd: as one function-level variable its
- * references outrank the buffer's base and the whole saved-register map shifts by one. The distance block's asm is
- * just the VU0 distance (lqc2, vsub/vmul/vaddy/vaddz, vsqrt, cfc2, mtc1). */
+ * distance block keeps both of its points in one 8-float buffer, the VU0 quadwords v[0] and v[4]: the original reaches
+ * five of the six stores off that buffer's base register (4(s1), 8(s1), 16(s1), 20(s1), 24(s1)) and only the first
+ * from the frame (80(sp)), which one array with constant indices gives and two arrays do not (they address the second
+ * vector off its own base). Each loop declares its own sd: as one function-level variable its references outrank the
+ * buffer's base and the whole saved-register map shifts by one. The distance block's asm is just the VU0 distance
+ * (lqc2, vsub/vmul/vaddy/vaddz, vsqrt, cfc2, mtc1).
+ * Written this way to match: the two VU0 points share one 8-float buffer (one base register, offsets 4 to 24) and each
+ * loop declares its own sd. */
 #include "platform.h"
 #include "path.h"
 #include "player.h"

@@ -1,7 +1,6 @@
-/* file_load_alloc 0x157f90: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * opens `name` ("rb") through RenderWare's file calls, allocates an 8-byte record and
- * a buffer of the file's length through RenderWare's allocator, reads the whole file into the buffer and returns
- * the record (data, size); 0 when the file cannot be opened (verified: disassembly). */
+/* file_load_alloc 0x157f90: Opens `name` ("rb") through RenderWare's file calls, allocates an 8-byte record and a
+ * buffer of the file's length through RenderWare's allocator, reads the whole file into the buffer and returns the
+ * record (data, size); 0 when the file cannot be opened (verified: disassembly). */
 #include "file.h"
 
 LoadedFile *file_load_alloc(const char *name)

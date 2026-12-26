@@ -1,11 +1,10 @@
-/* anim_model_instance 0x1c1a48: byte for byte the original's (match_check.py: MATCH, 2026-11-12, record is a
- * ModelRecord from model_records (clump +0x40, user_count +0x5c, start_record +0x74, so the address forms match),
- * the record statements are written record-then-clump-then-count, and the clump's frame is its own local, loaded
- * before the collision test (v0, not frame's s0)).
- * Makes an actor's model instance from model group `model`: gives the group its own clump the first time, clones
- * it, counts the user, sets up the frame-animation callbacks, adds it to the collision world, finds the animation
- * hierarchy and clones the skins (anim_clone_skin_cb, with class_flags in anim->playing meanwhile); returns the
- * clump. */
+/* anim_model_instance 0x1c1a48: Makes an actor's model instance from model group `model`: gives the group its own
+ * clump the first time, clones it, counts the user, sets up the frame-animation callbacks, adds it to the collision
+ * world, finds the animation hierarchy and clones the skins (anim_clone_skin_cb, with class_flags in anim->playing
+ * meanwhile); returns the clump.
+ * Written this way to match: record is a ModelRecord from model_records (clump +0x40, user_count +0x5c, start_record
+ * +0x74, so the address forms match), the record statements are written record-then-clump-then-count, and the clump's
+ * frame is its own local, loaded before the collision test (v0, not frame's s0). */
 #include "mem.h"
 #include "model.h"
 #include "anim_hierarchy.h"

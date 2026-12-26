@@ -1,6 +1,6 @@
-/* broken_door_init 0x1e6ed0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Starts a broken-door actor (verified: disassembly): deletes it when the door actor its declaration index names is missing,
- * otherwise clears its state words and picks a random delay between its two limits. */
+/* broken_door_init 0x1e6ed0: Starts a broken-door actor (verified: disassembly): deletes it when the door actor its
+ * declaration index names is missing, otherwise clears its state words and picks a random delay between its two
+ * limits. */
 #include "broken_door.h"
 
 void broken_door_init(Actor *actor)

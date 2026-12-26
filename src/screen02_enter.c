@@ -1,7 +1,7 @@
-/* screen02_enter 0x16eec8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, pause_banner_screen is
- * this file's own small data (OWN), so the game's assembler reaches it gp-relative as the original does).
- * Pauses the sounds, sets the load-menu choice (1
- * before state 11, else 2) and asks the banner panel for its screen (verified). */
+/* screen02_enter 0x16eec8: Pauses the sounds, sets the load-menu choice (1 before state 11, else 2) and asks the
+ * banner panel for its screen (verified).
+ * Written this way to match: pause_banner_screen is this file's own small data (OWN), so the game's assembler reaches
+ * it gp-relative as the original does. */
 #include "screen.h"
 
 OWN(0x40fc4c, int pause_banner_screen);   /* the original file's own small data: the game's assembler loads it gp-relative */

@@ -1,7 +1,6 @@
-/* loading_screen_draw 0x1b6660: byte for byte the original's (match_check.py: MATCH, 2026-11-12 ).
- * Draws the loading picture (inferred): unless the level being loaded is 0x4a, picks the picture
- * (loading_image), loads it into bitmap slot 5 if the slot is empty, draws it over the whole 512 x 448 screen into both display buffers
- * (view_start_frame 1 then 0), and frees the slot. Verified from the disassembly. */
+/* loading_screen_draw 0x1b6660: Draws the loading picture (inferred): unless the level being loaded is 0x4a, picks the
+ * picture (loading_image), loads it into bitmap slot 5 if the slot is empty, draws it over the whole 512 x 448 screen
+ * into both display buffers (view_start_frame 1 then 0), and frees the slot. Verified from the disassembly. */
 #include "level_data.h"
 #include "bitmap.h"
 #include "ui_draw.h"

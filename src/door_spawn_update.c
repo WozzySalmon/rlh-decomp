@@ -1,12 +1,10 @@
-/* door_spawn_update 0x101550: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Update of the door-spawn entity (kind 62). The spawn actor is shown
- * (flags 0xc cleared) while both triggers are set, else hidden. Runs door_spawn_setup while the actor's flag 2 is
- * set. While the timer is above the period it waits for every listed actor to answer message 0x72 (114) with a
- * nonzero value, then sends the spawn message 0x26 (38), clears its flag 0x80000 and sets the timer to the period.
- * Otherwise a running timer falls by 1/30 per update; at zero or less the use count is cleared and the spawn is sent
- * 0x26 with 5000 and gets flag 0x80000; above zero, a spawn in CREATURE_STATE_DEAD_FADE sets the output trigger and gets
- * message 0x12 (18, delete) itself and the entity too. Last it runs scriptent_update_common (verified:
- * disassembly; roles inferred). */
+/* door_spawn_update 0x101550: Update of the door-spawn entity (kind 62). The spawn actor is shown (flags 0xc cleared)
+ * while both triggers are set, else hidden. Runs door_spawn_setup while the actor's flag 2 is set. While the timer is
+ * above the period it waits for every listed actor to answer message 0x72 (114) with a nonzero value, then sends the
+ * spawn message 0x26 (38), clears its flag 0x80000 and sets the timer to the period. Otherwise a running timer falls
+ * by 1/30 per update; at zero or less the use count is cleared and the spawn is sent 0x26 with 5000 and gets flag
+ * 0x80000; above zero, a spawn in CREATURE_STATE_DEAD_FADE sets the output trigger and gets message 0x12 (18, delete)
+ * itself and the entity too. Last it runs scriptent_update_common (verified: disassembly; roles inferred). */
 #include "scriptent.h"
 #include "creature.h"   /* CREATURE_STATE_DEAD_FADE */
 

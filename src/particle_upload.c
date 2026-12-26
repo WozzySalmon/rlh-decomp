@@ -1,14 +1,14 @@
-/* particle_upload 0x152980: byte for byte the original's (match_check.py: MATCH, 2026-11-19).
- * For each particle of the submitted list, writes its position, colour, rotation and size and a packet tag with its
- * texture's words into the pipeline's output arrays, then closes the draw with two DMA packet calls and three
- * quadwords in the packet buffer. Returns 1 (verified: disassembly).
+/* particle_upload 0x152980: For each particle of the submitted list, writes its position, colour, rotation and size
+ * and a packet tag with its texture's words into the pipeline's output arrays, then closes the draw with two DMA
+ * packet calls and three quadwords in the packet buffer. Returns 1 (verified: disassembly).
  *
  * What the match needed (each verified by match_check):
  * - particle_submitted is this file's own gp-relative global (OWN), as in particle_pipeline_submit.c: probably one
  *   original file (inferred).
  * - The flip bits as unsigned int bit-fields of an 8-aligned Particle (effect.h): the original's 64-bit ld at +0x50.
  * - The two raster words written through PacketQuad's words, which are volatile (packet.h): the original's slot after
- *   the branch behind them is a nop, which GCC leaves when a volatile access stands before the branch. A volatile read of the
+ *   the branch behind them is a nop, which GCC leaves when a volatile access stands before the branch. A volatile
+ *   read of the
  *   first raster word alone matches too, so just where the original had it is open.
  * - The packet words built in do { } while (0) blocks, as RenderWare's own macros are (MACRO_START/MACRO_STOP;
  *   inferred): GCC aligns the first label inside a loop to 8 bytes, which gives the original's nop before the return.

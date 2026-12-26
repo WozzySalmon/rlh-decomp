@@ -1,9 +1,8 @@
-/* section_read_from_archive 0x1eb3f0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written).
- * Reads world section `section`'s data from the level archive (the file of the
+/* section_read_from_archive 0x1eb3f0: Reads world section `section`'s data from the level archive (the file of the
  * current game state's table row) in place, through the stream buffer, and returns the address of the file's own
  * data/size pair that holds the result. Finds the section's record in the level's section table (verified: the
- * record's word 2 is the section number, word 3 the file offset to read at, word 4 the size); a section with no
- * record or no offset leaves the size 0 (inferred). */
+ * record's word 2 is the section number, word 3 the file offset to read at, word 4 the size); a section with no record
+ * or no offset leaves the size 0 (inferred). */
 #include "level_data.h"
 #include "screen.h"
 #include "state.h"

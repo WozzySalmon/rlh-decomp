@@ -1,11 +1,10 @@
-/* prop_beam_update 0x12c6a8: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its frame is
- * scoped 16-byte vectors, each beam end goes to beam_create with its width, and it is built as C++; the answer to
- * MSG_IS_DOWN is not cleared first, as the original leaves it).
- * A prop's beam, each update while the prop has one: with the beam off it releases it; otherwise it traces 500 units
- * from the prop's joint 2 (or its position) along its heading (beam_trace_hit), moves or creates the beam to the hit
- * point, and at the end puts a decal and a sound (further than width^2/16 from the last decal) and sparks, and hurts
- * and pushes aside a creature or character it hits (message 0xa with beam_damage, sounds, an optional second hit).
- * (verified from the disassembly) */
+/* prop_beam_update 0x12c6a8: A prop's beam, each update while the prop has one: with the beam off it releases it;
+ * otherwise it traces 500 units from the prop's joint 2 (or its position) along its heading (beam_trace_hit), moves or
+ * creates the beam to the hit point, and at the end puts a decal and a sound (further than width^2/16 from the last
+ * decal) and sparks, and hurts and pushes aside a creature or character it hits (message 0xa with beam_damage, sounds,
+ * an optional second hit). (verified from the disassembly)
+ * Written this way to match: its frame is scoped 16-byte vectors, each beam end goes to beam_create with its width,
+ * and it is built as C++; the answer to MSG_IS_DOWN is not cleared first, as the original leaves it. */
 #define BUILT_AS_CXX
 #include "gameplay.h"
 #include "actor_kind.h"

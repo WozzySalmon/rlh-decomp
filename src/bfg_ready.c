@@ -1,7 +1,7 @@
-/* bfg_ready 0x1070f0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Whether the BFG may fire in its current mode: mode 0 (beam) when both the charge and the overcharge are 1.0 or
- * more, mode 1 (darts) when the charge is at least 1 / darts_per_charge (the darts a full charge gives; inferred),
- * modes 2 and 3 (shot, missile) when the charge is 0 or less; any other mode 0 (verified: disassembly). */
+/* bfg_ready 0x1070f0: Whether the BFG may fire in its current mode: mode 0 (beam) when both the charge and the
+ * overcharge are 1.0 or more, mode 1 (darts) when the charge is at least 1 / darts_per_charge (the darts a full charge
+ * gives; inferred), modes 2 and 3 (shot, missile) when the charge is 0 or less; any other mode 0 (verified:
+ * disassembly). */
 #include "bfg.h"
 
 int bfg_ready(Actor *actor)

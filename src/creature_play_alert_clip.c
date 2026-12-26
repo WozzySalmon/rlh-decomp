@@ -1,6 +1,4 @@
-/* creature_play_alert_clip 0x117290: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Starts `clip` (mode 18) and enters
- * AI state CREATURE_STATE_ALERT_CLIP. */
+/* creature_play_alert_clip 0x117290: Starts `clip` (mode 18) and enters AI state CREATURE_STATE_ALERT_CLIP. */
 #include "creature.h"
 
 void creature_play_alert_clip(Creature *creature, int clip)

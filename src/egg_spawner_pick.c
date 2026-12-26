@@ -1,6 +1,6 @@
-/* egg_spawner_pick 0x12dfe0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Picks a random registered egg spawner that is not yet in use (verified: disassembly): gathers the indices of the
- * unused ones among the egg_spawner_count registered, then returns one chosen with rand_short, or -1 when none. */
+/* egg_spawner_pick 0x12dfe0: Picks a random registered egg spawner that is not yet in use (verified: disassembly):
+ * gathers the indices of the unused ones among the egg_spawner_count registered, then returns one chosen with
+ * rand_short, or -1 when none. */
 #include "egg.h"
 #include "rand.h"
 

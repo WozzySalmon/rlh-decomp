@@ -1,10 +1,9 @@
-/* shot_smoke_streak 0x1df3f8: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its corners and
- * velocities are worked out in 16-byte vectors, each vertex is set by do-while macros through a pointer that moves
- * on, and drift is a plain pointer, and it is built as C++).
- * Starts a smoke streak, a square of two triangles across `direction` (the corners at position + direction x 0.01
- * plus or minus two random perpendicular axes times `size`), textured from cell (u, v) of the particle sheet, that
- * the update then grows along its diagonals by growth / life per step. Takes the next of the slots 0x10 to 0x5f.
- * `drift`, when given, is added (over 30 x life) to every corner's velocity (verified). */
+/* shot_smoke_streak 0x1df3f8: Starts a smoke streak, a square of two triangles across `direction` (the corners at
+ * position + direction x 0.01 plus or minus two random perpendicular axes times `size`), textured from cell (u, v) of
+ * the particle sheet, that the update then grows along its diagonals by growth / life per step. Takes the next of the
+ * slots 0x10 to 0x5f. `drift`, when given, is added (over 30 x life) to every corner's velocity (verified).
+ * Written this way to match: its corners and velocities are worked out in 16-byte vectors, each vertex is set by
+ * do-while macros through a pointer that moves on, and drift is a plain pointer, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "ammo.h"
 #include "fx.h"

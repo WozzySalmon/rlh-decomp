@@ -1,9 +1,9 @@
-/* collision_surface_hit_cb 0x1a7c40: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the
- * dead vector copy and the three triangle vector stores come before the new t, with the hit flag last).
- * World line-intersect callback: for a hit nearer than the record's t (+0x20) it stores the triangle's surface
- * word (+0x28) and, unless that surface's type is 3, the triangle's first vector (+0x00), the hit flag (+0x24) and
- * the new t; returns the triangle (verified). The surface word is the sector's surface table entry the triangle's
- * surface_index (+0x18) picks, plus the sector's surface base. */
+/* collision_surface_hit_cb 0x1a7c40: World line-intersect callback: for a hit nearer than the record's t (+0x20) it
+ * stores the triangle's surface word (+0x28) and, unless that surface's type is 3, the triangle's first vector
+ * (+0x00), the hit flag (+0x24) and the new t; returns the triangle (verified). The surface word is the sector's
+ * surface table entry the triangle's surface_index (+0x18) picks, plus the sector's surface base.
+ * Written this way to match: the dead vector copy and the three triangle vector stores come before the new t, with the
+ * hit flag last. */
 #include "collision.h"
 
 void *collision_surface_hit_cb(void *intersection, void *sector, void *triangle, float distance, void *data)

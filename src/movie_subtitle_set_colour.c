@@ -1,5 +1,5 @@
-/* movie_subtitle_set_colour 0x161db8: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Stores the 64-bit colour the subtitle drawing uses (verified: one gp-relative doubleword store at 0x411248). */
+/* movie_subtitle_set_colour 0x161db8: Stores the 64-bit colour the subtitle drawing uses (verified: one gp-relative
+ * doubleword store at 0x411248). */
 #include "cutscene.h"
 #include "movie_subtitle.h"
 

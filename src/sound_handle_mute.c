@@ -1,9 +1,8 @@
-/* sound_handle_mute 0x160550: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the voice lookup
- * written out as voice_fx_on has it (v cleared in both arms, the serial in a local) with the voice pool as OWN,
- * which keeps the handle in a0 and the sound-system base in a2).
- * Mutes the handle's voice, ramping its volume to 0 over `ms` (passed on in a1 to
- * soft_voice_mute); -3 for an invalid handle, -4 if sound is off. The prototype's second argument is a ramp length
- * in ticks as soft_voice_set_volume takes it (inferred). */
+/* sound_handle_mute 0x160550: Mutes the handle's voice, ramping its volume to 0 over `ms` (passed on in a1 to
+ * soft_voice_mute); -3 for an invalid handle, -4 if sound is off. The prototype's second argument is a ramp length in
+ * ticks as soft_voice_set_volume takes it (inferred).
+ * Written this way to match: the voice lookup written out as voice_fx_on has it (v cleared in both arms, the serial in
+ * a local) with the voice pool as OWN, which keeps the handle in a0 and the sound-system base in a2. */
 #include "sound.h"
 
 OWN(0x40fb28, SoundVoice *sound_voices);   /* the voice pool (verified: gp-relative here; the header's name) */

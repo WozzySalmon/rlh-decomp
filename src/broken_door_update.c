@@ -1,8 +1,8 @@
-/* broken_door_update 0x1e8260: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Per-frame update of a broken-door actor (verified: disassembly; roles inferred). Before it breaks: deletes the actor
- * when its door actor is missing; once the trigger is set or someone is within the radius of the door's position,
- * sets state 1 and makes the loose panel. After: counts the delay down by 1/30 and, when it reaches 0, makes a dent
- * of a random depth (broken_door_dent), up to max_dents of them, with a new random delay each; then sets finished. */
+/* broken_door_update 0x1e8260: Per-frame update of a broken-door actor (verified: disassembly; roles inferred). Before
+ * it breaks: deletes the actor when its door actor is missing; once the trigger is set or someone is within the radius
+ * of the door's position, sets state 1 and makes the loose panel. After: counts the delay down by 1/30 and, when it
+ * reaches 0, makes a dent of a random depth (broken_door_dent), up to max_dents of them, with a new random delay each;
+ * then sets finished. */
 #include "broken_door.h"
 #include "attach.h"
 #include "trigger.h"

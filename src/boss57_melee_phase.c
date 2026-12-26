@@ -1,23 +1,22 @@
-/* boss57_melee_phase 0x108558: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its vectors
- * sit in blocks of their own, case by case, __builtin_fabsf, and actor_close_in_on_target's mode before its reach,
- * and it is built as C++).
- * Boss 0x57's melee phase, a state machine on Creature.boss_phase (verified: jump table at 0x3f5750, phases 1 to 15;
- * 4 and others do nothing). The player "being down" is message 0x71.   1  turns to a point level with itself, then
- * plays clip 146 (a leap up)      with the root scale set from the clip's travel, gravity and      collision off,
- * phase 2.   2  on the clip's event frame shakes the ground (boss57_slam_shake);      while the clip runs lifts
- * itself to the player's height; when done      restores scale, collision and gravity, clears the attack count and
- * goes to 6 if the player is down, else 3.   3  charges (boss57_charge); once close, clip 291 and phase 5.   5  the
- * run attack; when the upper clip is done, phase 8 (after an      attack or with the player down) or clip 113 and
- * phase 13.   6  closes in on the player at twice its scale (mode 1, then 0), then      clip 94 and phase 7; back to
- * 3 once the player is up.   7  on clip frames 14 and 54 hits the player (message 10, damage gun      damage scale x
- * 60 + 0.5, type 2) when he is within twice its scale      and in a 45 degree cone ahead on the ground plane; when
- * the clip is      done, phase 8.   8  picks a far point from the player, works out the leap's speed, 9.   9  runs
- * to the point's x, z; on arrival turns, clip 148 (a leap), 10;      on the way, while flags2 bit 0x100000 is set,
- * it also slides back along      its right axis 0.05 a step.   10 when the clip is done, clip 229 and phase 14.   14
- * once boss57_state_flag is clear: idle, target the player, wait 0.5      to 0.75 s, phase 11.   11 faces the
+/* boss57_melee_phase 0x108558: Boss 0x57's melee phase, a state machine on Creature.boss_phase (verified: jump table
+ * at 0x3f5750, phases 1 to 15; 4 and others do nothing). The player "being down" is message 0x71.   1  turns to a
+ * point level with itself, then plays clip 146 (a leap up)      with the root scale set from the clip's travel,
+ * gravity and      collision off, phase 2.   2  on the clip's event frame shakes the ground (boss57_slam_shake);
+ * while the clip runs lifts itself to the player's height; when done      restores scale, collision and gravity,
+ * clears the attack count and goes to 6 if the player is down, else 3.   3  charges (boss57_charge); once close, clip
+ * 291 and phase 5.   5  the run attack; when the upper clip is done, phase 8 (after an      attack or with the player
+ * down) or clip 113 and phase 13.   6  closes in on the player at twice its scale (mode 1, then 0), then      clip 94
+ * and phase 7; back to 3 once the player is up.   7  on clip frames 14 and 54 hits the player (message 10, damage gun
+ * damage scale x 60 + 0.5, type 2) when he is within twice its scale      and in a 45 degree cone ahead on the ground
+ * plane; when the clip is      done, phase 8.   8  picks a far point from the player, works out the leap's speed, 9.
+ * 9  runs to the point's x, z; on arrival turns, clip 148 (a leap), 10;      on the way, while flags2 bit 0x100000 is
+ * set, it also slides back along      its right axis 0.05 a step.   10 when the clip is done, clip 229 and phase 14.
+ * 14 once boss57_state_flag is clear: idle, target the player, wait 0.5      to 0.75 s, phase 11.   11 faces the
  * player, counts the wait down, then clip 93, phase 12.   12 as the gun phase's: fires the weapon on frame 48; when
  * the clip is      done the volley count rises: under 3 back to 11 with a new wait,      else phase 1.   13, 15 wait
- * for the clip (15 plays clip 100 first), then phase 3. */
+ * for the clip (15 plays clip 100 first), then phase 3.
+ * Written this way to match: its vectors sit in blocks of their own, case by case, __builtin_fabsf, and
+ * actor_close_in_on_target's mode before its reach, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "creature_update.h"
 #include "path.h"

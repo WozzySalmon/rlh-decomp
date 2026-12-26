@@ -1,9 +1,10 @@
-/* rw_file_seek 0x159eb8: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * fseek for the game's file record (verified: the words; RenderWare's offset is a long). Asserts the record (skyfs.cpp line 369, "fptr"), marks the
- * buffer empty (0xa000) and remembers whether it already was, then by whence: 0 seeks to the offset and 2 seeks from the end with sceLseek,
- * 1 (current) stays inside the buffer when position + offset (a 64-bit sum) falls within the 0xa000 bytes the buffer covers (the new position
- * and the offset into the buffer are set) and otherwise seeks to position + offset; any other whence returns -1. If the buffer was empty before it
- * stays empty; a result of -1 from the seek restores the old position, empties the buffer and returns -1; else 0. */
+/* rw_file_seek 0x159eb8: Fseek for the game's file record (verified: the words; RenderWare's offset is a long).
+ * Asserts the record (skyfs.cpp line 369, "fptr"), marks the buffer empty (0xa000) and remembers whether it already
+ * was, then by whence: 0 seeks to the offset and 2 seeks from the end with sceLseek, 1 (current) stays inside the
+ * buffer when position + offset (a 64-bit sum) falls within the 0xa000 bytes the buffer covers (the new position and
+ * the offset into the buffer are set) and otherwise seeks to position + offset; any other whence returns -1. If the
+ * buffer was empty before it stays empty; a result of -1 from the seek restores the old position, empties the buffer
+ * and returns -1; else 0. */
 #include "card.h"
 #include "file.h"
 

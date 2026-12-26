@@ -1,11 +1,8 @@
-/* ambience_message 0x128780: byte for byte the original's (match_check.py: MATCH, 2026-11-20, with maths.h's
- * vec3_distance_inline).
- * Messages 1 and 2 switch an ambience volume on
- * and off; a room-wide one (radius 0, no target) sets or restores the room
- * ambient. Message 0xc asks what this volume gives the sender: when the
- * sender is within the radius and the radius is smaller than the best so
- * far, fills in the colour, an intensity faded towards the edge, and the
- * radius. Returns 1 for those, else 0. */
+/* ambience_message 0x128780: Messages 1 and 2 switch an ambience volume on and off; a room-wide one (radius 0, no
+ * target) sets or restores the room ambient. Message 0xc asks what this volume gives the sender: when the sender is
+ * within the radius and the radius is smaller than the best so far, fills in the colour, an intensity faded towards
+ * the edge, and the radius. Returns 1 for those, else 0.
+ * Written this way to match: with maths.h's vec3_distance_inline. */
 #include "light.h"
 #include "maths.h"
 

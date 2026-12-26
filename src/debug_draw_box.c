@@ -1,11 +1,10 @@
-/* debug_draw_box 0x1aaec8: byte for byte the original's (match_check.py: MATCH).
- * The debug view's oriented wireframe box (the port's note; collision_prop_bounds calls it with a matrix copy
- * and the body's size): builds the 8 corners of a box of size `size` about the matrix's centre row (x and y from
- * the signs table, z from -0.5, scaled by the size, turned by the matrix's three axis rows and moved by its
- * position row; each corner pair is the near corner and the same plus size.z along the at axis), gives each
- * vertex colour 255 and uv 0, builds the 12 edges as (2i, 2i + 1), (2i, (2i + 2) % 8), (2i + 1, (2i + 3) % 8),
- * transforms the vertices (rw_im3d_transform) and, if that works, draws the lines (24 indices) and ends the
- * batch. Verified from the words. */
+/* debug_draw_box 0x1aaec8: The debug view's oriented wireframe box (the port's note; collision_prop_bounds calls it
+ * with a matrix copy and the body's size): builds the 8 corners of a box of size `size` about the matrix's centre row
+ * (x and y from the signs table, z from -0.5, scaled by the size, turned by the matrix's three axis rows and moved by
+ * its position row; each corner pair is the near corner and the same plus size.z along the at axis), gives each vertex
+ * colour 255 and uv 0, builds the 12 edges as (2i, 2i + 1), (2i, (2i + 2) % 8), (2i + 1, (2i + 3) % 8), transforms the
+ * vertices (rw_im3d_transform) and, if that works, draws the lines (24 indices) and ends the batch. Verified from the
+ * words. */
 #include "maths.h"
 #include "renderware.h"
 #include "system.h"

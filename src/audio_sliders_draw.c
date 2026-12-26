@@ -1,10 +1,9 @@
-/* audio_sliders_draw 0x16caa8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * The sound options screen's slider (called by screen04_draw): ten ticks 0.008 apart from x 0.1 at y -0.002 (model
- * 365
- * for the ticks below the volume, 366 for the rest; the tick colour is eased with hud_lerp_colour, the bright one only when the volume row is the
- * cursor row), then the end caps on a rotated matrix: with the cursor on the output-mode row (row 0) at y -0.144, model 403 (x 0.045) while
- * the mode is below 2 and model 404 (x -0.009) once it is above 0; on the volume row at y -0.178, model 403 (x 0.045) while the volume is
- * below 10 and 404 (x 0.16) once it is above 0 (verified from the words; the models' roles inferred). */
+/* audio_sliders_draw 0x16caa8: The sound options screen's slider (called by screen04_draw): ten ticks 0.008 apart from
+ * x 0.1 at y -0.002 (model 365 for the ticks below the volume, 366 for the rest; the tick colour is eased with
+ * hud_lerp_colour, the bright one only when the volume row is the cursor row), then the end caps on a rotated matrix:
+ * with the cursor on the output-mode row (row 0) at y -0.144, model 403 (x 0.045) while the mode is below 2 and model
+ * 404 (x -0.009) once it is above 0; on the volume row at y -0.178, model 403 (x 0.045) while the volume is below 10
+ * and 404 (x 0.16) once it is above 0 (verified from the words; the models' roles inferred). */
 #include "ui_draw.h"
 #include "hud.h"
 #include "screen.h"

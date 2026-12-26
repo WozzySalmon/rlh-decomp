@@ -1,5 +1,5 @@
-/* actor_sight_line 0x196a98: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * takes the model centres of two actors and runs the collision line test between them (inferred). */
+/* actor_sight_line 0x196a98: Takes the model centres of two actors and runs the collision line test between them
+ * (inferred). */
 #include "path.h"
 #include "collision.h"
 

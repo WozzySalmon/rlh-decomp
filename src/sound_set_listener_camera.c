@@ -1,7 +1,6 @@
-/* sound_set_listener_camera 0x15fbf0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Sets the listener hooks (verified: disassembly; roles inferred): -4 if sound is off. A non-null `callback`
- * is stored in this file's listener-callback word. With `arg` null: clears the callback word and flags bit 3
- * and returns -2; else stores `arg` (what the callback gets), sets flags bit 3 and returns 0. */
+/* sound_set_listener_camera 0x15fbf0: Sets the listener hooks (verified: disassembly; roles inferred): -4 if sound is
+ * off. A non-null `callback` is stored in this file's listener-callback word. With `arg` null: clears the callback
+ * word and flags bit 3 and returns -2; else stores `arg` (what the callback gets), sets flags bit 3 and returns 0. */
 #include "sound.h"
 
 OWN(0x40fb20, void (*sound_listener_cb)(int arg, RwV3d *listener));

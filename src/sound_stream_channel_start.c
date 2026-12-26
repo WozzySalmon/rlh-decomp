@@ -1,9 +1,8 @@
-/* sound_stream_channel_start 0x15a8b0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the two
- * packed sndcmd_arg values (voice + (channel << 8) and a9 + (a10 << 8)) are computed into their own variables
- * before sndcmd_begin, which is what keeps them in callee-saved registers across the eight calls and leaves no
- * free one for mode).
- * Claims a stream channel (128 = any free one) and a voice, marks them, and sends the start command (1); returns
- * the channel or -1. */
+/* sound_stream_channel_start 0x15a8b0: Claims a stream channel (128 = any free one) and a voice, marks them, and sends
+ * the start command (1); returns the channel or -1.
+ * Written this way to match: the two packed sndcmd_arg values (voice + (channel << 8) and a9 + (a10 << 8)) are
+ * computed into their own variables before sndcmd_begin, which is what keeps them in callee-saved registers across the
+ * eight calls and leaves no free one for mode. */
 #include "sound.h"
 #include "system.h"
 

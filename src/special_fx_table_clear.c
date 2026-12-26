@@ -1,5 +1,5 @@
-/* special_fx_table_clear 0x1c2a68: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Clears the special-effect table (0x900 bytes), the instance slots (0x1400 bytes) and the table's entry count; returns 0 (verified from the words). */
+/* special_fx_table_clear 0x1c2a68: Clears the special-effect table (0x900 bytes), the instance slots (0x1400 bytes)
+ * and the table's entry count; returns 0 (verified from the words). */
 #include "special_fx.h"
 #include "system.h"
 

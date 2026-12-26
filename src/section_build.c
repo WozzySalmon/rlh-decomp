@@ -1,17 +1,15 @@
-/* section_build 0x1e89b0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written; the x parts of
- * the centre sums read the slot's fields, y and z through pointers (the shape of an inlined vector helper),
- * game_state read into a local before the store).
- * Builds section `section`'s RenderWare world and works out its bounds. `chunk` is where the
+/* section_build 0x1e89b0: Builds section `section`'s RenderWare world and works out its bounds. `chunk` is where the
  * section's data is in memory, or 0 to read it from the level archive (section_read_from_archive). Inside the
- * section's memory layer (layer 8, pushed with the section's pool): a section with a name streams its world from
- * the data (RwStreamOpen, the first chunk of type 11, "Textures/" as the image path, RpWorldStreamRead) and gets
- * its bounding box from the world; an empty section gets an empty world with a box of +-500. Then it works out the
- * centre of the box (the box's two corners added, times 0.5) and the radius (the largest of the three distances from
- * the centre to the far corner, times 1.1), marks the slot loaded, gives the base world (slot 31) this world when
- * it has none, adds the ambient light (section_ambient_light_create), clears and fills the material animation
- * tables, stores the bytes the build took in the slot's +0xa0 word, and, unless game_state is 6, sends message 93 to
- * kind 17 (the lights) with the section number's address as the data (verified: disassembly; what message 93 does:
- * open). */
+ * section's memory layer (layer 8, pushed with the section's pool): a section with a name streams its world from the
+ * data (RwStreamOpen, the first chunk of type 11, "Textures/" as the image path, RpWorldStreamRead) and gets its
+ * bounding box from the world; an empty section gets an empty world with a box of +-500. Then it works out the centre
+ * of the box (the box's two corners added, times 0.5) and the radius (the largest of the three distances from the
+ * centre to the far corner, times 1.1), marks the slot loaded, gives the base world (slot 31) this world when it has
+ * none, adds the ambient light (section_ambient_light_create), clears and fills the material animation tables, stores
+ * the bytes the build took in the slot's +0xa0 word, and, unless game_state is 6, sends message 93 to kind 17 (the
+ * lights) with the section number's address as the data (verified: disassembly; what message 93 does: open).
+ * Written this way to match: the x parts of the centre sums read the slot's fields, y and z through pointers (the
+ * shape of an inlined vector helper), game_state read into a local before the store. */
 #include "world.h"
 #include "actor_kind.h"
 #include "light.h"

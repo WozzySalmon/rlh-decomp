@@ -1,11 +1,10 @@
-/* ipu_ring_get_write_spans 0x162ac8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
- * used sectors plus 2 and the wrap arm's buffer pointer are kept in locals and the first arm stores len1 before
- * len2).
- * Under the ring's semaphore, works out where the next bytes of the bitstream may be written (verified:
- * disassembly; roles inferred): the free bytes are (sector_count - used - 2) sectors less the partial sector's bytes;
- * they start at ((read + used) * 2048 + partial) mod size. If they fit before the end of the buffer, the first span
- * is all of them and the second is empty; otherwise the first runs to the end and the second wraps to the buffer's
- * start. */
+/* ipu_ring_get_write_spans 0x162ac8: Under the ring's semaphore, works out where the next bytes of the bitstream may
+ * be written (verified: disassembly; roles inferred): the free bytes are (sector_count - used - 2) sectors less the
+ * partial sector's bytes; they start at ((read + used) * 2048 + partial) mod size. If they fit before the end of the
+ * buffer, the first span is all of them and the second is empty; otherwise the first runs to the end and the second
+ * wraps to the buffer's start.
+ * Written this way to match: the used sectors plus 2 and the wrap arm's buffer pointer are kept in locals and the
+ * first arm stores len1 before len2. */
 #include "ipu.h"
 
 void ipu_ring_get_write_spans(IpuRing *ring, char **ptr1, int *len1, char **ptr2, int *len2)

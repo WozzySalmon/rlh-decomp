@@ -1,13 +1,12 @@
-/* motion_blur_update 0x1ba630: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written).
- * Fades the motion blur and draws its full-screen quad (verified: the words; the roles
- * of the record's floats are inferred from motion_blur_set, which starts the fade). Does nothing while the blur is
- * off, and nothing is drawn until it has a raster. While the duration left is positive it blends the strength from
- * the strength the blur started at toward the target, t = duration / duration_copy of the way, and takes 30 off the
- * duration; with the duration run out the strength snaps to the target, and with no target the blur turns itself
- * off. Then it hands motion_blur_draw_quad the raster and a colour whose red, green and blue are this file's grey
- * (0.51) x 255 and whose alpha is the strength x 255: the memset and four byte stores, passed as the packed word.
- * The original's two extra 4-byte copies before the call (the packed colour into a second local and straight back,
- * a no-op) are kept as its words have them. */
+/* motion_blur_update 0x1ba630: Fades the motion blur and draws its full-screen quad (verified: the words; the roles of
+ * the record's floats are inferred from motion_blur_set, which starts the fade). Does nothing while the blur is off,
+ * and nothing is drawn until it has a raster. While the duration left is positive it blends the strength from the
+ * strength the blur started at toward the target, t = duration / duration_copy of the way, and takes 30 off the
+ * duration; with the duration run out the strength snaps to the target, and with no target the blur turns itself off.
+ * Then it hands motion_blur_draw_quad the raster and a colour whose red, green and blue are this file's grey (0.51) x
+ * 255 and whose alpha is the strength x 255: the memset and four byte stores, passed as the packed word. The
+ * original's two extra 4-byte copies before the call (the packed colour into a second local and straight back, a
+ * no-op) are kept as its words have them. */
 #include "screenfx.h"
 #include "system.h"
 

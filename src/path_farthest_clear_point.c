@@ -1,18 +1,16 @@
-/* path_farthest_clear_point 0x1cbf98: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the
- * VU0 distance is written out in the loop with its two operand pointers (sp+48, sp+64) set before it, the node
- * position copied field by field, one local for the original's single load of from->y, OWN path_nodes, and the
- * tail as if (best) return best; return first).
- * Over the path nodes of `group` (-1:
- * all), the farthest from `from` whose position (lowered 0.1 when it is
- * more than 1 above `from`) `from` can see (collision_line_clear). With
- * none clear, the first node of the group found (the last in the table);
- * 0 when the table is missing or the group empty (verified).
+/* path_farthest_clear_point 0x1cbf98: Over the path nodes of `group` (-1: all), the farthest from `from` whose
+ * position (lowered 0.1 when it is more than 1 above `from`) `from` can see (collision_line_clear). With none clear,
+ * the first node of the group found (the last in the table); 0 when the table is missing or the group empty
+ * (verified).
  * The VU0 distance is written out in the loop: `from` and the node's
  * position are copied into `a` and `b`, then into one 16-byte-aligned
  * float[8] through the pointers `pa`/`pb`, which are set before the loop
  * so their addresses (sp+48, sp+64) are the original's; the copy reloads
  * `a` and `b` from their slots. `from_y` holds the original's one load of
- * from->y, used for the copy and for the 1-above test (verified). */
+ * from->y, used for the copy and for the 1-above test (verified).
+ * Written this way to match: the VU0 distance is written out in the loop with its two operand pointers (sp+48, sp+64)
+ * set before it, the node position copied field by field, one local for the original's single load of from->y, OWN
+ * path_nodes, and the tail as if (best) return best; return first. */
 #include "path.h"
 #include "collision.h"
 

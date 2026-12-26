@@ -1,9 +1,8 @@
-/* actor_hit_side 0x1a3b40: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the facing vector
- * is copied whole by an inline helper in both arms of the attach test (GCC merges the y and z tails, and x lands in
- * $f1)).
- * Which side of the actor the point `from` is on: hit_side with the actor's position, its facing axis, its right
- * axis negated, and the two-way flag. An attached actor uses the attachment's position and matrix (at and right
- * rows) instead of its own forward (+0x80) and right (+0x60) (verified). */
+/* actor_hit_side 0x1a3b40: Which side of the actor the point `from` is on: hit_side with the actor's position, its
+ * facing axis, its right axis negated, and the two-way flag. An attached actor uses the attachment's position and
+ * matrix (at and right rows) instead of its own forward (+0x80) and right (+0x60) (verified).
+ * Written this way to match: the facing vector is copied whole by an inline helper in both arms of the attach test
+ * (GCC merges the y and z tails, and x lands in $f1). */
 #include "player.h"
 #include "creature.h"
 #include "attach.h"

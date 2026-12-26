@@ -1,7 +1,5 @@
-/* save_bytes 0x1cc360: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Copies size bytes to (mode bit 0) or from the
- * buffer rounded up to 4; returns size, not counting the padding
- * (verified). */
+/* save_bytes 0x1cc360: Copies size bytes to (mode bit 0) or from the buffer rounded up to 4; returns size, not
+ * counting the padding (verified). */
 #include "save.h"
 
 int save_bytes(void *data, int size, char *buffer, int mode)

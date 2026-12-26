@@ -1,15 +1,14 @@
-/* sections_mark_visible 0x1e9c98: byte for byte the original's (match_check.py: MATCH, 2026-11-14,
- * since the portal count is compared with a zero in a register before the loop, and the loop ends by comparing
- * that count with its step, a do-while under the guard).
- * Marks a world section needed and, recursively, the sections seen through the door portals that join it to
- * others. It counts its recursion depth. For each portal it finds the section on the far side (the alternate
- * pair while the portal's swap trigger is set, else the normal pair; none when this section is in neither). A
- * far section that is not marked needed yet is followed when the portal's key trigger is set and the deciding
- * door (from the last to the first: one whose model is loaded must be in the camera's view, a sphere of twice
+/* sections_mark_visible 0x1e9c98: Marks a world section needed and, recursively, the sections seen through the door
+ * portals that join it to others. It counts its recursion depth. For each portal it finds the section on the far side
+ * (the alternate pair while the portal's swap trigger is set, else the normal pair; none when this section is in
+ * neither). A far section that is not marked needed yet is followed when the portal's key trigger is set and the
+ * deciding door (from the last to the first: one whose model is loaded must be in the camera's view, a sphere of twice
  * its radius) is not open. While the game state is not 6 and this is the outermost call, a far section flagged
- * unneeded is first flagged keep. At the end the section of the controlled actor is marked needed (unless there
- * is none, a cinematic runs, or it is the base world) and, when the outermost call ends, every loaded section
- * still flagged unneeded is unloaded (verified: the words; what the flags mean for the draw is open). */
+ * unneeded is first flagged keep. At the end the section of the controlled actor is marked needed (unless there is
+ * none, a cinematic runs, or it is the base world) and, when the outermost call ends, every loaded section still
+ * flagged unneeded is unloaded (verified: the words; what the flags mean for the draw is open).
+ * Written this way to match: the portal count is compared with a zero in a register before the loop, and the loop ends
+ * by comparing that count with its step, a do-while under the guard. */
 #include "world.h"
 #include "portal.h"
 #include "camera.h"

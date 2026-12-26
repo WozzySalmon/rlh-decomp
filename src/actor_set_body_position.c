@@ -1,8 +1,7 @@
-/* actor_set_body_position 0x194b10: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the up
- * axis is copied by an inline helper in both arms of the attach test, then scaled and added by helpers, and the
- * position after the move has its own variable).
- * Puts the actor at `to`, flags it moved, re-links its grid cell and finds the world section of its mid-height point
- * (position plus half its height along its up axis) (inferred). */
+/* actor_set_body_position 0x194b10: Puts the actor at `to`, flags it moved, re-links its grid cell and finds the world
+ * section of its mid-height point (position plus half its height along its up axis) (inferred).
+ * Written this way to match: the up axis is copied by an inline helper in both arms of the attach test, then scaled
+ * and added by helpers, and the position after the move has its own variable. */
 #include "path.h"
 
 void actor_set_body_position(Actor *actor, RwV3d *to)

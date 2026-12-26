@@ -1,9 +1,8 @@
-/* ipu_ring_reset 0x162980: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Restarts the bitstream ring (verified: disassembly): marks it active, clears the sector and byte counters and the
- * timestamp queue (every record -1, -1, 0, 0), builds one DMA tag per 2 KB sector (id 3, 128 quadwords each, the last
- * 3 as well in the loop; inferred: the next-tag chain), then a final tag (id 2, no data) that points back at the tag
- * list, clears channel 4's QWC, points MADR at the ring and TADR at the tags, and starts the channel (CHCR 5).
- * Returns 1. */
+/* ipu_ring_reset 0x162980: Restarts the bitstream ring (verified: disassembly): marks it active, clears the sector and
+ * byte counters and the timestamp queue (every record -1, -1, 0, 0), builds one DMA tag per 2 KB sector (id 3, 128
+ * quadwords each, the last 3 as well in the loop; inferred: the next-tag chain), then a final tag (id 2, no data) that
+ * points back at the tag list, clears channel 4's QWC, points MADR at the ring and TADR at the tags, and starts the
+ * channel (CHCR 5). Returns 1. */
 #include "ipu.h"
 
 #define D4_MADR (*(volatile unsigned int *)0x1000b410)

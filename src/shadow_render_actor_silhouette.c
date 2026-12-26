@@ -1,11 +1,10 @@
-/* shadow_render_actor_silhouette 0x153a68: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since
- * the clear colour is a 4-byte RwRGBA copy, the children walk the list's link offset, a dead copy of the camera
- * frame's at and the stack locals are declared in the original's order, the stack addresses are set in both arms
- * of if (first), and the projection and caster addresses come from one ShadowState pointer).
- * Clears the shadow camera and renders the actor's model and its visible attached children into it (all lighting,
- * texturing and blending off), builds shadow_state.projection from the camera's frame (inverse, scaled by -0.5 /
- * view width and 1 / (view width + 2), shifted by 0.5), and records the actor's target position (or its position)
- * as the caster's. */
+/* shadow_render_actor_silhouette 0x153a68: Clears the shadow camera and renders the actor's model and its visible
+ * attached children into it (all lighting, texturing and blending off), builds shadow_state.projection from the
+ * camera's frame (inverse, scaled by -0.5 / view width and 1 / (view width + 2), shifted by 0.5), and records the
+ * actor's target position (or its position) as the caster's.
+ * Written this way to match: the clear colour is a 4-byte RwRGBA copy, the children walk the list's link offset, a
+ * dead copy of the camera frame's at and the stack locals are declared in the original's order, the stack addresses
+ * are set in both arms of if (first), and the projection and caster addresses come from one ShadowState pointer. */
 /* Shape notes (matching; the code does the same as before): clear_colour is the 4 bytes of shadow_clear_colour (RwRGBA, an unaligned word copy); camera_at is a dead copy of the camera frame's `at` that the original keeps (verified: its words); the children are walked by the list's link offset (ActorList.link_offset, next link at +3; verified); the two stack addresses and the caster address are set per branch of `if (first)`. */
 #include "shadow.h"
 #include "joint_pose.h"

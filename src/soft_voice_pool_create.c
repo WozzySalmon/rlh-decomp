@@ -1,7 +1,6 @@
-/* soft_voice_pool_create 0x15c6d0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Allocates `count` voices of 0xb0 bytes with sound_malloc and links them into the free list (the first one
- * alone; each later one initialised and put at its head), clearing the lists and counts first (verified:
- * disassembly; the port's note). */
+/* soft_voice_pool_create 0x15c6d0: Allocates `count` voices of 0xb0 bytes with sound_malloc and links them into the
+ * free list (the first one alone; each later one initialised and put at its head), clearing the lists and counts first
+ * (verified: disassembly; the port's note). */
 #include "sound.h"
 
 OWN(0x40fb28, SoundVoice *sound_voices);                /* the voice pool (verified: gp-relative here; the header's name) */

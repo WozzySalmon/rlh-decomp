@@ -1,13 +1,12 @@
-/* weapon_area_fire 0x147000: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its frame is
- * scoped 16-byte vectors with inline helpers, and the matrix is set by RenderWare's own do / while macro, and it is
- * built as C++).
- * A shot that hurts everything in front of the weapon (the flamethrower / shotgun-style area attack; `alt` picks the
- * alternate fire's numbers). Actors within range (lock_range) and the cone (fire_range, degrees) with a clear line
- * of sight (no wall, no door / pillar / kind 0x44 actor between) are hurt by message 10 (damage, hit_kind, 0): the
- * full damage out to alt_inner_radius, less (distance - that) x falloff beyond, with the hit sound; water (kind 0x18)
- * gets a ripple instead. Then: hit_kind 10 adds a wave at the muzzle (near or far by range 10); otherwise, when
- * nothing was hit, 10 (20 for the alternate) rays with a bell-shaped spread leave sparks and a decal where they
- * strike the world. Verified from the disassembly; roles inferred. */
+/* weapon_area_fire 0x147000: A shot that hurts everything in front of the weapon (the flamethrower / shotgun-style
+ * area attack; `alt` picks the alternate fire's numbers). Actors within range (lock_range) and the cone (fire_range,
+ * degrees) with a clear line of sight (no wall, no door / pillar / kind 0x44 actor between) are hurt by message 10
+ * (damage, hit_kind, 0): the full damage out to alt_inner_radius, less (distance - that) x falloff beyond, with the
+ * hit sound; water (kind 0x18) gets a ripple instead. Then: hit_kind 10 adds a wave at the muzzle (near or far by
+ * range 10); otherwise, when nothing was hit, 10 (20 for the alternate) rays with a bell-shaped spread leave sparks
+ * and a decal where they strike the world. Verified from the disassembly; roles inferred.
+ * Written this way to match: its frame is scoped 16-byte vectors with inline helpers, and the matrix is set by
+ * RenderWare's own do / while macro, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "weapon.h"
 #include "actor_kind.h"

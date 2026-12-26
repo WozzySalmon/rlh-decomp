@@ -1,8 +1,8 @@
-/* move_forward_step 0x198748: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the facing
- * vector is copied whole by an inline helper in both arms of the attach test (GCC merges the y and z tails, and x
- * lands in $f1)).
- * Adds step x the actor's facing axis (the path point's, when attached) to its per-update velocity (+0xf0). delta is
- * declared before dir: the original's frame has them in that order. */
+/* move_forward_step 0x198748: Adds step x the actor's facing axis (the path point's, when attached) to its per-update
+ * velocity (+0xf0). delta is
+ * declared before dir: the original's frame has them in that order.
+ * Written this way to match: the facing vector is copied whole by an inline helper in both arms of the attach test
+ * (GCC merges the y and z tails, and x lands in $f1). */
 #include "npc.h"
 
 static __inline__ void vec_scale(RwV3d *dst, const RwV3d *src, float s)

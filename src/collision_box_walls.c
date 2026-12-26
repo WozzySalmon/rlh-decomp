@@ -1,15 +1,14 @@
-/* collision_box_walls 0x1a5d60: byte for byte the original's (match_check.py: MATCH, 2026-11-20, since the quad's
- * right.z/at.y scratch is shared and each scaled extent keeps its own temporary).
- * Places the body from its frame, then adds the walls of its box: half lengths
- * box_half_x (+0x30) along the frame's right axis and box_half_z (+0x38) along its at axis. A side under 1e-6
- * makes it a single wall along the other axis; both under makes none; otherwise four segments round the corners
- * (verified).
+/* collision_box_walls 0x1a5d60: Places the body from its frame, then adds the walls of its box: half lengths
+ * box_half_x (+0x30) along the frame's right axis and box_half_z (+0x38) along its at axis. A side under 1e-6 makes it
+ * a single wall along the other axis; both under makes none; otherwise four segments round the corners (verified).
  * The local `e`/`p`/point vectors are the original's stack slots and the quad's statement order is its schedule.
  * In the quad one scratch local carries right.z and then at.y, and the at.x scratch is the later centre-y local;
  * that sharing plus a fresh local for each scaled extent gives the original's float registers without a pin.
  * The corner y values are this file's `pos.y +- e.y +- p.y` where src/ writes 0.0f, as in the earlier files of
  * this batch: collision_add_wall_segment reads only a point's x and z, so the stored y never reaches anything.
- * No store moves across a call. */
+ * No store moves across a call.
+ * Written this way to match: the quad's right.z/at.y scratch is shared and each scaled extent keeps its own
+ * temporary. */
 #include "collision.h"
 
 #define SIDE_MIN 1e-6   /* a double (verified) */

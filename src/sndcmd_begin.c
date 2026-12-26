@@ -1,7 +1,6 @@
-/* sndcmd_begin 0x15a660: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since both globals are
- * the file's own gp-relative words).
- * Starts a sound-driver command; complains (printf)
- * if the previous one was never sent; clears the argument count (verified). */
+/* sndcmd_begin 0x15a660: Starts a sound-driver command; complains (printf) if the previous one was never sent; clears
+ * the argument count (verified).
+ * Written this way to match: both globals are the file's own gp-relative words. */
 #include "sound.h"
 #include "system.h"
 

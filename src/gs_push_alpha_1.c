@@ -1,6 +1,4 @@
-/* gs_push_alpha_1 0x159770: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since each word is
- * pushed by a do { } while (0) packet macro like particle_upload's ADDTOPKT;
- * Pushes two 128-bit words on the GIF packet at dma_cursor after making room for them: a GIF tag (NLOOP 1, EOP, one
+/* gs_push_alpha_1 0x159770: Pushes two 128-bit words on the GIF packet at dma_cursor after making room for them: a GIF tag (NLOOP 1, EOP, one
  * register, the A+D register descriptor 0xe) and the A+D write of `alpha` to the GS register ALPHA_1 (0x42)
  * (verified: disassembly; the register names inferred from the GS manual). The 128-bit words are built with pcpyld,
  * which GCC has no operator for: the halves are kept in `hi` and `lo` and a small macro joins them (as RenderWare's

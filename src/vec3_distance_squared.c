@@ -1,5 +1,4 @@
-/* vec3_distance_squared 0x1b96a8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Returns the squared distance between two points (verified). */
+/* vec3_distance_squared 0x1b96a8: Returns the squared distance between two points (verified). */
 #include "camera_track.h"
 
 float vec3_distance_squared(RwV3d *a, RwV3d *b)

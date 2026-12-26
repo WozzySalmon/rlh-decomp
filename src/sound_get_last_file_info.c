@@ -1,5 +1,5 @@
-/* sound_get_last_file_info 0x15bf78: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Copies the four words the IOP last reported about a file lookup (start sector, size, source type, file id;
+/* sound_get_last_file_info 0x15bf78: Copies the four words the IOP last reported about a file lookup (start sector,
+ * size, source type, file id;
  * verified: the port's note) into the caller's buffer. */
 #include "sound.h"
 

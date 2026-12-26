@@ -1,7 +1,6 @@
-/* atomic_pipeline_build 0x152630: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * builds the render pipeline used for atomics: creates a pipeline, locks it, adds the PS2 "all" node as its only
- * fragment, unlocks it, and sets model_instance_setup as that node's callback (which 1); on any failure it
- * destroys the pipeline and returns 0 (verified from the words). */
+/* atomic_pipeline_build 0x152630: Builds the render pipeline used for atomics: creates a pipeline, locks it, adds the
+ * PS2 "all" node as its only fragment, unlocks it, and sets model_instance_setup as that node's callback (which 1); on
+ * any failure it destroys the pipeline and returns 0 (verified from the words). */
 #include "engine_init.h"
 #include "model_instance.h"
 #include "renderware.h"

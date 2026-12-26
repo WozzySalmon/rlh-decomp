@@ -1,6 +1,5 @@
-/* player_sidestep 0x198968: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Plays Nick's sidestep clip (45 when direction is 1, else 46; verified) unless it is already
- * playing, then steps him forward by speed (move_forward_step). Roles inferred. */
+/* player_sidestep 0x198968: Plays Nick's sidestep clip (45 when direction is 1, else 46; verified) unless it is
+ * already playing, then steps him forward by speed (move_forward_step). Roles inferred. */
 #include "player.h"
 #include "npc.h"
 

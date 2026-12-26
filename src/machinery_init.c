@@ -1,9 +1,8 @@
-/* machinery_init 0x129ae0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Starts a machinery actor: gives it its model; for machines 0x52 and 0x53 turns it to the heading in degrees
- * at data word 6 and clears words 7 and 8 (verified: disassembly; the heading's unit is inferred). The unused
- * 16-byte local gives the frame the original's size. The goto stays for the match: the two compares to the
- * shared block written as one condition (`||`, `!= ... &&`, or a switch) fold into a range test or two slti,
- * and the words differ (verified). */
+/* machinery_init 0x129ae0: Starts a machinery actor: gives it its model; for machines 0x52 and 0x53 turns it to the
+ * heading in degrees at data word 6 and clears words 7 and 8 (verified: disassembly; the heading's unit is inferred).
+ * The unused 16-byte local gives the frame the original's size. The goto stays for the match: the two compares to the
+ * shared block written as one condition (`||`, `!= ... &&`, or a switch) fold into a range test or two slti, and the
+ * words differ (verified). */
 #include "machinery.h"
 
 void machinery_init(Actor *actor)

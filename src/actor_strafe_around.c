@@ -1,8 +1,7 @@
-/* actor_strafe_around 0x19a110: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * picks a move point and moves toward or away from it by mode (a3). The point is the
- * target's position when the target has not moved since its last position (+0xe0), else a point ahead of the target
- * by half the distance between the two; it is stored in the actor's move target (+0x280; verified). Mode 0 turns
- * toward the point (actor_turn_toward_point, 1), 1 walks until `radius` (actor_walk_until_distance), 2 keeps away
+/* actor_strafe_around 0x19a110: Picks a move point and moves toward or away from it by mode (a3). The point is the
+ * target's position when the target has not moved since its last position (+0xe0), else a point ahead of the target by
+ * half the distance between the two; it is stored in the actor's move target (+0x280; verified). Mode 0 turns toward
+ * the point (actor_turn_toward_point, 1), 1 walks until `radius` (actor_walk_until_distance), 2 keeps away
  * (actor_keep_away); any other mode returns 0 (verified shape; roles inferred, no known callers). */
 #include "npc.h"
 #include "path.h"

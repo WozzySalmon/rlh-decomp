@@ -1,10 +1,8 @@
-/* matrix_look_at 0x1b75e0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the at and up rows
- * read through two pointer locals (s0 and s1, across the normalizes) and the straight-up arm's stores written
- * right row, then up, then at).
- * A matrix at `eye` looking at `target`: at =
- * target - eye, up = `up`, right = up x at, up = at x right, each row
- * normalized. Straight up or down (at.x and at.z both 0): right (1,0,0),
- * up (0,0,-1), at (0,1,0). Returns 1 either way. */
+/* matrix_look_at 0x1b75e0: A matrix at `eye` looking at `target`: at = target - eye, up = `up`, right = up x at, up =
+ * at x right, each row normalized. Straight up or down (at.x and at.z both 0): right (1,0,0), up (0,0,-1), at (0,1,0).
+ * Returns 1 either way.
+ * Written this way to match: the at and up rows read through two pointer locals (s0 and s1, across the normalizes) and
+ * the straight-up arm's stores written right row, then up, then at. */
 #include "maths.h"
 
 int matrix_look_at(RwMatrix *m, RwV3d *eye, RwV3d *target, RwV3d *up)

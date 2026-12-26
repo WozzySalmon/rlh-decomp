@@ -1,13 +1,13 @@
-/* movie_player_loop 0x158d50: byte for byte the original's (match_check.py: MATCH, 2026-11-20, since the byte
- * counter is subtracted through int * to its local, which hides the value from gcse's PRE and keeps the loop
- * test in the original's block and registers, without an asm or a pin).
- * The movie's feeding loop (verified: disassembly; roles inferred): reads pad 0 each pass and, when a button in the
- * allowed set (0xffff, or only 0x800 once the game state is nonzero) is newly pressed, asks the decoder to stop; fills
- * the file ring from the file in 64 KB reads; yields to the other threads (thread_yield) every pass, read or not
- * (verified: the branch past the read lands on the call; the C yielded only after a read until 2026-11-14); hands the stored bytes to sceMpegDemuxPss; pumps the soundtrack; and
- * when the frame queue is full and the soundtrack ring is full for the first time, waits for the GS field and starts
- * the soundtrack. Runs until the file's bytes are all demuxed or the decoder has finished (state 3), then waits for
- * the decoder to drain and clears the play flags and closes the soundtrack. Returns 1. */
+/* movie_player_loop 0x158d50: The movie's feeding loop (verified: disassembly; roles inferred): reads pad 0 each pass
+ * and, when a button in the allowed set (0xffff, or only 0x800 once the game state is nonzero) is newly pressed, asks
+ * the decoder to stop; fills the file ring from the file in 64 KB reads; yields to the other threads (thread_yield)
+ * every pass, read or not (verified: the branch past the read lands on the call; the C yielded only after a read until
+ * 2026-11-14); hands the stored bytes to sceMpegDemuxPss; pumps the soundtrack; and when the frame queue is full and
+ * the soundtrack ring is full for the first time, waits for the GS field and starts the soundtrack. Runs until the
+ * file's bytes are all demuxed or the decoder has finished (state 3), then waits for the decoder to drain and clears
+ * the play flags and closes the soundtrack. Returns 1.
+ * Written this way to match: the byte counter is subtracted through int * to its local, which hides the value from
+ * gcse's PRE and keeps the loop test in the original's block and registers, without an asm or a pin. */
 #include "movie.h"
 #include "screen.h"
 #include "input.h"

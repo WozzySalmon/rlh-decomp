@@ -1,7 +1,7 @@
-/* sndcmd_stream_ack 0x15ae08: byte for byte the original's (match_check.py: MATCH, 2026-11-20, since it is a void
- * function).
- * Command 9 (channel, value); a real channel also sets the two ack words; marks the ack sent. It returns nothing:
- * the 1 left in v0 is the register of the ack-sent store (verified: as void it matches, and no caller reads v0 after it). */
+/* sndcmd_stream_ack 0x15ae08: Command 9 (channel, value); a real channel also sets the two ack words; marks the ack
+ * sent. It returns nothing: the 1 left in v0 is the register of the ack-sent store (verified: as void it matches, and
+ * no caller reads v0 after it).
+ * Written this way to match: it is a void function. */
 #include "sound.h"
 
 OWN(0x40fa84, int sndcmd_ack_pending);

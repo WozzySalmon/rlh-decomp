@@ -1,10 +1,9 @@
-/* actor_change_model 0x190f78: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the scale is
- * read as a ModelRecord from model_records (0x3650c0, +0x64) with its index written as a byte offset, the
- * difference is __builtin_fabsf (a plain abs.s the scheduler puts in the conversion call's delay slot), and the
- * root matrix is copied through an 8-aligned AlignedMatrix, so the copy is ld/sd pairs).
- * Gives the actor a model group: makes its animation record on the first change, frees the old
- * instance, asks the actor (message 0x75) about the group's scale, makes the new instance and
- * root matrix, then sizes the actor or makes its body. */
+/* actor_change_model 0x190f78: Gives the actor a model group: makes its animation record on the first change, frees
+ * the old instance, asks the actor (message 0x75) about the group's scale, makes the new instance and root matrix,
+ * then sizes the actor or makes its body.
+ * Written this way to match: the scale is read as a ModelRecord from model_records (0x3650c0, +0x64) with its index
+ * written as a byte offset, the difference is __builtin_fabsf (a plain abs.s the scheduler puts in the conversion
+ * call's delay slot), and the root matrix is copied through an 8-aligned AlignedMatrix, so the copy is ld/sd pairs. */
 #include "attach.h"
 #include "actor_kind.h"
 #include "gameplay.h"

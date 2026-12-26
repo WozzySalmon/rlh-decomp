@@ -1,11 +1,8 @@
-/* camera_path_end_toward 0x110a60: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * For the camera spline `spline`, takes the spline point at index (int)start
- * (a 0x20-byte point, position first), the vector from it to `point`, made a
- * unit vector on VU0 in a 16-aligned stack slot, and its dot product with
- * `forward`: when that is negative it returns 0.0, otherwise the index of the
- * spline's last point (count - 1) as a float (verified). The unit vector is
- * also stored back over the difference (a dead store, verified: the original
- * does it). */
+/* camera_path_end_toward 0x110a60: For the camera spline `spline`, takes the spline point at index (int)start (a
+ * 0x20-byte point, position first), the vector from it to `point`, made a unit vector on VU0 in a 16-aligned stack
+ * slot, and its dot product with `forward`: when that is negative it returns 0.0, otherwise the index of the spline's
+ * last point (count - 1) as a float (verified). The unit vector is also stored back over the difference (a dead store,
+ * verified: the original does it). */
 #include "camera_track.h"
 #include "camera_actor.h"
 #include "path.h"

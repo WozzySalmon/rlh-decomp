@@ -1,6 +1,6 @@
-/* cheat_shotgun_mod_chips 0x1ad0e0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Cheat action: if weapon slot 5 is held, raises the weapon's damage to its maximum (the difference also goes to the alternate fire's damage)
- * and its capacity to its maximum, then logs "Whoopee ShotgunFillModChips" (verified from the words; names inferred from weapon.h). */
+/* cheat_shotgun_mod_chips 0x1ad0e0: Cheat action: if weapon slot 5 is held, raises the weapon's damage to its maximum
+ * (the difference also goes to the alternate fire's damage) and its capacity to its maximum, then logs "Whoopee
+ * ShotgunFillModChips" (verified from the words; names inferred from weapon.h). */
 #include "cheat.h"
 #include "weapon.h"
 #include "system.h"

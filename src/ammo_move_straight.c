@@ -1,8 +1,8 @@
-/* ammo_move_straight 0x14d068: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its frame is
- * scoped 16-byte vectors with inline helpers, and it is built as C++).
- * Moves a projectile one update along its velocity (steered when flag 0x1000 homes or flag 0x400 follows a target),
- * traces the step, and on a hit either stops on the actor, sticks in the wall or (flag 0x40) bounces off it; a free
- * flight leaves a smoke streak for flag 0x10. Verified from the disassembly; roles inferred. */
+/* ammo_move_straight 0x14d068: Moves a projectile one update along its velocity (steered when flag 0x1000 homes or
+ * flag 0x400 follows a target), traces the step, and on a hit either stops on the actor, sticks in the wall or (flag
+ * 0x40) bounces off it; a free flight leaves a smoke streak for flag 0x10. Verified from the disassembly; roles
+ * inferred.
+ * Written this way to match: its frame is scoped 16-byte vectors with inline helpers, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "ammo.h"
 #include "attach.h"

@@ -1,6 +1,6 @@
-/* mem_block_release 0x1bb008: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the merge's
- * spin re-reads other->size, the field it has just stored, instead of a local).
- * Marks a heap block free and merges it with a free block after it and before it. */
+/* mem_block_release 0x1bb008: Marks a heap block free and merges it with a free block after it and before it.
+ * Written this way to match: the merge's spin re-reads other->size, the field it has just stored, instead of a
+ * local. */
 #include "mem.h"
 
 void mem_block_release(MemBlock *block)

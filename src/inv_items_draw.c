@@ -1,19 +1,18 @@
-/* inv_items_draw 0x176210: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the three offsets
- * are set to 0 one by one, the scale of the row that comes or goes is a local of each arm, and its message is filled
- * in order).
- * The items page's carousel. inventory_list_rows fills the seven entries around the cursor; the
- * five from rows[1] to rows[5] are the rows on screen, and each is sent message 0x24 with its x, y, z and scale, moved
- * by the items carousel's slide (inventory_menu.item_slide) while the list slides: every row starts at its neighbour's
- * place, the centre one (i == 2) is drawn larger and eases back as the slide settles, and the entry arriving or
- * leaving comes in from behind and the side. The centre entry also shows its stack count and the name of its type,
- * then inv_info_draw draws its panel.
+/* inv_items_draw 0x176210: The items page's carousel. inventory_list_rows fills the seven entries around the cursor;
+ * the five from rows[1] to rows[5] are the rows on screen, and each is sent message 0x24 with its x, y, z and scale,
+ * moved by the items carousel's slide (inventory_menu.item_slide) while the list slides: every row starts at its
+ * neighbour's place, the centre one (i == 2) is drawn larger and eases back as the slide settles, and the entry
+ * arriving or leaving comes in from behind and the side. The centre entry also shows its stack count and the name of
+ * its type, then inv_info_draw draws its panel.
  *
  * Verified from the disassembly: the loop over rows[1..5]; the message's six floats at +64 as x, y, z, (never set),
  * scale, 0; the tests i == 2, i == 1 and i == 3; the two scale pairs, 0.025/0.05 and 0.055/0.11, each chosen by
  * 2.0 < box_size_z / height; one more 0x24 message for rows[0] or rows[6] while the slide is not 0; and the count's
  * -1 when the combine page holds an item. Inferred: the field names the message carries (the port's inventory.rs
  * and inventory_combine_page_draw). Open: float data[3] is never written, so the message gets whatever the stack
- * held there. */
+ * held there.
+ * Written this way to match: the three offsets are set to 0 one by one, the scale of the row that comes or goes is a
+ * local of each arm, and its message is filled in order. */
 #include "ui_draw.h"
 #include "actor_kind.h"
 #include "inventory_menu.h"

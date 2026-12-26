@@ -1,9 +1,9 @@
-/* cnd_eval_actor_state 0x1c7fb8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the -1
- * case skips the block and falls to the shared final return, while the send and not-zero cases return in place).
- * One actor-state term. State -1 is false.
+/* cnd_eval_actor_state 0x1c7fb8: One actor-state term. State -1 is false.
  * Else the actor (declared index, or `actor` for -1) is asked with message
  * 0x72 whether it is in `state`, and its reply is the answer; with no such
- * actor the answer is whether `state` is 0 (inferred). */
+ * actor the answer is whether `state` is 0 (inferred).
+ * Written this way to match: the -1 case skips the block and falls to the shared final return, while the send and
+ * not-zero cases return in place. */
 #include "script.h"
 
 int cnd_eval_actor_state(Actor *actor, int decl_index, int state)

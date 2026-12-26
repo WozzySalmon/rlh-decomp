@@ -1,8 +1,8 @@
-/* weapon_recharge 0x145a10: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the fields are
- * read straight off the data block pointer, the Weapon cast inline per use).
- * Adds the weapon's per-second recharge (recharge_rate) to its loaded rounds
- * one thirtieth at a time, by the update counter modulo 30, capped at capacity (verified).
- * `data` is the weapon actor + 0x168, so its +0x24 is Weapon.ammo, +0x44 capacity, +0xbc recharge_rate. */
+/* weapon_recharge 0x145a10: Adds the weapon's per-second recharge (recharge_rate) to its loaded rounds one thirtieth
+ * at a time, by the update counter modulo 30, capped at capacity (verified). `data` is the weapon actor + 0x168, so
+ * its +0x24 is Weapon.ammo, +0x44 capacity, +0xbc recharge_rate.
+ * Written this way to match: the fields are read straight off the data block pointer, the Weapon cast inline per
+ * use. */
 #include "weapon.h"
 #include "screen.h"
 

@@ -1,18 +1,16 @@
-/* inventory_remove 0x1b3c80: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the weapon tables
- * are word offsets of the item table's block (as inventory_clear), the record base at +0x168 is declared in the
- * loop body so the original hoists it into a0, order is an int, the two weapon loops use separate counters, and n
- * is the index of the last held item).
- * Removes an item. A weapon (types 0x11e-0x133)
- * is freed and its slot and ammo reserve cleared, the later weapons' orders
- * and the class slots closing up. Another item is refused while its stack
- * count is nonzero; else the later slots move down one.
+/* inventory_remove 0x1b3c80: Removes an item. A weapon (types 0x11e-0x133) is freed and its slot and ammo reserve
+ * cleared, the later weapons' orders and the class slots closing up. Another item is refused while its stack count is
+ * nonzero; else the later slots move down one.
  * The original reaches the weapon's own record (its data block at +0x168)
  * through one base, and the three weapon tables as word offsets of the item
  * table's block (40 weapon slots, then 20 ammo reserves at word 60, then the
  * 3 class slots at word 80; verified: one `lui` and the offsets 160, 240 and
  * 320), so they are written that way here (as inventory_clear does). The
  * record may be declared in the loop body: the original hoists the base out
- * of the loop and keeps it in a0. */
+ * of the loop and keeps it in a0.
+ * Written this way to match: the weapon tables are word offsets of the item table's block (as inventory_clear), the
+ * record base at +0x168 is declared in the loop body so the original hoists it into a0, order is an int, the two
+ * weapon loops use separate counters, and n is the index of the last held item. */
 #include "inventory.h"
 #include "system.h"
 

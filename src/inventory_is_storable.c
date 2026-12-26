@@ -1,8 +1,7 @@
-/* inventory_is_storable 0x1b3e60: byte for byte the original's (match_check.py: MATCH, 2026-11-12, a local kind
- * and an || chain of == tests in the original's compare order gives its compare tree instead of the switch's jump
- * table).
- * 1 if the actor's kind is one an inventory
- * holds (0x1c, 0x17, 0x1d-0x20, 0x32, 0x13; inferred from the callers). */
+/* inventory_is_storable 0x1b3e60: 1 if the actor's kind is one an inventory holds (0x1c, 0x17, 0x1d-0x20, 0x32, 0x13;
+ * inferred from the callers).
+ * Written this way to match: a local kind and an || chain of == tests in the original's compare order gives its
+ * compare tree instead of the switch's jump table. */
 #include "inventory.h"
 #include "actor_kind.h"
 

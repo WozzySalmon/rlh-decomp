@@ -1,9 +1,9 @@
-/* rumble_large 0x1ac990: byte for byte the original's (match_check.py: MATCH, 2026-12-24, the port's record looked
- * up through an inline helper at each use, then kept in one pointer for the rest).
- * Unless the port's vibration is off, keeps the larger of each large motor figure (time left,
+/* rumble_large 0x1ac990: Unless the port's vibration is off, keeps the larger of each large motor figure (time left,
  * peak level, decay) and sets the large actuator to the byte level or the peak, whichever is higher; with time left,
  * counts 1/30 s off and the decay off the peak, and at the end resets to idle (-1.0 time); with no time, writes the
- * stored byte (verified). */
+ * stored byte (verified).
+ * Written this way to match: the port's record looked up through an inline helper at each use, then kept in one
+ * pointer for the rest. */
 #include "input.h"
 #include "weapon.h"
 

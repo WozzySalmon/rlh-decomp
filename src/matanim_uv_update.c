@@ -1,11 +1,9 @@
-/* matanim_uv_update 0x151278: byte for byte the original's (match_check.py: MATCH, 2026-11-20, case 1 assigns the
- * step to t inside the sum, t = a + (t = e->dv) (found by the permuter)).
- * What it needs: the hand-
- * inlined wrap (u in each mode arm, one shared tail for v), a switch on the mode, and a zero set in each arm (a local).
- * Each tick scrolls the UV offsets of the
- * material animations of every loaded section (mode 1 adds the step, 2
- * subtracts), modulo 8 (a negative result gets 7 added, as written), with
- * optional random waits between moves. */
+/* matanim_uv_update 0x151278: Each tick scrolls the UV offsets of the material animations of every loaded section
+ * (mode 1 adds the step, 2 subtracts), modulo 8 (a negative result gets 7 added, as written), with optional random
+ * waits between moves.
+ * Written this way to match: case 1 assigns the step to t inside the sum, t = a + (t = e->dv);
+ * the hand-inlined wrap (u in each mode arm, one shared tail for v), a switch on the mode, and a zero set in each arm
+ * (a local). */
 #include "matanim.h"
 #include "screen.h"
 #include "system.h"

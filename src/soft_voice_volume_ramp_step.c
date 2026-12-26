@@ -1,8 +1,8 @@
-/* soft_voice_volume_ramp_step 0x15dd98: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the
- * ramp_left update goes before the ramp_value expression, which lets the scheduler interleave the tick load and
- * store with the float chain (and flips the two products' f0/f1)).
- * One tick of the voice's volume ramp: ramp_value = from * t + to * (1 - t), t = ticks left / total; when none are
- * left it lands on `to`, clears the dirty flag (0x40) and turns a mute (0x200) into a stop request (0x20). */
+/* soft_voice_volume_ramp_step 0x15dd98: One tick of the voice's volume ramp: ramp_value = from * t + to * (1 - t), t =
+ * ticks left / total; when none are left it lands on `to`, clears the dirty flag (0x40) and turns a mute (0x200) into
+ * a stop request (0x20).
+ * Written this way to match: the ramp_left update goes before the ramp_value expression, which lets the scheduler
+ * interleave the tick load and store with the float chain (and flips the two products' f0/f1). */
 #include "sound.h"
 
 void soft_voice_volume_ramp_step(SoundVoice *v)

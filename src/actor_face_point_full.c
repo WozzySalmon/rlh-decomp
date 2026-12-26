@@ -1,9 +1,9 @@
-/* actor_face_point_full 0x18c460: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the vectors
- * are copied by an inline helper, the up axis in both arms of the attach test).
- * fills `out` with the orientation looking along `dir` for a full-3D turn. The up hint depends on turn_mode: bit 0
- * first runs actor_face_direction on a copy of dir (the result is overwritten), bit 1 runs actor_matrix_look_along
- * twice (the first rewrites dir and up), bit 4 takes the up hint from the actor's path point or up; then
- * actor_matrix_look_along. Returns its result (verified from the disassembly; roles inferred). */
+/* actor_face_point_full 0x18c460: Fills `out` with the orientation looking along `dir` for a full-3D turn. The up hint
+ * depends on turn_mode: bit 0 first runs actor_face_direction on a copy of dir (the result is overwritten), bit 1 runs
+ * actor_matrix_look_along twice (the first rewrites dir and up), bit 4 takes the up hint from the actor's path point
+ * or up; then actor_matrix_look_along. Returns its result (verified from the disassembly; roles inferred).
+ * Written this way to match: the vectors are copied by an inline helper, the up axis in both arms of the attach
+ * test. */
 #include "actor.h"
 #include "camera_actor.h"
 #include "chase.h"

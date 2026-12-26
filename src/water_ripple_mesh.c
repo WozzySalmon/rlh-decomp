@@ -1,7 +1,7 @@
-/* water_ripple_mesh 0x1e2778: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is written
- * plainly, a for loop that reaches the grid as (water_grids + grid_index)-> throughout).
- * Rewrites the texture coordinates of a water grid's model: uv mode 1 gives every point (0.5, 0.5), mode 2 the
- * grid normal's (x, z) plus the layer's scale times the point's (column / columns, row / rows). */
+/* water_ripple_mesh 0x1e2778: Rewrites the texture coordinates of a water grid's model: uv mode 1 gives every point
+ * (0.5, 0.5), mode 2 the grid normal's (x, z) plus the layer's scale times the point's (column / columns, row / rows).
+ * Written this way to match: it is written plainly, a for loop that reaches the grid as (water_grids + grid_index)->
+ * throughout. */
 #include "water.h"
 #include "model.h"
 #include "water_mesh.h"

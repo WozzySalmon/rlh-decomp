@@ -1,10 +1,9 @@
-/* weapon_any_actor_near 0x14b548: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
- * original's VU0 distance operands are one aligned float[8] (the actor's point copied to c, the position to b,
- * both then into the array), and the actor's height is read before the compare so its load fills the branch's
- * delay slot).
- * Whether an actor of the class filter (3 when owner_is_kind7, else 4)
- * is within `radius` of `position`; an actor whose feet are below position is measured from the
- * higher of its feet plus its height and position's height, so a tall one counts level (verified). */
+/* weapon_any_actor_near 0x14b548: Whether an actor of the class filter (3 when owner_is_kind7, else 4) is within
+ * `radius` of `position`; an actor whose feet are below position is measured from the higher of its feet plus its
+ * height and position's height, so a tall one counts level (verified).
+ * Written this way to match: the original's VU0 distance operands are one aligned float[8] (the actor's point copied
+ * to c, the position to b, both then into the array), and the actor's height is read before the compare so its load
+ * fills the branch's delay slot. */
 #include "ammo.h"
 #include "actor.h"
 

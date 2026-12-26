@@ -1,6 +1,6 @@
-/* death_banner_statics_init 0x169c98: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Static constructor: zeroes the banner panel's first two words (screen and queued; verified: disassembly). The
- * export's range also holds menu_model_add_material_cb (0x169cb0), written below. */
+/* death_banner_statics_init 0x169c98: Static constructor: zeroes the banner panel's first two words (screen and
+ * queued; verified: disassembly). The export's range also holds menu_model_add_material_cb (0x169cb0), written
+ * below. */
 #include "screen.h"
 
 void death_banner_statics_init(void)

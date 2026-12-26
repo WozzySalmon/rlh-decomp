@@ -1,11 +1,9 @@
-/* send_in_radius 0x18feb8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the owner test
- * comes first and the attach and parent locals are declared inside the loop body).
- * Sends a message to every actor of query class 10
- * within `radius` of the source (and a cone of cone_units x 360/2048
- * degrees; 0 is none) except the source's own and those attached to it;
- * returns how many were sent to. The owner test comes before `attach` and
- * `parent` are read, and those are declared inside the loop body, as the
- * original reads them (attach only after the owner test). */
+/* send_in_radius 0x18feb8: Sends a message to every actor of query class 10 within `radius` of the source (and a cone
+ * of cone_units x 360/2048 degrees; 0 is none) except the source's own and those attached to it; returns how many were
+ * sent to. The owner test comes before `attach` and `parent` are read, and those are declared inside the loop body, as
+ * the original reads them (attach only after the owner test).
+ * Written this way to match: the owner test comes first and the attach and parent locals are declared inside the loop
+ * body. */
 #include "actor_update.h"
 #include "attach.h"
 

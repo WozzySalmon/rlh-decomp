@@ -1,12 +1,11 @@
-/* platform_start_segment 0x1cdb80: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the
- * forward axis is copied by an inline helper in both arms of the attach test, and the turn in steps is kept in the
- * angle variable).
- * Sets the platform off toward its target stop (nothing when `target` is 0). A
- * lift (no turntable): remaining = the angle between the platform's forward axis and the stop's facing in table
- * steps (2048 a turn), rate = that per update over the travel time (distance / speed, in updates). A turntable:
- * remaining = its current heading in degrees, target_angle = the heading that turns it the way the stop's facing
- * differs from the current stop's, rate = the signed speed per update, the short way round. Then takes the height
- * of the last player (class bit 8, kind 5) within reach above the platform into platform_rider_lift. */
+/* platform_start_segment 0x1cdb80: Sets the platform off toward its target stop (nothing when `target` is 0). A lift
+ * (no turntable): remaining = the angle between the platform's forward axis and the stop's facing in table steps (2048
+ * a turn), rate = that per update over the travel time (distance / speed, in updates). A turntable: remaining = its
+ * current heading in degrees, target_angle = the heading that turns it the way the stop's facing differs from the
+ * current stop's, rate = the signed speed per update, the short way round. Then takes the height of the last player
+ * (class bit 8, kind 5) within reach above the platform into platform_rider_lift.
+ * Written this way to match: the forward axis is copied by an inline helper in both arms of the attach test, and the
+ * turn in steps is kept in the angle variable. */
 #include "platform.h"
 #include "actor_kind.h"
 #include "attach.h"

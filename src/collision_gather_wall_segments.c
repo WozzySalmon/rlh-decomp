@@ -1,12 +1,11 @@
-/* collision_gather_wall_segments 0x1a3d28: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since
- * each switch case reads the mask itself (the original's four separate lw 0(s4) loads), the case bodies follow the
- * original's order (7, 5, 6, 0x13) with case 7's three tests as one && chain whose break keeps its last test
- * inverted to beq, and the two segment ends are copied field by field through element pointers (the original's
- * addiu v1,a1,2400 for b[i])).
- * Copies into `walls` each per-frame wall segment that this actor's kind collides with (kind 6 skips mask
- * 0x40000000, kind 5 0x20000000, kind 7 0x10000000 unless it is type 0x1c with model 0x5c while game_state is
- * 0x41, kind 0x13 the sign bit), whose height band overlaps y .. y + step and whose segment touches the circle of
- * radius `reach` round `at` (verified). */
+/* collision_gather_wall_segments 0x1a3d28: Copies into `walls` each per-frame wall segment that this actor's kind
+ * collides with (kind 6 skips mask 0x40000000, kind 5 0x20000000, kind 7 0x10000000 unless it is type 0x1c with model
+ * 0x5c while game_state is 0x41, kind 0x13 the sign bit), whose height band overlaps y .. y + step and whose segment
+ * touches the circle of radius `reach` round `at` (verified).
+ * Written this way to match: each switch case reads the mask itself (the original's four separate lw 0(s4) loads), the
+ * case bodies follow the original's order (7, 5, 6, 0x13) with case 7's three tests as one && chain whose break keeps
+ * its last test inverted to beq, and the two segment ends are copied field by field through element pointers (the
+ * original's addiu v1,a1,2400 for b[i]). */
 #include "collision.h"
 #include "actor_kind.h"
 #include "screen.h"

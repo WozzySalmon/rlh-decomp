@@ -1,8 +1,6 @@
-/* grid_cell_init 0x1a9790: byte for byte the original's (match_check.py: MATCH, 2026-11-10, since the change
- * decomp-permuter found (its comment in the code)).
- * Static constructor of one collision grid cell (the port's notes): the member arrays' constructors were emptied
- * and leave only counting loops (a 9-count, then in one pass of an outer count two loops of 3; as
- * anim_clip_statics_init). Returns the cell (verified from the words).
+/* grid_cell_init 0x1a9790: Static constructor of one collision grid cell (the port's notes): the member arrays'
+ * constructors were emptied and leave only counting loops (a 9-count, then in one pass of an outer count two loops of
+ * 3; as anim_clip_statics_init). Returns the cell (verified from the words).
  * The cell goes in a copy and comes back through it: the original does that move in jr's delay slot while v0 still
  * holds a counter (verified from the words). The outer test compares against the third loop's counter, which is -1
  * there, as the original does.

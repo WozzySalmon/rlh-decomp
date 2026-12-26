@@ -1,6 +1,6 @@
-/* sections_set_ambient_light_all 0x1e8918: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Calls section_set_ambient_light with `swap`, colour 0 and intensity 0.0 on the world of every section slot 0..29
- * that has one, then on the base world's slot (31, WORLD_BASE) (verified: disassembly; roles inferred). */
+/* sections_set_ambient_light_all 0x1e8918: Calls section_set_ambient_light with `swap`, colour 0 and intensity 0.0 on
+ * the world of every section slot 0..29 that has one, then on the base world's slot (31, WORLD_BASE) (verified:
+ * disassembly; roles inferred). */
 #include "light.h"
 #include "world.h"
 

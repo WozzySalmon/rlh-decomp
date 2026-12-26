@@ -1,16 +1,15 @@
-/* script_run_actions 0x1c8ab8: byte for byte the original's (match_check.py: MATCH, 2026-12-24, once compiled by the
- * game's own compiler, SN Systems' build, with the goals' bits written as remainders and journal_state_flag a bool).
- * Runs a script's action list from the cursor: for each action whose event mask meets `mask`, does what its id says
- * (a switch over ids 0..0x66), until the list ends, a wait action holds the cursor, or an action that asks to stop is
- * reached. Action layout: script.h (id +0, mask +4, flags +8, arguments from +0xc; verified). When it stops with the
- * cursor held it saves it, or sends message 0x34 (the list, count, mask, cursor) to the last actor addressed. Returns
- * that actor, or 0.
+/* script_run_actions 0x1c8ab8: Runs a script's action list from the cursor: for each action whose event mask meets
+ * `mask`, does what its id says (a switch over ids 0..0x66), until the list ends, a wait action holds the cursor, or
+ * an action that asks to stop is reached. Action layout: script.h (id +0, mask +4, flags +8, arguments from +0xc;
+ * verified). When it stops with the cursor held it saves it, or sends message 0x34 (the list, count, mask, cursor) to
+ * the last actor addressed. Returns that actor, or 0.
  * What the words needed (verified by matching):
  *  - the action's id is a struct field, its flags have a type of their own (an enum here): this decides which loads
  *    are kept past which stores;
  *  - the mask is read through the action, the arguments through a pointer to the mask;
  *  - the cases stand in the original's order, read from its jump table;
- *  - field +0x1a0 of the actor in action 86 is a pointer. */
+ *  - field +0x1a0 of the actor in action 86 is a pointer.
+ * Written this way to match: with the goals' bits written as remainders and journal_state_flag a bool. */
 #define BUILT_AS_CXX
 #include "actor.h"
 #include "actor_kind.h"

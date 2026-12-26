@@ -1,9 +1,7 @@
-/* platform_stop_position 0x1cda48: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
- * position is copied member by member (here.x = q->x ...), and the path point or 0 is read into p, then q = p (a
- * ternary)).
- * Out := the position of a stop: its path
- * point when it names one, else its attached actor's position, else its
- * own; returns out (verified). */
+/* platform_stop_position 0x1cda48: Out := the position of a stop: its path point when it names one, else its attached
+ * actor's position, else its own; returns out (verified).
+ * Written this way to match: the position is copied member by member (here.x = q->x ...), and the path point or 0 is
+ * read into p, then q = p (a ternary). */
 #include "platform.h"
 #include "path.h"
 

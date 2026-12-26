@@ -1,5 +1,5 @@
-/* pool_build_free_list 0x1bab28: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * Numbers every record of a pool (the index is the record's first word) and fills the items array with each record's element address; every element is free (next = 0) (verified; the trial candidate research/matching-trial/pool_build_free_list.c, converted to pool.h's Pool). */
+/* pool_build_free_list 0x1bab28: Numbers every record of a pool (the index is the record's first word) and fills the
+ * items array with each record's element address; every element is free (next = 0) (verified). */
 #include "pool.h"
 
 void pool_build_free_list(Pool *pool)

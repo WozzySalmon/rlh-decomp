@@ -1,8 +1,8 @@
-/* screen39_input 0x1747f0: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * The load list's input (screen 39) (inferred). If the memory card's status flags (card_get_status_flags_cached) differ
- * from the live ones (card_get_status_flags), pushes screen 62. Otherwise holds the game sub-mode at 2 in a level; D-pad
- * up (0x1000) and down (0x4000) move the cursor row and scroll the list (4 rows shown, count at 0x40fed0); 0x10 resumes
- * sound and pops; 0x40 starts the black tint if a fade is active and pushes screen 58 (verified from the disassembly). */
+/* screen39_input 0x1747f0: The load list's input (screen 39) (inferred). If the memory card's status flags
+ * (card_get_status_flags_cached) differ from the live ones (card_get_status_flags), pushes screen 62. Otherwise holds
+ * the game sub-mode at 2 in a level; D-pad up (0x1000) and down (0x4000) move the cursor row and scroll the list (4
+ * rows shown, count at 0x40fed0); 0x10 resumes sound and pops; 0x40 starts the black tint if a fade is active and
+ * pushes screen 58 (verified from the disassembly). */
 #include "ui_draw.h"
 #include "hud.h"
 #include "input.h"

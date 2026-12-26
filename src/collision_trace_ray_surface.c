@@ -1,12 +1,9 @@
-/* collision_trace_ray_surface 0x1a7e68: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the
- * start block's reset is written as the conditional `if (found) i = start;` on the zeroed i, which gives the
- * original's `daddu s0,s3,zero` + `movz s0,zero,a1` (a plain `i = start; if (!found) i = 0;` folds to `daddu
- * s0,zero,zero` + `movn s0,s3,a1`), with the section read at `start`, and the tail as `if (found) { outputs;
- * return 1; } return 0;`).
- * A ray from `from` to `to` against
- * the loaded world sections (from `start` when it isn't -1, then 0..29)
- * and then the base world; the first hit's point, normal, fraction and
- * surface word. */
+/* collision_trace_ray_surface 0x1a7e68: A ray from `from` to `to` against the loaded world sections (from `start` when
+ * it isn't -1, then 0..29) and then the base world; the first hit's point, normal, fraction and surface word.
+ * Written this way to match: the start block's reset is written as the conditional `if (found) i = start;` on the
+ * zeroed i, which gives the original's `daddu s0,s3,zero` + `movz s0,zero,a1` (a plain `i = start; if (!found) i = 0;`
+ * folds to `daddu s0,zero,zero` + `movn s0,s3,a1`), with the section read at `start`, and the tail as `if (found) {
+ * outputs; return 1; } return 0;`. */
 #include "world.h"
 #include "collision.h"
 

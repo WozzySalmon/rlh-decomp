@@ -1,7 +1,7 @@
-/* frame_set_matrix 0x1cfc18: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the
- * destination row goes through a pointer local, which gives the original's addiu row base and 4(base)/8(base)
- * stores).
- * Copies a matrix's rotation rows and position (not its flag and pad words) into a RenderWare frame's matrix, then calls RwMatrixUpdate on it. */
+/* frame_set_matrix 0x1cfc18: Copies a matrix's rotation rows and position (not its flag and pad words) into a
+ * RenderWare frame's matrix, then calls RwMatrixUpdate on it.
+ * Written this way to match: the destination row goes through a pointer local, which gives the original's addiu row
+ * base and 4(base)/8(base) stores. */
 #include "renderware.h"
 
 void frame_set_matrix(RwMatrix *source, void *frame_matrix)

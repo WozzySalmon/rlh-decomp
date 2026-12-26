@@ -1,9 +1,7 @@
-/* explosion_flash_setup 0x1d51b8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, r916 left a
- * 3-word sched2 reorder; writing the first zero store as *(void **)&r->word_00 = 0 gives it a pointer alias set,
- * so the two constants stay above the store and all 25 words match).
- * Fills the static creation record of an
- * explosion's flash actor (type 85) with the colour and the two floats and
- * zeroes the other words it sets (verified). */
+/* explosion_flash_setup 0x1d51b8: Fills the static creation record of an explosion's flash actor (type 85) with the
+ * colour and the two floats and zeroes the other words it sets (verified).
+ * Written this way to match: r916 left a 3-word sched2 reorder; writing the first zero store as *(void **)&r->word_00
+ * = 0 gives it a pointer alias set, so the two constants stay above the store and all 25 words match. */
 #include "explosion.h"
 
 void explosion_flash_setup(unsigned int colour, float size, float scale)

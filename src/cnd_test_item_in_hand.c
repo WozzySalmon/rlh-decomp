@@ -1,11 +1,10 @@
-/* cnd_test_item_in_hand 0x1c8538: byte for byte the original's (match_check.py: MATCH, 2026-11-12, straight-line
- * as the original is: memset the terms, the six terms unrolled, and the copy handed to cnd_combine left to the
- * source (cnd_test_actor_attacked's shape)).
- * The item-in-hand condition. Six terms
- * from cnd_eval_item_in_hand(actor, args[...], args[...]) (words +0x08/+0x0c,
+/* cnd_test_item_in_hand 0x1c8538: The item-in-hand condition. Six terms from cnd_eval_item_in_hand(actor, args[...],
+ * args[...]) (words +0x08/+0x0c,
  * +0x14/+0x18, ... stride 3, the third the operator), combined by
  * cnd_combine; returns +0x4c if true, else +0x50 (verified). `args` is
- * the action record + 4. */
+ * the action record + 4.
+ * Written this way to match: straight-line as the original is: memset the terms, the six terms unrolled, and the copy
+ * handed to cnd_combine left to the source (cnd_test_actor_attacked's shape). */
 #include "script.h"
 #include "system.h"
 

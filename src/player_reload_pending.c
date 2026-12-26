@@ -1,10 +1,8 @@
-/* player_reload_pending 0x138148: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the
- * player's data block is one base at +0x168, its weapon_type +0x6c and weapon +0x74 read off it, the weapon row
- * looked up once for the clip and again for the pending count, and the two anim stores written state first then
- * upper_playing).
- * The upper-body pending-reload mode
- * (0x18): plays the reload clip, at its event frame sends the weapon the
- * pending count (message 0x19), and returns 1 when the clip ends. */
+/* player_reload_pending 0x138148: The upper-body pending-reload mode (0x18): plays the reload clip, at its event frame
+ * sends the weapon the pending count (message 0x19), and returns 1 when the clip ends.
+ * Written this way to match: the player's data block is one base at +0x168, its weapon_type +0x6c and weapon +0x74
+ * read off it, the weapon row looked up once for the clip and again for the pending count, and the two anim stores
+ * written state first then upper_playing. */
 #include "player.h"
 
 int player_reload_pending(Player *p)

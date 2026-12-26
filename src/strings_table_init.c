@@ -1,10 +1,11 @@
 /* strings_table_init 0x1d95b0: the game's text tables and the start-up function that fills them.
  *
- * Byte for byte the original's (match_check.py: MATCH, 2026-12-24). The function is never written out: these are globals
- * whose starting values depend on another global (strings_res), so the C++ compiler writes the function that fills them,
- * and the game runs it before main (STATIC_INIT, include/rlh.h). strings_res is still 0 then, so each entry comes out as
- * the plain offset of its text in strings.res, which is what string_lookup reads (verified). The tables, their order and
- * every offset are read from the original's stores (verified: 1026 of them). script_texts holds one entry. */
+ * Byte for byte the original's (match_check.py: MATCH, 2026-12-24). The function is never written out: these are
+ * globals whose starting values depend on another global (strings_res), so the C++ compiler writes the function that
+ * fills them, and the game runs it before main (STATIC_INIT, include/rlh.h). strings_res is still 0 then, so each
+ * entry comes out as the plain offset of its text in strings.res, which is what string_lookup reads (verified). The
+ * tables, their order and every offset are read from the original's stores (verified: 1026 of them). script_texts
+ * holds one entry. */
 #include "strings.h"
 #include "screen.h"
 #include "journal.h"

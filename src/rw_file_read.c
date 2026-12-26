@@ -1,10 +1,10 @@
-/* rw_file_read 0x159c70: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * fread for the game's file record (verified: the words). The bytes wanted (size * count) are cut to what is left in the file;
- * first they come from the 0xa000-byte buffer when anything is buffered (a memcpy from the offset the record's
- * buffered word gives; the position and that offset move on); the rest is read straight into the caller's memory when it is
- * over 0x9fff bytes (the sceRead result, 0 if negative; the -1 of that test is held in a variable, which is the only way to get the original's slt then movn), else the buffer is refilled with a 0xa000-byte sceRead and the
- * rest copied from its start (the buffered offset becomes the bytes copied). Returns the bytes done divided by the item
- * size (unsigned divide, no check but the break). */
+/* rw_file_read 0x159c70: Fread for the game's file record (verified: the words). The bytes wanted (size * count) are
+ * cut to what is left in the file; first they come from the 0xa000-byte buffer when anything is buffered (a memcpy
+ * from the offset the record's buffered word gives; the position and that offset move on); the rest is read straight
+ * into the caller's memory when it is over 0x9fff bytes (the sceRead result, 0 if negative; the -1 of that test is
+ * held in a variable, which is the only way to get the original's slt then movn), else the buffer is refilled with a
+ * 0xa000-byte sceRead and the rest copied from its start (the buffered offset becomes the bytes copied). Returns the
+ * bytes done divided by the item size (unsigned divide, no check but the break). */
 #include "file.h"
 #include "system.h"
 

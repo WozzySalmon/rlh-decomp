@@ -1,5 +1,5 @@
-/* corona_delete 0x1ae938: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Frees the actor's corona points and clears its active flag, if its pool index is in range (verified from the words; the test is unsigned, index <= 16). */
+/* corona_delete 0x1ae938: Frees the actor's corona points and clears its active flag, if its pool index is in range
+ * (verified from the words; the test is unsigned, index <= 16). */
 #include "corona.h"
 
 void corona_delete(Actor *actor)

@@ -1,6 +1,5 @@
-/* collision_body_list 0x1a9700: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change
- * decomp-permuter found (2026-11-13; research/permuter/tries/collision_body_list.c)).
- * The address of the body vector's element count (0x523680, which is the body pool's +0x20; verified). */
+/* collision_body_list 0x1a9700: The address of the body vector's element count (0x523680, which is the body pool's
+ * +0x20; verified). */
 #include "collision.h"
 
 int *collision_body_list(void)

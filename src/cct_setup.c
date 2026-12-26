@@ -1,7 +1,6 @@
-/* cct_setup 0x169098: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since row_4 is read as a
- * pointer).
- * Copies the CCT's menu words into the menu screen's state, starts on Exit, and sets the menu and cursor
- * matrices and the rows' heights. */
+/* cct_setup 0x169098: Copies the CCT's menu words into the menu screen's state, starts on Exit, and sets the menu and
+ * cursor matrices and the rows' heights.
+ * Written this way to match: row_4 is read as a pointer. */
 #include "cct.h"
 
 /* The same 64 bytes, 8-aligned: the original copies the matrix with ld/sd pairs. */

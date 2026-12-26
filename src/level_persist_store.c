@@ -1,11 +1,11 @@
-/* level_persist_store 0x1ccbc8: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C:
- * the level row is read inline and the true-arm assignments are ordered with the data pointer from the base).
- * Leaving level `state` for `next_state`. When the row's two neighbours (row +0x10 and +0x14) name the level
- * requested (the levels this one keeps its data for; role inferred), the level's actor data is stored in its
- * persistence slot (the slot already holding `state`, else the first empty one) by persist_data_size mode 21, the
- * size kept; otherwise all six slots are emptied. Then, unless no level is requested, the controlled actor's hit
- * points (kept only above 0) and its words +0x224 and +0x228 (kept only above -1) are stored for
- * level_persist_restore (verified from the words; the roles are inferred from the port's notes). */
+/* level_persist_store 0x1ccbc8: Leaving level `state` for `next_state`. When the row's two neighbours (row +0x10 and
+ * +0x14) name the level requested (the levels this one keeps its data for; role inferred), the level's actor data is
+ * stored in its persistence slot (the slot already holding `state`, else the first empty one) by persist_data_size
+ * mode 21, the size kept; otherwise all six slots are emptied. Then, unless no level is requested, the controlled
+ * actor's hit points (kept only above 0) and its words +0x224 and +0x228 (kept only above -1) are stored for
+ * level_persist_restore (verified from the words; the roles are inferred from the port's notes).
+ * Written this way to match: the level row is read inline and the true-arm assignments are ordered with the data
+ * pointer from the base. */
 #include "save.h"
 #include "level.h"
 #include "state.h"

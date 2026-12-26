@@ -1,10 +1,10 @@
-/* spline_step_to_crossing 0x1d7488: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the
- * walker's blend loads c1's y and z into named values and writes a.z, a.y, a.x before the b terms, the loop
- * measures its distance into a value of its own, and the probe is the same type spline_bisect_outside uses).
- * Walks the walker along its spline, in steps that shrink to a tenth (and turn round) each time the distance to
- * the target passes the radius, until the step is under 0.001 (or a thousand rounds, or six rounds ending within
- * 0.001 of where they began). Sets `reached` when the walker is inside the radius. Written from the disassembly;
- * roles inferred. */
+/* spline_step_to_crossing 0x1d7488: Walks the walker along its spline, in steps that shrink to a tenth (and turn
+ * round) each time the distance to the target passes the radius, until the step is under 0.001 (or a thousand rounds,
+ * or six rounds ending within 0.001 of where they began). Sets `reached` when the walker is inside the radius. Written
+ * from the disassembly; roles inferred.
+ * Written this way to match: the walker's blend loads c1's y and z into named values and writes a.z, a.y, a.x before
+ * the b terms, the loop measures its distance into a value of its own, and the probe is the same type
+ * spline_bisect_outside uses. */
 #include "spline.h"
 
 /* The walker through `looped`, the part the trial holds: 0x60 bytes (the

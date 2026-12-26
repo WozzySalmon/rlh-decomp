@@ -1,4 +1,4 @@
-/* cxx_rtti.h: the old g++ 2.x run-time type information the game's few C++ classes carry (research/findings.md:
+/* cxx_rtti.h: the old g++ 2.x run-time type information the game's few C++ classes carry (research/feasibility.md:
  * CMemCard, CRLHMemCard, Graphics2D, CameraGraphics2D). Each class has a record and a function that builds it on
  * first use; the record constructors are the compiler's library (left as they are). Labels: verified, inferred. */
 #ifndef CXX_RTTI_H

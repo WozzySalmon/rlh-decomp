@@ -1,7 +1,6 @@
-/* strings_chapter_offsets 0x1de408: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Scans the item-name table (words, until one is 19123 or more) for seven marker values (15994, 17390, 18001,
- * 18096, 18154, 18505, 18788) and stores, per marker, its index minus a constant into the matching chapter offset
- * word read by string_lookup (verified from the words; roles inferred). */
+/* strings_chapter_offsets 0x1de408: Scans the item-name table (words, until one is 19123 or more) for seven marker
+ * values (15994, 17390, 18001, 18096, 18154, 18505, 18788) and stores, per marker, its index minus a constant into the
+ * matching chapter offset word read by string_lookup (verified from the words; roles inferred). */
 #include "strings.h"
 #include "container.h"
 

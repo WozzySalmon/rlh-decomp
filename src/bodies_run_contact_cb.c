@@ -1,8 +1,7 @@
-/* bodies_run_contact_cb 0x1a7470: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the body pool's
- * walk is the inlined pool iterator (pool and cursor in one stack record, the last index (count - 1) computed
- * before it is scaled), as bodies_run_pre_cb and its siblings have it).
- * Calls each body's contact callback (+0x1c) when it has one, its actor moved this
- * update (flags & 0x2000000) and the actor's flags2 bit 8 is clear (verified). */
+/* bodies_run_contact_cb 0x1a7470: Calls each body's contact callback (+0x1c) when it has one, its actor moved this
+ * update (flags & 0x2000000) and the actor's flags2 bit 8 is clear (verified).
+ * Written this way to match: the body pool's walk is the inlined pool iterator (pool and cursor in one stack record,
+ * the last index (count - 1) computed before it is scaled), as bodies_run_pre_cb and its siblings have it. */
 #include "collision.h"
 #include "pool.h"
 

@@ -1,8 +1,7 @@
-/* stream_read_range_start 0x1d9200: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written).
- * Finds the file `name` on the disc (its search record is kept, and the search is skipped when the same path was
- * searched last), starts the sound stream's read of the sectors that hold `size` bytes at `offset` into the stream
- * buffer, and returns where the byte at `offset` will be in the buffer. The completion callback's two arguments
- * are set to that address and `size` (verified from the words; the roles are inferred). */
+/* stream_read_range_start 0x1d9200: Finds the file `name` on the disc (its search record is kept, and the search is
+ * skipped when the same path was searched last), starts the sound stream's read of the sectors that hold `size` bytes
+ * at `offset` into the stream buffer, and returns where the byte at `offset` will be in the buffer. The completion
+ * callback's two arguments are set to that address and `size` (verified from the words; the roles are inferred). */
 #include "stream.h"
 #include "system.h"
 #include "sound.h"

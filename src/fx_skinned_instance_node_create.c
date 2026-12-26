@@ -1,5 +1,7 @@
-/* fx_skinned_instance_node_create 0x181310: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Builds the skinned effects pipeline's instance node around an inner pipeline: creates a pipeline (its two flag words set to 278 and 1), locks it, adds the PS2 "all" fragment, unlocks, finds the node, gives it fx_pipeline_node_instance as callback 1 and the argument as its inner pipeline. Returns the pipeline (verified from the words; roles inferred). */
+/* fx_skinned_instance_node_create 0x181310: Builds the skinned effects pipeline's instance node around an inner
+ * pipeline: creates a pipeline (its two flag words set to 278 and 1), locks it, adds the PS2 "all" fragment, unlocks,
+ * finds the node, gives it fx_pipeline_node_instance as callback 1 and the argument as its inner pipeline. Returns the
+ * pipeline (verified from the words; roles inferred). */
 #include "renderware.h"
 
 void *fx_skinned_instance_node_create(void *inner)

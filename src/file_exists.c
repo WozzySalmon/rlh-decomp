@@ -1,5 +1,4 @@
-/* file_exists 0x157a10: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * 1 if a disc file of that name opens (it is closed again), 0 for a null name (verified). */
+/* file_exists 0x157a10: 1 if a disc file of that name opens (it is closed again), 0 for a null name (verified). */
 #include "file.h"
 #include "timer.h"
 

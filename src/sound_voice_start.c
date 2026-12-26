@@ -1,12 +1,12 @@
-/* sound_voice_start 0x15ccb0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the nested-if
- * guards keep the sibling calls and the mode bit is the 64-bit read at +0x80).
- * Starts a voice's sample streaming from the disc: sets the file window to the
- * sample's data, starts the stream channel on the SPU voice, and for a two-channel stream sample (position bit 25)
- * also the second channel on the second voice; then requests the start of each channel.
+/* sound_voice_start 0x15ccb0: Starts a voice's sample streaming from the disc: sets the file window to the sample's
+ * data, starts the stream channel on the SPU voice, and for a two-channel stream sample (position bit 25) also the
+ * second channel on the second voice; then requests the start of each channel.
  * Matching is shape only: the two guards are nested ifs, not `if (...) return;`, because this compiler gives up the
  * sibling calls at the end of both arms (the original's `j sndcmd_stream_request_start`) when the guards return
  * early; and the mode bit is read as the 64-bit pair at +0x80, `>> 58`, which gives the original's `ld`/`dsrl32`
- * where `bits_84 >> 26` gives `lw`/`srl`. */
+ * where `bits_84 >> 26` gives `lw`/`srl`.
+ * Written this way to match: the nested-if guards keep the sibling calls and the mode bit is the 64-bit read at
+ * +0x80. */
 #include "sound.h"
 
 void sound_voice_start(SoundVoice *v)

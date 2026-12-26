@@ -1,9 +1,8 @@
-/* bfg_eject_shell 0x106430: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
- * Throws a spent shell casing from the model frame with id `bone` (BFG state 4's shotgun recoil passes model 120, bone
- * 14): makes a kind 0x1b actor with a random velocity (the actor's negated right axis plus a random vector, 1/30 per
- * update), a random spin of -15 to 15, the floor height 10 below the frame, and gives it `model`, a quarter turn of 0
- * about X and the moved flag at the frame's position. Same record as weapon_eject_shell (verified: disassembly;
- * roles inferred). Does nothing when the actor has no such frame. */
+/* bfg_eject_shell 0x106430: Throws a spent shell casing from the model frame with id `bone` (BFG state 4's shotgun
+ * recoil passes model 120, bone 14): makes a kind 0x1b actor with a random velocity (the actor's negated right axis
+ * plus a random vector, 1/30 per update), a random spin of -15 to 15, the floor height 10 below the frame, and gives
+ * it `model`, a quarter turn of 0 about X and the moved flag at the frame's position. Same record as
+ * weapon_eject_shell (verified: disassembly; roles inferred). Does nothing when the actor has no such frame. */
 #include "bfg.h"
 #include "actor_kind.h"
 #include "attach.h"

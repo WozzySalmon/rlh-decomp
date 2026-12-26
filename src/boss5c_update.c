@@ -1,31 +1,27 @@
-/* boss5c_update 0x10fa50: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the VU0 blocks
- * are two u_long128 locals filled through one float pointer and case 5 reuses the state local for the new idle
- * state).
- * The phases work from the creature's data block (word 60 is boss_phase), the four
- * globals it reaches gp-relative are OWN, the two positions' pointers are separate locals (the second one gives
- * the original's jump over its else block), the cases break to one shared return 1, case 7 stores flags2 before
- * flags, and the VU0 distance is this file's inline over two u_long128 blocks filled through one float pointer.
- * per-update behaviour of boss 0x5c, run by
- * creature_update with the boss stage. A creature with flag 2 (hidden)
- * restarts the machine. Returns 0 while the state has CREATURE_STATE_DEAD_MASK (dying,
- * after setting animation rate and root scale to 1.0) and for stages other
- * than 1. Phases of Creature.boss_phase (verified: jump table at 0x3f5a10):
- *  0  turns to the player; then clip 100, phase 1.
- *  1  when the clip is done: clip 95, wait 0.5 s, flags2 bit 4 (shown), 2.
- *  2  turns to the player while the wait runs; then waits 5 to 10 s,
+/* boss5c_update 0x10fa50: The phases work from the creature's data block (word 60 is boss_phase), the four globals it
+ * reaches gp-relative are OWN, the two positions' pointers are separate locals (the second one gives the original's
+ * jump over its else block), the cases break to one shared return 1, case 7 stores flags2 before flags, and the VU0
+ * distance is this file's inline over two u_long128 blocks filled through one float pointer. per-update behaviour of
+ * boss 0x5c, run by creature_update with the boss stage. A creature with flag 2 (hidden) restarts the machine. Returns
+ * 0 while the state has CREATURE_STATE_DEAD_MASK (dying, after setting animation rate and root scale to 1.0) and for
+ * stages other than 1. Phases of Creature.boss_phase (verified: jump table at 0x3f5a10): 0  turns to the player; then
+ * clip 100, phase 1. 1  when the clip is done: clip 95, wait 0.5 s, flags2 bit 4 (shown), 2. 2  turns to the player
+ * while the wait runs; then waits 5 to 10 s,
  *     boss5c_mark, phase 3.
- *  3, 4  counts the wait down calling boss5c_attack each update; then clip
+ * 3, 4  counts the wait down calling boss5c_attack each update; then clip
  *     11, a 5 s pause, root scale 0, flags2 bit 4 cleared, phase 5.
- *  5  counts the pause down; then idle, CREATURE_STATE_IDLE, root scale 1.0, no hits
+ * 5  counts the pause down; then idle, CREATURE_STATE_IDLE, root scale 1.0, no hits
  *     counted, phase 6.
- *  6  returns 0 until three attacks (CREATURE_STATE_MELEE ended) have been seen;
+ * 6  returns 0 until three attacks (CREATURE_STATE_MELEE ended) have been seen;
  *     then phase 0 when the player is more than 7.5 away, else clip 1,
  *     the glow timer cleared, phase 7.
- *  7  tint rising, flag 0x80000, flags2 bit 4, 2 s, phase 8.
- *  8  keeps 7.5 away from the player for the 2 s, then clip 1, flags
+ * 7  tint rising, flag 0x80000, flags2 bit 4, 2 s, phase 8.
+ * 8  keeps 7.5 away from the player for the 2 s, then clip 1, flags
  *     undone, phase 9.
- *  9  clears the flags and the tint, phase 0.
- * Returns 1 when it handled the update. */
+ * 9  clears the flags and the tint, phase 0.
+ * Returns 1 when it handled the update.
+ * Written this way to match: the VU0 blocks are two u_long128 locals filled through one float pointer and case 5
+ * reuses the state local for the new idle state. */
 #include "creature_update.h"
 #include "path.h"
 #include "rand.h"

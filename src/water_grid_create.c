@@ -1,14 +1,13 @@
-/* water_grid_create 0x1e32d0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since its index loop
- * is indices[n++], its first line's y is the point loop's y, each loop has its own counter, and the colour is a
- * local of its own block).
- * Makes a water ripple grid in the first free slot of water_grids (verified: disassembly;
- * names inferred) and returns its 1-based number, 0 when no slot is free, there are no layers, the first corner edge is
- * shorter than 1e-3 or an allocation fails (the grid is freed again). The columns and rows are clamped to 2..64.
+/* water_grid_create 0x1e32d0: Makes a water ripple grid in the first free slot of water_grids (verified: disassembly;
+ * names inferred) and returns its 1-based number, 0 when no slot is free, there are no layers, the first corner edge
+ * is shorter than 1e-3 or an allocation fails (the grid is freed again). The columns and rows are clamped to 2..64.
  * Shape 1 is a cylinder (a is the centre, b.x the radius, b.y the height, the points go round it); any other shape is
  * a parallelogram from corner a with edges b - a and c - a, whose unit normal and offset d are stored (a plane with a
  * mostly vertical normal, |y| > 0.95, becomes shape 2). It allocates the points (16 bytes each), the layer records (28
  * bytes) with their texture coordinates, and the height, velocity and acceleration arrays; lays the points out with
- * their texture coordinates and the triangle indices; builds the model from them and gives it to the owner actor. */
+ * their texture coordinates and the triangle indices; builds the model from them and gives it to the owner actor.
+ * Written this way to match: its index loop is indices[n++], its first line's y is the point loop's y, each loop has
+ * its own counter, and the colour is a local of its own block. */
 #include "water.h"
 #include "bitmap.h"
 #include "maths.h"

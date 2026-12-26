@@ -1,9 +1,8 @@
-/* menu_model_alpha_fade 0x169f68: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the loop
- * indexes colour entries on the model itself, and the fade test is written negative with the single store as its
- * else, so the store fills the annulling branch's delay slot).
- * Sets the ten colour entries of a HUD object: with fade >= 0 their second byte is `fade`; with
- * fade < 0 it follows the first byte, which the objects 0x169 and 0x16a first set to 0x40 (entry 0 to
- * 0xff); the alpha is `alpha` (verified; roles open). */
+/* menu_model_alpha_fade 0x169f68: Sets the ten colour entries of a HUD object: with fade >= 0 their second byte is
+ * `fade`; with fade < 0 it follows the first byte, which the objects 0x169 and 0x16a first set to 0x40 (entry 0 to
+ * 0xff); the alpha is `alpha` (verified; roles open).
+ * Written this way to match: the loop indexes colour entries on the model itself, and the fade test is written
+ * negative with the single store as its else, so the store fills the annulling branch's delay slot. */
 #include "screen.h"
 
 void menu_model_alpha_fade(int index, int fade, unsigned char alpha)

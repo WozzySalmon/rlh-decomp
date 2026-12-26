@@ -1,5 +1,8 @@
-/* fx_static_register_instance 0x181668: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Registers a growth effect: when the table (20 records of 0x7c bytes) has room, copies the 0x5c-byte input record into the next one, copies the input's phase_start vector (+0x10) to the record's copy (+0x5c), stores the key at +0x78, sets the record's +0x68 and +0x70 from the input's gloss and highlight offset starts (+0x30 and +0x4c) and clears +0x6c and +0x74, and returns 0; returns 1 when the table is full (verified from the words; roles open). */
+/* fx_static_register_instance 0x181668: Registers a growth effect: when the table (20 records of 0x7c bytes) has room,
+ * copies the 0x5c-byte input record into the next one, copies the input's phase_start vector (+0x10) to the record's
+ * copy (+0x5c), stores the key at +0x78, sets the record's +0x68 and +0x70 from the input's gloss and highlight offset
+ * starts (+0x30 and +0x4c) and clears +0x6c and +0x74, and returns 0; returns 1 when the table is full (verified from
+ * the words; roles open). */
 #include "fx_static.h"
 
 /* The record's layout as this function writes it (offsets verified; roles open). */

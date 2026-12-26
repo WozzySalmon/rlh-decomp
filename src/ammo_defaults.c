@@ -1,11 +1,10 @@
-/* ammo_defaults 0x14a558: byte for byte the original's (match_check.py: MATCH, 2026-11-18, since the per-type
- * routines the switch tail-calls are written in src/weapon_message.c and named at their addresses in include/ammo.h,
- * and the cases are in the original's layout order; run r1129).
- * Fills a projectile record with the defaults of its type (the record's +0x0c). Its own arm is types 121 and
- * 122 (flags = 2); every other type tail-calls the routine that sets that type's fields, one routine a type
- * (ammo_defaults_110 and the rest, written in src/weapon_message.c), which the original keeps between weapon_message's end and
- * this function (verified: the jump table at 0x3f6bc0 and each routine's stores). The cases below are in the
- * original's block order, which is the order of its `j` stubs. */
+/* ammo_defaults 0x14a558: Fills a projectile record with the defaults of its type (the record's +0x0c). Its own arm is
+ * types 121 and 122 (flags = 2); every other type tail-calls the routine that sets that type's fields, one routine a
+ * type (ammo_defaults_110 and the rest, written in src/weapon_message.c), which the original keeps between
+ * weapon_message's end and this function (verified: the jump table at 0x3f6bc0 and each routine's stores). The cases
+ * below are in the original's block order, which is the order of its `j` stubs.
+ * Written this way to match: the per-type routines the switch tail-calls are written in src/weapon_message.c and named
+ * at their addresses in include/ammo.h, and the cases are in the original's layout order; run r1129. */
 #include "ammo.h"
 
 void ammo_defaults(AmmoRecord *r)

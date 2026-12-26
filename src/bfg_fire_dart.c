@@ -1,11 +1,10 @@
-/* bfg_fire_dart 0x106b50: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the facing vector
- * is copied whole by an inline helper in both arms of the attach test (GCC merges the y and z tails, and x lands in
- * $f1)).
- * Fires one dart burst (mode 1) when the charge is at least 1 / darts_per_charge: aims along the forward axis (the
- * attach point's, else the actor's) flattened to the ground plane and normalised on VU0, builds a matrix looking
- * along it, places the dart gun (data +0xa0) with it at the position of model frame 2, lowers the charge by that
- * share, hitscans with the gun and the dart record (0x411580) at the player (controlled_actor) and enters state 1
- * (verified: disassembly; roles inferred). */
+/* bfg_fire_dart 0x106b50: Fires one dart burst (mode 1) when the charge is at least 1 / darts_per_charge: aims along
+ * the forward axis (the attach point's, else the actor's) flattened to the ground plane and normalised on VU0, builds
+ * a matrix looking along it, places the dart gun (data +0xa0) with it at the position of model frame 2, lowers the
+ * charge by that share, hitscans with the gun and the dart record (0x411580) at the player (controlled_actor) and
+ * enters state 1 (verified: disassembly; roles inferred).
+ * Written this way to match: the facing vector is copied whole by an inline helper in both arms of the attach test
+ * (GCC merges the y and z tails, and x lands in $f1). */
 #include "bfg.h"
 #include "gameplay.h"
 #include "attach.h"

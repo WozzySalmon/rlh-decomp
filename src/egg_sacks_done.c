@@ -1,6 +1,5 @@
-/* egg_sacks_done 0x12f1d0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * 1 when no hatchling lives and no slot of the sack table has its flag set (inferred: the flag marks a sack in
- * flight), else 0. */
+/* egg_sacks_done 0x12f1d0: 1 when no hatchling lives and no slot of the sack table has its flag set (inferred: the
+ * flag marks a sack in flight), else 0. */
 #include "egg.h"
 
 int egg_sacks_done(void)

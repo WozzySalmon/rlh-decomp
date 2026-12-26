@@ -1,7 +1,6 @@
-/* camera_look_at 0x1a0280: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the target is
- * copied by an inline helper).
- * Points the camera at `target` (up = +y): the view rows take the look-at matrix's right and at axes negated and its
- * up axis, transposed; then the eye offset is rebuilt. */
+/* camera_look_at 0x1a0280: Points the camera at `target` (up = +y): the view rows take the look-at matrix's right and
+ * at axes negated and its up axis, transposed; then the eye offset is rebuilt.
+ * Written this way to match: the target is copied by an inline helper. */
 #include "camera.h"
 
 void camera_look_at(Camera *camera, RwV3d *target)

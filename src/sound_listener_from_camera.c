@@ -1,13 +1,10 @@
-/* sound_listener_from_camera 0x1adb98: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the
- * three x/y/z+1 fourth words are copied through float views (the original's lwc1/swc1) and the eye's four stores
- * are written x, y, z, then w).
- * The listener's matrix from the camera:
- * its eye, then the camera matrix's rows 0 and 1 and row 2 negated. The
- * fourth words of the rows come straight from the local matrix, which
- * camera_rotation does not write (verified: the checker clears that stack on
- * entry, GARBAGE_READERS); so m is never initialised here. The original
- * copies those three words with lwc1/swc1, as floats: the float view below
- * keeps the bits the listener gets. */
+/* sound_listener_from_camera 0x1adb98: The listener's matrix from the camera: its eye, then the camera matrix's rows 0
+ * and 1 and row 2 negated. The fourth words of the rows come straight from the local matrix, which camera_rotation
+ * does not write (verified: the checker clears that stack on entry, GARBAGE_READERS); so m is never initialised here.
+ * The original copies those three words with lwc1/swc1, as floats: the float view below keeps the bits the listener
+ * gets.
+ * Written this way to match: the three x/y/z+1 fourth words are copied through float views (the original's lwc1/swc1)
+ * and the eye's four stores are written x, y, z, then w. */
 #include "sound.h"
 
 void sound_listener_from_camera(void *camera, SoundListener *out)

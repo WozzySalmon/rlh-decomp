@@ -1,7 +1,5 @@
-/* movie_player_update 0x102360: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * The common script-entity update, then in
- * game sub-mode 5 (inferred: the movie has ended) clears the entity's
- * output flag, ScriptEntData.output_set at actor +0x184. */
+/* movie_player_update 0x102360: The common script-entity update, then in game sub-mode 5 (inferred: the movie has
+ * ended) clears the entity's output flag, ScriptEntData.output_set at actor +0x184. */
 #include "scriptent.h"
 
 #include "screen.h"

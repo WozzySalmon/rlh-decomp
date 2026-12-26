@@ -1,5 +1,5 @@
-/* water_corner_points 0x1e50f8: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Copies three path node positions (verified: disassembly): the node numbered node_index to *a, its first link to *b, and that link's first link that is not the node to *c. */
+/* water_corner_points 0x1e50f8: Copies three path node positions (verified: disassembly): the node numbered node_index
+ * to *a, its first link to *b, and that link's first link that is not the node to *c. */
 #include "water.h"
 #include "path.h"
 

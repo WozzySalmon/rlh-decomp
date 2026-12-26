@@ -1,13 +1,10 @@
-/* weapon_fire_feedback 0x1456c8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the data block
- * base at actor +0x168 gives the block-relative offsets and the kind is reloaded at each test, the four rumble
- * globals are OWN, and the strength caps are conditional expressions (bc1f with both arms' moves) where the
- * duration caps are plain ifs (bc1tl)).
- * Marks the weapon as having fired
- * (mode_flags bit 0x40000000), plays its fire sound (the alternate one
- * when `alt`) unless it is type 0x129, and, when `rumble`, shakes the pad:
- * fixed strengths for the types 0x11f-0x122 and 0x124, else a strength
- * from the shot's damage plus a random -20..20, capped to 0..255, with a
- * duration from the damage too; doubled for the types 0x12c-0x12d. */
+/* weapon_fire_feedback 0x1456c8: Marks the weapon as having fired (mode_flags bit 0x40000000), plays its fire sound
+ * (the alternate one when `alt`) unless it is type 0x129, and, when `rumble`, shakes the pad: fixed strengths for the
+ * types 0x11f-0x122 and 0x124, else a strength from the shot's damage plus a random -20..20, capped to 0..255, with a
+ * duration from the damage too; doubled for the types 0x12c-0x12d.
+ * Written this way to match: the data block base at actor +0x168 gives the block-relative offsets and the kind is
+ * reloaded at each test, the four rumble globals are OWN, and the strength caps are conditional expressions (bc1f with
+ * both arms' moves) where the duration caps are plain ifs (bc1tl). */
 #include "weapon.h"
 #include "rand.h"
 

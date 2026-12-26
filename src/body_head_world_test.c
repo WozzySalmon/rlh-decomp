@@ -1,8 +1,7 @@
-/* body_head_world_test 0x1a7008: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the vectors
- * go through inline subtract, scale and add helpers).
- * The post callback of a joint-sphere body. Takes the head joint's (node 1001) world position; the offset from the
- * body frame's position, scaled to a length of 0.1, moves a 0.15 sphere through collision_sphere_world; the body's
- * position (+0xc0) takes the push and the actor is flagged as moved (verified). */
+/* body_head_world_test 0x1a7008: The post callback of a joint-sphere body. Takes the head joint's (node 1001) world
+ * position; the offset from the body frame's position, scaled to a length of 0.1, moves a 0.15 sphere through
+ * collision_sphere_world; the body's position (+0xc0) takes the push and the actor is flagged as moved (verified).
+ * Written this way to match: the vectors go through inline subtract, scale and add helpers. */
 #include "collision.h"
 #include "attach.h"
 

@@ -1,7 +1,4 @@
-/* iris_door_update 0x1b5a18: byte for byte the original's (match_check.py: MATCH, 2026-11-13: the dispatch is the
- * original's compare tree over the state, written as nested ifs with the state bodies after them, and the deform
- * record comes from the door data block's base, +0x78).
- * One update of an iris door (state in word 10).
+/* iris_door_update 0x1b5a18: One update of an iris door (state in word 10).
  * Closed: opens (sound, open trigger set) when both triggers are set or someone is near. Opening: the
  * opening grows by the rate to 1, then open. Open: closes (sound) when the triggers are not both set and
  * nobody is near. Closing: the opening shrinks to 0, then closed and the open trigger clears. Every state
@@ -10,7 +7,9 @@
  * other (closed into opening, open into closing), and the clump reshape comes after all four, so a state
  * is a jump into the middle of that run and an early exit a jump past it. Written as a switch, the compiler
  * builds its own compare tree (113 words, 103 of them different). In a do/while for `break` the schedule
- * changes (117 words, 107 different). */
+ * changes (117 words, 107 different).
+ * Written this way to match: the dispatch is the original's compare tree over the state, written as nested ifs with
+ * the state bodies after them, and the deform record comes from the door data block's base, +0x78. */
 #include "iris_door.h"
 #include "gameplay.h"
 

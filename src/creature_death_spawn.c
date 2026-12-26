@@ -1,11 +1,11 @@
-/* creature_death_spawn 0x11e560: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its frame is
- * scoped 16-byte vectors with inline helpers, the data block is copied as a struct, and it is built as C++).
- * When a creature with gibbed == 0 and a model scale above 0.125 dies, it leaves up to two smaller copies of
- * itself (kind 7, scale x 0.375, health x 0.375 + 1.5) while fewer than 4 creatures are alive: the first behind it
- * (at the floor below, 0.1 of its body size back), the second the other way. Each is created from a copy of the
- * creature's data block (+0x168..+0x268), set to leap to a point one radius further along; if a wall is in the way
- * the dying creature goes to CREATURE_STATE_IDLE instead. The copies are flagged not counted and take
- * creature_split_ai_record. (inferred from the disassembly) */
+/* creature_death_spawn 0x11e560: When a creature with gibbed == 0 and a model scale above 0.125 dies, it leaves up to
+ * two smaller copies of itself (kind 7, scale x 0.375, health x 0.375 + 1.5) while fewer than 4 creatures are alive:
+ * the first behind it (at the floor below, 0.1 of its body size back), the second the other way. Each is created from
+ * a copy of the creature's data block (+0x168..+0x268), set to leap to a point one radius further along; if a wall is
+ * in the way the dying creature goes to CREATURE_STATE_IDLE instead. The copies are flagged not counted and take
+ * creature_split_ai_record. (inferred from the disassembly)
+ * Written this way to match: its frame is scoped 16-byte vectors with inline helpers, the data block is copied as a
+ * struct, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "creature.h"
 #include "actor_kind.h"

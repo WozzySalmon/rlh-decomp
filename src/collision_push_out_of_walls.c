@@ -1,7 +1,6 @@
-/* collision_push_out_of_walls 0x1a35f8: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
- * Pushes the circle out of every wall in the list (once ignoring end caps, then up to 6 passes with them while two
- * or more walls still push); returns whether the last pass moved it (nonzero if a wall pushed and the pass moved
- * it at least 1e-3; verified).
+/* collision_push_out_of_walls 0x1a35f8: Pushes the circle out of every wall in the list (once ignoring end caps, then
+ * up to 6 passes with them while two or more walls still push); returns whether the last pass moved it (nonzero if a
+ * wall pushed and the pass moved it at least 1e-3; verified).
  * Three gotos stay for the layout: the first pass must be a hand-written loop (as a do loop it gets
  * strength-reduced into a walking pointer, 24 of 109 words differ), and both ways out of the first part enter the
  * second loop at its body, head, since its first pass runs with pass 1 and must not read the hits test (a hits = 2

@@ -1,11 +1,8 @@
-/* screen62_input 0x173ea8: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since card.h's
- * CardInitEntry.fn returns a value).
- * What it needs: the save list's rules are the original's blocks reached by goto.
- * The memory-card check screen's input (screen 62; inferred): refreshes the card status; with bit 0x10 of port 0's
- * flags it pushes screen 50 (the original tests intro_enabled there and pushes 50 either way); without bit 0x100
- * it pops and pushes 46; else it rebuilds the save list and, by the list's limit and count and by the screen below
- * on the stack (39 or 40), pops or pushes 51 or 52. The first time through it also loads the newest save's
- * settings (card_latest_save of the save count, -1 when there is none) and sets intro_enabled, a once-only flag
+/* screen62_input 0x173ea8: The memory-card check screen's input (screen 62; inferred): refreshes the card status; with
+ * bit 0x10 of port 0's flags it pushes screen 50 (the original tests intro_enabled there and pushes 50 either way);
+ * without bit 0x100 it pops and pushes 46; else it rebuilds the save list and, by the list's limit and count and by
+ * the screen below on the stack (39 or 40), pops or pushes 51 or 52. The first time through it also loads the newest
+ * save's settings (card_latest_save of the save count, -1 when there is none) and sets intro_enabled, a once-only flag
  * (verified from the words; roles inferred).
  *
  * The list's rules keep the original's six jumps and their blocks: `goto push52` (the intro flag is clear) and
@@ -13,7 +10,8 @@
  *   enters the 39 test, and the three `goto done`s skip that test. Plain C instead is 9 words off for the pop as
  *   an if/else, 42 for the 39 test with a pop in each arm, 179 of 251 for all of it as if/else, and 161 of 224 for
  *   the escapes as `break` in a do/while(0).
- */
+ * Written this way to match: card.h's CardInitEntry.fn returns a value; the save list's rules are the original's
+ * blocks reached by goto. */
 #include "card_menu.h"
 
 OWN(0x40fc7c, unsigned char screen_count);

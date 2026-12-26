@@ -1,7 +1,4 @@
-/* fx_static_node_render 0x181e10: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is
- * written with RenderWare's packet macros and Sony's GIF tag macros, its colour words are fields of the draw state
- * block, and the packet's word stores keep their order).
- * Draws one mesh of a biogrowth (the callback for a whole mesh, slot 5 of the static
+/* fx_static_node_render 0x181e10: Draws one mesh of a biogrowth (the callback for a whole mesh, slot 5 of the static
  * effects' node): it makes the material's texture resident, sets the blend state when the raster changed, writes the
  * DMA packet, then counts a use of the mesh's buffer and returns 1. The packet, in order (verified from the words;
  * what the words mean is inferred from the GS packet format and the port's biogrowth.md):
@@ -15,7 +12,9 @@
  *  - the clipper's mode and its two draw tables;
  *  - the blend registers: set when the instance has a material (+0x40), put back when they were set, else padding;
  *  - the texture, when it isn't the one already set, and a reference to the mesh's own packet.
- * The word stores keep their order because PacketQuad's words are volatile (packet.h). */
+ * The word stores keep their order because PacketQuad's words are volatile (packet.h).
+ * Written this way to match: it is written with RenderWare's packet macros and Sony's GIF tag macros, its colour words
+ * are fields of the draw state block, and the packet's word stores keep their order. */
 #include "fx_static.h"
 #include "renderware.h"
 #include "model_instance.h"

@@ -1,13 +1,12 @@
-/* movie_decode_loop 0x163aa0: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * The decode thread's main loop (verified: disassembly; the reading is inferred). Until sceMpegIsEnd or a stop
- * request (state 1, which makes the result -1): waits for a free slot in the frame queue (yielding), has Sony's
- * library decode the next picture into it, and on the picture with frame count 0 uploads the picture to every frame
- * buffer (two movie_frame_upload_and_draw calls each, the packets kept in a stack array) and, with subtitles on
- * (subtitles_on), allocates the 16 KB subtitle packet buffer. With subtitles on it then clears that buffer and
- * builds, for the current movie time (movie_timer_delta since the clock last noted), the subtitle packet
+/* movie_decode_loop 0x163aa0: The decode thread's main loop (verified: disassembly; the reading is inferred). Until
+ * sceMpegIsEnd or a stop request (state 1, which makes the result -1): waits for a free slot in the frame queue
+ * (yielding), has Sony's library decode the next picture into it, and on the picture with frame count 0 uploads the
+ * picture to every frame buffer (two movie_frame_upload_and_draw calls each, the packets kept in a stack array) and,
+ * with subtitles on (subtitles_on), allocates the 16 KB subtitle packet buffer. With subtitles on it then clears that
+ * buffer and builds, for the current movie time (movie_timer_delta since the clock last noted), the subtitle packet
  * (movie_draw_subtitle) followed by four DMA packs that call it, one for each upload packet. Queues the frame and
- * yields. At the end resets the decoder and returns 1, or -1 if stopped.
- * movie_frame_upload_and_draw returns the packet it built (verified: the result is stored). */
+ * yields. At the end resets the decoder and returns 1, or -1 if stopped. movie_frame_upload_and_draw returns the
+ * packet it built (verified: the result is stored). */
 #include "movie.h"
 #include "movie_timer.h"
 #include "card.h"

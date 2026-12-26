@@ -1,7 +1,6 @@
-/* emitter_run_init 0x17e490: byte for byte the original's (match_check.py: MATCH, 2026-12-24, once compiled by the
- * game's own compiler, SN Systems' build; no change to the code).
- * Takes an emitter record off the free list and zeroes its 0x20 bytes, as two 128-bit stores of a zero quad in a
- * while (i--) loop (por and sq, as particle_alloc's clear; verified); 0 when none are free. */
+/* emitter_run_init 0x17e490: Takes an emitter record off the free list and zeroes its 0x20 bytes, as two 128-bit
+ * stores of a zero quad in a while (i--) loop (por and sq, as particle_alloc's clear; verified); 0 when none are free.
+ * Written this way to match: no change to the code. */
 #include "effect.h"
 #include "sce_dma_pack.h"
 

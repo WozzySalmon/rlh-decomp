@@ -1,7 +1,6 @@
-/* wave_update 0x186440: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the unlink value is
- * a second local set from next before the speed is added, and the free-list link stores are written next=free,
- * free=ring, prev=0).
- * Advances each active shockwave ring by its speed and moves rings past 1.0 to the free list. */
+/* wave_update 0x186440: Advances each active shockwave ring by its speed and moves rings past 1.0 to the free list.
+ * Written this way to match: the unlink value is a second local set from next before the speed is added, and the
+ * free-list link stores are written next=free, free=ring, prev=0. */
 #include "bolt.h"
 
 void wave_update(void)

@@ -1,6 +1,6 @@
-/* scriptent_free_children 0x102c38: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * For a type-0x1f actor, walks the spawn list (actor_spawn_list, linked at +0x34) and frees every actor whose owner
- * field (+0x18c) is this actor, counting the list's length down (verified: disassembly; the role is inferred). */
+/* scriptent_free_children 0x102c38: For a type-0x1f actor, walks the spawn list (actor_spawn_list, linked at +0x34)
+ * and frees every actor whose owner field (+0x18c) is this actor, counting the list's length down (verified:
+ * disassembly; the role is inferred). */
 #include "scriptent.h"
 
 OWN(0x40f540, int spawn_list_length);   /* scriptent.h names it */

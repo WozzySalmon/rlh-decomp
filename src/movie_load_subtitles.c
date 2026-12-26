@@ -1,11 +1,10 @@
-/* movie_load_subtitles 0x161590: byte for byte the original's (match_check.py: MATCH, 2026-11-17, a local record
- * view stores the +12 word through a pointer-typed field, giving the store its own alias set and the original's
- * tail schedule).
- * Loads the subtitles of a movie (verified: disassembly): walks the language text lines, and for each that
- * starts with "<movie>," (at most 25 characters of the name compared) parses the rest with
- * subtitle_parse_times into the next movie_subtitles record. Marks the last record parsed (`last` = 1;
- * with none parsed that is record -1, as the original does), sets the current subtitle to the first (0, or -1
- * with none) and the subtitle scale to 0.75. */
+/* movie_load_subtitles 0x161590: Loads the subtitles of a movie (verified: disassembly): walks the language text
+ * lines, and for each that starts with "<movie>," (at most 25 characters of the name compared) parses the rest with
+ * subtitle_parse_times into the next movie_subtitles record. Marks the last record parsed (`last` = 1; with none
+ * parsed that is record -1, as the original does), sets the current subtitle to the first (0, or -1 with none) and the
+ * subtitle scale to 0.75.
+ * Written this way to match: a local record view stores the +12 word through a pointer-typed field, giving the store
+ * its own alias set and the original's tail schedule. */
 #include "cutscene.h"
 /* A view of the 16-byte subtitle records that gives the +12 word a pointer alias
  * set. That is what makes the original's tail schedule; the bits stored are the

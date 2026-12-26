@@ -1,12 +1,9 @@
-/* weapon_muzzle_position 0x1452f0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since
- * own_position is inlined, the weapon data block is built once for mode_flags, and the no-frame return is the one
- * tail block after the frame's own return 1).
- * Writes the world position of the
- * weapon's muzzle frame (frame id 8 first when mode_flags is negative,
- * else 2, else 8) to `out` and returns 1. With no animation or model, or
- * no frame, it writes the weapon's own position (its holder's target
- * position when attached) and returns 0. A weapon without actor flag
- * 0x400 gets that own position even with a frame (but still returns 1). */
+/* weapon_muzzle_position 0x1452f0: Writes the world position of the weapon's muzzle frame (frame id 8 first when
+ * mode_flags is negative, else 2, else 8) to `out` and returns 1. With no animation or model, or no frame, it writes
+ * the weapon's own position (its holder's target position when attached) and returns 0. A weapon without actor flag
+ * 0x400 gets that own position even with a frame (but still returns 1).
+ * Written this way to match: own_position is inlined, the weapon data block is built once for mode_flags, and the
+ * no-frame return is the one tail block after the frame's own return 1. */
 #include "weapon.h"
 #include "actor.h"
 

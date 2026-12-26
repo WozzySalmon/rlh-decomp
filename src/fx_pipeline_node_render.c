@@ -1,10 +1,8 @@
-/* fx_pipeline_node_render 0x180930: byte for byte the original's (match_check.py: MATCH, 2026-12-24, once compiled
- * by the game's own compiler, SN Systems' build: the zero words written with the packet macro).
- * Draws one mesh of an effects atomic, with or without bones (the callback for a
- * whole mesh, slot 5 of the effects pipeline's node): it writes the DMA packet, then counts a use of the mesh's
- * buffer and returns 1. It is overlay_node_render with the effects material's words in place of the overlay's
- * settings (verified: every other word of the two is the same). The packet, in order (verified from the words; what
- * the words mean is inferred from the GS packet format):
+/* fx_pipeline_node_render 0x180930: Draws one mesh of an effects atomic, with or without bones (the callback for a
+ * whole mesh, slot 5 of the effects pipeline's node): it writes the DMA packet, then counts a use of the mesh's buffer
+ * and returns 1. It is overlay_node_render with the effects material's words in place of the overlay's settings
+ * (verified: every other word of the two is the same). The packet, in order (verified from the words; what the words
+ * mean is inferred from the GS packet format):
  *  - the opening tag (its size counts the bones), a header quad and the material's four bytes as floats;
  *  - the atomic's matrix, its rows made square to each other, times the camera's turned over (its transpose), with
  *    the material's first float in a spare word;
@@ -13,7 +11,8 @@
  *  - the clipper's mode and its two draw tables;
  *  - the blend registers: set when the instance asks for it (+0x40), put back when they were set, else padding;
  *  - the texture, when it isn't the one already set, and a reference to the mesh's own packet.
- * The word stores keep their order because PacketQuad's words are volatile (packet.h). */
+ * The word stores keep their order because PacketQuad's words are volatile (packet.h).
+ * Written this way to match: the zero words written with the packet macro. */
 #include "renderware.h"
 #include "model_instance.h"
 #include "overlay.h"

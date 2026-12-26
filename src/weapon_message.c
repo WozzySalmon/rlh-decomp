@@ -1,7 +1,5 @@
-/* weapon_message 0x1492e0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the call that
- * locks on what the unaimed shot hit stands in both arms of a test).
- * The message handler of a weapon actor. The
- * holder is the attach record's parent, else the actor's owner. Handles:
+/* weapon_message 0x1492e0: The message handler of a weapon actor. The holder is the attach record's parent, else the
+ * actor's owner. Handles:
  *   1    fire (a trigger pull; data = a target actor or 0): a thrown type
  *        0x125 takes the holder's matrix and is thrown; else, if the weapon
  *        is ready and has the rounds, it spends them, kicks, flashes, makes
@@ -18,7 +16,8 @@
  *   whether the last hit was the sender; 0x60 asks for a reload; 0x61
  *   ejects shells; 0x63 fires a shot from a record; 0x64 aim trace;
  *   0x7a / 0x7c answers; 0x7d raises a limit; 0x7e the muzzle position.
- * Everything else goes to item_message. */
+ * Everything else goes to item_message.
+ * Written this way to match: the call that locks on what the unaimed shot hit stands in both arms of a test. */
 #define BUILT_AS_CXX
 #include "weapon.h"
 #include "actor_kind.h"

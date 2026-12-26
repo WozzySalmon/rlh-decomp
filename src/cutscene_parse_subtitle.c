@@ -1,7 +1,6 @@
-/* cutscene_parse_subtitle 0x161128: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C:
- * the identity asm between the byte's shift and its sign extension is no longer needed).
- * Parses "<spaces><number><spaces>text" and stores a pointer to the text in the
- * subtitle table at that number (no bounds check; verified). */
+/* cutscene_parse_subtitle 0x161128: Parses "<spaces><number><spaces>text" and stores a pointer to the text in the
+ * subtitle table at that number (no bounds check; verified).
+ * Written this way to match: the identity asm between the byte's shift and its sign extension is no longer needed. */
 #include "cutscene.h"
 
 void cutscene_parse_subtitle(char *line)

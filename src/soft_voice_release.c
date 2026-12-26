@@ -1,8 +1,7 @@
-/* soft_voice_release 0x15c840: byte for byte the original's (match_check.py: MATCH, 2026-11-21, the voice's prev
- * link is cleared in both arms of the free-list test).
- * Takes the voice off the in-use list, pushes it on the free list and updates the counts (and the system's
- * copies); 0 for a null voice, else 1. The voice's prev link is cleared in both arms of the free-list test:
- * writing that store once after the arms lets the scheduler move it below the count updates. */
+/* soft_voice_release 0x15c840: Takes the voice off the in-use list, pushes it on the free list and updates the counts
+ * (and the system's copies); 0 for a null voice, else 1. The voice's prev link is cleared in both arms of the
+ * free-list test: writing that store once after the arms lets the scheduler move it below the count updates.
+ * Written this way to match: the voice's prev link is cleared in both arms of the free-list test. */
 #include "sound.h"
 
 OWN(0x40fb2c, SoundVoice *soft_voice_free_list);

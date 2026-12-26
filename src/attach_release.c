@@ -1,9 +1,7 @@
-/* attach_release 0x192ad8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the three axes
- * are copied member by member through a static inline copy of one RwV3d (pointer arguments give the original's row
- * base registers)).
- * Frees an attachment: copies its current world
- * axes into the child's own matrix, unlists the child from the parent and
- * returns the record to the pool. */
+/* attach_release 0x192ad8: Frees an attachment: copies its current world axes into the child's own matrix, unlists the
+ * child from the parent and returns the record to the pool.
+ * Written this way to match: the three axes are copied member by member through a static inline copy of one RwV3d
+ * (pointer arguments give the original's row base registers). */
 #include "attach.h"
 
 void attach_release(Actor *parent, Actor *child)

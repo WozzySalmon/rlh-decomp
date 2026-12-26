@@ -1,9 +1,9 @@
-/* trigger_test 0x19e2c0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the point tested is
- * a variable of its own beside the parameter, and the tests are combined in one expression).
- * Whether `actor` (at `at`, or its own position) meets every test the trigger has: its flags, its region, its
- * sphere and the actor's view cone. Every test is made before they are combined (verified). The sphere is
- * measured from the trigger's own position, the view cone toward its path point when it has one (verified).
- * The body runs only when the trigger has at least one test. */
+/* trigger_test 0x19e2c0: Whether `actor` (at `at`, or its own position) meets every test the trigger has: its flags,
+ * its region, its sphere and the actor's view cone. Every test is made before they are combined (verified). The sphere
+ * is measured from the trigger's own position, the view cone toward its path point when it has one (verified). The
+ * body runs only when the trigger has at least one test.
+ * Written this way to match: the point tested is a variable of its own beside the parameter, and the tests are
+ * combined in one expression. */
 #include "actor.h"
 #include "cone.h"
 #include "trigger.h"

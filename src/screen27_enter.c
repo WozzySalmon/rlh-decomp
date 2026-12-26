@@ -1,6 +1,5 @@
-/* screen27_enter 0x179f88: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Starts the clip of menu model 290 at mode 1 and sets its weapon flash on for 12 steps (verified from the
- * disassembly). */
+/* screen27_enter 0x179f88: Starts the clip of menu model 290 at mode 1 and sets its weapon flash on for 12 steps
+ * (verified from the disassembly). */
 #include "screen.h"
 #include "hud.h"
 #include "ingame_menu.h"

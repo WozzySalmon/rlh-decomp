@@ -1,7 +1,6 @@
-/* actor_atomic_preinstance_cb 0x18e5c8: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Per-atomic callback of actor_draw_pass (the port's notes, verified): when the atomic's geometry has a nonzero
- * word at +0x14 (the vertex count; inferred) and exactly one morph target, calls RpAtomicInstance on the atomic
- * to build its draw data. Returns the atomic (verified). */
+/* actor_atomic_preinstance_cb 0x18e5c8: Per-atomic callback of actor_draw_pass (the port's notes, verified): when the
+ * atomic's geometry has a nonzero word at +0x14 (the vertex count; inferred) and exactly one morph target, calls
+ * RpAtomicInstance on the atomic to build its draw data. Returns the atomic (verified). */
 #include "actor_create.h"
 #include "renderware.h"
 

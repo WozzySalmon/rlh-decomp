@@ -1,6 +1,5 @@
-/* message_box_matrix_init 0x17b160: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
- * change decomp-permuter found (2026-11-13; research/permuter/tries/message_box_matrix_init.c)).
- * Resets the message box model's matrix, then scale 1.2 and position (0.07, 0, -0.44) (verified). */
+/* message_box_matrix_init 0x17b160: Resets the message box model's matrix, then scale 1.2 and position (0.07, 0,
+ * -0.44) (verified). */
 #include "message_box.h"
 
 void message_box_matrix_init(void)

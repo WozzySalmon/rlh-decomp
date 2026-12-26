@@ -1,9 +1,10 @@
-/* actor_joint_world_position 0x1908b8: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since it
- * uses actor_joint_world_matrix's vector helpers, each call in a block of its own, and it is built as C++).
- * Writes the world position of joint `joint` to `out`. While flags2 bit 31 is clear it first rebuilds the model
- * frame from the actor's (or attachment's) matrix through the model's joint matrix, scaled by model_scale when that
- * is above 1e-6, and sets the bit. Then the joint frame's LTM position, or its position through the joint matrix and
- * the actor's matrix. Returns 0 with no animation/clump, frame or output (verified). */
+/* actor_joint_world_position 0x1908b8: Writes the world position of joint `joint` to `out`. While flags2 bit 31 is
+ * clear it first rebuilds the model frame from the actor's (or attachment's) matrix through the model's joint matrix,
+ * scaled by model_scale when that is above 1e-6, and sets the bit. Then the joint frame's LTM position, or its
+ * position through the joint matrix and the actor's matrix. Returns 0 with no animation/clump, frame or output
+ * (verified).
+ * Written this way to match: it uses actor_joint_world_matrix's vector helpers, each call in a block of its own, and
+ * it is built as C++. */
 #define BUILT_AS_CXX
 #include "joint_pose.h"
 #include "renderware.h"

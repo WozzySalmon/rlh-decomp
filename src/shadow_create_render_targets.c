@@ -1,7 +1,6 @@
-/* shadow_create_render_targets 0x1532e8: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Clears the first 16 bytes of the shadow state, creates its three camera-texture rasters (128 x 128 and two
- * 64 x 64, 32 bits, type 0x505; targets a, c and b in that order) and locks each non-null word of the four
- * (verified from the words; roles inferred). */
+/* shadow_create_render_targets 0x1532e8: Clears the first 16 bytes of the shadow state, creates its three
+ * camera-texture rasters (128 x 128 and two 64 x 64, 32 bits, type 0x505; targets a, c and b in that order) and locks
+ * each non-null word of the four (verified from the words; roles inferred). */
 #include "shadow.h"
 #include "system.h"
 

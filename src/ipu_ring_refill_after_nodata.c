@@ -1,12 +1,11 @@
-/* ipu_ring_refill_after_nodata 0x162c00: byte for byte the original's (match_check.py: MATCH).
- * The decoder ran out of data (verified: disassembly; roles inferred). Under the ring's semaphore: if the ring is not
- * active, returns 0 (without signalling the semaphore: verified). Else stops channel 4, reads its CHCR and MADR,
- * works out how many sectors the IPU consumed (the MADR's sector index less the first sector in use, modulo the
- * sector count), gives them back to the ring (first sector advances, used count falls), and turns the whole sectors
- * of data written since (partial bytes / 2048) into DMA tags: the tag before the first new one is re-written as a
- * "next" tag (id 3), and the new ones follow, the last with id 0 (end). If any sectors are still in use, restarts
- * channel 4 (when tags were built, CHCR is rebuilt as (CHCR & 0xfffffff) | 0x30000000; either way | 0x100 starts it).
- * Returns 1. */
+/* ipu_ring_refill_after_nodata 0x162c00: The decoder ran out of data (verified: disassembly; roles inferred). Under
+ * the ring's semaphore: if the ring is not active, returns 0 (without signalling the semaphore: verified). Else stops
+ * channel 4, reads its CHCR and MADR, works out how many sectors the IPU consumed (the MADR's sector index less the
+ * first sector in use, modulo the sector count), gives them back to the ring (first sector advances, used count
+ * falls), and turns the whole sectors of data written since (partial bytes / 2048) into DMA tags: the tag before the
+ * first new one is re-written as a "next" tag (id 3), and the new ones follow, the last with id 0 (end). If any
+ * sectors are still in use, restarts channel 4 (when tags were built, CHCR is rebuilt as (CHCR & 0xfffffff) |
+ * 0x30000000; either way | 0x100 starts it). Returns 1. */
 #include "ipu.h"
 
 #define D4_CHCR (*(volatile unsigned int *)0x1000b400)

@@ -1,10 +1,8 @@
-/* ammo_init 0x14bb20: byte for byte the original's (match_check.py: MATCH).
- * Finishes a new projectile. Takes the holder's forward axis (the attachment's, else the actor's), loads the
- * type's defaults, sets class bit 0x40 for flag 0x800 and type 114, starts the particle or smoke trail of
- * types 119, 127 and 129, then sets the velocity: speed times the forward axis (flag 1: when
- * scope_view_active is clear, a lob at 15 degrees up, or 45 +- a bell-curve spread with flag 8, along the flat
- * forward; flag 2 or type 124: none), the life in updates (range / speed * 30, -1 without one or with flag
- * 0x80) and calls item_init. */
+/* ammo_init 0x14bb20: Finishes a new projectile. Takes the holder's forward axis (the attachment's, else the actor's),
+ * loads the type's defaults, sets class bit 0x40 for flag 0x800 and type 114, starts the particle or smoke trail of
+ * types 119, 127 and 129, then sets the velocity: speed times the forward axis (flag 1: when scope_view_active is
+ * clear, a lob at 15 degrees up, or 45 +- a bell-curve spread with flag 8, along the flat forward; flag 2 or type 124:
+ * none), the life in updates (range / speed * 30, -1 without one or with flag 0x80) and calls item_init. */
 #include "attach.h"
 #include "ammo.h"
 #include "weapon.h"

@@ -1,12 +1,12 @@
-/* actor_find_by_route 0x197ce8: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since its three
- * VU0 distances are written out where they are used, the second on copies of its points in a frame slot).
- * Among the actors of `kind` (and of `type`, unless it is negative; at most 16 are taken) the one nearest to
- * `actor` along the path graph, or 0. Each candidate is represented by its nearest path node
- * (actor_nearest_path_node_toward); the search runs from the actor's own node (path_nearest_of_wrapper, which
- * leaves the route length in *distance). With a `distance` pointer it ends as the route length plus the straight
- * legs from the actor to its node and from the candidate's node to the candidate. The original first compares the
- * start node with candidate_nodes[count] (one past the last candidate: a stale entry, in effect a bug); when equal
- * it stores the straight actor-to-candidate distance instead (verified from the disassembly; kept as is). */
+/* actor_find_by_route 0x197ce8: Among the actors of `kind` (and of `type`, unless it is negative; at most 16 are
+ * taken) the one nearest to `actor` along the path graph, or 0. Each candidate is represented by its nearest path node
+ * (actor_nearest_path_node_toward); the search runs from the actor's own node (path_nearest_of_wrapper, which leaves
+ * the route length in *distance). With a `distance` pointer it ends as the route length plus the straight legs from
+ * the actor to its node and from the candidate's node to the candidate. The original first compares the start node
+ * with candidate_nodes[count] (one past the last candidate: a stale entry, in effect a bug); when equal it stores the
+ * straight actor-to-candidate distance instead (verified from the disassembly; kept as is).
+ * Written this way to match: its three VU0 distances are written out where they are used, the second on copies of its
+ * points in a frame slot. */
 #include "path.h"
 
 /* The VU0 distances are maths.h's VU0_DISTANCE_T8, written out where they are used. The first and the last are on

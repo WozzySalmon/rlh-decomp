@@ -1,7 +1,7 @@
-/* intro_skip 0x100130: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ; the export's range runs 3
- * words further: an alignment nop and the empty routine at 0x100160, not this function).
- * When pad bit 0x40 is pressed, restarts the frame counter and jumps the intro
- * to image 5 (verified: disassembly; the port's note calls it the last intro image: inferred). */
+/* intro_skip 0x100130: When pad bit 0x40 is pressed, restarts the frame counter and jumps the intro to image 5
+ * (verified: disassembly; the port's note calls it the last intro image: inferred).
+ * Written this way to match: the export's range runs 3 words further: an alignment nop and the empty routine at
+ * 0x100160, not this function. */
 #include "intro.h"
 
 void intro_skip(void)

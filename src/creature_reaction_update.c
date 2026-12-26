@@ -1,10 +1,8 @@
-/* creature_reaction_update 0x122f50: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the y
- * store in the final position copy is written as a whole-word FloatWord assignment, giving it its own alias set
- * and the original x-then-y schedule).
- * per-update step of a creature in a hit reaction (light hit,
- * knock-down or get-up): slides it along the push packed in Creature word +0x23c while the clip
- * plays, runs down the knock-down timers and, when the reaction ends, goes to the get-up clip
- * (get_up != 0) or back to the previous state. */
+/* creature_reaction_update 0x122f50: per-update step of a creature in a hit reaction (light hit, knock-down or
+ * get-up): slides it along the push packed in Creature word +0x23c while the clip plays, runs down the knock-down
+ * timers and, when the reaction ends, goes to the get-up clip (get_up != 0) or back to the previous state.
+ * Written this way to match: the y store in the final position copy is written as a whole-word FloatWord assignment,
+ * giving it its own alias set and the original x-then-y schedule. */
 #include "creature.h"
 #include "grid.h"
 #include "maths.h"

@@ -1,10 +1,9 @@
-/* automap_build_grid 0x165d68: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is written
- * plainly: the bounds are stored, then the triangle list is read).
- * For each loaded floor with geometry: finds the bounds of its vertices (x and y), sets the grid's origin and cell
- * size (a tenth of the floor's width and height plus 0.5), and builds the 10 x 10 grid of triangles: for each cell,
- * in the floor's cell_triangles list (allocated for 4 entries per triangle, shrunk at the end), the indices of the
- * triangles that overlap the cell (automap_tri_box), each cell recording its first and end index. A floor without
- * geometry only warns (verified: disassembly; the port's note). */
+/* automap_build_grid 0x165d68: For each loaded floor with geometry: finds the bounds of its vertices (x and y), sets
+ * the grid's origin and cell size (a tenth of the floor's width and height plus 0.5), and builds the 10 x 10 grid of
+ * triangles: for each cell, in the floor's cell_triangles list (allocated for 4 entries per triangle, shrunk at the
+ * end), the indices of the triangles that overlap the cell (automap_tri_box), each cell recording its first and end
+ * index. A floor without geometry only warns (verified: disassembly; the port's note).
+ * Written this way to match: it is written plainly: the bounds are stored, then the triangle list is read. */
 #include "automap.h"
 #include "system.h"
 

@@ -1,11 +1,11 @@
-/* scout_spawner_update 0x12c098: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the four
- * pod slots and the mask's four tests are written out as the original has them (an unrolled loop is not), the
- * land-node store stands in each case arm so cc1's cross-jumping shares one copy after the compare tree, and mask
- * += keeps the original's addiu).
- * The scout-pod spawner. On its first update it finds its host creature and takes ownership of it; with no host
- * and no pods left it deletes itself. While its trigger is set it makes and grows one pod per slot on the host
- * (slots 0 and 1 on joint 0x446, 2 and 3 on joint 0xf) and, once running, each release_delay picks a random fully
- * grown pod, gives it its landing node and releases it (scout_pod_place) until release_total are out. */
+/* scout_spawner_update 0x12c098: The scout-pod spawner. On its first update it finds its host creature and takes
+ * ownership of it; with no host and no pods left it deletes itself. While its trigger is set it makes and grows one
+ * pod per slot on the host (slots 0 and 1 on joint 0x446, 2 and 3 on joint 0xf) and, once running, each release_delay
+ * picks a random fully grown pod, gives it its landing node and releases it (scout_pod_place) until release_total are
+ * out.
+ * Written this way to match: the four pod slots and the mask's four tests are written out as the original has them (an
+ * unrolled loop is not), the land-node store stands in each case arm so cc1's cross-jumping shares one copy after the
+ * compare tree, and mask += keeps the original's addiu. */
 #include "scout.h"
 #include "trigger.h"
 #include "rand.h"

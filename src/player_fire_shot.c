@@ -1,10 +1,10 @@
-/* player_fire_shot 0x13c6b0: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its frame is
- * scoped 16-byte vectors with inline helpers, and the shot's record is filled in the original's order, and it is
- * built as C++).
- * The scoped weapon's view (inferred): the first call starts the scope view (saves the camera, aims it along the
- * player's target or the weapon's facing), every call turns the view by the stick or buttons, zooms it with buttons
- * 0x100000 / 0x200000 (2.865 to 90 degrees), places the camera at `pos`, fills the scope readout block (scope_view)
- * and tells the weapon (messages 0x13, 100, and 99 to fire, 0x60 when it can't). Always returns 1. */
+/* player_fire_shot 0x13c6b0: The scoped weapon's view (inferred): the first call starts the scope view (saves the
+ * camera, aims it along the player's target or the weapon's facing), every call turns the view by the stick or
+ * buttons, zooms it with buttons 0x100000 / 0x200000 (2.865 to 90 degrees), places the camera at `pos`, fills the
+ * scope readout block (scope_view) and tells the weapon (messages 0x13, 100, and 99 to fire, 0x60 when it can't).
+ * Always returns 1.
+ * Written this way to match: its frame is scoped 16-byte vectors with inline helpers, and the shot's record is filled
+ * in the original's order, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "player.h"
 #include "actor_kind.h"

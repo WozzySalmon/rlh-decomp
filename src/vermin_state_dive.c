@@ -1,11 +1,10 @@
-/* vermin_state_dive 0x143018: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the caller computes
- * the step block's pointer into a local passed to the VU0 helper, and the asm leaves $2 off its clobbers, so the
- * pointer takes v0 and the stack floats keep the original's registers). The three matrix rows are copied by one
- * inlined component-wise helper whose x and y are read into temps first (v3_set).
- * A diving vermin. The timer counts down 1/30 a update; while the player
- * (controlled_actor) is in sight the vermin steps `speed` units straight at it and faces along that
- * direction (matrix_from_direction); within 1.5 of it, the speed is zeroed and the timer set to 0.25.
- * The vermin is deleted once the timer is 0 or below (verified from the disassembly). */
+/* vermin_state_dive 0x143018: The three matrix rows are copied by one inlined component-wise helper whose x and y are
+ * read into temps first (v3_set). A diving vermin. The timer counts down 1/30 a update; while the player
+ * (controlled_actor) is in sight the vermin steps `speed` units straight at it and faces along that direction
+ * (matrix_from_direction); within 1.5 of it, the speed is zeroed and the timer set to 0.25. The vermin is deleted once
+ * the timer is 0 or below (verified from the disassembly).
+ * Written this way to match: the caller computes the step block's pointer into a local passed to the VU0 helper, and
+ * the asm leaves $2 off its clobbers, so the pointer takes v0 and the stack floats keep the original's registers. */
 #include "vermin.h"
 #include "attach.h"
 #include "cone.h"

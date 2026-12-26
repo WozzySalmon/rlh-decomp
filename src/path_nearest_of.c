@@ -1,9 +1,10 @@
-/* path_nearest_of 0x1cb8b8: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its distances go
- * through the shared helper that copies both points, and the links are walked by an index).
- * Depth-first search outward along the node links from `from` for the nearest of `candidates` (by summed straight
- * link lengths, `limit` being the length walked so far); a neighbour counts only when its script actions
- * (script_run_actions, mask 4) allow. The best node and distance live in globals; with `first` they restart. Returns
- * the nearest candidate node found so far (0 none); *index gets its index, *distance the best distance. */
+/* path_nearest_of 0x1cb8b8: Depth-first search outward along the node links from `from` for the nearest of
+ * `candidates` (by summed straight link lengths, `limit` being the length walked so far); a neighbour counts only when
+ * its script actions (script_run_actions, mask 4) allow. The best node and distance live in globals; with `first` they
+ * restart. Returns the nearest candidate node found so far (0 none); *index gets its index, *distance the best
+ * distance.
+ * Written this way to match: its distances go through the shared helper that copies both points, and the links are
+ * walked by an index. */
 #include "path.h"
 #include "maths.h"
 #include "script.h"

@@ -1,12 +1,11 @@
-/* body_pair_push_vector 0x1a3f60: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since each point
- * of the floor plan is declared where it is worked out, the two centres go to the tests through pointers, and one
- * answer is returned at the end, and it is built as C++).
- * Tests two bodies for overlap by their shapes (actor field +0x110: 1 an oriented box, 2 a cylinder, else a circle
- * by the body radius) and, when they touch, gives the horizontal direction a leaves b (out_push = x, 0, z) and the
- * depth. Both heights must overlap. Cylinder against box is the circle-against-rectangle test; box against box takes
- * the best of two circle tests and the eight corners tested against the other box (separating-axis style). The
- * cylinder-box case with the box first leaves the depth negated, even when nothing hit (verified from the
- * disassembly). Returns 1 on contact, else 0. */
+/* body_pair_push_vector 0x1a3f60: Tests two bodies for overlap by their shapes (actor field +0x110: 1 an oriented box,
+ * 2 a cylinder, else a circle by the body radius) and, when they touch, gives the horizontal direction a leaves b
+ * (out_push = x, 0, z) and the depth. Both heights must overlap. Cylinder against box is the circle-against-rectangle
+ * test; box against box takes the best of two circle tests and the eight corners tested against the other box
+ * (separating-axis style). The cylinder-box case with the box first leaves the depth negated, even when nothing hit
+ * (verified from the disassembly). Returns 1 on contact, else 0.
+ * Written this way to match: each point of the floor plan is declared where it is worked out, the two centres go to
+ * the tests through pointers, and one answer is returned at the end, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "collision.h"
 #include "camera_actor.h"

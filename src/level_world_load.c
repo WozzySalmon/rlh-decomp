@@ -1,11 +1,10 @@
-/* level_world_load 0x1eaa10: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the two batch
- * loops are written plainly, each with its own record index, and a record's name and a bitmap's second address have
- * their own types).
- * Builds the level's world from the records level_data_load relocated, stepping the
- * loading bar throughout (verified from the code; the roles of the tables are in level_data.h): loads the sound bank, makes or
+/* level_world_load 0x1eaa10: Builds the level's world from the records level_data_load relocated, stepping the loading
+ * bar throughout (verified from the code; the roles of the tables are in level_data.h): loads the sound bank, makes or
  * loads the texture dictionary, loads the bitmap slots, builds the world sections (then camera_light_setup), loads the
- * model groups and animation clips in batches that fit the stream buffer ("model blocks" and "anim blocks" in the debug
- * output), starts the effects and the MPPS, and ends with 60 more bar steps and 30 at full. */
+ * model groups and animation clips in batches that fit the stream buffer ("model blocks" and "anim blocks" in the
+ * debug output), starts the effects and the MPPS, and ends with 60 more bar steps and 30 at full.
+ * Written this way to match: the two batch loops are written plainly, each with its own record index, and a record's
+ * name and a bitmap's second address have their own types. */
 #include "level_data.h"
 
 OWN(0x410a10, int level_file);

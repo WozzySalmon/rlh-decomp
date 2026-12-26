@@ -1,12 +1,7 @@
-/* water_cylinder_segment_hit 0x1e2510: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the miss
- * test as b2 * b2 < a4 * c, b2 before c, the direction, step and point each a stack struct, and the miss stores
- * written z, y, x; with water.h's water_no_hit_value AT_ABS).
- * The first crossing of the line from
- * `from` through `to` with the upright cylinder of radius `offset` about
- * `centre` (x and z only). The point (height by the same fraction) goes to
- * *hit; the result is 1 when the fraction is within 0..1. A line that
- * misses the cylinder puts water_no_hit_value in all of *hit and returns 0
- * (verified).
+/* water_cylinder_segment_hit 0x1e2510: The first crossing of the line from `from` through `to` with the upright
+ * cylinder of radius `offset` about `centre` (x and z only). The point (height by the same fraction) goes to *hit; the
+ * result is 1 when the fraction is within 0..1. A line that misses the cylinder puts water_no_hit_value in all of *hit
+ * and returns 0 (verified).
  *
  * The original's shape: the miss test is b2 * b2 < a4 * c (the subtraction
  * is only the square root's argument), b2 is computed before c (that decides
@@ -16,7 +11,9 @@
  *
  * Matching also needs water_no_hit_value declared AT_ABS in include/water.h:
  * the original builds that address in v1 (lui, lwc1), where AT() leaves it
- * to the assembler's macro, whose symbol this build cannot resolve. */
+ * to the assembler's macro, whose symbol this build cannot resolve.
+ * Written this way to match: the miss test as b2 * b2 < a4 * c, b2 before c, the direction, step and point each a
+ * stack struct, and the miss stores written z, y, x; with water.h's water_no_hit_value AT_ABS. */
 #include "water.h"
 
 int water_cylinder_segment_hit(RwV3d *from, RwV3d *to, RwV3d *centre, RwV3d *hit, float offset)

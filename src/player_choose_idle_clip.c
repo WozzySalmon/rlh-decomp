@@ -1,9 +1,9 @@
-/* player_choose_idle_clip 0x1375b8: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is an
- * ordinary loop over the table with one test of the eight clips).
- * Nick's idle upkeep, run each update in his standing state. Picks the idle table by what he holds (none, a weapon
- * not drawn, a weapon drawn), keeps a clip of the table that is playing, and otherwise loops the table's first clip;
- * the idle variants (a record whose from-clip is the one to return to, whose gap has passed and whose chance is
- * rolled) start their clip over it. With player_idle_frozen set it only loops the first clip. */
+/* player_choose_idle_clip 0x1375b8: Nick's idle upkeep, run each update in his standing state. Picks the idle table by
+ * what he holds (none, a weapon not drawn, a weapon drawn), keeps a clip of the table that is playing, and otherwise
+ * loops the table's first clip; the idle variants (a record whose from-clip is the one to return to, whose gap has
+ * passed and whose chance is rolled) start their clip over it. With player_idle_frozen set it only loops the first
+ * clip.
+ * Written this way to match: it is an ordinary loop over the table with one test of the eight clips. */
 #include "player.h"
 #include "screen.h"
 #include "system.h"

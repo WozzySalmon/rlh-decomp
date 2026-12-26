@@ -1,12 +1,13 @@
-/* iris_door_build_mesh 0x1b4b50: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since its loops
- * are written plainly, over the arrays by index, and the vertex count is doubled at the end).
- * Builds the iris door's disc mesh: five rings of 30 vertices (ring r scaled by radius * r / 4 from the blade
- * directions), a sixth ring of 30 on a square frame of the door (radius by radius * ellipse_ratio), triangle
- * indices between neighbouring rings (900 per face), then the same vertices, texture coordinates and reversed
- * triangles again for the back face (360 vertices, 600 triangles in all), and makes a clump from them (texture
+/* iris_door_build_mesh 0x1b4b50: Builds the iris door's disc mesh: five rings of 30 vertices (ring r scaled by radius
+ * * r / 4 from the blade directions), a sixth ring of 30 on a square frame of the door (radius by radius *
+ * ellipse_ratio), triangle indices between neighbouring rings (900 per face), then the same vertices, texture
+ * coordinates and reversed triangles again for the back face (360 vertices, 600 triangles in all), and makes a clump
+ * from them (texture
  * 54) and builds the actor's model instance from it (inferred: function-notes; the allocation sizes, constants
  * and calls verified from the words). The
- * third argument is truncated to a byte (the original's `andi` on it, verified); the header still declares it int. */
+ * third argument is truncated to a byte (the original's `andi` on it, verified); the header still declares it int.
+ * Written this way to match: its loops are written plainly, over the arrays by index, and the vertex count is doubled
+ * at the end. */
 #include "iris_door.h"
 #include "maths.h"
 #include "mem.h"

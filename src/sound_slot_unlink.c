@@ -1,6 +1,4 @@
-/* sound_slot_unlink 0x1557f0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change
- * decomp-permuter found (2026-11-13; research/permuter/tries/sound_slot_unlink.c)).
- * Takes an active sound out of its group's list and uncounts it. */
+/* sound_slot_unlink 0x1557f0: Takes an active sound out of its group's list and uncounts it. */
 #include "sound.h"
 
 void sound_slot_unlink(ActiveSound *s)

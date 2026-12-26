@@ -1,8 +1,7 @@
-/* anim_compressed_key_stream_write 0x1d2cd8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Takes the animation first, then the stream (the reverse of stream_read; verified). Writes the animation's
- * compressed keys to a RenderWare stream: per key the time (swapped word), seven 16-bit values and the
- * previous-key pointer as an index (0 for none); 1 on success, 0 on the first failure (verified from the words;
- * the names are inferred). */
+/* anim_compressed_key_stream_write 0x1d2cd8: Takes the animation first, then the stream (the reverse of stream_read;
+ * verified). Writes the animation's compressed keys to a RenderWare stream: per key the time (swapped word), seven
+ * 16-bit values and the previous-key pointer as an index (0 for none); 1 on success, 0 on the first failure (verified
+ * from the words; the names are inferred). */
 #include "animkey.h"
 #include "renderware.h"
 

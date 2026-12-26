@@ -1,9 +1,10 @@
-/* effects_draw_particles 0x17db78: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the
- * texture record's used flag is a one-bit field: its stores may then alias the table's pointer, so GCC reloads
- * effect_system.textures inside both loops as the original does; it was 95 words off with a plain flags word).
- * Draws `count` of the depth-sorted particles from `first` on: sets the render states for particles (saving the
- * old), clears the "used" bit of every texture, sets it for those the particles use, binds each used texture's
- * raster in turn, submits the batch through the particle pipeline, and restores the states (verified). */
+/* effects_draw_particles 0x17db78: Draws `count` of the depth-sorted particles from `first` on: sets the render states
+ * for particles (saving the old), clears the "used" bit of every texture, sets it for those the particles use, binds
+ * each used texture's raster in turn, submits the batch through the particle pipeline, and restores the states
+ * (verified).
+ * Written this way to match: the texture record's used flag is a one-bit field: its stores may then alias the table's
+ * pointer, so GCC reloads effect_system.textures inside both loops as the original does; it was 95 words off with a
+ * plain flags word. */
 #include "effect.h"
 #include "renderware.h"
 

@@ -1,15 +1,14 @@
-/* fx_static_node_instance 0x1817e0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is
- * RenderWare's object set-up written with its do-while macros, as model_instance_setup is, and the phases are added
- * by its vector macro).
- * Steps the growth record of the atomic being drawn: each of the three phases adds its step and drops by 4 while it
- * is at 4 or more, then the gloss's and the highlight's offsets turn by their angles, taken as steps of the
- * 2048-entry sine and cosine tables. Then it binds the three passes' rasters and does model_instance_setup's body:
- * the mesh's instance cache, what changed since the last draw, the view matrix, the frustum test, the instance's
- * draw type, and applies the world lights. Returns 1. Verified from the words: the order of the steps, the two 4.0
- * wrapping tests, the table step's arithmetic and the two turns, the three raster binds, and the whole body after
- * them. The steps' roles and the textures are the port's biogrowth notes (inferred). The stepping runs only when a
- * record was found, but the raster binds after it do not test the record again, so they read it even when it is
- * missing (verified from the words). */
+/* fx_static_node_instance 0x1817e0: Steps the growth record of the atomic being drawn: each of the three phases adds
+ * its step and drops by 4 while it is at 4 or more, then the gloss's and the highlight's offsets turn by their angles,
+ * taken as steps of the 2048-entry sine and cosine tables. Then it binds the three passes' rasters and does
+ * model_instance_setup's body: the mesh's instance cache, what changed since the last draw, the view matrix, the
+ * frustum test, the instance's draw type, and applies the world lights. Returns 1. Verified from the words: the order
+ * of the steps, the two 4.0 wrapping tests, the table step's arithmetic and the two turns, the three raster binds, and
+ * the whole body after them. The steps' roles and the textures are the port's biogrowth notes (inferred). The stepping
+ * runs only when a record was found, but the raster binds after it do not test the record again, so they read it even
+ * when it is missing (verified from the words).
+ * Written this way to match: it is RenderWare's object set-up written with its do-while macros, as
+ * model_instance_setup is, and the phases are added by its vector macro. */
 #include "fx_static.h"
 #include "model_instance.h"
 #include "light.h"

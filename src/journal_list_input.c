@@ -1,8 +1,7 @@
-/* journal_list_input 0x179b38: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since opening an
- * entry's text is a macro of its own).
- * The entry list's input. The right stick steps the selection one entry at once, then every 5 updates while held,
- * keeping 10 rows in view; the list's pixel offset eases toward its target 20 an update; Cross opens a kind 0
- * entry; pad 0x4000 goes to the goals, 0x4 and 0x8 stay on the list (verified). */
+/* journal_list_input 0x179b38: The entry list's input. The right stick steps the selection one entry at once, then
+ * every 5 updates while held, keeping 10 rows in view; the list's pixel offset eases toward its target 20 an update;
+ * Cross opens a kind 0 entry; pad 0x4000 goes to the goals, 0x4 and 0x8 stay on the list (verified).
+ * Written this way to match: opening an entry's text is a macro of its own. */
 #include "screen.h"
 #include "journal.h"
 #include "input.h"

@@ -1,8 +1,6 @@
-/* camera_serialize 0x115880: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Saves or loads a scene camera: its flags 5
- * and 6; with mode bit 8 also words 44, 41, 24, 8 and floats 21 and 42;
- * a camera loaded (mode bit 2) in state 1 comes back in state 3 (forced
- * re-activation). Returns the bytes used. */
+/* camera_serialize 0x115880: Saves or loads a scene camera: its flags 5 and 6; with mode bit 8 also words 44, 41, 24,
+ * 8 and floats 21 and 42; a camera loaded (mode bit 2) in state 1 comes back in state 3 (forced re-activation).
+ * Returns the bytes used. */
 #include "camera_actor.h"
 #include "save.h"
 

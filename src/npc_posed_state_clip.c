@@ -1,7 +1,6 @@
-/* npc_posed_state_clip 0x132398: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C: one
- * if/return per command).
- * The clip of a posed command: NPC_CMD_POSE_104 -> 0x68, NPC_CMD_POSE_106 -> 0x6a,
- * NPC_CMD_POSE_182 -> 0xb6, NPC_CMD_POSE_105 -> 0x69, any other 1. */
+/* npc_posed_state_clip 0x132398: The clip of a posed command: NPC_CMD_POSE_104 -> 0x68, NPC_CMD_POSE_106 -> 0x6a,
+ * NPC_CMD_POSE_182 -> 0xb6, NPC_CMD_POSE_105 -> 0x69, any other 1.
+ * Written this way to match: one if/return per command. */
 #include "npc.h"
 
 int npc_posed_state_clip(int state)

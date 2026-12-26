@@ -1,9 +1,8 @@
-/* hud_armor_draw 0x173ae8: byte for byte the original's (match_check.py: MATCH, 2026-11-20, since the four colour
- * words go straight into colour[] in each arm instead of through r/g/b/a locals).
- * Draws the armour bar at height `y`: one segment
- * (model 369) per two armour charges, coloured by the charges over ten, or
- * fading to the armour flash colour while player_last_ammo is set (verified
- * from the disassembly; roles inferred). */
+/* hud_armor_draw 0x173ae8: Draws the armour bar at height `y`: one segment (model 369) per two armour charges,
+ * coloured by the charges over ten, or fading to the armour flash colour while player_last_ammo is set (verified from
+ * the disassembly; roles inferred).
+ * Written this way to match: the four colour words go straight into colour[] in each arm instead of through r/g/b/a
+ * locals. */
 #include "hud.h"
 #include "ui_draw.h"
 #include "actor.h"

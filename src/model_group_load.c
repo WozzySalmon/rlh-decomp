@@ -1,18 +1,17 @@
-/* model_group_load 0x1bec18: byte for byte the original's (match_check.py: MATCH, 2026-12-24, the axis matrix built
- * by an inline function of three axis names, called in each group test, with its vectors in the function and set by
- * small helpers; the compiler merges the copies' ends by itself).
- * Loads one model group of the level (verified from the words; the port's match-log.md has the same account). The
- * record's word 0 is the model's path, word 2 the group number, words 10..12 a vector copied into the group record
- * (+0x68), word 9 the scale handed to model_group_measure. A group whose clump slot is full returns at once (the first
- * model loaded stays). The path goes through the path hook (a null pointer in the image: open) and is opened from the
- * level file's memory chunk when one is given, else from the disc. The clump is read inside render layer 9, the
- * group's record is filled (name from the path's file name without directory or extension, at most 19 characters;
- * animation callbacks; morph targets; hierarchy), then the axis matrix at record +0x80 is built by set_axes from three
- * axis names ("+r" ...) that depend on the group, and inverted; the original has that code once per group test, and the
- * compiler merged the ends (verified; an inline function of the original's: inferred, its vectors come out only so). Then
- * the box is measured (model_group_measure), the scale stored, three words
- * copied, the stream closed, the layer's size stored, the loaded count raised, and a per-group scale (2, 4, 5 or 1,
- * by a 49-entry jump table) passed to the atomics callback 0x1bebc8 (verified words; the callback's role is open). */
+/* model_group_load 0x1bec18: Loads one model group of the level (verified from the words; the port's match-log.md has
+ * the same account). The record's word 0 is the model's path, word 2 the group number, words 10..12 a vector copied
+ * into the group record (+0x68), word 9 the scale handed to model_group_measure. A group whose clump slot is full
+ * returns at once (the first model loaded stays). The path goes through the path hook (a null pointer in the image:
+ * open) and is opened from the level file's memory chunk when one is given, else from the disc. The clump is read
+ * inside render layer 9, the group's record is filled (name from the path's file name without directory or extension,
+ * at most 19 characters; animation callbacks; morph targets; hierarchy), then the axis matrix at record +0x80 is built
+ * by set_axes from three axis names ("+r" ...) that depend on the group, and inverted; the original has that code once
+ * per group test, and the compiler merged the ends (verified; an inline function of the original's: inferred, its
+ * vectors come out only so). Then the box is measured (model_group_measure), the scale stored, three words copied, the
+ * stream closed, the layer's size stored, the loaded count raised, and a per-group scale (2, 4, 5 or 1, by a 49-entry
+ * jump table) passed to the atomics callback 0x1bebc8 (verified words; the callback's role is open).
+ * Written this way to match: the axis matrix built by an inline function of three axis names, called in each group
+ * test, with its vectors in the function and set by small helpers; the compiler merges the copies' ends by itself. */
 #include "level_data.h"
 #include "model.h"
 #include "mem.h"

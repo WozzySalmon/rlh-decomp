@@ -1,7 +1,7 @@
-/* npc_idle_clip 0x134108: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C: the data
- * block is read by byte offset off actor+0x168 and the three tests are one && chain returning 0x38, else 1).
- * The clip a character idles in: the playing one if it must not be interrupted, else 0x38 when it holds a gun
- * (other than type 0x132) and its arm state is 0, otherwise 1. */
+/* npc_idle_clip 0x134108: The clip a character idles in: the playing one if it must not be interrupted, else 0x38 when
+ * it holds a gun (other than type 0x132) and its arm state is 0, otherwise 1.
+ * Written this way to match: the data block is read by byte offset off actor+0x168 and the three tests are one &&
+ * chain returning 0x38, else 1. */
 #include "npc.h"
 #include "weapon.h"
 

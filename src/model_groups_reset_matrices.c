@@ -1,5 +1,7 @@
-/* model_groups_reset_matrices 0x1c2be0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Sets the frame matrix (record +0x80) of each of the 774 model records, counted down from 773 while the pointer walks up from the first, to the identity (verified from the words). Its only reference is the static-initialiser table (cxx_static_init_register_object), so it is a static constructor (inferred). */
+/* model_groups_reset_matrices 0x1c2be0: Sets the frame matrix (record +0x80) of each of the 774 model records, counted
+ * down from 773 while the pointer walks up from the first, to the identity (verified from the words). Its only
+ * reference is the static-initialiser table (cxx_static_init_register_object), so it is a static constructor
+ * (inferred). */
 #include "anim.h"
 #include "maths.h"
 

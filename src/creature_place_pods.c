@@ -1,8 +1,8 @@
-/* creature_place_pods 0x12c018: byte for byte the original's (match_check.py: MATCH, 2026-12-25, since the four pod
- * calls are written out one by one, and Actor.owner and ScoutSpawnerData.host are declared with the same type: this
- * compiler keeps two stores in order only when their types are the same, and takes `Actor *' and `struct Actor *' for two).
- * Releases each of a scout spawner's four pods onto its host creature (scout_pod_place), then clears the host's
- * owner link and the spawner's host. */
+/* creature_place_pods 0x12c018: Releases each of a scout spawner's four pods onto its host creature (scout_pod_place),
+ * then clears the host's owner link and the spawner's host.
+ * Written this way to match: the four pod calls are written out one by one, and Actor.owner and ScoutSpawnerData.host
+ * are declared with the same type: this compiler keeps two stores in order only when their types are the same, and
+ * takes `Actor *' and `struct Actor *' for two. */
 #include "scout.h"
 #include "creature_update.h"
 

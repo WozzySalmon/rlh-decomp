@@ -1,10 +1,9 @@
-/* hud_boss_bar_draw 0x16fc88: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the colour
- * globals are AT_ABS and the colour copies are RwRGBA, batch r592).
- * The boss health bar, only while the game sub-mode is 0 or below: the frame model, then one segment
- * (the health bar model, 367, recoloured by hud_lerp_colour between two HUD colours by the health fraction) per 1/25 of the
- * boss's full health, rounded up; and, when a second actor is set, a second row of segments (its +0x194 over +0x180, times 25,
- * rounded) (verified from the disassembly). The second actor's global is declared an int in creature.h (boss_bar_max); it is
- * an actor pointer here (verified). */
+/* hud_boss_bar_draw 0x16fc88: The boss health bar, only while the game sub-mode is 0 or below: the frame model, then
+ * one segment (the health bar model, 367, recoloured by hud_lerp_colour between two HUD colours by the health
+ * fraction) per 1/25 of the boss's full health, rounded up; and, when a second actor is set, a second row of segments
+ * (its +0x194 over +0x180, times 25, rounded) (verified from the disassembly). The second actor's global is declared
+ * an int in creature.h (boss_bar_max); it is an actor pointer here (verified).
+ * Written this way to match: the colour globals are AT_ABS and the colour copies are RwRGBA. */
 /* Shape notes (matching): the two colours are 4-byte RwRGBA copies (lwl/lwr + swl/swr), and their addresses must be
  * built apart rather than through a macro, so hud_health_colour_full/_low have to be AT_ABS; boss_bar_actor and
  * boss_bar_max are this file's own gp-relative data (OWN); the second actor's two words are read off one ACTOR_DATA

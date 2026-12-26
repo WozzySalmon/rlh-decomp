@@ -1,9 +1,8 @@
-/* ingame_menu_weapons_tab_draw 0x16ad18: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since
- * the model loop and the clump index use one page-table base, the text base is built after the early return, and
- * the no-argument inv_weapons_draw call leaves the other callers registers alone).
- * The weapons page: its models (the ninth, the other page's tab, fades to
- * 0x40),
- * the weapon carousel, and unless the quick slots are showing its labels: the first dim, the rest bright (verified). */
+/* ingame_menu_weapons_tab_draw 0x16ad18: The weapons page: its models (the ninth, the other page's tab, fades to
+ * 0x40), the weapon carousel, and unless the quick slots are showing its labels: the first dim, the rest bright
+ * (verified).
+ * Written this way to match: the model loop and the clump index use one page-table base, the text base is built after
+ * the early return, and the no-argument inv_weapons_draw call leaves the other callers registers alone. */
 #include "ui_draw.h"
 #include "ingame_menu.h"
 

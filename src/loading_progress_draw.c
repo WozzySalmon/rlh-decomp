@@ -1,8 +1,8 @@
-/* loading_progress_draw 0x1b67a0: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Draws the loading bar for step of total (inferred): nothing while the level being loaded is
- * 0x4a, and nothing when step is the one drawn last unless it is the total. Otherwise (verified from the disassembly) it starts a frame,
- * sets render states 10, 11 and 14, and when total is not 0 draws the bar's outline (127,402 to 385,411) and a fill from x 128 to
- * 128 + step * 256 / total (at most 385) between y 403 and 410, remembers step (only in that case) and applies the brightness. */
+/* loading_progress_draw 0x1b67a0: Draws the loading bar for step of total (inferred): nothing while the level being
+ * loaded is 0x4a, and nothing when step is the one drawn last unless it is the total. Otherwise (verified from the
+ * disassembly) it starts a frame, sets render states 10, 11 and 14, and when total is not 0 draws the bar's outline
+ * (127,402 to 385,411) and a fill from x 128 to 128 + step * 256 / total (at most 385) between y 403 and 410,
+ * remembers step (only in that case) and applies the brightness. */
 #include "level_data.h"
 #include "ui_draw.h"
 #include "renderware.h"

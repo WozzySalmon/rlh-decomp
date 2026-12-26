@@ -1,7 +1,6 @@
-/* scout_spawner_init 0x12b670: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Starts a scout-pod spawner (verified): running, its release timer set to the release delay, no pods, no host,
- * nothing released. The statement order is the reverse of the stores' order in the original: GCC puts the last store
- * of the group first. */
+/* scout_spawner_init 0x12b670: Starts a scout-pod spawner (verified): running, its release timer set to the release
+ * delay, no pods, no host, nothing released. The statement order is the reverse of the stores' order in the original:
+ * GCC puts the last store of the group first. */
 #include "scout.h"
 
 void scout_spawner_init(Actor *actor)

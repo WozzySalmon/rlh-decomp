@@ -1,8 +1,8 @@
-/* actor_walk_until_distance 0x199710: byte for byte the original's (match_check.py: MATCH, 2026-11-09, since
- * actor_speed_scale_add takes the caller's target: pass 2, batch 036). The original calls actor_speed_scale_add(actor,
- * point, speed) with the point in a1 (the callee ignores it); passing it schedules the point's loads as the original does.
- * 1 when the actor is within `distance` of the point (compared at the actor's own height; verified). Otherwise turns
- * toward it (armour record +0x10 x speed ramp), raises its speed ramp, walks clip 41 at the record's +4 speed, returns 0. */
+/* actor_walk_until_distance 0x199710: The original calls actor_speed_scale_add(actor, point, speed) with the point in
+ * a1 (the callee ignores it); passing it schedules the point's loads as the original does. 1 when the actor is within
+ * `distance` of the point (compared at the actor's own height; verified). Otherwise turns toward it (armour record
+ * +0x10 x speed ramp), raises its speed ramp, walks clip 41 at the record's +4 speed, returns 0.
+ * Written this way to match: actor_speed_scale_add takes the caller's target: pass 2. */
 #include "npc.h"
 #include "maths.h"
 

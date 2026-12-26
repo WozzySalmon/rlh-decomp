@@ -1,8 +1,7 @@
-/* smoke_trail_alloc 0x1c6da0: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * takes the next of the 32 smoke-trail slots (the counter wraps at 33, as the words do), starts a particle burst
- * of `count` particles for it (colour steps: the end colour minus the start, per `life`, byte order blue, green,
- * red, alpha; position zero; size rate `size_rate`; the extra floats 0, 0.5, 0) and stores the two colours as
- * floats; returns the slot (verified from the words; the float arguments' roles are inferred from
+/* smoke_trail_alloc 0x1c6da0: Takes the next of the 32 smoke-trail slots (the counter wraps at 33, as the words do),
+ * starts a particle burst of `count` particles for it (colour steps: the end colour minus the start, per `life`, byte
+ * order blue, green, red, alpha; position zero; size rate `size_rate`; the extra floats 0, 0.5, 0) and stores the two
+ * colours as floats; returns the slot (verified from the words; the float arguments' roles are inferred from
  * particle_trail_alloc). */
 #include "ammo.h"
 #include "burst.h"

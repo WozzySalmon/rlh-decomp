@@ -1,12 +1,9 @@
-/* camera_activate 0x114f80: byte for byte the original's (match_check.py: MATCH, 2026-11-12, scene_camera_current
- * is this file's own gp-relative data (OWN), and the previous camera is read through a CameraWords pointer (addiu
- * a0,previous,360) whose fields the original reaches at 32, 12 and 28).
- * Makes a scene camera the current one: the
- * previous one goes idle (and, unless class 'H', clears its output flag);
- * this one is active (state 1), sets its output flag unless 'H', enters
- * cinematic mode 1 ('H' or word 24) or 2, takes its focus actor, is set up
- * when it has one, and tracks once. A disabled camera (state 2) does
- * nothing. */
+/* camera_activate 0x114f80: Makes a scene camera the current one: the previous one goes idle (and, unless class 'H',
+ * clears its output flag); this one is active (state 1), sets its output flag unless 'H', enters cinematic mode 1 ('H'
+ * or word 24) or 2, takes its focus actor, is set up when it has one, and tracks once. A disabled camera (state 2)
+ * does nothing.
+ * Written this way to match: scene_camera_current is this file's own gp-relative data (OWN), and the previous camera
+ * is read through a CameraWords pointer (addiu a0,previous,360) whose fields the original reaches at 32, 12 and 28. */
 #include "camera_actor.h"
 #include "screen.h"
 #include "trigger.h"

@@ -1,8 +1,7 @@
-/* bfg_make_dart_gun 0x105350: MATCH (match_check.py).
- * Creates the BFG's dart gun, a weapon actor (kind 12, type 0, projectile 133) at the position of model frame 2 with
- * the BFG's orientation, from creation data filled out of the BFG's settings, keeps it in the BFG's data (+0x208) and
- * fills the dart projectile record (0x411580) from the BFG's dart settings (verified: disassembly; roles inferred,
- * bfg.h). */
+/* bfg_make_dart_gun 0x105350: Creates the BFG's dart gun, a weapon actor (kind 12, type 0, projectile 133) at the
+ * position of model frame 2 with the BFG's orientation, from creation data filled out of the BFG's settings, keeps it
+ * in the BFG's data (+0x208) and fills the dart projectile record (0x411580) from the BFG's dart settings (verified:
+ * disassembly; roles inferred, bfg.h). */
 #include "bfg.h"
 #include "actor_kind.h"
 #include "actor_create.h"

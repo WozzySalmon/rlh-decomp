@@ -1,11 +1,11 @@
-/* game_main_tick 0x1adec8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the error test
- * is a goto chain
- * with ok set after the call, the range test in a local in_range and ok = ok && in_range give the original's
- * li v1,1 / beq / sltiu / movz, and clearing screenshot_requested before the capture puts its store in the
- * call's delay slot).
- * One pass of the game's main loop (verified from the words): pushes screen 0x40 when the sound system reports an error and the sub-mode is 0 or -1,
- * runs level_change, draws the world once (or, when cutscene_voice_blocked is set, every eighth update), takes a pending screenshot (three more world draws,
- * then screenshot_capture_and_save), plays a queued movie by its index in movie_names; always returns 1. The roles of the two OWN words are open. */
+/* game_main_tick 0x1adec8: One pass of the game's main loop (verified from the words): pushes screen 0x40 when the
+ * sound system reports an error and the sub-mode is 0 or -1, runs level_change, draws the world once (or, when
+ * cutscene_voice_blocked is set, every eighth update), takes a pending screenshot (three more world draws, then
+ * screenshot_capture_and_save), plays a queued movie by its index in movie_names; always returns 1. The roles of the
+ * two OWN words are open.
+ * Written this way to match: the error test is a goto chain with ok set after the call, the range test in a local
+ * in_range and ok = ok && in_range give the original's li v1,1 / beq / sltiu / movz, and clearing screenshot_requested
+ * before the capture puts its store in the call's delay slot. */
 #include "level.h"
 #include "screen.h"
 #include "sound.h"

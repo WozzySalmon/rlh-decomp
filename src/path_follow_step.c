@@ -1,9 +1,9 @@
-/* path_follow_step 0x198dd8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the previous node
- * read from the actor at each use and the distance kept in a local, not a cached prev across the calls).
- * One step toward the actor's current route node (walking if `walk`, else running). Past the node's reach the
- * actor's "left the previous node" flag (route flags bit 31) is cleared, running the previous node's leaving
- * actions; on arrival (inferred from the step's result) it runs the node's arriving actions and, if it may carry
- * on, the goal's. Returns 1 when there is no route node, else the goal-node result. */
+/* path_follow_step 0x198dd8: One step toward the actor's current route node (walking if `walk`, else running). Past
+ * the node's reach the actor's "left the previous node" flag (route flags bit 31) is cleared, running the previous
+ * node's leaving actions; on arrival (inferred from the step's result) it runs the node's arriving actions and, if it
+ * may carry on, the goal's. Returns 1 when there is no route node, else the goal-node result.
+ * Written this way to match: the previous node read from the actor at each use and the distance kept in a local, not a
+ * cached prev across the calls. */
 #include "npc.h"
 #include "attach.h"
 

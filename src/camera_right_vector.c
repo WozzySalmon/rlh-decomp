@@ -1,6 +1,5 @@
-/* camera_right_vector 0x1a0648: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Writes the view's right vector (column 0 of the view's rows: +0x80, +0x90, +0xa0; verified: disassembly) to *out and
- * returns out; the original builds it in a stack local first (dead). */
+/* camera_right_vector 0x1a0648: Writes the view's right vector (column 0 of the view's rows: +0x80, +0x90, +0xa0;
+ * verified: disassembly) to *out and returns out; the original builds it in a stack local first (dead). */
 #include "camera.h"
 #include "player.h"
 

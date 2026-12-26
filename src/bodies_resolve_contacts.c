@@ -1,8 +1,7 @@
-/* bodies_resolve_contacts 0x1a7380: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the two
- * pool iterators keep their cursors as void ** (the original's pool/cursor store order), with the scaled last
- * index in s0 and the count briefly in v1).
- * body_resolve_contact for every pair of bodies in the pool where both have
- * +0x14 set (verified). */
+/* bodies_resolve_contacts 0x1a7380: body_resolve_contact for every pair of bodies in the pool where both have
+ * +0x14 set (verified).
+ * Written this way to match: the two pool iterators keep their cursors as void ** (the original's pool/cursor store
+ * order), with the scaled last index in s0 and the count briefly in v1. */
 #include "collision.h"
 #include "pool.h"
 

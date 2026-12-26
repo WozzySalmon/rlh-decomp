@@ -1,7 +1,6 @@
-/* effect_follow_clear 0x17c2c8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ; it returns 0, so
- * level.h now declares it int).
- * Clears the follow table (64 entries of 16 bytes) and sets the follow-ready flag (verified from the words; roles
- * inferred). */
+/* effect_follow_clear 0x17c2c8: Clears the follow table (64 entries of 16 bytes) and sets the follow-ready flag
+ * (verified from the words; roles inferred).
+ * Written this way to match: it returns 0, so level.h now declares it int. */
 #include "effect.h"
 #include "level.h"
 

@@ -1,6 +1,6 @@
-/* cheat_repeater_rifle_mod_chips 0x1ad140: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Cheat action: if weapon slot 18 is held, raises the weapon's damage to its maximum (the difference also goes to the alternate fire's damage)
- * and its capacity to its maximum, then logs "Whoopee RepeaterRifleFillModChips" (verified from the words; names inferred from weapon.h). */
+/* cheat_repeater_rifle_mod_chips 0x1ad140: Cheat action: if weapon slot 18 is held, raises the weapon's damage to its
+ * maximum (the difference also goes to the alternate fire's damage) and its capacity to its maximum, then logs
+ * "Whoopee RepeaterRifleFillModChips" (verified from the words; names inferred from weapon.h). */
 #include "cheat.h"
 #include "weapon.h"
 #include "system.h"

@@ -1,9 +1,9 @@
-/* anim_update 0x1c0ad8: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the root's move goes
- * through whole-vector inline helpers that take the matrix first, and three prototypes were wrong).
- * One update of an actor's animation (the port's animation-rules.md): frame animations, then the
+/* anim_update 0x1c0ad8: One update of an actor's animation (the port's animation-rules.md): frame animations, then the
  * interpolated clip (crossfades and the upper layer included) by rate x 1/30 s, root motion as the root frame's move
  * since the last update turned by the group's model frame, and the frame counters. `moved` gets the root motion;
- * `report` flags: 1 moved is set, 2 the group has root motion, 4 (open). */
+ * `report` flags: 1 moved is set, 2 the group has root motion, 4 (open).
+ * Written this way to match: the root's move goes through whole-vector inline helpers that take the matrix first, and
+ * three prototypes were wrong. */
 #include "anim_hierarchy_types.h"
 #include "anim.h"
 #include "renderware.h"

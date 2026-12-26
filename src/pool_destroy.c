@@ -1,8 +1,7 @@
-/* pool_destroy 0x1ba918: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is two plain
- * loops over the list).
- * Frees the pool's storage, finds it in pool_list, shifts the later entries down by one (the copy runs one past the
- * last entry, reading pool_list[n]), lowers the count and, when bit 0 of flags is set, frees the pool object itself
- * with a tail call to mem_free_any (verified from the words and the matching instructions). */
+/* pool_destroy 0x1ba918: Frees the pool's storage, finds it in pool_list, shifts the later entries down by one (the
+ * copy runs one past the last entry, reading pool_list[n]), lowers the count and, when bit 0 of flags is set, frees
+ * the pool object itself with a tail call to mem_free_any (verified from the words and the matching instructions).
+ * Written this way to match: it is two plain loops over the list. */
 #include "pool.h"
 #include "mem.h"
 

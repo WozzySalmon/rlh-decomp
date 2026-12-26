@@ -1,8 +1,8 @@
-/* debug_print_at 0x1b01c8: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Sets the debug text cursor to (x, y) (this file's own words 0x4103a4 and 0x4103a8), formats the message into a 256-byte stack buffer with
- * vsprintf when the format string is not empty, then sets the end-of-text position to x + 9 pixels per character of the buffer and the same y
- * (verified from the words). The original measures the buffer even when the format is empty (uninitialised stack; verified: the strlen is
- * after the branch's target). The argument slots a3..t3 are saved to the stack for vsprintf, as debug_printf does. */
+/* debug_print_at 0x1b01c8: Sets the debug text cursor to (x, y) (this file's own words 0x4103a4 and 0x4103a8), formats
+ * the message into a 256-byte stack buffer with vsprintf when the format string is not empty, then sets the
+ * end-of-text position to x + 9 pixels per character of the buffer and the same y (verified from the words). The
+ * original measures the buffer even when the format is empty (uninitialised stack; verified: the strlen is after the
+ * branch's target). The argument slots a3..t3 are saved to the stack for vsprintf, as debug_printf does. */
 
 #include "system.h"
 

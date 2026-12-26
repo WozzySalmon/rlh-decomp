@@ -1,8 +1,6 @@
-/* screen32_draw 0x1695a0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since screen.h's
- * menu_label_colour is AT_ABS, so its address is built in two registers as the original's is).
- * The main menu: fades its three label models (326 to 328) toward alpha 64 unless picked, draws them and model
- * 329, and, while main_menu_state.labels_shown, the three labels (the picked one at its flash alpha, the others at
- * 64), then the overlay pass ends.
+/* screen32_draw 0x1695a0: The main menu: fades its three label models (326 to 328) toward alpha 64 unless picked,
+ * draws them and model 329, and, while main_menu_state.labels_shown, the three labels (the picked one at its flash
+ * alpha, the others at 64), then the overlay pass ends.
  *
  * The write forms the original's words show (verified): the fade argument is `main_menu_state.row == N ? -1 : 64`,
  * which this compiler turns into `a1 = -1; movn a1, 64, (main_menu_state.row ^ N)`; the colour is a 4-byte struct
@@ -11,9 +9,10 @@
  * and the copy sits between font_current's store and text_set_clip's arguments, though its statement is written
  * before the call.
  *
- * This file matches only with include/screen.h's menu_label_colour declared AT_ABS (proposal in
- * build/pass2/r589/proposal/): the original builds that address with lui + addiu in two registers, and a plain
- * extern gives this compiler's one-register `la` instead. */
+ * This file matches only with include/screen.h's menu_label_colour declared AT_ABS: the original builds that address with lui + addiu in two registers, and a plain
+ * extern gives this compiler's one-register `la` instead.
+ * Written this way to match: screen.h's menu_label_colour is AT_ABS, so its address is built in two registers as the
+ * original's is. */
 #include "ui_draw.h"
 
 void screen32_draw(void)

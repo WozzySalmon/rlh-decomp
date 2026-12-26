@@ -1,5 +1,5 @@
-/* sway_free_screen 0x19fb08: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Frees the two arrays of the sway record found for `clump` and clears the record (verified: disassembly). */
+/* sway_free_screen 0x19fb08: Frees the two arrays of the sway record found for `clump` and clears the record
+ * (verified: disassembly). */
 #include "sway.h"
 #include "system.h"
 #include "save.h"

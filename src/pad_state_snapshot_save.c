@@ -1,5 +1,5 @@
-/* pad_state_snapshot_save 0x157e78: byte for byte the original's (match_check.py: MATCH, 2026-11-12, adopted).
- * Runs a pad update, then hands over to the snapshot's copy half, pad_state_snapshot_copy, written below. */
+/* pad_state_snapshot_save 0x157e78: Runs a pad update, then hands over to the snapshot's copy half,
+ * pad_state_snapshot_copy, written below. */
 #include "input.h"
 
 void pad_state_snapshot_save(void)

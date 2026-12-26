@@ -1,11 +1,10 @@
-/* mem_find_free_block 0x1baf58: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the alignment
- * clamp as 'a = 64' with the test in a local of its own ('small = align < 65; if (small) a = align;'), so the test
- * is 'slti v0,align,65' on the parameter and 'movn' fills a from it, and the a+15 kept in its own local ('padded')
- * so the rounding adds a+15 to the size instead of folding (size+15)+a. The first block with room ends the search:
- * the padding split sits in 'if (misalign != 0)' and then the loop breaks, so every exit is the one return of
- * block).
- * First free block of a heap that holds size bytes at the alignment (capped at 64), splitting off the padding in
- * front; 0 if none. */
+/* mem_find_free_block 0x1baf58: First free block of a heap that holds size bytes at the alignment (capped at 64),
+ * splitting off the padding in front; 0 if none.
+ * Written this way to match: the alignment clamp as 'a = 64' with the test in a local of its own ('small = align < 65;
+ * if (small) a = align;'), so the test is 'slti v0,align,65' on the parameter and 'movn' fills a from it, and the a+15
+ * kept in its own local ('padded') so the rounding adds a+15 to the size instead of folding (size+15)+a. The first
+ * block with room ends the search: the padding split sits in 'if (misalign != 0)' and then the loop breaks, so every
+ * exit is the one return of block. */
 #include "mem.h"
 
 MemBlock *mem_find_free_block(MemBlock *heap, unsigned int size, int align, int unused)

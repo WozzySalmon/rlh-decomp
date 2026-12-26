@@ -1,10 +1,10 @@
-/* water_update 0x1e57d8: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is one switch
- * whose cases fall into each other, over an enum state, and the vectors go through inline helpers).
- * Per-update step of the water actor (kind 0x18). State 0 up, 1 going down, 2 down, 4
+/* water_update 0x1e57d8: Per-update step of the water actor (kind 0x18). State 0 up, 1 going down, 2 down, 4
  * coming up: the three triggers start a drop (trigger_out set, a ripple at the actor for mode 3) or a rise (ripples
  * at two corners and the actor); the grid's level (+0x98) moves by its step. Then it shows or hides the actor (mode 3
  * fades the vertices' alpha by their distance; other modes hide at random in proportion to the level), steps the
- * ripple grid and keeps the looping sounds. */
+ * ripple grid and keeps the looping sounds.
+ * Written this way to match: it is one switch whose cases fall into each other, over an enum state, and the vectors go
+ * through inline helpers. */
 #include "water.h"
 #include "collision.h"
 #include "model.h"

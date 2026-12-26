@@ -1,9 +1,9 @@
-/* impact_sparks 0x1c43f0: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the flag is set
- * after the call that spreads the vectors, and a point is stored by a do-while macro, and it is built as C++).
- * Starts one spark burst of `count` particles (1 to 256) at `position`, as impact_spark_streak_add does for one:
- * life updates, gravity -g / 900, five colour keys (alpha falling) or the defaults; each particle flies at speed /
- * 30 in a random direction, or, when both vectors are given, in a cone of random spread about the reflection of
- * `incoming` in `surface`. Streaks get four trail segments at the start point. */
+/* impact_sparks 0x1c43f0: Starts one spark burst of `count` particles (1 to 256) at `position`, as
+ * impact_spark_streak_add does for one: life updates, gravity -g / 900, five colour keys (alpha falling) or the
+ * defaults; each particle flies at speed / 30 in a random direction, or, when both vectors are given, in a cone of
+ * random spread about the reflection of `incoming` in `surface`. Streaks get four trail segments at the start point.
+ * Written this way to match: the flag is set after the call that spreads the vectors, and a point is stored by a
+ * do-while macro, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "rlh.h"
 OWN(0x41057c, int spark_burst_next);

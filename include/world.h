@@ -55,7 +55,7 @@ void sections_draw_portals(int section);   /* 0x1e9818: draws a section's transl
 void atomic_render_additive(void *world);   /* 0x1cff40: draws a world in the additive pass (called by section_render_additive, with the section's world) */
 void *section_read_from_archive(int section);   /* 0x1eb3f0: reads the section's data from the level archive in place and returns the address of its own data/size pair at 0x410a08 (verified: w54, its words; the port's notes said the buffer address 0xdead5947) */
 
-/* ---- the world's render pipelines (0x1526xx-0x1529xx; matching run, batch 25) ---- */
+/* ---- the world's render pipelines (0x1526xx-0x1529xx) ---- */
 extern void *world_vu_code_array[32] AT(0x2cecc0);   /* the VU code pointers handed to the world material node (verified: 32 entries) */
 void *world_matpipe_build(void);   /* 0x1526f0: the material pipeline (id 0x114), 0 on failure (verified) */
 void *world_pipeline_build(void);   /* 0x152898: the world sector pipeline, 0 on failure (verified) */

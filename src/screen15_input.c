@@ -1,6 +1,5 @@
-/* screen15_input 0x179180: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Updates the receipt's opening clip (menu model 0x142); pops the screen once it has stopped playing (verified).
- */
+/* screen15_input 0x179180: Updates the receipt's opening clip (menu model 0x142); pops the screen once it has stopped
+ * playing (verified). */
 #include "screen.h"
 
 void screen15_input(void)

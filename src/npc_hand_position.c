@@ -1,7 +1,6 @@
-/* npc_hand_position 0x130eb8: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * The world position of a character's hand joint into out (verified: disassembly): hand 1 is joint 11, hand 2 joint 12, any other
- * (0) joint 3; returns 1 with the joint's position. With no such joint it copies the actor's position (the attached path
- * point's when attached) and returns 0. */
+/* npc_hand_position 0x130eb8: The world position of a character's hand joint into out (verified: disassembly): hand 1
+ * is joint 11, hand 2 joint 12, any other (0) joint 3; returns 1 with the joint's position. With no such joint it
+ * copies the actor's position (the attached path point's when attached) and returns 0. */
 #include "npc.h"
 
 int npc_hand_position(Actor *actor, int hand, RwV3d *out)

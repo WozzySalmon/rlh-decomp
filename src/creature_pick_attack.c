@@ -1,11 +1,8 @@
-/* creature_pick_attack 0x115f28: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the found
- * row's work sits inside the loop body (the sibling creature_attack_by_index's continue idiom), so its row loop
- * rotates, and i holds the row count from the start).
- * A record of the table row for the type
- * and model group (the first row of the type whose group matches or is 0)
- * whose clip the group has registered: a one-record row's only record, else
- * one drawn with rand_short from those present (counted from the row's
- * last record); 0 for none. */
+/* creature_pick_attack 0x115f28: A record of the table row for the type and model group (the first row of the type
+ * whose group matches or is 0) whose clip the group has registered: a one-record row's only record, else one drawn
+ * with rand_short from those present (counted from the row's last record); 0 for none.
+ * Written this way to match: the found row's work sits inside the loop body (the sibling creature_attack_by_index's
+ * continue idiom), so its row loop rotates, and i holds the row count from the start. */
 #include "creature.h"
 #include "rand.h"
 

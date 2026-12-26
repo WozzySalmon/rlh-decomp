@@ -1,7 +1,7 @@
-/* anim_crossfade_apply 0x19b360: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the
- * no-instance arm is written first (if (!anim->instance) with its own null return, else the call), which keeps the
- * interp load in the bne delay slot and the call block out of line, and h in a0).
- * Blends the record's base and fade hierarchies into the live one by the crossfade weight (+0x40). */
+/* anim_crossfade_apply 0x19b360: Blends the record's base and fade hierarchies into the live one by the crossfade
+ * weight (+0x40).
+ * Written this way to match: the no-instance arm is written first (if (!anim->instance) with its own null return, else
+ * the call), which keeps the interp load in the bne delay slot and the call block out of line, and h in a0. */
 #include "anim_hierarchy.h"
 
 void anim_crossfade_apply(AnimState *anim)

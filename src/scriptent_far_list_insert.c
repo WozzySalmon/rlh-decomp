@@ -1,9 +1,9 @@
-/* scriptent_far_list_insert 0x102cd0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Inserts an actor into the far-actor list (far_list, up to 18 entries, farthest first) ordered by its squared
- * distance to the controlled actor (positions as actor_distance_xz takes them, re-evaluated per use). Does nothing
- * when the list is full. The tail entries move down one place through a stack copy of the whole list (two memcpy
- * calls) (verified: disassembly; role inferred). The first argument is ignored. The position lookups are an inline
- * function so that all twelve calls are expanded before the arithmetic, as in the original (verified). */
+/* scriptent_far_list_insert 0x102cd0: Inserts an actor into the far-actor list (far_list, up to 18 entries, farthest
+ * first) ordered by its squared distance to the controlled actor (positions as actor_distance_xz takes them,
+ * re-evaluated per use). Does nothing when the list is full. The tail entries move down one place through a stack copy
+ * of the whole list (two memcpy calls) (verified: disassembly; role inferred). The first argument is ignored. The
+ * position lookups are an inline function so that all twelve calls are expanded before the arithmetic, as in the
+ * original (verified). */
 #include "scriptent.h"
 #include "gameplay.h"
 #include "system.h"

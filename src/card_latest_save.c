@@ -1,8 +1,7 @@
-/* card_latest_save 0x1b0098: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * The index of the most recent of the first `count` saves of port 0, comparing the time fields (year, month, day, hour, minute, second of
- * CardSaveInfo). The original's test is a plain chain of `best < this` for each field joined by OR (it does not compare the later fields
- * only on a tie), kept as it is (verified from the words). The export's range also holds two dead words and then
- * crlhmemcard_type_info (0x1b0168), written below. */
+/* card_latest_save 0x1b0098: The index of the most recent of the first `count` saves of port 0, comparing the time
+ * fields (year, month, day, hour, minute, second of CardSaveInfo). The original's test is a plain chain of `best <
+ * this` for each field joined by OR (it does not compare the later fields only on a tie), kept as it is (verified from
+ * the words). The export's range also holds two dead words and then crlhmemcard_type_info (0x1b0168), written below. */
 
 #include "card.h"
 

@@ -1,7 +1,5 @@
-/* particle_set_colour_range 0x1c36f8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Stores the two colours (bytes r, g,
- * b, a) as floats, each in b, g, r, a order, as the range particle trails
- * fade between. */
+/* particle_set_colour_range 0x1c36f8: Stores the two colours (bytes r, g, b, a) as floats, each in b, g, r, a order,
+ * as the range particle trails fade between. */
 #include "ammo.h"
 
 void particle_set_colour_range(unsigned char *a, unsigned char *b)

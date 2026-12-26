@@ -1,9 +1,7 @@
-/* save_buffer 0x1cccf8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the original sets
- * one buffer variable in both arms and returns it once).
- * Sizes the save buffer. With flag 0x40 it is the
- * fixed 0x7800-byte checkpoint image; otherwise the largest free heap
- * block less 100 bytes, found by allocating and freeing it. Returns the
- * buffer and stores its size in *size. */
+/* save_buffer 0x1cccf8: Sizes the save buffer. With flag 0x40 it is the fixed 0x7800-byte checkpoint image; otherwise
+ * the largest free heap block less 100 bytes, found by allocating and freeing it. Returns the buffer and stores its
+ * size in *size.
+ * Written this way to match: the original sets one buffer variable in both arms and returns it once. */
 #include "save.h"
 
 char *save_buffer(int *size, int flags)

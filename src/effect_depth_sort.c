@@ -1,10 +1,7 @@
-/* effect_depth_sort 0x17d468: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the camera
- * vector is negated by a copy loop and one vmulx, the effect matrix loads once per effect, the flag test is a
- * 64-bit load, the saved word and res share a memory local, and sorted is read as an int).
- * For the effects from `first` on (along the active list, or the other chain when walk_other), moves each particle
- * into view space on VU0 (the effect's matrix and scale when its flag bit 0 is set), takes its depth along the
- * camera's at vector, and lists those with depth >= threshold in effect_system.sorted (depth, particle), marking
- * their textures used. Returns the count (verified).
+/* effect_depth_sort 0x17d468: For the effects from `first` on (along the active list, or the other chain when
+ * walk_other), moves each particle into view space on VU0 (the effect's matrix and scale when its flag bit 0 is set),
+ * takes its depth along the camera's at vector, and lists those with depth >= threshold in effect_system.sorted
+ * (depth, particle), marking their textures used. Returns the count (verified).
  * Shape (verified by the match): the negated camera position vector (matrix row 3) is copied by a count-down
  * loop and multiplied by -1.0 held in res[0] (one vmulx); the at vector (row 2) is read straight into $vf20; the
  * effect's matrix is loaded once per effect, before its particle loop; the flag test reads the 64-bit word at +0x68
@@ -14,7 +11,10 @@
  * into a local before the texture's used bit is set (2026-11-21: since that bit is a one-bit field, its store
  * would otherwise make GCC read res[2] again).
  * The original keeps the counter at $t3, so its every exit leaves $t3 = count (0 on the empty entry); the draw's
- * sprintf later spills that $t3 into a packet pad word (swap_check, 2026-11-12: build/pass2/eds1). */
+ * sprintf later spills that $t3 into a packet pad word (verified: a replay of the draw).
+ * Written this way to match: the camera vector is negated by a copy loop and one vmulx, the effect matrix loads once
+ * per effect, the flag test is a 64-bit load, the saved word and res share a memory local, and sorted is read as an
+ * int. */
 #include "effect.h"
 
 #define EFFECT_FLAG(e) (*(unsigned long *)&(e)->section & (1UL << 48))

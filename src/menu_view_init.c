@@ -1,9 +1,11 @@
-/* menu_view_init 0x175a60: MATCH (match_check.py).
- * Sets the menu view's animation state (0x2e1b30) to its starting values, runs three empty counting loops (their bodies are
- * empty in the original: verified, only R5900 loop padding nops), clears the label lists of the quick slots, the tab bar and
+/* menu_view_init 0x175a60: Sets the menu view's animation state (0x2e1b30) to its starting values, runs three empty
+ * counting loops (their bodies are
+ * empty in the original: verified, only R5900 loop padding nops), clears the label lists of the quick slots, the tab
+ * bar and
  * the six pages (18 records each), and calls camera_reset_menu on the saved camera (verified from the disassembly).
  * The original is probably the compiler's own start-up function for C++ global objects, the empty loops their empty
- * constructors (inferred): written so, with real classes, it matches too (GPT-6.3 Astra, 2026-12-25). This is the same in C.
+ * constructors (inferred): written so, with real classes, it matches too (GPT-6.3 Astra, 2026-12-25). This is the same
+ * in C.
  * nudge: each text loop has its own copy of the next outer counter, and DEBUG_STUB() stands for alignment. */
 #include "ui_draw.h"
 #include "ingame_menu.h"

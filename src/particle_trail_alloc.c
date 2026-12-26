@@ -1,10 +1,8 @@
-/* particle_trail_alloc 0x1c3d78: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the rates
- * are built in a zeroed Vec4f (memset 16) that is copied to the rates argument and then reused, zeroed, as the
- * position).
- * Allocates a burst of `count` particles
- * (particle_burst_alloc) whose colour steps are the colour range's end minus
- * its start, per second of `life`; the position is zero, size_rate and life
- * are passed on, and the third float is 0.5. Returns the slot. */
+/* particle_trail_alloc 0x1c3d78: Allocates a burst of `count` particles (particle_burst_alloc) whose colour steps are
+ * the colour range's end minus its start, per second of `life`; the position is zero, size_rate and life are passed
+ * on, and the third float is 0.5. Returns the slot.
+ * Written this way to match: the rates are built in a zeroed Vec4f (memset 16) that is copied to the rates argument
+ * and then reused, zeroed, as the position. */
 #include "ammo.h"
 #include "burst.h"
 

@@ -1,10 +1,10 @@
-/* card_object_state_init 0x1a0b18: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Sets up the card object's state (verified: disassembly), called by card_object_init: installs the base vtable, no
- * open file (handle and port -1), slot 0, clears the three 0x30-byte icon records at +0x49c (each one's save slot
- * record and its used word 1), 3 retries, clears the 16 save slot records, zeroes the 8 status entries, and clears
- * the two good-save counts and two corrupt-save counts. Returns the card.
- * The three loops are `while (n--)` over pointers, each with its own counter: with one shared index or `for (i...)` the compiler counts down with `bgez` and recomputes addresses.
- */
+/* card_object_state_init 0x1a0b18: Sets up the card object's state (verified: disassembly), called by
+ * card_object_init: installs the base vtable, no open file (handle and port -1), slot 0, clears the three 0x30-byte
+ * icon records at +0x49c (each one's save slot record and its used word 1), 3 retries, clears the 16 save slot
+ * records, zeroes the 8 status entries, and clears the two good-save counts and two corrupt-save counts. Returns the
+ * card.
+ * The three loops are `while (n--)` over pointers, each with its own counter: with one shared index or `for (i...)`
+ * the compiler counts down with `bgez` and recomputes addresses. */
 #include "card.h"
 #include "system.h"
 

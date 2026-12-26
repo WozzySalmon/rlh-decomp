@@ -1,9 +1,9 @@
-/* journal_add_record 0x17a0f0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the append
- * goes through prev->next (the original reloads it after each call instead of keeping a node local) and the kind's
- * extra value is a switch over 0, 1 and 2 (its compare tree splits at 2 and its bodies come out 1, 2, 0)).
- * Appends a node (tracked memory, layer 3) to a chapter's list: its value (value_base + 44), the title id, the
- * title's wrapped height for a box `rect[2]` wide, the kind and the kind's extra value (kind 0, 1 or 2); counts it
- * in the current game state's chapter (verified). */
+/* journal_add_record 0x17a0f0: Appends a node (tracked memory, layer 3) to a chapter's list: its value (value_base +
+ * 44), the title id, the title's wrapped height for a box `rect[2]` wide, the kind and the kind's extra value (kind 0,
+ * 1 or 2); counts it in the current game state's chapter (verified).
+ * Written this way to match: the append goes through prev->next (the original reloads it after each call instead of
+ * keeping a node local) and the kind's extra value is a switch over 0, 1 and 2 (its compare tree splits at 2 and its
+ * bodies come out 1, 2, 0). */
 #include "mem.h"
 #include "strings.h"
 #include "journal.h"

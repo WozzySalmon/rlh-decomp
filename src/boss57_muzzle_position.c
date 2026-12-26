@@ -1,9 +1,8 @@
-/* boss57_muzzle_position 0x107708: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the
- * fallback is an inline helper that each way out returns).
- * The boss's muzzle world position into `out`, as creature_muzzle_position but with
+/* boss57_muzzle_position 0x107708: The boss's muzzle world position into `out`, as creature_muzzle_position but with
  * only the 31 / 28-model-92 (its weapon answers message 126), 26 (frames 3000, 1001) and default (3001 / 3002 by
  * `alt`) cases. Returns 1 when a weapon or a frame gave it; else 0, with the place of the creature's attachment or its
- * own (verified). */
+ * own (verified).
+ * Written this way to match: the fallback is an inline helper that each way out returns. */
 #include "creature.h"
 #include "weapon.h"
 

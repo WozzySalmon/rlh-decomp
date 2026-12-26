@@ -1,5 +1,5 @@
-/* special_fx_kind_map 0x1c2920: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Maps the tweaker script's effect kind to the internal one: 4 to 1, 5 to 5, 6 to 4, 7 to 2, 8 to 3, anything else to 0 (verified from the words and the jump table at 0x3fa8c0). */
+/* special_fx_kind_map 0x1c2920: Maps the tweaker script's effect kind to the internal one: 4 to 1, 5 to 5, 6 to 4, 7
+ * to 2, 8 to 3, anything else to 0 (verified from the words and the jump table at 0x3fa8c0). */
 #include "special_fx.h"
 
 int special_fx_kind_map(int kind)

@@ -1,5 +1,5 @@
-/* hit_surface_word 0x1d33e8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * The surface word (+0x04) of the name plugin of an object whose first word is nonzero, else 0. */
+/* hit_surface_word 0x1d33e8: The surface word (+0x04) of the name plugin of an object whose first word is nonzero,
+ * else 0. */
 #include "renderware.h"
 #include "model_name.h"
 

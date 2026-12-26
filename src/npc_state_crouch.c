@@ -1,8 +1,7 @@
-/* npc_state_crouch 0x1356d0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Crouch state (verified: disassembly; roles inferred from the port's note): plays clip 134 (mode 17)
- * unless it is playing, counts data +0xc8 up by a frame, and after 3 seconds sets NPC_STATE_IDLE;
- * otherwise turns toward the target (actor_turn_toward_point, a tail call). The header declares an int
- * result but the original returns nothing meaningful (whatever is in v0), so the C falls off the end. */
+/* npc_state_crouch 0x1356d0: Crouch state (verified: disassembly; roles inferred from the port's note): plays clip 134
+ * (mode 17) unless it is playing, counts data +0xc8 up by a frame, and after 3 seconds sets NPC_STATE_IDLE; otherwise
+ * turns toward the target (actor_turn_toward_point, a tail call). The header declares an int result but the original
+ * returns nothing meaningful (whatever is in v0), so the C falls off the end. */
 #include "npc.h"
 
 int npc_state_crouch(Actor *actor)

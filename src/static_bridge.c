@@ -1,10 +1,7 @@
-/* static_bridge 0x182fe8: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since each 16-byte word
- * is built in a block of its own with RenderWare's packet macros, the colour's products are temporaries of its
- * packing asm, and the word stores after the size loop keep their order).
- * Draws one material's mesh of the static overlay (static_pipeline_build hands it to
- * RenderWare as the callback for a whole mesh): it writes the DMA packet, then counts a use of the mesh's buffer
- * and returns 1. The packet, in order (verified from the words; what the words mean is inferred from the GS
- * packet format):
+/* static_bridge 0x182fe8: Draws one material's mesh of the static overlay (static_pipeline_build hands it to
+ * RenderWare as the callback for a whole mesh): it writes the DMA packet, then counts a use of the mesh's buffer and
+ * returns 1. The packet, in order (verified from the words; what the words mean is inferred from the GS packet
+ * format):
  *  - the opening tag and two header quads;
  *  - the overlay's size (16 doubled static_overlay_d times) with its third and fourth settings, then its two
  *    vectors;
@@ -13,7 +10,9 @@
  *  - the clipper's mode and its two draw tables;
  *  - the texture, when it isn't the one already set, and a reference to the mesh's own packet.
  * static_node_instance (below) is in the same range of the export.
- * The word stores keep their order because PacketQuad's words are volatile (packet.h). */
+ * The word stores keep their order because PacketQuad's words are volatile (packet.h).
+ * Written this way to match: each 16-byte word is built in a block of its own with RenderWare's packet macros, the
+ * colour's products are temporaries of its packing asm, and the word stores after the size loop keep their order. */
 #include "renderware.h"
 #include "model_instance.h"
 #include "overlay.h"

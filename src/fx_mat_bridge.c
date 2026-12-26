@@ -1,5 +1,4 @@
-/* fx_mat_bridge 0x17f8f8: MATCH (match_check.py).
- * Draws one material's mesh of an effects atomic (the callback for a whole mesh, slot 5 of the
+/* fx_mat_bridge 0x17f8f8: Draws one material's mesh of an effects atomic (the callback for a whole mesh, slot 5 of the
  * effects material's node): it writes the DMA packet, then counts a use of the mesh's buffer and returns 1. The
  * packet, in order (verified from the words; what the words mean is inferred from the GS packet format):
  *  - the opening tag, a header quad and the material's four bytes as floats;

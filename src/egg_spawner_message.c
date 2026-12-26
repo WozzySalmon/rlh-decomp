@@ -1,5 +1,5 @@
-/* egg_spawner_message 0x12e440: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Egg spawner messages (verified: disassembly; roles inferred). Message 1 starts the egg spawning unless it is
+/* egg_spawner_message 0x12e440: Egg spawner messages (verified: disassembly; roles inferred). Message 1 starts the egg
+ * spawning unless it is
  * finished: the manager state becomes running and the launch count the spawner's data word at +0x20, at most 32.
  * Message 0x72 answers a query in *data: 0 asks whether spawning is finished, 1 whether it is idle (else returns
  * 0). */

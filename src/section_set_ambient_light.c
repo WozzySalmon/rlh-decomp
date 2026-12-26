@@ -1,7 +1,6 @@
-/* section_set_ambient_light 0x1e8888: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Finds the ambient light (RenderWare light subtype 2) of a section's world, gives it the colour `colour` scaled by
- * `intensity` (light_current_colour), and sets (swap) or clears its two low flag bits (verified: disassembly; the
- * roles of swap and the flag bits: inferred). */
+/* section_set_ambient_light 0x1e8888: Finds the ambient light (RenderWare light subtype 2) of a section's world, gives
+ * it the colour `colour` scaled by `intensity` (light_current_colour), and sets (swap) or clears its two low flag bits
+ * (verified: disassembly; the roles of swap and the flag bits: inferred). */
 #include "light.h"
 
 void section_set_ambient_light(void *world, int swap, int colour, float intensity)

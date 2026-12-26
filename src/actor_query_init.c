@@ -1,11 +1,9 @@
-/* actor_query_init 0x196e90: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the second
- * loop's difference has a zero start value and the last clear is a do-while).
- * Starts an actor search at a centre with a radius and a cone angle (degrees, wrapped
- * into 0..360); every filter is cleared. The original's clears are the sibling routine at 0x196f40, inside this
- * function's export range: it is a static function here, reached by the tail call.
- * The second loop's difference is declared with a zero start value it never uses, which ties it to the zero
- * constant's register (verified: match_check.py MATCH). The last clear is a do-while so its store lands in the
- * sibling routine's return delay slot. */
+/* actor_query_init 0x196e90: Starts an actor search at a centre with a radius and a cone angle (degrees, wrapped into
+ * 0..360); every filter is cleared. The original's clears are the sibling routine at 0x196f40, inside this function's
+ * export range: it is a static function here, reached by the tail call. The second loop's difference is declared with
+ * a zero start value it never uses, which ties it to the zero constant's register (verified: match_check.py MATCH).
+ * The last clear is a do-while so its store lands in the sibling routine's return delay slot.
+ * Written this way to match: the second loop's difference has a zero start value and the last clear is a do-while. */
 #include "actor.h"
 
 static void query_clear_filters(ActorQuery *query);

@@ -1,12 +1,11 @@
-/* mpeg_timestamp_queue_trim 0x1632f8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
- * range test's modulo is a static inline helper (ring_mod): its divide-by-zero check compares with zero, not the
- * loop's hoisted 0 register).
- * Called under the ring's semaphore by mpeg_timestamp_queue_push with the record about to be queued: starting at the
- * oldest record (stamp_tail - stamp_head, modulo stamp_count), takes the bytes of the new record's range (its
- * position and length) out of each record whose start lies inside it: the record's length shrinks and its
- * position moves forward (modulo the ring's size); a record left with no bytes is cleared (-1 stamps, position 0, if
- * it was in use) and stamp_head drops by one (not below 0). Stops at the first record that starts outside the range
- * or is empty. Returns 0 (verified: disassembly; the reading is inferred). */
+/* mpeg_timestamp_queue_trim 0x1632f8: Called under the ring's semaphore by mpeg_timestamp_queue_push with the record
+ * about to be queued: starting at the oldest record (stamp_tail - stamp_head, modulo stamp_count), takes the bytes of
+ * the new record's range (its position and length) out of each record whose start lies inside it: the record's length
+ * shrinks and its position moves forward (modulo the ring's size); a record left with no bytes is cleared (-1 stamps,
+ * position 0, if it was in use) and stamp_head drops by one (not below 0). Stops at the first record that starts
+ * outside the range or is empty. Returns 0 (verified: disassembly; the reading is inferred).
+ * Written this way to match: the range test's modulo is a static inline helper (ring_mod): its divide-by-zero check
+ * compares with zero, not the loop's hoisted 0 register. */
 #include "ipu.h"
 
 /* The range test's modulo is a small inline helper in the original: its divide-by-zero check then compares with

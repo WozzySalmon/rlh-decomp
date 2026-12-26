@@ -1,6 +1,4 @@
-/* weapon_play_impact 0x145660: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Plays one of the three sounds starting at
- * `sound`, chosen at random, at a position. */
+/* weapon_play_impact 0x145660: Plays one of the three sounds starting at `sound`, chosen at random, at a position. */
 #include "weapon.h"
 #include "rand.h"
 

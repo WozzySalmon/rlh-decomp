@@ -1,13 +1,13 @@
-/* swarm_launch 0x144238: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the unit vector is
- * maths.h's inline vec3_normalize_inline, whose volatile scratch buffer takes the freed slot of the product before
- * it).
- * State 1 of a swarm member: the launch (verified from the disassembly; roles inferred). Starts clip 84 (once) if
- * it is not the current clip. While it is below the hive's height (the hive's y + the member's scale + half its
+/* swarm_launch 0x144238: State 1 of a swarm member: the launch (verified from the disassembly; roles inferred). Starts
+ * clip 84 (once) if it is not the current clip. While it is below the hive's height (the hive's y + the member's scale
+ * + half its
  * +0x1a0) it climbs by its speed (+0x198) and the step reports not done. It asks its target (+0x27c) for its
  * position (message 0x7e) and turns flat toward it: the new facing is the unit vector of (10 x the forward axis +
  * the flat unit direction to the target) until the forward axis is within the cosine 0.999 of the direction
  * (0x3f7fbe77, verified), when the turn is done. Returns 1 when it neither climbed this step nor still had to
- * turn, else 0. */
+ * turn, else 0.
+ * Written this way to match: the unit vector is maths.h's inline vec3_normalize_inline, whose volatile scratch buffer
+ * takes the freed slot of the product before it. */
 #include "vermin.h"
 #include "attach.h"
 #include "maths.h"

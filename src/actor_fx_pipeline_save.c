@@ -1,5 +1,5 @@
-/* actor_fx_pipeline_save 0x1c2878: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Walks the clump's atomics with actor_fx_pipeline_save_cb and returns the pipeline word it found in the first atomic that has one (inferred; the buffer is not cleared first: verified from the words).
+/* actor_fx_pipeline_save 0x1c2878: Walks the clump's atomics with actor_fx_pipeline_save_cb and returns the pipeline
+ * word it found in the first atomic that has one (inferred; the buffer is not cleared first: verified from the words).
  * The export's range also holds actor_fx_pipeline_restore_cb at 0x1c28a0, written at the end of this file. */
 #include "model.h"
 

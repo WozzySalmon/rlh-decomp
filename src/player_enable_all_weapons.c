@@ -1,6 +1,5 @@
-/* player_enable_all_weapons 0x1407d0: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Level-load reset: clears the breathing settings and sets both enable flags of every weapon type's row
- * (verified). */
+/* player_enable_all_weapons 0x1407d0: Level-load reset: clears the breathing settings and sets both enable flags of
+ * every weapon type's row (verified). */
 #include "player.h"
 #include "level.h"
 

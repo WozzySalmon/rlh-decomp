@@ -1,7 +1,6 @@
-/* bfg_missile_free 0x105100: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Free hook of a BFG missile (actor +0xcc): when its owner (+0xa0) is the BFG (kind 0x4a) lowers the BFG's
- * missiles-in-flight count, then frees the projectile as any ammo (a tail call of ammo_release) (verified:
- * disassembly). */
+/* bfg_missile_free 0x105100: Free hook of a BFG missile (actor +0xcc): when its owner (+0xa0) is the BFG (kind 0x4a)
+ * lowers the BFG's missiles-in-flight count, then frees the projectile as any ammo (a tail call of ammo_release)
+ * (verified: disassembly). */
 #include "bfg.h"
 #include "actor_kind.h"
 #include "ammo.h"

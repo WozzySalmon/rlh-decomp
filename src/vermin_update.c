@@ -1,5 +1,5 @@
-/* vermin_update 0x1425a0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * On a vermin's first frame (flags bit 2; role inferred), switches to its model group when one is set. */
+/* vermin_update 0x1425a0: On a vermin's first frame (flags bit 2; role inferred), switches to its model group when one
+ * is set. */
 #include "vermin.h"
 
 void vermin_update(Actor *vermin)

@@ -1,9 +1,9 @@
-/* actors_free_deleted 0x18bf90: byte for byte the original's (match_check.py: MATCH, 2026-12-24, a plain for and a
- * plain while over the iterator, which read the actor under the cursor again at each use).
- * Walks the actor list twice with an iterator (the pool and a cursor into its items): first,
- * forward, drops each actor's owner (+0xa0) when the owner has flag 1 (deleted) set; then, from the end back, frees each
- * actor that has flag 1 set and flag 0x800 clear, on the second call that finds it so: the first only sets 0x20 in flags2
- * (verified: the words; roles inferred). */
+/* actors_free_deleted 0x18bf90: Walks the actor list twice with an iterator (the pool and a cursor into its items):
+ * first, forward, drops each actor's owner (+0xa0) when the owner has flag 1 (deleted) set; then, from the end back,
+ * frees each actor that has flag 1 set and flag 0x800 clear, on the second call that finds it so: the first only sets
+ * 0x20 in flags2 (verified: the words; roles inferred).
+ * Written this way to match: a plain for and a plain while over the iterator, which read the actor under the cursor
+ * again at each use. */
 #include "actor.h"
 #include "pool.h"
 #include "save.h"

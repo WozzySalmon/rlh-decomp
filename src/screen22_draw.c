@@ -1,11 +1,10 @@
-/* screen22_draw 0x1667c0: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the player's place
- * on the map is one inline helper around automap_to_map, the matrices are reset by RenderWare's identity macro, and
- * the vectors go through inline helpers).
- * Draws the automap page's map: the floor's model at the automap's scale, its pan and depth 0.1; then the player's
- * arrow (model group 402) at 0.1, turned to his facing, at his position on the map; the locks and the labels; and,
- * through the full-screen overlay camera, the legend. With the automap closed, or with no model for the floor in
- * view, the states that have it show "Location unknown." at (75, 200) instead (the port's automap-rules.md item 1;
- * the string offsets verified in the disassembly, the text from the port's findings). */
+/* screen22_draw 0x1667c0: Draws the automap page's map: the floor's model at the automap's scale, its pan and depth
+ * 0.1; then the player's arrow (model group 402) at 0.1, turned to his facing, at his position on the map; the locks
+ * and the labels; and, through the full-screen overlay camera, the legend. With the automap closed, or with no model
+ * for the floor in view, the states that have it show "Location unknown." at (75, 200) instead (the port's
+ * automap-rules.md item 1; the string offsets verified in the disassembly, the text from the port's findings).
+ * Written this way to match: the player's place on the map is one inline helper around automap_to_map, the matrices
+ * are reset by RenderWare's identity macro, and the vectors go through inline helpers. */
 #include "automap.h"
 #include "ui_draw.h"
 #include "model.h"

@@ -1,13 +1,10 @@
-/* light_update 0x128010: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the position test
- * is a static inline returning the && chain, called with its ternary inline (the original's a0 flag), the
- * translate block gives its ternary its own local, the world-light colour goes through moved (the translate
- * vector's slot) and the packed colour reads x + (y << 8) + (z << 16)).
- * One update of a light. Switches itself on or off
- * (messages 1 and 2) as its two triggers change; a moved light drags its
- * RenderWare light along, changing section when it crosses one (and
- * deleting the actor if it leaves them all); an ambient light (0x59) that is
- * on and steady sets the room ambient; a steady lit world light gets its
- * colour refreshed; an animated one runs light_animate. */
+/* light_update 0x128010: One update of a light. Switches itself on or off (messages 1 and 2) as its two triggers
+ * change; a moved light drags its RenderWare light along, changing section when it crosses one (and deleting the actor
+ * if it leaves them all); an ambient light (0x59) that is on and steady sets the room ambient; a steady lit world
+ * light gets its colour refreshed; an animated one runs light_animate.
+ * Written this way to match: the position test is a static inline returning the && chain, called with its ternary
+ * inline (the original's a0 flag), the translate block gives its ternary its own local, the world-light colour goes
+ * through moved (the translate vector's slot) and the packed colour reads x + (y << 8) + (z << 16). */
 #include "light.h"
 
 static inline int light_pos_same(RwV3d *a, RwV3d *b)

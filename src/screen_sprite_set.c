@@ -1,10 +1,9 @@
-/* screen_sprite_set 0x1d0f18: byte for byte the original's (match_check.py: MATCH, 2026-11-24).
- * Fills screen_sprite_vertices for a screen-space textured sprite of texture slot `slot` over the rectangle
- * (x0, y0) to (x1, y1): positions in pixels at the engine's near Z, reciprocal depth 1 / near distance of
- * game_view, white (255.0 in each colour float), and the uvs from the texture's raster size with a half-texel
- * inset (u from 0.5/width to 1 - 0.5/width, v the same with the height; the vertex (x0, y1) has the larger v).
- * The four float arguments of the declared prototype are not read (verified from the words: only a0-a3 and t0
- * are used). */
+/* screen_sprite_set 0x1d0f18: Fills screen_sprite_vertices for a screen-space textured sprite of texture slot `slot`
+ * over the rectangle (x0, y0) to (x1, y1): positions in pixels at the engine's near Z, reciprocal depth 1 / near
+ * distance of game_view, white (255.0 in each colour float), and the uvs from the texture's raster size with a
+ * half-texel inset (u from 0.5/width to 1 - 0.5/width, v the same with the height; the vertex (x0, y1) has the larger
+ * v). The four float arguments of the declared prototype are not read (verified from the words: only a0-a3 and t0 are
+ * used). */
 #include "screen.h"
 #include "screen_sprite.h"
 #include "bitmap.h"

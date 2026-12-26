@@ -1,6 +1,5 @@
-/* anim_step_run_rate 0x19af48: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Clears the frame counter and steps by the run rate: (blend weight x 0.525 + 0.475) / 30. The export merges the
- * walk loop callback 0x19af88 after it, written at the end of this file. */
+/* anim_step_run_rate 0x19af48: Clears the frame counter and steps by the run rate: (blend weight x 0.525 + 0.475) /
+ * 30. The export merges the walk loop callback 0x19af88 after it, written at the end of this file. */
 #include "anim_hierarchy.h"
 #include "anim_hierarchy_types.h"
 #include "anim_walk_cb.h"

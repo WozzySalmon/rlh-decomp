@@ -1,9 +1,8 @@
-/* creature_first_update_weapon 0x11e048: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain
- * C: the empty asm that copied the new actor's pointer is no longer needed, nor the copy).
- * first update of a creature with a built-in gun: when flag 2 is set it creates the gun-fire actor (kind 12, 306)
- * with a fixed damage of 5 (the creation data: word +0x30 1, +0x34 100.0, +0x40 0.5, fire setting 0x77), at the
- * creature's attach point (or its own position and axes), keeps it as its weapon and records its type, installs
- * creature_update as the update hook and runs it (verified: the stores and calls). */
+/* creature_first_update_weapon 0x11e048: First update of a creature with a built-in gun: when flag 2 is set it creates
+ * the gun-fire actor (kind 12, 306) with a fixed damage of 5 (the creation data: word +0x30 1, +0x34 100.0, +0x40 0.5,
+ * fire setting 0x77), at the creature's attach point (or its own position and axes), keeps it as its weapon and
+ * records its type, installs creature_update as the update hook and runs it (verified: the stores and calls).
+ * Written this way to match: the empty asm that copied the new actor's pointer is no longer needed, nor the copy. */
 #include "creature_update.h"
 #include "actor_kind.h"
 #include "system.h"

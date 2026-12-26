@@ -1,8 +1,8 @@
-/* creature_first_update_gun_checked 0x11da20: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * The gun creature's first update with a checked attack record: as creature_first_update_gun, but a missing record
- * from the ranged attack table 0x2b47b8 means zero damage, the damage is rounded (+0.5), and the fire setting is
- * 0x78 (word +0x20 127). Creates the gun-fire actor (kind 12, 306), holds it as the weapon (it records the
- * creature as its owner) and its type, installs creature_update and runs it (verified: the stores and calls). */
+/* creature_first_update_gun_checked 0x11da20: The gun creature's first update with a checked attack record: as
+ * creature_first_update_gun, but a missing record from the ranged attack table 0x2b47b8 means zero damage, the damage
+ * is rounded (+0.5), and the fire setting is 0x78 (word +0x20 127). Creates the gun-fire actor (kind 12, 306), holds
+ * it as the weapon (it records the creature as its owner) and its type, installs creature_update and runs it
+ * (verified: the stores and calls). */
 #include "creature_update.h"
 #include "actor_kind.h"
 #include "system.h"

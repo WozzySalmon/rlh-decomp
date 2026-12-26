@@ -1,7 +1,7 @@
-/* examine_update 0x101b48: byte for byte the original's (match_check.py: MATCH, 2026-11-23).
- * The shared script entity update, then: with both its actors set, tells the "near" actor (message 0x42, with the
- * sent actor or none) when the watched actor enters or leaves its range (armed, flags allowing); with a region set
- * and armed and flags allowing, flashes the light while the player (or the near actor) is in the region. */
+/* examine_update 0x101b48: The shared script entity update, then: with both its actors set, tells the "near" actor
+ * (message 0x42, with the sent actor or none) when the watched actor enters or leaves its range (armed, flags
+ * allowing); with a region set and armed and flags allowing, flashes the light while the player (or the near actor) is
+ * in the region. */
 #include "container.h"
 #include "maths.h"
 #include "burst.h"

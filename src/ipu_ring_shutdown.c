@@ -1,6 +1,5 @@
-/* ipu_ring_shutdown 0x163200: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * Stops the bitstream DMA (channel 4, CHCR 5 through ipu_to_dma_start_chcr), clears channel 4's QWC, MADR and TADR,
- * deletes the ring's semaphore; returns 1 (verified: disassembly). */
+/* ipu_ring_shutdown 0x163200: Stops the bitstream DMA (channel 4, CHCR 5 through ipu_to_dma_start_chcr), clears
+ * channel 4's QWC, MADR and TADR, deletes the ring's semaphore; returns 1 (verified: disassembly). */
 #include "ipu.h"
 
 #define D4_MADR (*(volatile unsigned int *)0x1000b410)

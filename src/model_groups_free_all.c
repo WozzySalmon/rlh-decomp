@@ -1,6 +1,6 @@
-/* model_groups_free_all 0x1c0a60: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Frees every loaded model group, from index 773 down to 0 (774 of them), through model_group_free: it tests each group's clump first (verified from the words).
- * The export's range also holds frameanim_take_first (0x1c0ac8), written below. */
+/* model_groups_free_all 0x1c0a60: Frees every loaded model group, from index 773 down to 0 (774 of them), through
+ * model_group_free: it tests each group's clump first (verified from the words). The export's range also holds
+ * frameanim_take_first (0x1c0ac8), written below. */
 #include "level.h"
 #include "anim.h"
 

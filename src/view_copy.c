@@ -1,12 +1,11 @@
-/* view_copy 0x175c90: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the 16 doubleword
- * copies are 8-byte struct copies (they don't move past the word copies), y and z of the target go through RwV3d
- * pointers, and the word at +0xc0 is read first and stored after +0xc8's copy).
- * Copies a camera record (Camera) word by word from
- * `src` to `dst` and returns `dst`. The named fields go by name; the words
- * Camera leaves unnamed (+0x20, +0x24, +0x28, +0x40 to +0x7f) go by offset.
+/* view_copy 0x175c90: Copies a camera record (Camera) word by word from `src` to `dst` and returns `dst`. The named
+ * fields go by name; the words Camera leaves unnamed (+0x20, +0x24, +0x28, +0x40 to +0x7f) go by offset.
  * The words at +0x0c, +0x1c and +0x3c (the vectors' fourth words) are not
  * copied, as in the original; +0x40 to +0xbf go as 16 doublewords (verified
- * from the disassembly; the role is from the port's notes). */
+ * from the disassembly; the role is from the port's notes).
+ * Written this way to match: the 16 doubleword copies are 8-byte struct copies (they don't move past the word copies),
+ * y and z of the target go through RwV3d pointers, and the word at +0xc0 is read first and stored after +0xc8's
+ * copy. */
 #include "camera.h"
 
 #define WORD(camera, offset) (*(int *)((char *)(camera) + (offset)))

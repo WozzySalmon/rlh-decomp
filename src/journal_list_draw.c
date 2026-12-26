@@ -1,13 +1,11 @@
-/* journal_list_draw 0x179610: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the rects are
- * four int assignments each, the colour is a local copied at its declaration, and journal_heading_colour is AT_ABS
- * (the proposal)).
- * Draws the journal's list page: the two
- * headings, then the rows of the chapter's entries, the selected one
- * highlighted (verified from the disassembly).
+/* journal_list_draw 0x179610: Draws the journal's list page: the two headings, then the rows of the chapter's entries,
+ * the selected one highlighted (verified from the disassembly).
  * The shapes the original's words show (verified from the disassembly): the two
  * rects are filled by four int assignments each (a four `sw` block, not an
  * initialiser's ldl/ldr copy), and the colour is a local copied from the global
- * at its declaration, so its address is built with lui+addiu. */
+ * at its declaration, so its address is built with lui+addiu.
+ * Written this way to match: the rects are four int assignments each, the colour is a local copied at its declaration,
+ * and journal_heading_colour is AT_ABS (the proposal). */
 #include "journal.h"
 #include "ui_draw.h"
 

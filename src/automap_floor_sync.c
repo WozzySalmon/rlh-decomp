@@ -1,6 +1,5 @@
-/* automap_floor_sync 0x167820: byte for byte the original's (match_check.py: MATCH, 2026-12-24, written plainly, a
- * step up or down through one inline helper).
- * Moves the floor in view one step toward the floor the player is on (verified). */
+/* automap_floor_sync 0x167820: Moves the floor in view one step toward the floor the player is on (verified).
+ * Written this way to match: plainly, a step up or down through one inline helper. */
 #include "automap.h"
 
 static __inline__ void automap_show_floor(int floor)

@@ -1,7 +1,7 @@
-/* bolts_update 0x186098: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since age is read into a
- * local before the compare, the unlink goes through bolt->prev_link directly, and the generation is cleared last).
- * Ages every active bolt by the step and returns those whose age has reached their life to the free list; returns
- * 0. */
+/* bolts_update 0x186098: Ages every active bolt by the step and returns those whose age has reached their life to the
+ * free list; returns 0.
+ * Written this way to match: age is read into a local before the compare, the unlink goes through bolt->prev_link
+ * directly, and the generation is cleared last. */
 #include "bolt.h"
 
 int bolts_update(float step)

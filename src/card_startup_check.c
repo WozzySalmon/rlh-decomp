@@ -1,14 +1,14 @@
-/* card_startup_check 0x1afd88: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since card.h's
- * CardInitEntry.fn returns a value).
- *
- * At start-up: resets the card object's saved progress to 2 (the argument is the card object), refreshes the status, and when port 0's status
- * flags do not have 0x10 but have 0x100 and the card holds more than 0 saves (vtable count entry, argument 0), builds the save slot list
- * (a tail call). Each use of the card object makes it first if it does not exist yet (card_get's body, written out at each use so the
- * object is re-read after each one; verified from the words, the roles are inferred).
+/* card_startup_check 0x1afd88:
+ * At start-up: resets the card object's saved progress to 2 (the argument is the card object), refreshes the status,
+ * and when port 0's status flags do not have 0x10 but have 0x100 and the card holds more than 0 saves (vtable count
+ * entry, argument 0), builds the save slot list (a tail call). Each use of the card object makes it first if it does
+ * not exist yet (card_get's body, written out at each use so the object is re-read after each one; verified from the
+ * words, the roles are inferred).
  *
  * What the match needs (verified by match_check): the "create it if missing" bodies are written out as plain ifs, not
  * as a `do { } while (0)` macro: the do-while makes this
- * compiler 8-align the join labels after them, and the original has no nop there. */
+ * compiler 8-align the join labels after them, and the original has no nop there.
+ * Written this way to match: card.h's CardInitEntry.fn returns a value. */
 #include "card.h"
 #include "card_menu.h"
 

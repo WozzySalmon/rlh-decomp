@@ -1,9 +1,9 @@
-/* level_load 0x1b69b8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Switches to the requested game state (the level): resets the pads, makes the requested state current,
- * clears a few per-level globals, loads the state's level file unless a save is loading in mode 3 or 4, and, when the state has a level
- * file, resets every per-level system (sound silenced then faded in over 700, effects, actors, camera, HUD, lights, creatures, squads...)
- * and spawns the level's actor declarations; then runs the state's enter callback (row +0x18), restores the level's persisted data and
- * relinks the inventory (verified from the disassembly; the names and the grouping are inferred). */
+/* level_load 0x1b69b8: Switches to the requested game state (the level): resets the pads, makes the requested state
+ * current, clears a few per-level globals, loads the state's level file unless a save is loading in mode 3 or 4, and,
+ * when the state has a level file, resets every per-level system (sound silenced then faded in over 700, effects,
+ * actors, camera, HUD, lights, creatures, squads...) and spawns the level's actor declarations; then runs the state's
+ * enter callback (row +0x18), restores the level's persisted data and relinks the inventory (verified from the
+ * disassembly; the names and the grouping are inferred). */
 #include "level.h"
 #include "level_data.h"
 #include "creature.h"

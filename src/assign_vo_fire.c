@@ -1,6 +1,5 @@
-/* assign_vo_fire 0x100548: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Fires an assign-voice-over entity: looks up the actor whose declaration
- * index is in its data (+0x1a0); if there is one, sends it message 0x50 (80) with the three values (+0x1a4 to
+/* assign_vo_fire 0x100548: Fires an assign-voice-over entity: looks up the actor whose declaration index is in its
+ * data (+0x1a0); if there is one, sends it message 0x50 (80) with the three values (+0x1a4 to
  * +0x1ac) as a 12-byte payload (stack words 3 to 5 of a 24-byte block) and the entity as sender, and logs
  * "Assigning VO for %d to %d, %d, %d" (verified: disassembly; the message's role is inferred). */
 #include "scriptent.h"

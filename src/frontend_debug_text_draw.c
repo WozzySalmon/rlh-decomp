@@ -1,7 +1,6 @@
-/* frontend_debug_text_draw 0x16a098: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Draws the debug list, when the fonts are loaded (font_table): nine rows (the entry
- * under the cursor and four either side; a row with no entry draws a blank), the selected one in a pulsing grey, then the version
- * text at the top (verified from the words; roles inferred). */
+/* frontend_debug_text_draw 0x16a098: Draws the debug list, when the fonts are loaded (font_table): nine rows (the
+ * entry under the cursor and four either side; a row with no entry draws a blank), the selected one in a pulsing grey,
+ * then the version text at the top (verified from the words; roles inferred). */
 #include "ui_draw.h"
 #include "text.h"
 #include "screen.h"

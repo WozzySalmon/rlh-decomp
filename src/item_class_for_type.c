@@ -1,8 +1,7 @@
-/* item_class_for_type 0x1b3ed8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the last
- * range test written as (unsigned)(type - 110) < 24 with the 0x13 return first gives the original's sltu/movn pair
- * instead of sltiu/movz).
- * The actor kind of an item type, by range
- * (verified from the compares; 0x11f-0x132 weapons give 0xc). */
+/* item_class_for_type 0x1b3ed8: The actor kind of an item type, by range (verified from the compares; 0x11f-0x132
+ * weapons give 0xc).
+ * Written this way to match: the last range test written as (unsigned)(type - 110) < 24 with the 0x13 return first
+ * gives the original's sltu/movn pair instead of sltiu/movz. */
 #include "inventory.h"
 
 int item_class_for_type(int type)

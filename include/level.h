@@ -14,7 +14,7 @@
 
 /* game_view (camera.h) is the RenderWare camera: +0x80 and +0x84 are its near
  * and far distances, and level_change writes the fog constants at +0x8c and
- * +0x90 (verified; see research/match-log.md). */
+ * +0x90 (verified). */
 #define GAME_VIEW_FIELD(type, offset) (*(type *)((char *)game_view + (offset)))
 
 /* The two floats the fog constants are made from (0x410310 and 0x410314; the

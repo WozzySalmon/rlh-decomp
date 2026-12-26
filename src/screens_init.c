@@ -1,6 +1,5 @@
-/* screens_init 0x172df8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * At game start: builds the menu-model matrix, pushes screen 0, calls the init callback
- * (slot 4, +0x10) of each of the 69 screens that has one, and clears menu_request (verified from the words). */
+/* screens_init 0x172df8: At game start: builds the menu-model matrix, pushes screen 0, calls the init callback (slot
+ * 4, +0x10) of each of the 69 screens that has one, and clears menu_request (verified from the words). */
 #include "level.h"
 #include "screen.h"
 

@@ -1,7 +1,6 @@
-/* section_render_additive 0x1e9448: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written).
- * Draws section `section`'s world in the additive pass. Marks the section drawn
- * (SECTION_DRAWN), ends the view update, adds the game view to the world, begins the view update, stores 2 in the world's
- * word at +12 (open: the field's role), draws the world (atomic_render_additive) and removes the view again
+/* section_render_additive 0x1e9448: Draws section `section`'s world in the additive pass. Marks the section drawn
+ * (SECTION_DRAWN), ends the view update, adds the game view to the world, begins the view update, stores 2 in the
+ * world's word at +12 (open: the field's role), draws the world (atomic_render_additive) and removes the view again
  * (verified: disassembly). */
 #include "world.h"
 #include "camera.h"

@@ -1,5 +1,5 @@
 /* special_fx.h: the special-effect table the tweaker script fills and the instance slots special_fx_spawn draws from
- * (batch 43 of the matching run; offsets from the disassembly (verified), roles inferred). */
+ * (offsets from the disassembly (verified), roles inferred). */
 #ifndef SPECIAL_FX_H
 #define SPECIAL_FX_H
 #include "rlh.h"

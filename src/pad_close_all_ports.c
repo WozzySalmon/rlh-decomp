@@ -1,5 +1,5 @@
-/* pad_close_all_ports 0x1ac7f0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Closes (scePadPortClose, slot 0) each of the two pad ports whose disabled flag is clear (the port's note; verified from the words). */
+/* pad_close_all_ports 0x1ac7f0: Closes (scePadPortClose, slot 0) each of the two pad ports whose disabled flag is
+ * clear (the port's note; verified from the words). */
 #include "input.h"
 
 void pad_close_all_ports(void)

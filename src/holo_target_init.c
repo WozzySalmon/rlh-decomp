@@ -1,6 +1,5 @@
-/* holo_target_init 0x1304a0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Holo target init (verified: disassembly): state 0, the model from the data block's +0x00, then clip 104 with mode 2050
- * (tail call to actor_start_clip; the roles of the clip and mode are inferred). */
+/* holo_target_init 0x1304a0: Holo target init (verified: disassembly): state 0, the model from the data block's +0x00,
+ * then clip 104 with mode 2050 (tail call to actor_start_clip; the roles of the clip and mode are inferred). */
 #include "gameplay.h"
 
 void holo_target_init(Actor *actor)

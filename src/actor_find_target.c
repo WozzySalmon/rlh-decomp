@@ -1,16 +1,15 @@
-/* actor_find_target 0x196048: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since its last step
- * is one test: no target found, but one preferred and not fading out dead).
- * Picks a target for `self` among the actors of the classes in `cls` (an actor search around it, range = the larger
- * of its armour's near range and twice the sight range, at most `range`; 12 when flag 8). `prefer` (may be 0) is
- * kept while it can still be targeted (and, without flag 1, is inside the view cone). `flag` bits: 1 prefer another
- * actor than `prefer` for the in-cone pick, 2 ignore the "behind" result of the cone test, 8 short range; the rest
- * go to actor_can_target. The result is the farther-but-seen in-cone pick when flag 1 finds one, else the nearest
- * in-cone actor, else the nearest seen outside the cone, else `prefer` (0 when it is already a type 0x4000007
- * mid-action). Declared with an Actor * first argument (player.h and the creature files declare it with their own
- * record types). Written from the disassembly; the roles are inferred. The original reads $f27 as its caller left it
- * when `prefer` is 0 (its distance to the preferred actor stays unset; verified from the disassembly, trap 13), so
- * `prefer_dist` is declared unset here too. The tail returns best_far when there is one, else `prefer` unless it is
- * in the dead-fade state (a conditional move in the original: movz v0,zero,v1; verified). */
+/* actor_find_target 0x196048: Picks a target for `self` among the actors of the classes in `cls` (an actor search
+ * around it, range = the larger of its armour's near range and twice the sight range, at most `range`; 12 when flag
+ * 8). `prefer` (may be 0) is kept while it can still be targeted (and, without flag 1, is inside the view cone).
+ * `flag` bits: 1 prefer another actor than `prefer` for the in-cone pick, 2 ignore the "behind" result of the cone
+ * test, 8 short range; the rest go to actor_can_target. The result is the farther-but-seen in-cone pick when flag 1
+ * finds one, else the nearest in-cone actor, else the nearest seen outside the cone, else `prefer` (0 when it is
+ * already a type 0x4000007 mid-action). Declared with an Actor * first argument (player.h and the creature files
+ * declare it with their own record types). Written from the disassembly; the roles are inferred. The original reads
+ * $f27 as its caller left it when `prefer` is 0 (its distance to the preferred actor stays unset; verified from the
+ * disassembly, trap 13), so `prefer_dist` is declared unset here too. The tail returns best_far when there is one,
+ * else `prefer` unless it is in the dead-fade state (a conditional move in the original: movz v0,zero,v1; verified).
+ * Written this way to match: its last step is one test: no target found, but one preferred and not fading out dead. */
 #include "actor.h"
 #include "actor_kind.h"
 #include "actor_update.h"

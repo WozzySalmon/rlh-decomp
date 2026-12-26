@@ -1,6 +1,6 @@
-/* screen29_enter 0x17a058: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Like screen28_enter (clips of menu models 290 to 293 at mode 0, model 290's flash off for 5 steps), then starts
- * the screen tint with the black_tint colour (game_over_set_state; verified from the disassembly). */
+/* screen29_enter 0x17a058: Like screen28_enter (clips of menu models 290 to 293 at mode 0, model 290's flash off for 5
+ * steps), then starts the screen tint with the black_tint colour (game_over_set_state; verified from the
+ * disassembly). */
 #include "screen.h"
 #include "hud.h"
 #include "ingame_menu.h"

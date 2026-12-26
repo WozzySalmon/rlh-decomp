@@ -1,10 +1,9 @@
-/* automap_open 0x1675d0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the page's words reached
- * through automap_floor_table (one object), the floor record through model_records, the position copied into an
- * RwV3d member by member (the original's four frame stores)).
- * Opening the automap page: paints the explored
- * vertices, marks it opened and centres the pan on the player (verified).
+/* automap_open 0x1675d0: Opening the automap page: paints the explored vertices, marks it opened and centres the pan
+ * on the player (verified).
  * The four float stores to the frame are the original's too: they are `p`,
- * written member by member (verified: two of them the same slot). */
+ * written member by member (verified: two of them the same slot).
+ * Written this way to match: the page's words reached through automap_floor_table (one object), the floor record
+ * through model_records, the position copied into an RwV3d member by member (the original's four frame stores). */
 #include "automap.h"
 #include "anim.h"
 #include "gameplay.h"

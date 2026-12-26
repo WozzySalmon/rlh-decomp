@@ -1,5 +1,5 @@
-/* level_free 0x1adae8: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Frees a tracked block with memory layer 0 pushed, then pops it (verified from the words; the layer's role inferred). */
+/* level_free 0x1adae8: Frees a tracked block with memory layer 0 pushed, then pops it (verified from the words; the
+ * layer's role inferred). */
 #include "level.h"
 #include "mem.h"
 #include "save.h"

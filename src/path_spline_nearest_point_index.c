@@ -1,11 +1,9 @@
-/* path_spline_nearest_point_index 0x1936b0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since
- * the VU0 distance's operand block is one aligned float[8] filled through plain pointers pa and pb set inside the
- * loop (so GCC hoists them into registers and does not forward the copies), with no memory clobber on the asm so
- * the position loads and the point count stay hoisted, the output copy is written member by member through
- * s->points read again, and the point record is read through s->points each pass).
- * The index (as a float) of the
- * point of camera spline `spline` nearest `pos`, the first of equals;
- * copies that point to `out` if given (verified). */
+/* path_spline_nearest_point_index 0x1936b0: The index (as a float) of the point of camera spline `spline` nearest
+ * `pos`, the first of equals; copies that point to `out` if given (verified).
+ * Written this way to match: the VU0 distance's operand block is one aligned float[8] filled through plain pointers pa
+ * and pb set inside the loop (so GCC hoists them into registers and does not forward the copies), with no memory
+ * clobber on the asm so the position loads and the point count stay hoisted, the output copy is written member by
+ * member through s->points read again, and the point record is read through s->points each pass. */
 #include "path.h"
 
 /* `limit` is the fourth parameter the original's callers pass (camera_setup gives

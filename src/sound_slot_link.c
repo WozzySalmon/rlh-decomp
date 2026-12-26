@@ -1,7 +1,7 @@
-/* sound_slot_link 0x1557a8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the group's
- * head is loaded through a struct ActiveSound ** view: with the plain ActiveSound * spelling its alias set differs
- * from ActiveSound.prev's and the scheduler raises the table's address setup above the stores).
- * Puts an active sound at the head of its group's list and counts it. */
+/* sound_slot_link 0x1557a8: Puts an active sound at the head of its group's list and counts it.
+ * Written this way to match: the group's head is loaded through a struct ActiveSound ** view: with the plain
+ * ActiveSound * spelling its alias set differs from ActiveSound.prev's and the scheduler raises the table's address
+ * setup above the stores. */
 #include "sound.h"
 
 void sound_slot_link(ActiveSound *s, int group)

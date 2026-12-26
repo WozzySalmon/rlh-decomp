@@ -1,6 +1,5 @@
-/* screen04_exit 0x16d418: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Leaving the sound options screen: applies the output mode and the master volume (volume / 10.0) (verified from
- * the words). */
+/* screen04_exit 0x16d418: Leaving the sound options screen: applies the output mode and the master volume (volume /
+ * 10.0) (verified from the words). */
 #include "screen.h"
 #include "card.h"
 #include "sound.h"

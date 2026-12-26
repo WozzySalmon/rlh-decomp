@@ -1,6 +1,6 @@
-/* anim_set_end_callback 0x19c548: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Attaches an end callback to the frame animation track `obj`: the upper layer's (anim_upper_end_cb) when the
- * track's name is "blend", else anim_clip_end_cb, with the record as its data. Returns obj. */
+/* anim_set_end_callback 0x19c548: Attaches an end callback to the frame animation track `obj`: the upper layer's
+ * (anim_upper_end_cb) when the track's name is "blend", else anim_clip_end_cb, with the record as its data. Returns
+ * obj. */
 #include "anim_frames.h"
 #include "anim.h"
 #include "renderware.h"

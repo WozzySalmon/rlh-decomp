@@ -1,13 +1,12 @@
-/* fx_quads_update 0x1dfe10: byte for byte the original's (match_check.py: MATCH, 2026-11-25).
- * Steps the 96 smoke streak slots (the records at smoke_streaks). Slots 0 to 15 are the lock markers: one whose
- * actor is gone or no longer flagged (flags2 bit 0x80 set, flags bits 0, 3 and 24 clear) is dropped; otherwise
- * the marker turns by turn / 30 degrees (kept in 0 to 360), is centred on the actor's target position (its attach
- * record's, else the actor's own) 0.1 above it (0.1 below when the actor has flag 0x40000), gets its four corners
- * radius away from the centre at the turned angle, writes them to the quad's six vertices, clears the actor's
- * flags2 bit 0x80 (the aim sets it again every update) and has life 10, delay 0. Slots 16 to 95: an active one
- * counts its delay down, then its life; at life 0 it is dropped; its alpha grows by alpha_rate and, below 0, ends
- * its life; otherwise the alpha byte is stored, every vertex moves by its velocity and takes the colour (verified
- * from the words; the roles are the port's notes). */
+/* fx_quads_update 0x1dfe10: Steps the 96 smoke streak slots (the records at smoke_streaks). Slots 0 to 15 are the lock
+ * markers: one whose actor is gone or no longer flagged (flags2 bit 0x80 set, flags bits 0, 3 and 24 clear) is
+ * dropped; otherwise the marker turns by turn / 30 degrees (kept in 0 to 360), is centred on the actor's target
+ * position (its attach record's, else the actor's own) 0.1 above it (0.1 below when the actor has flag 0x40000), gets
+ * its four corners radius away from the centre at the turned angle, writes them to the quad's six vertices, clears the
+ * actor's flags2 bit 0x80 (the aim sets it again every update) and has life 10, delay 0. Slots 16 to 95: an active one
+ * counts its delay down, then its life; at life 0 it is dropped; its alpha grows by alpha_rate and, below 0, ends its
+ * life; otherwise the alpha byte is stored, every vertex moves by its velocity and takes the colour (verified from the
+ * words; the roles are the port's notes). */
 #include "actor.h"
 #include "fx.h"
 #include "maths.h"

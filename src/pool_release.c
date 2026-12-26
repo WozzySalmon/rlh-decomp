@@ -1,8 +1,10 @@
-/* pool_release 0x1bac60: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the quotient and
- * remainder are both computed before the tests from one division, so combine merges them into the original's
- * single div with mflo/mfhi, and the index tests share one return-0 block while the remainder test has its own).
- * Takes an element back into the pool (swapping it with the last one handed out); 1 on success, 0 if it is not a handed-out element of the pool.
- * The quotient and the remainder are both taken before the tests, from one division (the original's single div and its mflo/mfhi), and the two index tests share one return while the remainder has its own (verified: the original's two return-0 blocks). */
+/* pool_release 0x1bac60: Takes an element back into the pool (swapping it with the last one handed out); 1 on success,
+ * 0 if it is not a handed-out element of the pool. The quotient and the remainder are both taken before the tests,
+ * from one division (the original's single div and its mflo/mfhi), and the two index tests share one return while the
+ * remainder has its own (verified: the original's two return-0 blocks).
+ * Written this way to match: the quotient and remainder are both computed before the tests from one division, so
+ * combine merges them into the original's single div with mflo/mfhi, and the index tests share one return-0 block
+ * while the remainder test has its own. */
 #include "pool.h"
 
 int pool_release(Pool *pool, void *element)

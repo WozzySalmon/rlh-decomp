@@ -1,6 +1,6 @@
-/* explosion_curve_value 0x1d5ef0: byte for byte the original's (match_check.py: MATCH, 2026-11-09 ).
- * Piecewise-linear lookup: finds the first interval whose upper key (keys[i + 1]) is not below x, returns
- * values[0] or values[count] at the ends, else interpolates between keys[count - 1] and keys[count]. The middle
+/* explosion_curve_value 0x1d5ef0: Piecewise-linear lookup: finds the first interval whose upper key (keys[i + 1]) is
+ * not below x, returns values[0] or values[count] at the ends, else interpolates between keys[count - 1] and
+ * keys[count]. The middle
  * case uses the interval count, not the index i the loop found (verified: the words divide by keys[count] -
  * keys[count - 1]); an original bug, kept. */
 #include "explosion.h"

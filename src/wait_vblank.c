@@ -1,6 +1,6 @@
-/* wait_vblank 0x15c210: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Waits until the vblank counter changes (verified: disassembly; the port's note). If the vblank handler is not
- * installed it first calls the sound error callback with "[_vsync]\tERROR : Vsync disabled!!!\n" (verified). */
+/* wait_vblank 0x15c210: Waits until the vblank counter changes (verified: disassembly; the port's note). If the vblank
+ * handler is not installed it first calls the sound error callback with "[_vsync]\tERROR : Vsync disabled!!!\n"
+ * (verified). */
 #include "sound.h"
 #include "screen.h"
 

@@ -1,5 +1,4 @@
-/* creature_extinguish 0x11c9a0: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- *
+/* creature_extinguish 0x11c9a0:
  * Puts out a burning-table entry (BurnEntry, 52 bytes): stops each of its fire effects, then clears the
  * creature, the in-use flag and the effect count. The words are read through an int view because BurnEntry
  * names only +0x00: +0x04 the effect count, +0x08.. the effect handles, +0x30 the in-use flag (verified

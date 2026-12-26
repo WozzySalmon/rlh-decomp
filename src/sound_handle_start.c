@@ -1,11 +1,10 @@
-/* sound_handle_start 0x160428: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the header's
- * inline is written out in the file with the result in its own variable, so the voice pointer stays in v1 and the
- * result in a1 as the original has it).
- * Sets the start flag (0x10) on the handle's voice; -3 for an invalid handle (after a
+/* sound_handle_start 0x160428: Sets the start flag (0x10) on the handle's voice; -3 for an invalid handle (after a
  * no-op soft_voice_release(0)), -4 if sound is off.
  * The lookup is sound.h's sound_voice_of_handle written out in the file: as the header's inline it coalesces the
  * voice pointer with its result, and the original keeps them apart (v1 the pointer, a1 the result, movn a1,v1,v0;
- * the result variable is the one a1 gets). OWN: sound_voices is gp-relative in the original. */
+ * the result variable is the one a1 gets). OWN: sound_voices is gp-relative in the original.
+ * Written this way to match: the header's inline is written out in the file with the result in its own variable, so
+ * the voice pointer stays in v1 and the result in a1 as the original has it. */
 #include "sound.h"
 
 OWN(0x40fb28, SoundVoice *sound_voices);

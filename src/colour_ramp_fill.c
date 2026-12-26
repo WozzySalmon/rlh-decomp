@@ -1,9 +1,8 @@
-/* colour_ramp_fill 0x1e04a0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is four plain
- * loops that work each colour out from the index).
- * Fills ramp[start .. end-1], 16-bit colours, swapping start and end when reversed: each channel (red bits 0-4,
- * green 5-9, blue 10-14, each value >> 3, alpha bit 15, value >> 7) is interpolated from its first to its second
- * value by a running sum of the step (the difference, or 1 when it is not above 0) divided by the length `len`, only
- * when both ends are 0 or more (verified from the words; roles inferred). No compiler nudge. */
+/* colour_ramp_fill 0x1e04a0: Fills ramp[start .. end-1], 16-bit colours, swapping start and end when reversed: each
+ * channel (red bits 0-4, green 5-9, blue 10-14, each value >> 3, alpha bit 15, value >> 7) is interpolated from its
+ * first to its second value by a running sum of the step (the difference, or 1 when it is not above 0) divided by the
+ * length `len`, only when both ends are 0 or more (verified from the words; roles inferred). No compiler nudge.
+ * Written this way to match: it is four plain loops that work each colour out from the index. */
 #include "fx.h"
 
 void colour_ramp_fill(unsigned short *ramp, int start, int end, int r0, int g0, int b0, int a0, int r1, int g1, int b1, int a1)

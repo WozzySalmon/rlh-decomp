@@ -1,6 +1,5 @@
-/* actor_grid_setup 0x1957a0: byte for byte the original's (match_check.py: MATCH, 2026-11-09 ).
- * clears the grid's 0x1000 bytes of cell heads, stores the origin (x, z of the
- * box's second vector) and the largest cell offsets (box[0] - box[1], x and z, clamped to 127) (verified shape; roles inferred). */
+/* actor_grid_setup 0x1957a0: Clears the grid's 0x1000 bytes of cell heads, stores the origin (x, z of the box's second
+ * vector) and the largest cell offsets (box[0] - box[1], x and z, clamped to 127) (verified shape; roles inferred). */
 #include "grid.h"
 #include "system.h"
 

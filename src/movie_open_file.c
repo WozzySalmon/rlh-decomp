@@ -1,9 +1,10 @@
-/* movie_open_file 0x159338: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the IOP buffer
- * size is 0x28010 (lui 2, ori 0x8010), not 0x8010; the C had the wrong size).
- * Opens the movie `name` on the disc through the CD stream: builds the cdrom0: path, restarts the stream (stop,
- * sync, disk-ready), allocates a 0x28010-byte IOP buffer (verified: lui 2, ori 0x8010) and initialises the stream with it, looks the file up
- * (without its "cdrom0:" prefix) and starts the stream at its first sector. When the lookup fails it prints the
- * CD error by name and hangs forever. Returns 1. Verified: disassembly and strings; the roles inferred. */
+/* movie_open_file 0x159338: Opens the movie `name` on the disc through the CD stream: builds the cdrom0: path,
+ * restarts the stream (stop, sync, disk-ready), allocates a 0x28010-byte IOP buffer (verified: lui 2, ori 0x8010) and
+ * initialises the stream with it, looks the file up (without its "cdrom0:" prefix) and starts the stream at its first
+ * sector. When the lookup fails it prints the CD error by name and hangs forever. Returns 1. Verified: disassembly and
+ * strings; the roles inferred.
+ * Written this way to match: the IOP buffer size is 0x28010 (lui 2, ori 0x8010), not 0x8010; the C had the wrong
+ * size. */
 #include "movie.h"
 #include "file.h"
 #include "movie_audio.h"

@@ -1,7 +1,7 @@
-/* stream_channel_alloc 0x15c328: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is one
- * loop over the streams, and the claimed stream's address is the index's offset plus the table).
- * Claims a stream (sets bit 0 of its flags): the first free one, or with a nonzero argument the first whose flags &
- * 3 == 2; returns its index, -1 none, -4 sound not initialised. */
+/* stream_channel_alloc 0x15c328: Claims a stream (sets bit 0 of its flags): the first free one, or with a nonzero
+ * argument the first whose flags & 3 == 2; returns its index, -1 none, -4 sound not initialised.
+ * Written this way to match: it is one loop over the streams, and the claimed stream's address is the index's offset
+ * plus the table. */
 #include "sound.h"
 
 int stream_channel_alloc(int prefer_kind2)

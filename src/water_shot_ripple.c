@@ -1,8 +1,7 @@
-/* water_shot_ripple 0x1e6dc0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the vector
- * difference through three block-scoped float temporaries, and the original's second water-centre evaluation
- * copied into a local nothing reads).
- * Plays the water's hit sound and adds a ripple of the given strength to its grid at a point (given in the world,
- * passed on relative to the actor). Nothing for a non-water or a type 0x62 (hidden) water. */
+/* water_shot_ripple 0x1e6dc0: Plays the water's hit sound and adds a ripple of the given strength to its grid at a
+ * point (given in the world, passed on relative to the actor). Nothing for a non-water or a type 0x62 (hidden) water.
+ * Written this way to match: the vector difference through three block-scoped float temporaries, and the original's
+ * second water-centre evaluation copied into a local nothing reads. */
 #include "water.h"
 #include "actor_kind.h"
 

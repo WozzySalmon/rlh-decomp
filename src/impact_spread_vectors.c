@@ -1,7 +1,5 @@
-/* impact_spread_vectors 0x1c2fd0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
- * change decomp-permuter found (2026-11-13; research/permuter/tries/impact_spread_vectors.c)).
- * Two random unit vectors a and b across `axis` (impact_random_perpendicular_pair), both scaled by the sine of
- * `degrees`. */
+/* impact_spread_vectors 0x1c2fd0: Two random unit vectors a and b across `axis` (impact_random_perpendicular_pair),
+ * both scaled by the sine of `degrees`. */
 #include "fx.h"
 
 void impact_spread_vectors(RwV3d *axis, RwV3d *a, RwV3d *b, float degrees)

@@ -1,9 +1,9 @@
-/* collision_sweep_world 0x1a31e0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the original
- * copies *from through a 12-byte local before it reaches s.centre (a named RwV3d, declared between s and q, gives
- * that stack slot and the bigger frame), and its q fields are written from, radius, walls, best, flag).
- * Sweeps a sphere of `radius` at `from` through the collision hull with the height band y0..y1 (ordered low to
- * high) and the wall list; on a hit with fraction <= 1 writes the nearest hit's position to *out and returns 1
- * (the triangle callback 0x1a2ea8 fills the query; verified). */
+/* collision_sweep_world 0x1a31e0: Sweeps a sphere of `radius` at `from` through the collision hull with the height
+ * band y0..y1 (ordered low to high) and the wall list; on a hit with fraction <= 1 writes the nearest hit's position
+ * to *out and returns 1 (the triangle callback 0x1a2ea8 fills the query; verified).
+ * Written this way to match: the original copies *from through a 12-byte local before it reaches s.centre (a named
+ * RwV3d, declared between s and q, gives that stack slot and the bigger frame), and its q fields are written from,
+ * radius, walls, best, flag. */
 #include "collision.h"
 
 int collision_sweep_world(RwV3d *from, WallList *walls, RwV3d *out, int flag, float radius, float y0, float y1)

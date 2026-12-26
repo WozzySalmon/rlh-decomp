@@ -1,14 +1,11 @@
-/* boss_find_ambush 0x107450: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the actor's
- * own words are read through a base at +0x168 (the original's addiu s1,s0,360 then lw 20(s1)) and both boss
- * globals are this file's own gp-relative data (OWN)).
- * Finds the first boss ambush point of type 4
- * among the actors of kind 0x38, resolves its path node (null when its
- * index is -1), and stores the node's group and the actor in the boss
- * globals (the group stays -1 when it has no node). Returns 1 if found,
- * else 0 (verified).
+/* boss_find_ambush 0x107450: Finds the first boss ambush point of type 4 among the actors of kind 0x38, resolves its
+ * path node (null when its index is -1), and stores the node's group and the actor in the boss globals (the group
+ * stays -1 when it has no node). Returns 1 if found, else 0 (verified).
  * The original works from the actor's own words, past the Actor
  * (BossAmbushPoint's fields at +0x168 + 0x14 / 0x24 / 0x2c: addiu s1,s0,360
- * then lw 20(s1)), so they are read as offsets here (verified). */
+ * then lw 20(s1)), so they are read as offsets here (verified).
+ * Written this way to match: the actor's own words are read through a base at +0x168 (the original's addiu s1,s0,360
+ * then lw 20(s1)) and both boss globals are this file's own gp-relative data (OWN). */
 #include "boss.h"
 #include "actor_kind.h"
 

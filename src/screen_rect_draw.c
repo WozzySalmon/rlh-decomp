@@ -1,9 +1,8 @@
-/* screen_rect_draw 0x1d1600: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written).
- * Draws one screen rectangle (x0, y0) to (x1, y1) in pixels, with the uvs and a colour record, as a quad from four
- * corner points (z 0): the texture is bitmap slot `texture` when that is above 0, else none (verified from the
- * words). The corners are built twice in the frame (a first array, then a copy of it that the call reads, in the
- * order (x0, y0), (x1, y0), (x0, y1), (x1, y1)), and a four-nop count-down delay loop runs between the setup and
- * the stores (inferred: a delay; its asm nops are not the original's instructions pasted, as
+/* screen_rect_draw 0x1d1600: Draws one screen rectangle (x0, y0) to (x1, y1) in pixels, with the uvs and a colour
+ * record, as a quad from four corner points (z 0): the texture is bitmap slot `texture` when that is above 0, else
+ * none (verified from the words). The corners are built twice in the frame (a first array, then a copy of it that the
+ * call reads, in the order (x0, y0), (x1, y0), (x0, y1), (x1, y1)), and a four-nop count-down delay loop runs between
+ * the setup and the stores (inferred: a delay; its asm nops are not the original's instructions pasted, as
  * creature_type_records_init's). */
 #include "ui_draw.h"
 #include "bitmap.h"

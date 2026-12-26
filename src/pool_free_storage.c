@@ -1,5 +1,6 @@
-/* pool_free_storage 0x1bab80: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * Frees a pool's backing memory if it has any and zeroes every field of the storage; always returns 1 (verified: the words set v0 = 1 on every path). The stores are in the order the scheduler needs: the last store in source is the first emitted after the branch. */
+/* pool_free_storage 0x1bab80: Frees a pool's backing memory if it has any and zeroes every field of the storage;
+ * always returns 1 (verified: the words set v0 = 1 on every path). The stores are in the order the scheduler needs:
+ * the last store in source is the first emitted after the branch. */
 #include "pool.h"
 #include "save.h"
 

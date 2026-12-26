@@ -1,8 +1,7 @@
-/* inventory_load 0x1b4928: byte for byte the original's (match_check.py: MATCH, 2026-11-08). */
 /* inventory_load 0x1b4928: restores the inventory from a save buffer. Reads the weapon table: an index, then (below
  * 20) that weapon (inventory_load_item) and its ammo reserve, until an index of 20 ends it; then the item table the
- * same way, ended by 40. Returns the bytes read (inferred: function-notes; the flow verified from the words). `ammo_reserve` is reached as weapon_slots + 20 words
- * (the original takes both off one base). */
+ * same way, ended by 40. Returns the bytes read (inferred: function-notes; the flow verified from the words).
+ * `ammo_reserve` is reached as weapon_slots + 20 words (the original takes both off one base). */
 #include "save.h"
 #include "inventory.h"
 

@@ -1,9 +1,8 @@
-/* npc_start_clip_unless_playing 0x130dd0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the
- * early return for a clip already playing (if (clip == x && playing != 0) return) jumps straight to the tail call
- * when the clip differs, and lays the lower channel out as the else block, as the original does).
- * Starts `clip` on the character
- * unless it is already playing (the upper channel for the clips 0x110 to
- * 0x12c, the lower for the rest). */
+/* npc_start_clip_unless_playing 0x130dd0: Starts `clip` on the character unless it is already playing (the upper
+ * channel for the clips 0x110 to 0x12c, the lower for the rest).
+ * Written this way to match: the early return for a clip already playing (if (clip == x && playing != 0) return) jumps
+ * straight to the tail call when the clip differs, and lays the lower channel out as the else block, as the original
+ * does. */
 #include "gameplay.h"
 
 void npc_start_clip_unless_playing(Actor *actor, int clip, int mode)

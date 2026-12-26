@@ -1,6 +1,5 @@
-/* mem_layer_pop 0x1bc848: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Pops the layer stack back into the current layer; returns `layer`'s bytes in use (verified: lw v0,0x10 of the
- * argument's slot). */
+/* mem_layer_pop 0x1bc848: Pops the layer stack back into the current layer; returns `layer`'s bytes in use (verified:
+ * lw v0,0x10 of the argument's slot). */
 #include "mem.h"
 
 unsigned int mem_layer_pop(int layer)

@@ -1,8 +1,7 @@
-/* actors_free_all 0x18be30: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Frees every actor in the actor list, last to first, except those flagged persistent (0x8000000) unless the 64-bit
- * word of flags and flags2 also has bit 0 of flags or bit 0x20 of flags2 (mask 0x2000000001) (verified from the
- * disassembly; the port's notes say the same). The count comes from actor_list() (the export's
- * `actor_list` function). */
+/* actors_free_all 0x18be30: Frees every actor in the actor list, last to first, except those flagged persistent
+ * (0x8000000) unless the 64-bit word of flags and flags2 also has bit 0 of flags or bit 0x20 of flags2 (mask
+ * 0x2000000001) (verified from the disassembly; the port's notes say the same). The count comes from actor_list() (the
+ * export's `actor_list` function). */
 #include "actor_create.h"
 #include "pool.h"
 #include "save.h"

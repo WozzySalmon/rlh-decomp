@@ -1,9 +1,9 @@
-/* screen46_input 0x17b930: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the change
- * decomp-permuter found (2026-11-13; research/permuter/tries/screen46_input.c)).
- * the memory-card prompt's input, by its style (card_prompt_state.style; verified from the words, button roles
- * inferred):
+/* screen46_input 0x17b930: The memory-card prompt's input, by its style (card_prompt_state.style; verified from the
+ * words, button roles inferred):
  *   1  a message: button 0x40 pops the screen.
- *   3  two choices: buttons 0xa000 (left/right) toggle the pick (card_prompt_state.zero); button 0x40 confirms: pick 0 pops back to the screen below the stack position of the third field's screen (screen_pop_n), pick 1 pops and pushes the fourth field's screen; button 0x10 pops back like pick 0.
+ *   3  two choices: buttons 0xa000 (left/right) toggle the pick (card_prompt_state.zero); button 0x40 confirms: pick
+ *   0 pops back to the screen below the stack position of the third field's screen (screen_pop_n), pick 1 pops and
+ *   pushes the fourth field's screen; button 0x10 pops back like pick 0.
  *   4  a message: button 0x40 pops the screen; button 0x10 pops back to the third field's screen.
  * Then runs the controller-removed check (screen63_input). */
 #include "screen.h"

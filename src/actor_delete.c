@@ -1,7 +1,7 @@
-/* actor_delete 0x18bdc8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the busy
- * count is a member of the spawner's data block at +0x168: the block base in a register, then 144(base)).
- * Marks an actor deleted (flag 1) the first time and runs its destroy hook; first takes one off the
- * busy count (inferred) of the kind-1 spawner at +0x178. */
+/* actor_delete 0x18bdc8: Marks an actor deleted (flag 1) the first time and runs its destroy hook; first takes one off
+ * the busy count (inferred) of the kind-1 spawner at +0x178.
+ * Written this way to match: the busy count is a member of the spawner's data block at +0x168: the block base in a
+ * register, then 144(base). */
 #include "actor_create.h"
 #include "actor_kind.h"
 #include "spawner.h"

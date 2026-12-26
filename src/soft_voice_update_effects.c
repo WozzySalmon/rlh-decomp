@@ -1,7 +1,7 @@
-/* soft_voice_update_effects 0x15d978: byte for byte the original's (match_check.py: MATCH, 2026-11-12, reads
- * bits_88 and the word after it as one signed 64-bit value for both tests, and returns out of each arm so the
- * stereo call is a sibling jump).
- * Turns the effects send on (bits_88 bit 5) or off for the voice's SPU voice, and its second one when stereo. */
+/* soft_voice_update_effects 0x15d978: Turns the effects send on (bits_88 bit 5) or off for the voice's SPU voice, and
+ * its second one when stereo.
+ * Written this way to match: reads bits_88 and the word after it as one signed 64-bit value for both tests, and
+ * returns out of each arm so the stereo call is a sibling jump. */
 #include "sound.h"
 
 void soft_voice_update_effects(SoundVoice *v)

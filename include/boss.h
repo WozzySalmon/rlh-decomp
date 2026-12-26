@@ -53,7 +53,7 @@ extern float boss5c_pause_timer AT(0x411150);    /* seconds phase 5 waits (verif
 extern int boss5c_last_state AT(0x411154);       /* the state boss5c_update saw last in phase 6 (verified) */
 extern float boss5c_timer AT(0x411168);          /* seconds left in phases 2 and 3 (verified) */
 
-/* Globals of boss_state_reset (batch 31); roles open unless said (verified: the addresses and that it clears them). */
+/* Globals of boss_state_reset; roles open unless said (verified: the addresses and that it clears them). */
 extern float boss58_point_x AT(0x40f590);       /* boss58's saved point, x (verified: boss58_phase_hide; role open) */
 extern float boss58_point_y AT(0x40f594);       /* y (verified; role open) */
 extern float boss58_point_z AT(0x40f598);       /* z (verified; role open) */
@@ -65,13 +65,13 @@ extern RwV3d boss_reset_point AT(0x411820);     /* cleared by boss_state_reset a
 extern int boss_bfg_started AT(0x40f5ac);       /* set to 1 by boss_bfg_behaviour's first update; cleared on reset (verified) */
 extern Actor *boss_shield AT(0x40f5b8);         /* the BFG boss's shield actor; boss_find_shield stores it (verified) */
 
-/* Globals of boss_bfg_phase3 (batch 31). */
+/* Globals of boss_bfg_phase3. */
 extern float boss_bfg_timer AT(0x411138);       /* seconds the BFG boss waits between phase 3 states: counted down by 1/30 each update (verified; role inferred) */
 extern float boss_bfg_run_timer AT(0x41113c);   /* seconds state 22 may keep running toward the target (verified; role inferred) */
 extern int boss_bfg_move_mode AT(0x411140);     /* 2 or 3, sent to the weapon as message 141's data; state 17 picks the clip by it (verified; role inferred) */
 extern int boss_bfg_clip_repeats AT(0x411144);  /* times the attack clip repeats: set from the weapon's data word 25 or 32 (verified; role inferred) */
 extern Actor *boss_bfg_target AT(0x40f5b0);     /* the actor the BFG boss moves toward and turns to; the player by default (verified; role inferred) */
-/* Globals of boss_bfg_phase1 and boss_bfg_phase2 (batch 52); roles inferred from the uses, addresses verified. */
+/* Globals of boss_bfg_phase1 and boss_bfg_phase2; roles inferred from the uses, addresses verified. */
 extern float boss_bfg_side AT(0x40f5bc);            /* phase 1: +1 or -1, the side the boss sweeps its aim to (chosen when the weapon fires; scales the turn in state 19) */
 extern float boss_bfg2_move_timer AT(0x40f5c0);     /* phase 2: seconds until the boss picks a new place to go; counted down by 1/30 each update, set to 5 or 10 */
 extern float boss_bfg2_phase_timer AT(0x40f5c4);    /* phase 2: seconds the phase's attack part lasts (30 at the start, 10 on the retreat); counted down by 1/30 */
@@ -81,13 +81,13 @@ extern int boss_bfg2_health_floor AT(0x40f5d0);     /* phase 2: the health under
 extern int boss_bfg2_aim_mode AT(0x411134);         /* phase 2: 1 or 2 (random), sent to the weapon as message 141's data; state 17 picks the clip by it */
 extern Actor *boss_nearest_target AT(0x40f56c); /* the nearest candidate target; boss_pick_nearest_target stores it (verified; role inferred) */
 
-/* Globals of boss5a_update (batch 51); roles inferred from the uses. */
+/* Globals of boss5a_update; roles inferred from the uses. */
 extern int boss5a_started AT(0x40f5a4);         /* set to 1 by the first update that reaches the stage 1 code (verified) */
 extern float boss5a_timer AT(0x41111c);         /* seconds a phase waits: 2 on running, 3 in states 6 and 12, counted down by 1/30 (verified; role inferred) */
 extern int boss5a_hit AT(0x411120);             /* 1 once a swing has hit the player (states 5 and 10), cleared when a new run or turn starts (verified; role inferred) */
 extern float boss5a_last_distance AT(0x411124); /* the flat distance to the player at the previous update (verified; role inferred) */
 
-/* VU0 helpers of the boss code (batch 49): the vector is worked on in place in memory, 16-byte aligned, with no copy
+/* VU0 helpers of the boss code: the vector is worked on in place in memory, 16-byte aligned, with no copy
  * (the form boss58_fire, boss58_retreat_contact_bounce and boss_move_toward_target use; verified in their words). */
 static __inline__ void boss_vu0_normalize_in_place(RwV3d *v)
 {

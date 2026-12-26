@@ -1,8 +1,8 @@
-/* actor_aim_at_target 0x196ae8: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the facing
- * vector is copied whole by an inline helper in both arms of the attach test (GCC merges the y and z tails, and x
- * lands in $f1)).
- * Aims the actor at the target, or asks the target whether it can be aimed at and shows a hit flash at it for the
- * player. Written out from the disassembly; the fallback sums and the meaning of the messages are inferred. */
+/* actor_aim_at_target 0x196ae8: Aims the actor at the target, or asks the target whether it can be aimed at and shows
+ * a hit flash at it for the player. Written out from the disassembly; the fallback sums and the meaning of the
+ * messages are inferred.
+ * Written this way to match: the facing vector is copied whole by an inline helper in both arms of the attach test
+ * (GCC merges the y and z tails, and x lands in $f1). */
 #include "npc.h"
 #include "gameplay.h"
 #include "actor_update.h"

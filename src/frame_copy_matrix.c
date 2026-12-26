@@ -1,8 +1,7 @@
-/* frame_copy_matrix 0x1073c0: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the three
- * rows after the first read and written through a pointer each (y and z; x direct)).
- * Copies the three direction rows and the
- * position (x, y, z of each; the fourth words stay) of a matrix, then
- * clears its update bits with RwMatrixUpdate. */
+/* frame_copy_matrix 0x1073c0: Copies the three direction rows and the position (x, y, z of each; the fourth words
+ * stay) of a matrix, then clears its update bits with RwMatrixUpdate.
+ * Written this way to match: the three rows after the first read and written through a pointer each (y and z; x
+ * direct). */
 #include "joint_pose.h"
 
 void frame_copy_matrix(RwMatrix *to, void *from)

@@ -1,9 +1,10 @@
-/* egg_sack_fall 0x12e660: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the kind data base
- * built once off ACTOR_DATA, the two position vectors copied a component at a time (the original's unread vector
- * slot between land and target) and the height/timer arms in the original's order).
- * Moves a falling egg sack one step under gravity (gravity * 9.8 / 30 off its speed each update, half of it taken
- * off the step), counts its fall time down by 1/30, and ends in state 6 when it would reach the player's height
- * (placing it 0.1 below that) or its time runs out (inferred from the port's notes; the arithmetic verified). */
+/* egg_sack_fall 0x12e660: Moves a falling egg sack one step under gravity (gravity * 9.8 / 30 off its speed each
+ * update, half of it taken off the step), counts its fall time down by 1/30, and ends in state 6 when it would reach
+ * the player's height (placing it 0.1 below that) or its time runs out (inferred from the port's notes; the arithmetic
+ * verified).
+ * Written this way to match: the kind data base built once off ACTOR_DATA, the two position vectors copied a component
+ * at a time (the original's unread vector slot between land and target) and the height/timer arms in the original's
+ * order. */
 #include "egg.h"
 #include "player.h"
 

@@ -21,7 +21,7 @@ extern int *actor_list_count AT(0x410148);
 Actor *actor_list_at(void *list, int index);                /* 0x195660 */
 void *memcpy(void *dst, const void *src, unsigned int size);   /* 0x28c2b4 */
 
-/* The level's persistent stream and the checkpoint / card save (batch 45).
+/* The level's persistent stream and the checkpoint / card save.
  * Mode: bit 0 writes, bit 1 loads; 0x49 is the automatic checkpoint, 0x29
  * the card save (verified from the callers' constants). */
 int actors_serialize(int mode, char *buffer);               /* 0x193220 */

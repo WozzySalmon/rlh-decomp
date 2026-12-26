@@ -1,7 +1,6 @@
-/* egg_sack_init 0x12e5a8: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Egg sack init (verified: disassembly): sets the model from the data block's first word, state 1, copies the
- * sack's scale to Actor.model_scale and, while fewer than 32 are registered, appends the sack to egg_sack_table
- * (not yet dropped), counts it as pending and records its height in egg_ground_y. */
+/* egg_sack_init 0x12e5a8: Egg sack init (verified: disassembly): sets the model from the data block's first word,
+ * state 1, copies the sack's scale to Actor.model_scale and, while fewer than 32 are registered, appends the sack to
+ * egg_sack_table (not yet dropped), counts it as pending and records its height in egg_ground_y. */
 #include "egg.h"
 
 void egg_sack_init(Actor *actor)

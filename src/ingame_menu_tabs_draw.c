@@ -1,8 +1,8 @@
-/* ingame_menu_tabs_draw 0x16a638: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is a
- * plain loop over the tabs, and the label's x and y are whole numbers handed to a function that takes shorts).
- * The in-game menu's tab bar: each tab's model and label, bright when it is the current page's tab (automap 0,
- * combine / items / weapons 1, goals / journal 2) and dim otherwise; the models after the third (the L1 / R1
- * buttons) are bright (verified from the disassembly). */
+/* ingame_menu_tabs_draw 0x16a638: The in-game menu's tab bar: each tab's model and label, bright when it is the
+ * current page's tab (automap 0, combine / items / weapons 1, goals / journal 2) and dim otherwise; the models after
+ * the third (the L1 / R1 buttons) are bright (verified from the disassembly).
+ * Written this way to match: it is a plain loop over the tabs, and the label's x and y are whole numbers handed to a
+ * function that takes shorts. */
 #include "ui_draw.h"
 #include "ingame_menu.h"
 

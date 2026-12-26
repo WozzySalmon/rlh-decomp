@@ -1,9 +1,9 @@
-/* container_take 0x100778: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the receipt type
- * word is stored through a void * lvalue, leaving the int alias set; the item count store no longer chains to it
- * and the scheduler emits the receipt address before the decrement, as in the original).
- * Gives the taker the container's items (all at once, or one of each in the
- * one-at-a-time mode, noting them in the receipt), shows the receipt, sets/clears its output triggers, tells
- * the receiver (message 0x42) once, and sets the container's state (re-armed, closed for good, or re-opening). */
+/* container_take 0x100778: Gives the taker the container's items (all at once, or one of each in the one-at-a-time
+ * mode, noting them in the receipt), shows the receipt, sets/clears its output triggers, tells the receiver (message
+ * 0x42) once, and sets the container's state (re-armed, closed for good, or re-opening).
+ * Written this way to match: the receipt type word is stored through a void * lvalue, leaving the int alias set; the
+ * item count store no longer chains to it and the scheduler emits the receipt address before the decrement, as in the
+ * original. */
 #include "container.h"
 
 void container_take(Actor *container, Actor *taker)

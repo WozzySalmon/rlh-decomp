@@ -1,8 +1,7 @@
-/* trigger_tick 0x19e590: byte for byte the original's (match_check.py: MATCH, 2026-11-12, changed written as
- * inside != trigger->inside: the xor's temporary gets its own register ($2) instead of being merged into the
- * changed variable ($17)).
- * re-tests a trigger for `actor`, and returns whether it changed state this update (after its delay, its type's
- * rules and the pulse). Also keeps the zone actor. */
+/* trigger_tick 0x19e590: re-tests a trigger for `actor`, and returns whether it changed state this update (after its
+ * delay, its type's rules and the pulse). Also keeps the zone actor.
+ * Written this way to match: changed written as inside != trigger->inside: the xor's temporary gets its own register
+ * ($2) instead of being merged into the changed variable ($17). */
 #include "actor.h"
 #include "trigger.h"
 #include "screen.h"

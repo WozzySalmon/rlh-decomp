@@ -1,6 +1,5 @@
-/* string_lookup 0x1de578: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * A pointer to string `id` of an offset table; for the item-name table, ids from 0x88 up first get the chapter's
- * offset added to the index. */
+/* string_lookup 0x1de578: A pointer to string `id` of an offset table; for the item-name table, ids from 0x88 up first
+ * get the chapter's offset added to the index. */
 #include "container.h"
 #include "strings.h"
 

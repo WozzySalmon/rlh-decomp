@@ -1,8 +1,8 @@
-/* cnd_test_damage_type 0x1c82c8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * the damage-type condition, written straight-line as the original is (the words are unrolled and clear the terms
- * first). Six terms from cnd_eval_damage_type(actor, args[2 + 3i], args[3 + 3i]), the word args[4 + 3i] the
- * operator joining it to the next, combined by cnd_combine; returns args[0x13] if true, else args[0x14] (verified
- * from the words). The copy `arg` handed to cnd_combine is the original's own. `args` is the action record + 4. */
+/* cnd_test_damage_type 0x1c82c8: The damage-type condition, written straight-line as the original is (the words are
+ * unrolled and clear the terms first). Six terms from cnd_eval_damage_type(actor, args[2 + 3i], args[3 + 3i]), the
+ * word args[4 + 3i] the operator joining it to the next, combined by cnd_combine; returns args[0x13] if true, else
+ * args[0x14] (verified from the words). The copy `arg` handed to cnd_combine is the original's own. `args` is the
+ * action record + 4. */
 #include "script.h"
 #include "system.h"
 

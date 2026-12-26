@@ -1,9 +1,8 @@
-/* section_remove_lights 0x1e8d98: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written).
- * Removes and destroys every light of section `section`'s world. Each pass clears the
+/* section_remove_lights 0x1e8d98: Removes and destroys every light of section `section`'s world. Each pass clears the
  * cached found light and asks RpWorldForAllLights for the first light of any kind (light_find_any_cb stops at it and
  * stores it); when one is found it removes it from the world, destroys its frame (the object's parent) when it has
- * one, destroys the light, and forgets the fifth world light when that was this one; it stops when a pass finds
- * none (verified: disassembly). */
+ * one, destroys the light, and forgets the fifth world light when that was this one; it stops when a pass finds none
+ * (verified: disassembly). */
 #include "light.h"
 #include "world.h"
 

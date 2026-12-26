@@ -1,12 +1,10 @@
-/* ammo_create 0x14b6f8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the case arms are
- * in the original's order (118, 129, 115, 116, 293, 113, 110, 114, 119 last) and a pointer alias to the record,
- * live across the memset, gives the default arm's store the original's register-held base (s1 = sp) and the
- * 352-byte frame).
- * Makes a projectile actor (kind 0x13) of `type` at
- * `position`. Builds a cleared 0xcc-byte record with the type and a model
- * code (110->115, 113->114, 114->122, 115->112, 116->123, 118->125,
- * 119->116, 129->127, 293->113, else 0) and hands it to actor_create. Type
- * 118 also sets the actor's +0x14 to 0.75. Returns the actor, 0 on failure. */
+/* ammo_create 0x14b6f8: Makes a projectile actor (kind 0x13) of `type` at `position`. Builds a cleared 0xcc-byte
+ * record with the type and a model code (110->115, 113->114, 114->122, 115->112, 116->123, 118->125, 119->116,
+ * 129->127, 293->113, else 0) and hands it to actor_create. Type 118 also sets the actor's +0x14 to 0.75. Returns the
+ * actor, 0 on failure.
+ * Written this way to match: the case arms are in the original's order (118, 129, 115, 116, 293, 113, 110, 114, 119
+ * last) and a pointer alias to the record, live across the memset, gives the default arm's store the original's
+ * register-held base (s1 = sp) and the 352-byte frame. */
 #include "actor_create.h"
 #include "actor_kind.h"
 #include "ammo.h"

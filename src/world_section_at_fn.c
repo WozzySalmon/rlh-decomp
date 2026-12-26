@@ -1,8 +1,7 @@
-/* world_section_at_fn 0x1e9188: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
- * The world section holding a point (second argument unused): every loaded,
- * unswapped section whose box holds the point and whose world a line 100 below it meets is a candidate; one
- * candidate is the answer, several are told apart by collision_line_test (nearest wins, a section needed or drawn
- * this frame beating one that is not); -1 when none. */
+/* world_section_at_fn 0x1e9188: The world section holding a point (second argument unused): every loaded, unswapped
+ * section whose box holds the point and whose world a line 100 below it meets is a candidate; one candidate is the
+ * answer, several are told apart by collision_line_test (nearest wins, a section needed or drawn this frame beating
+ * one that is not); -1 when none. */
 #include "world.h"
 #include "collision.h"
 #include "renderware.h"

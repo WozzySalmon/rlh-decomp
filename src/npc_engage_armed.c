@@ -1,12 +1,11 @@
-/* npc_engage_armed 0x134be8: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since both VU0
- * distances are written out where they are used, the follow check's points copied into one aligned float[8] and
- * the distance taken on a second).
- * An armed character engaging its target. Drops
- * the target (NPC_STATE_IDLE, or NPC_STATE_FOLLOW when it strayed beyond the follow distance of the
- * actor it follows) when the target is out of range. Stuck against a wall for 3 s it goes idle. Without
- * line of sight it runs to its move target; with it, a type 3 character the target is looking at that is
- * within 4 starts clip 0x8d (NPC_STATE_MELEE); otherwise it closes in, and in reach asks the target
- * (message 0x49) whether to shoot (NPC_STATE_SHOOT with a shot row) or looks for a target. */
+/* npc_engage_armed 0x134be8: An armed character engaging its target. Drops the target (NPC_STATE_IDLE, or
+ * NPC_STATE_FOLLOW when it strayed beyond the follow distance of the actor it follows) when the target is out of
+ * range. Stuck against a wall for 3 s it goes idle. Without line of sight it runs to its move target; with it, a type
+ * 3 character the target is looking at that is within 4 starts clip 0x8d (NPC_STATE_MELEE); otherwise it closes in,
+ * and in reach asks the target (message 0x49) whether to shoot (NPC_STATE_SHOOT with a shot row) or looks for a
+ * target.
+ * Written this way to match: both VU0 distances are written out where they are used, the follow check's points copied
+ * into one aligned float[8] and the distance taken on a second. */
 #include "npc.h"
 #include "cone.h"
 #include "path.h"

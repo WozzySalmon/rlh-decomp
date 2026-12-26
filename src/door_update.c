@@ -1,9 +1,8 @@
-/* door_update 0x12a778: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
- * One update of a door. First applies the requested state (word 10): 1 and 0x8001 start opening, 4 and 0x8004
- * start closing, any other is stored as the state. Then runs the current state: closed opens when both triggers
- * are set (or someone is near an automatic door); opening becomes open when its clip is done; open starts closing
- * when the triggers are clear and nobody is near; closing waits while the doorway is blocked (reopening if asked),
- * and is closed when its clip is done. The blocked flag (word 32) is cleared unless the door is closing. */
+/* door_update 0x12a778: One update of a door. First applies the requested state (word 10): 1 and 0x8001 start opening,
+ * 4 and 0x8004 start closing, any other is stored as the state. Then runs the current state: closed opens when both
+ * triggers are set (or someone is near an automatic door); opening becomes open when its clip is done; open starts
+ * closing when the triggers are clear and nobody is near; closing waits while the doorway is blocked (reopening if
+ * asked), and is closed when its clip is done. The blocked flag (word 32) is cleared unless the door is closing. */
 #include "door.h"
 
 void door_update(Actor *actor)

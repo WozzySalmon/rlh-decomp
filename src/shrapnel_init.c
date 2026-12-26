@@ -1,12 +1,9 @@
-/* shrapnel_init 0x1d4a18: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the colours are
- * 4-byte structs (each built in a temporary, then copied whole) and memset gets its size from a named local so it
- * stays a call).
- * Starts a shrapnel piece. The trail's colour range
- * runs from the base colour, each channel times a brightness (1, or the
- * actor's tone_a + tone_b when it has a model, clamped to 0..1) with alpha
- * 128, to the same colour with alpha 0; the trail is allocated for
- * rate * 30 * min(life, time_left) particles, and its handle kept
- * (verified). */
+/* shrapnel_init 0x1d4a18: Starts a shrapnel piece. The trail's colour range runs from the base colour, each channel
+ * times a brightness (1, or the actor's tone_a + tone_b when it has a model, clamped to 0..1) with alpha 128, to the
+ * same colour with alpha 0; the trail is allocated for rate * 30 * min(life, time_left) particles, and its handle kept
+ * (verified).
+ * Written this way to match: the colours are 4-byte structs (each built in a temporary, then copied whole) and memset
+ * gets its size from a named local so it stays a call. */
 #include "shrapnel.h"
 #include "ammo.h"
 #include "system.h"

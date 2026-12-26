@@ -1,9 +1,9 @@
-/* creature_ambush_pose 0x11a2c8: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the heading
- * is copied by an inline helper in both arms of the attach test, then scaled and subtracted by helpers).
- * The creature idles and takes the pose its ambush point asks for (CREATURE_STATE_AMBUSH,
- * CREATURE_STATE_AMBUSH_COVER or CREATURE_STATE_AMBUSH_BEHIND; random for pose 0; CREATURE_STATE_IDLE for a bad
- * pose; CREATURE_STATE_AMBUSH_COVER becomes CREATURE_STATE_AMBUSH unless its AI info has flag 0x20), then its move
- * target is the point's spot, or five units behind its own position along its heading. */
+/* creature_ambush_pose 0x11a2c8: The creature idles and takes the pose its ambush point asks for
+ * (CREATURE_STATE_AMBUSH, CREATURE_STATE_AMBUSH_COVER or CREATURE_STATE_AMBUSH_BEHIND; random for pose 0;
+ * CREATURE_STATE_IDLE for a bad pose; CREATURE_STATE_AMBUSH_COVER becomes CREATURE_STATE_AMBUSH unless its AI info has
+ * flag 0x20), then its move target is the point's spot, or five units behind its own position along its heading.
+ * Written this way to match: the heading is copied by an inline helper in both arms of the attach test, then scaled
+ * and subtracted by helpers. */
 #include "creature_update.h"
 #include "path.h"
 #include "attach.h"

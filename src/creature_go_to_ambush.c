@@ -1,10 +1,9 @@
-/* creature_go_to_ambush 0x11a4b8: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
- * Sends a creature to an ambush point (kind 0x38). With no point given it finds the nearest by route, links the
- * two (route flag 0x20000000, route goal and node, move target at the point, CREATURE_STATE_AMBUSH_RUN, or that as
- * the state to return to from CREATURE_STATE_KNOCKED, CREATURE_STATE_SIDE_HIT and CREATURE_STATE_GET_UP), and
- * returns 0 if there is none. With a point given it places the creature oriented at the point's position with its
- * own heading and up, picks the point's spot and poses it. Returns 1 (0 only when none was found); does nothing,
- * returning 1, when no ambush point exists. */
+/* creature_go_to_ambush 0x11a4b8: Sends a creature to an ambush point (kind 0x38). With no point given it finds the
+ * nearest by route, links the two (route flag 0x20000000, route goal and node, move target at the point,
+ * CREATURE_STATE_AMBUSH_RUN, or that as the state to return to from CREATURE_STATE_KNOCKED, CREATURE_STATE_SIDE_HIT
+ * and CREATURE_STATE_GET_UP), and returns 0 if there is none. With a point given it places the creature oriented at
+ * the point's position with its own heading and up, picks the point's spot and poses it. Returns 1 (0 only when none
+ * was found); does nothing, returning 1, when no ambush point exists. */
 #include "creature_update.h"
 #include "actor_kind.h"
 #include "path.h"

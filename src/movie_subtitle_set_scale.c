@@ -1,5 +1,5 @@
-/* movie_subtitle_set_scale 0x161dc0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Stores the two scale factors of the subtitle text (verified: gp-relative float stores at 0x40fb54 and 0x40fb58). */
+/* movie_subtitle_set_scale 0x161dc0: Stores the two scale factors of the subtitle text (verified: gp-relative float
+ * stores at 0x40fb54 and 0x40fb58). */
 #include "cutscene.h"
 #include "movie_subtitle.h"
 

@@ -1,10 +1,9 @@
-/* camera_message 0x115770: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is one if /
- * else if chain with each message's return in its own arm).
- * A scene camera's messages. 0 releases it (a camera that is not current goes idle; the current one tracks once more
- * if camera_track left a release pending, then none is current). 1 (set camera) activates it, unless it is current
- * or cinematic mode is 1 and it is neither class 'H' nor word 24; the payload's first float becomes its blend. 2
- * (clear) sets it idle, clears its flags 5 and 7, mode 2, and reselects. Returns 1 when handled, 0 for other
- * messages. */
+/* camera_message 0x115770: A scene camera's messages. 0 releases it (a camera that is not current goes idle; the
+ * current one tracks once more if camera_track left a release pending, then none is current). 1 (set camera) activates
+ * it, unless it is current or cinematic mode is 1 and it is neither class 'H' nor word 24; the payload's first float
+ * becomes its blend. 2 (clear) sets it idle, clears its flags 5 and 7, mode 2, and reselects. Returns 1 when handled,
+ * 0 for other messages.
+ * Written this way to match: it is one if / else if chain with each message's return in its own arm. */
 #include "camera_actor.h"
 #include "trigger.h"
 

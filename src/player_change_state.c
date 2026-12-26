@@ -1,15 +1,14 @@
-/* player_change_state 0x139250: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since
- * player_start_clip_unless_playing is declared void, as it is: v0 stays free for the state constant stored in the
- * shared epilogue). What it needs: the posed arm's two paths end in one p->state = 0 store, which
- * reorg copies into the mismatch branch's delay slot; written as two stores, the branch at +0x2d8 targets the
- * other one, 1 word different.
- * Runs a state command on the player (the script and cutscene controller's way in). command->state picks the case,
- * from a jump table of 45 (the PLAYER_CMD_* values in player.h): the ladder commands (3 to 0xa) turn gravity off
- * and play the ladder clips, PLAYER_CMD_DIE the death, PLAYER_CMD_FOLLOW_ACTOR names an actor to keep a distance
- * to, PLAYER_CMD_WEAPON_AWAY and PLAYER_CMD_WEAPON_DRAW draw or put away a weapon, the two idle commands clear
- * the armed flag and set the upper body, PLAYER_CMD_TYPING plays the typing clip and waits, 0x14 sends message 5
- * to the actors within 2.5 (role open), the posed commands play the posed clip, the rest play a one-off clip.
- * Unlisted states do nothing; 4 and 8 are open. */
+/* player_change_state 0x139250: Runs a state command on the player (the script and cutscene controller's way in).
+ * command->state picks the case, from a jump table of 45 (the PLAYER_CMD_* values in player.h): the ladder commands (3
+ * to 0xa) turn gravity off and play the ladder clips, PLAYER_CMD_DIE the death, PLAYER_CMD_FOLLOW_ACTOR names an actor
+ * to keep a distance to, PLAYER_CMD_WEAPON_AWAY and PLAYER_CMD_WEAPON_DRAW draw or put away a weapon, the two idle
+ * commands clear the armed flag and set the upper body, PLAYER_CMD_TYPING plays the typing clip and waits, 0x14 sends
+ * message 5 to the actors within 2.5 (role open), the posed commands play the posed clip, the rest play a one-off
+ * clip. Unlisted states do nothing; 4 and 8 are open.
+ * Written this way to match: player_start_clip_unless_playing is declared void, as it is: v0 stays free for the state
+ * constant stored in the shared epilogue; the posed arm's two paths end in one p->state = 0 store, which reorg copies
+ * into the mismatch branch's delay slot; written as two stores, the branch at +0x2d8 targets the other one, 1 word
+ * different. */
 #include "player.h"
 #include "actor_update.h"
 #include "npc.h"

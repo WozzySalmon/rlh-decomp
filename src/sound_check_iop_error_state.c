@@ -1,9 +1,8 @@
-/* sound_check_iop_error_state 0x15c038: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the
- * four IOP flags it owns are this file's gp-relative data (OWN), the stall block reads the globals where the
- * original does (no local held across the calls, so only the print arm reloads stream_stall), and the printed
- * texts are the original's).
- * Reacts to the IOP's CD error and stall flags (prints, acks, retries); returns -1 on a CD error, -2 while
- * stalled, else 0. */
+/* sound_check_iop_error_state 0x15c038: Reacts to the IOP's CD error and stall flags (prints, acks, retries); returns
+ * -1 on a CD error, -2 while stalled, else 0.
+ * Written this way to match: the four IOP flags it owns are this file's gp-relative data (OWN), the stall block reads
+ * the globals where the original does (no local held across the calls, so only the print arm reloads stream_stall),
+ * and the printed texts are the original's. */
 #include "sound.h"
 #include "system.h"
 

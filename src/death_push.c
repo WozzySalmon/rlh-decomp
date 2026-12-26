@@ -1,11 +1,10 @@
-/* death_push 0x170840: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since screen_top is the
- * file's own gp-relative data (OWN), the panel is passed as &banner_panel at the call rather than through a local,
- * and the tail is one if/else if, the player-state push first and the game-over push after it, each testing
- * screen_top directly (no top local)).
- * The front end's update every frame: in front-end mode 5 it clears the mode and sets skip_trigger when the
- * cinematic mode is 0, or sets cinematic mode 2 on pad bit 0x40; then it runs the HUD fades, the top screen's
- * input, the automap's exploration and the banner panel, and pushes the continue screen 0x23 when the player
- * reaches state 0x15 or a game over was requested (verified; frontend-rules.md). */
+/* death_push 0x170840: The front end's update every frame: in front-end mode 5 it clears the mode and sets
+ * skip_trigger when the cinematic mode is 0, or sets cinematic mode 2 on pad bit 0x40; then it runs the HUD fades, the
+ * top screen's input, the automap's exploration and the banner panel, and pushes the continue screen 0x23 when the
+ * player reaches state 0x15 or a game over was requested (verified; frontend-rules.md).
+ * Written this way to match: screen_top is the file's own gp-relative data (OWN), the panel is passed as &banner_panel
+ * at the call rather than through a local, and the tail is one if/else if, the player-state push first and the
+ * game-over push after it, each testing screen_top directly (no top local). */
 #include "screen.h"
 #include "actor_kind.h"
 #include "gameplay.h"

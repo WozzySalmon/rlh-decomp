@@ -1,11 +1,11 @@
-/* actor_turn_toward_point 0x198fe8: byte for byte the original's (match_check.py: MATCH, 2026-11-20, since the VU0
- * block and the negated left vector share one u_long128 local filled through a float pointer, replacing the old
- * laundered pointer).
- * Turns the actor toward a point (at the actor's own height) at its stats' turn rate; 1 when the turn
- * reaches it. Otherwise, if message 0x6e (the "may play turn clips" query, inferred; the generic answer is 1) is
- * answered non-zero, plays the left (0x11) or right (0x12) turn-in-place clip by the side the point is on (the dot
- * of the negated right axis with the direction), and returns 0. The VU0 block and the negated left vector share one
- * 16-byte local (verified from the original's stack offsets), filled through a float pointer to its u_long128 view. */
+/* actor_turn_toward_point 0x198fe8: Turns the actor toward a point (at the actor's own height) at its stats' turn
+ * rate; 1 when the turn reaches it. Otherwise, if message 0x6e (the "may play turn clips" query, inferred; the generic
+ * answer is 1) is answered non-zero, plays the left (0x11) or right (0x12) turn-in-place clip by the side the point is
+ * on (the dot of the negated right axis with the direction), and returns 0. The VU0 block and the negated left vector
+ * share one 16-byte local (verified from the original's stack offsets), filled through a float pointer to its
+ * u_long128 view.
+ * Written this way to match: the VU0 block and the negated left vector share one u_long128 local filled through a
+ * float pointer, replacing the old laundered pointer. */
 #include "npc.h"
 #include "attach.h"
 #include "camera_actor.h"

@@ -1,6 +1,4 @@
-/* vec3_lerp 0x1b7368: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Out = a + (b - a) t, a component at a time (out may
- * be a or b). */
+/* vec3_lerp 0x1b7368: Out = a + (b - a) t, a component at a time (out may be a or b). */
 #include "maths.h"
 
 void vec3_lerp(RwV3d *out, float t, RwV3d *a, RwV3d *b)

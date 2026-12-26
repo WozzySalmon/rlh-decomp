@@ -1,6 +1,5 @@
-/* screen37_enter 0x17b4d0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * The message box's opening screen: unless its third argument is set, starts the screen tint (black_tint over 10
- * updates); starts menu model 0x143's clip, slow. */
+/* screen37_enter 0x17b4d0: The message box's opening screen: unless its third argument is set, starts the screen tint
+ * (black_tint over 10 updates); starts menu model 0x143's clip, slow. */
 #include "screen.h"
 #include "message_box.h"
 

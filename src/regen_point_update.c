@@ -1,8 +1,7 @@
-/* regen_point_update 0x12d8a8: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * A regen point (verified: disassembly; roles inferred from the port's note). Every update it finds the characters
- * (class bit 4) within the radius at data +0x14 of its position and sends each message 0x21 with this update's share
- * of the amount at data +0x18: amount / 30, plus the remainder (amount % 30) on the updates where update_counter
- * is a multiple of 30. */
+/* regen_point_update 0x12d8a8: A regen point (verified: disassembly; roles inferred from the port's note). Every
+ * update it finds the characters (class bit 4) within the radius at data +0x14 of its position and sends each message
+ * 0x21 with this update's share of the amount at data +0x18: amount / 30, plus the remainder (amount % 30) on the
+ * updates where update_counter is a multiple of 30. */
 #include "spawner.h"
 #include "screen.h"
 #include "attach.h"

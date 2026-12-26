@@ -1,10 +1,9 @@
-/* actor_place_in_region 0x193478: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ; its
- * normal-build link is BROKEN only because actor.h declares this function with AT(0x193478), which puts a
- * definition in .data: see results/08.md).
- * Moves the actor to a point with the given height: for a region index below 512, the average of the region's
- * (x, z) points (the original divides even when the region has no points); otherwise the actor's own x and z (its
- * attachment's position when it has one). The move is actor_set_position with the attachment's matrix, else the
- * actor's own (verified from the disassembly; role inferred). */
+/* actor_place_in_region 0x193478: Moves the actor to a point with the given height: for a region index below 512, the
+ * average of the region's (x, z) points (the original divides even when the region has no points); otherwise the
+ * actor's own x and z (its attachment's position when it has one). The move is actor_set_position with the
+ * attachment's matrix, else the actor's own (verified from the disassembly; role inferred).
+ * Written this way to match: its normal-build link is BROKEN only because actor.h declares this function with
+ * AT(0x193478), which puts a definition in .data: see results/08.md. */
 #include "path.h"
 #include "script_actions.h"
 

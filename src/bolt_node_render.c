@@ -1,7 +1,4 @@
-/* bolt_node_render 0x1851a0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the colour's
- * packing asm isn't volatile, each arm stores the draw state, and the low and high halves go to MAKE128 in
- * RenderWare's order).
- * Draws one bolt: the render callback of the bolt's pipeline node (slot 5). It writes the
+/* bolt_node_render 0x1851a0: Draws one bolt: the render callback of the bolt's pipeline node (slot 5). It writes the
  * bolt's DMA packet, then counts a use of its buffer and returns 1. The packet, in order (verified from the words;
  * what the words mean is inferred from the GS packet format):
  *  - the opening tag and two header quads;
@@ -9,7 +6,9 @@
  *  - the alpha blend and draw state words, with the instance's alpha forced to 254;
  *  - the instance's colour scaled to 0..1 (its alpha to 0..0.5), then its scale vector and scale;
  *  - bolt_node_write_draw_params' own words;
- *  - the texture, when it isn't the one already set, and a reference to the bolt's own packet. */
+ *  - the texture, when it isn't the one already set, and a reference to the bolt's own packet.
+ * Written this way to match: the colour's packing asm isn't volatile, each arm stores the draw state, and the low and
+ * high halves go to MAKE128 in RenderWare's order. */
 #include "bolt.h"
 #include "renderware.h"
 #include "model_instance.h"

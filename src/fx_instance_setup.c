@@ -1,10 +1,9 @@
-/* fx_instance_setup 0x17f518: byte for byte the original's (match_check.py: MATCH, 2026-11-25).
- * The effects pipeline's per-atomic instance callback: model_instance_setup's body, preceded by
- * RwRenderStateSet(rwRENDERSTATETEXTURERASTER, the capture raster) and
- * RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR), and without the world-lights call (verified from
- * the words, the common part by comparison with model_instance_setup). Returns 1.
- * The frustum's four sphere components only land in the original's $f7,$f6,$f5,$f8 with the sum written first
- * (`sum > -sphere[3]`; the other order rotates them by one). */
+/* fx_instance_setup 0x17f518: The effects pipeline's per-atomic instance callback: model_instance_setup's body,
+ * preceded by RwRenderStateSet(rwRENDERSTATETEXTURERASTER, the capture raster) and
+ * RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, rwFILTERLINEAR), and without the world-lights call (verified from the
+ * words, the common part by comparison with model_instance_setup). Returns 1. The frustum's four sphere components
+ * only land in the original's $f7,$f6,$f5,$f8 with the sum written first (`sum > -sphere[3]`; the other order rotates
+ * them by one). */
 #include "model_instance.h"
 #include "light.h"
 #include "door.h"

@@ -1,5 +1,5 @@
-/* automap_reset_cache 0x1648b8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Frees every cached automap state, clears the list and sets it up again with its free and compare callbacks. */
+/* automap_reset_cache 0x1648b8: Frees every cached automap state, clears the list and sets it up again with its free
+ * and compare callbacks. */
 #include "automap.h"
 
 void automap_reset_cache(void)

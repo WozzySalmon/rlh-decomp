@@ -1,9 +1,8 @@
-/* screen46_exit 0x17bb60: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Leaving the memory-card message (screen 0x2e): for a timed message (style 2) waits (a busy loop; the source
- * writes the test twice, an if then a do-while, as the original peeled it) until about 5000 clock units (the clock
- * difference times 0.01 reaches 5000) have passed since it appeared (card_prompt_state.clock); then, in a level
- * (game_state nonzero) with fewer than 3 screens up, starts the screen tint (black_tint over 10 updates, hold 1)
- * (verified from the words; roles inferred). */
+/* screen46_exit 0x17bb60: Leaving the memory-card message (screen 0x2e): for a timed message (style 2) waits (a busy
+ * loop; the source writes the test twice, an if then a do-while, as the original peeled it) until about 5000 clock
+ * units (the clock difference times 0.01 reaches 5000) have passed since it appeared (card_prompt_state.clock); then,
+ * in a level (game_state nonzero) with fewer than 3 screens up, starts the screen tint (black_tint over 10 updates,
+ * hold 1) (verified from the words; roles inferred). */
 #include "screen.h"
 
 /* the clock difference since the prompt appeared, times 0.01, is still under 5000 */

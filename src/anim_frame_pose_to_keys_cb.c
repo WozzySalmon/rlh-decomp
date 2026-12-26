@@ -1,10 +1,9 @@
-/* anim_frame_pose_to_keys_cb 0x19c640: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the two
- * tracks as two variables (as one, GCC 2.9 merged its two definitions into a single allocno that outranked the
- * frame and took s1, shifting every later value), and the frame's matrix and translation written inline at their
- * uses so nothing else needs a register).
- * For a frame, writes its current rotation and translation into key 0 of the "to" animation's tracks and into key
- * 1 (the current pose again for the root frame, else key 0 of the "from" animation's track, when it has one); then
- * walks the children with itself. Returns the frame. (Not reached by any replay.) */
+/* anim_frame_pose_to_keys_cb 0x19c640: For a frame, writes its current rotation and translation into key 0 of the "to"
+ * animation's tracks and into key 1 (the current pose again for the root frame, else key 0 of the "from" animation's
+ * track, when it has one); then walks the children with itself. Returns the frame. (Not reached by any replay.)
+ * Written this way to match: the two tracks as two variables (as one, GCC 2.9 merged its two definitions into a single
+ * allocno that outranked the frame and took s1, shifting every later value), and the frame's matrix and translation
+ * written inline at their uses so nothing else needs a register. */
 #include "anim_frames.h"
 #include "renderware.h"
 

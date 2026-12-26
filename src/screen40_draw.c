@@ -1,8 +1,8 @@
-/* screen40_draw 0x174a20: byte for byte the original's (match_check.py: MATCH, 2026-11-09). Draws the save list
- * (screen 40) (inferred): the same layout as screen39_draw but with four rows always shown, other title strings and
- * the second title at x 274 (verified from the disassembly). Two source forms are the match's (verified by
- * match_check): the row's 0.068 is held in a local set before the loop (the original loads it into $f21 before the
- * 0.034 into $f20), and text_layout takes its scale last (text.h; the original sets t0 before the jal). */
+/* screen40_draw 0x174a20: Draws the save list (screen 40) (inferred): the same layout as screen39_draw but with four
+ * rows always shown, other title strings and the second title at x 274 (verified from the disassembly). Two source
+ * forms are the match's (verified by match_check): the row's 0.068 is held in a local set before the loop (the
+ * original loads it into $f21 before the 0.034 into $f20), and text_layout takes its scale last (text.h; the original
+ * sets t0 before the jal). */
 #include "ui_draw.h"
 #include "hud.h"
 #include "card_menu.h"

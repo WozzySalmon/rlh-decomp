@@ -1,9 +1,8 @@
-/* world_surface_under_segment 0x1b7180: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the
- * vectors are copied field by field (not as a block), surface is the unsigned version of -1 assigned after
- * hit.hit, and the base-world result is tested as found && hit.sector so both failures share the one return).
- * The surface id under a segment: the
- * first loaded section (0..29) it hits, else the base world; the id is the
- * hit sector's table entry plus the sector's base. -1 when nothing is hit. */
+/* world_surface_under_segment 0x1b7180: The surface id under a segment: the first loaded section (0..29) it hits, else
+ * the base world; the id is the hit sector's table entry plus the sector's base. -1 when nothing is hit.
+ * Written this way to match: the vectors are copied field by field (not as a block), surface is the unsigned version
+ * of -1 assigned after hit.hit, and the base-world result is tested as found && hit.sector so both failures share the
+ * one return. */
 #include "sound.h"
 #include "collision.h"
 

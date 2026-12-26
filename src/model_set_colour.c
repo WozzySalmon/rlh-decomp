@@ -1,7 +1,6 @@
-/* model_set_colour 0x1c2790: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * Sets a packed colour (red in the low byte, then green, blue, alpha) on every atomic of a clump (verified from
- * the words); only the two masked bytes are named locals, the other two come straight from the parameter, which
- * keeps the original's register allocation. */
+/* model_set_colour 0x1c2790: Sets a packed colour (red in the low byte, then green, blue, alpha) on every atomic of a
+ * clump (verified from the words); only the two masked bytes are named locals, the other two come straight from the
+ * parameter, which keeps the original's register allocation. */
 #include "model.h"
 
 void model_set_colour(void *model, unsigned int colour)

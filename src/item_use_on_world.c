@@ -1,9 +1,8 @@
-/* item_use_on_world 0x19eec0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, with the loop
- * inside `if (trigger_list)` both exits branch to the shared return, `int type = item->type` read once after the
- * zero-trip test, and `type == trigger->item` in that operand order; the file declares trigger_list OWN
- * (gp-relative, as the original reaches it)).
- * Asks every trigger of type 0x50 that is inside and waits for this item's type to fire (sets its request);
- * returns 1 if any did. */
+/* item_use_on_world 0x19eec0: Asks every trigger of type 0x50 that is inside and waits for this item's type to fire
+ * (sets its request); returns 1 if any did.
+ * Written this way to match: with the loop inside `if (trigger_list)` both exits branch to the shared return, `int
+ * type = item->type` read once after the zero-trip test, and `type == trigger->item` in that operand order; the file
+ * declares trigger_list OWN (gp-relative, as the original reaches it). */
 #include "actor.h"
 #include "trigger.h"
 

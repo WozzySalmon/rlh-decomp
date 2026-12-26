@@ -1,10 +1,9 @@
-/* npc_take_item 0x131630: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the zero vector is
- * set and copied to the velocity by inline helpers).
- * A character takes an item from a giver (verified: disassembly; roles inferred from the port's note): counts the
- * items it holds (kind 5 or 6, on its Actor.first_child list); with none it holds the giver on joint 11
- * (npc_hold_item), with one on joint 12, with two or more it does nothing. It then zeroes the giver's velocity and
- * sets the giver's state to 1 if its kind is 5 (the player), to NPC_STATE_IDLE if 6. The header says int, but the
- * original returns nothing meaningful (whatever is in v0), so the C falls off the end. */
+/* npc_take_item 0x131630: A character takes an item from a giver (verified: disassembly; roles inferred from the
+ * port's note): counts the items it holds (kind 5 or 6, on its Actor.first_child list); with none it holds the giver
+ * on joint 11 (npc_hold_item), with one on joint 12, with two or more it does nothing. It then zeroes the giver's
+ * velocity and sets the giver's state to 1 if its kind is 5 (the player), to NPC_STATE_IDLE if 6. The header says int,
+ * but the original returns nothing meaningful (whatever is in v0), so the C falls off the end.
+ * Written this way to match: the zero vector is set and copied to the velocity by inline helpers. */
 #include "npc.h"
 #include "actor_kind.h"
 

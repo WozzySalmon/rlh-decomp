@@ -1,5 +1,5 @@
-/* bolts_shutdown 0x186040: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Frees the record array if there is one, destroys the pipeline, clears the active list, count and free list; returns 0 (verified). */
+/* bolts_shutdown 0x186040: Frees the record array if there is one, destroys the pipeline, clears the active list,
+ * count and free list; returns 0 (verified). */
 #include "bolt.h"
 #include "mem.h"
 #include "save.h"

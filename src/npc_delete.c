@@ -1,7 +1,7 @@
-/* npc_delete 0x131c98: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the voice handle is
- * read off the kind's data base (ACTOR_DATA, +0xc0) taken after the two message calls).
- * A character is deleted: control goes back if it held it, its owner is told (message 0x62), and its voice is
- * stopped. */
+/* npc_delete 0x131c98: A character is deleted: control goes back if it held it, its owner is told (message 0x62), and
+ * its voice is stopped.
+ * Written this way to match: the voice handle is read off the kind's data base (ACTOR_DATA, +0xc0) taken after the two
+ * message calls. */
 #include "npc.h"
 
 void npc_delete(Actor *actor)

@@ -1,9 +1,9 @@
-/* card_icon_load 0x1aeb70: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Reads the save icon files from the disc (verified from the words): drivers/icon.sys (964 bytes into card->icon_sys) and, if that opened, converts the title to
- * Shift-JIS at icon_sys + 0xc0; then drivers/view.icn (at most 0x14000 bytes) into card_icon_data, and sets the first icon slot's name and data pointer and the three icon.sys
- * name fields to "view.icn". Returns 0, or -1 for a short read, an unopened view.icn or one that is too big.
- * The icon.sys offsets (the title at +0xc0, two of its file names at +0x144 and +0x184) are the uses below; the
- * rest of the file is not read here (inferred). */
+/* card_icon_load 0x1aeb70: Reads the save icon files from the disc (verified from the words): drivers/icon.sys (964
+ * bytes into card->icon_sys) and, if that opened, converts the title to Shift-JIS at icon_sys + 0xc0; then
+ * drivers/view.icn (at most 0x14000 bytes) into card_icon_data, and sets the first icon slot's name and data pointer
+ * and the three icon.sys name fields to "view.icn". Returns 0, or -1 for a short read, an unopened view.icn or one
+ * that is too big. The icon.sys offsets (the title at +0xc0, two of its file names at +0x144 and +0x184) are the uses
+ * below; the rest of the file is not read here (inferred). */
 #include "card.h"
 #include "file.h"
 #include "movie.h"

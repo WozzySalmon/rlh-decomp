@@ -1,6 +1,5 @@
-/* screen12_exit 0x179f58: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Closes the journal's help line on the banner panel and clears the journal view's active flag (verified from
- * the disassembly). */
+/* screen12_exit 0x179f58: Closes the journal's help line on the banner panel and clears the journal view's active flag
+ * (verified from the disassembly). */
 #include "journal.h"
 #include "screen.h"
 

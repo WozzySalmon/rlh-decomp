@@ -1,10 +1,9 @@
-/* section_request_stream_load 0x1e84e0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written).
- * Starts an asynchronous stream read of a world section's data. It looks the section up in level_section_records
- * (id in word 2, then the file offset in word 3 and the size in word 4); when it has a range and the current game
- * state has a level file (game_state_table), it copies the file's name to a local, makes it upper case and asks
- * stream_read_range_request to read the range with section_stream_load_done as the callback. If the read starts it
- * sets section_stream_pending, prints "Stream in section %d" and stores the section in section_stream_section
- * (verified from the words; the record's word roles are inferred). */
+/* section_request_stream_load 0x1e84e0: Starts an asynchronous stream read of a world section's data. It looks the
+ * section up in level_section_records (id in word 2, then the file offset in word 3 and the size in word 4); when it
+ * has a range and the current game state has a level file (game_state_table), it copies the file's name to a local,
+ * makes it upper case and asks stream_read_range_request to read the range with section_stream_load_done as the
+ * callback. If the read starts it sets section_stream_pending, prints "Stream in section %d" and stores the section in
+ * section_stream_section (verified from the words; the record's word roles are inferred). */
 #include "world.h"
 #include "level_data.h"
 #include "state.h"

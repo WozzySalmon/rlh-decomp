@@ -1,13 +1,13 @@
-/* particle_burst_alloc 0x1bcb98: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since writing
- * the particles, cell_count and cursor stores in that order puts the cell_count store in the count branch's delay slot).
- * bitmap_slots[1] is the texture the original reads at 0x3c1060+4, the slot loop is a while (a do/while is phony
- * to loop.c and loses the two daddu t0,t1,zero boundary copies), burst->particles and the clear loop share one
- * pointer, the two arg stores share one address, the scaling statements come before the stamp and the accel after
- * it, and the loop test and the raster store use index*size + base (the addu's operand order).
- * Writing the particles, cell_count and cursor stores in that order puts the cell_count store in the count branch's
- * delay slot without a memory fence.
+/* particle_burst_alloc 0x1bcb98: bitmap_slots[1] is the texture the original reads at 0x3c1060+4, the slot loop is a
+ * while (a do/while is phony to loop.c and loses the two daddu t0,t1,zero boundary copies), burst->particles and the
+ * clear loop share one pointer, the two arg stores share one address, the scaling statements come before the stamp and
+ * the accel after it, and the loop test and the raster store use index*size + base (the addu's operand order). Writing
+ * the particles, cell_count and cursor stores in that order puts the cell_count store in the count branch's delay slot
+ * without a memory fence.
  * Takes a burst slot (a free one, else the oldest whose cell_count is 0) and a run of count
- * particles from the ring, and sets the burst up; returns the slot. */
+ * particles from the ring, and sets the burst up; returns the slot.
+ * Written this way to match: writing the particles, cell_count and cursor stores in that order puts the cell_count
+ * store in the count branch's delay slot. */
 #include "burst.h"
 #include "fx.h"
 #include "screen.h"

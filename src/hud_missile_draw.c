@@ -1,19 +1,19 @@
-/* hud_missile_draw 0x171e60: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the VU0
- * distance is written out at the call with maths.h's VU0_DISTANCE_T8 on the frame's aligned eight floats).
- * The locals are one 224-byte frame of 16-byte slots (the position copies take the slots the last matrices reuse;
- * the original's layout, verified from the offsets); the matrices are 8-aligned structs so the copy is ld/sd; each
- * position choice is one conditional expression; the projectile record is built once off ACTOR_DATA; the blend is
- * 1 - |next - heading| / 60. Open: the overlapping slots point to inline helpers in the original rather than a
- * hand-laid frame (an attempt with inline helpers got the frame but not the registers).
- * Draws the guided-missile HUD (shown while the player flies a guided projectile): the first time it files the
- * model's
- * materials (hud_missile_models_draw); then it draws the missile model (373) on the reticle matrix scaled by 2.5 and moved to z -0.1,
- * lights the heading lamps from the view heading (-scope_view.zoom; -999.9 or less means none): the heading is wrapped to within 60 of the spin
- * (missile_spin), the spin steps toward it by at most 2 a draw (missile_spin_step is its direction), the lamp is chosen by the heading modulo
- * 45 (under 7.5 or over 37.5: 2; from 22.5: 1; else 0) and blended by 1 - |next - heading| / 60; lights the lock lamps from the target's lock
- * progress (the range against the projectile's ammo record +0x30, full lock, and +0x2c, none) and the range lamp from the distance between the
- * projectile and the controlled actor, and draws the second model (374) on the matrix turned about y by the spin and scaled by 1.1 (verified
- * from the words; roles inferred). */
+/* hud_missile_draw 0x171e60: The locals are one 224-byte frame of 16-byte slots (the position copies take the slots
+ * the last matrices reuse; the original's layout, verified from the offsets); the matrices are 8-aligned structs so
+ * the copy is ld/sd; each position choice is one conditional expression; the projectile record is built once off
+ * ACTOR_DATA; the blend is 1 - |next - heading| / 60. Open: the overlapping slots point to inline helpers in the
+ * original rather than a hand-laid frame (an attempt with inline helpers got the frame but not the registers). Draws
+ * the guided-missile HUD (shown while the player flies a guided projectile): the first time it files the model's
+ * materials (hud_missile_models_draw); then it draws the missile model (373) on the reticle matrix scaled by 2.5 and
+ * moved to z -0.1, lights the heading lamps from the view heading (-scope_view.zoom; -999.9 or less means none): the
+ * heading is wrapped to within 60 of the spin (missile_spin), the spin steps toward it by at most 2 a draw
+ * (missile_spin_step is its direction), the lamp is chosen by the heading modulo 45 (under 7.5 or over 37.5: 2; from
+ * 22.5: 1; else 0) and blended by 1 - |next - heading| / 60; lights the lock lamps from the target's lock progress
+ * (the range against the projectile's ammo record +0x30, full lock, and +0x2c, none) and the range lamp from the
+ * distance between the projectile and the controlled actor, and draws the second model (374) on the matrix turned
+ * about y by the spin and scaled by 1.1 (verified from the words; roles inferred).
+ * Written this way to match: the VU0 distance is written out at the call with maths.h's VU0_DISTANCE_T8 on the frame's
+ * aligned eight floats. */
 #include "hud.h"
 #include "ui_draw.h"
 #include "screen.h"

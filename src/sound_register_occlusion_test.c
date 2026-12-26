@@ -1,8 +1,7 @@
-/* sound_register_occlusion_test 0x15f560: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Registers the occlusion tester (verified: disassembly): -4 if sound is off; -2 if `test` is null; -5 if one
- * is registered already (flags bit 8). Else stores the tester in this file's word, the test interval
- * (voice updates between tests; 0 becomes 1) and the fade length in the sound system, sets flags bit 8 and
- * returns 0. */
+/* sound_register_occlusion_test 0x15f560: Registers the occlusion tester (verified: disassembly): -4 if sound is off;
+ * -2 if `test` is null; -5 if one is registered already (flags bit 8). Else stores the tester in this file's word, the
+ * test interval (voice updates between tests; 0 becomes 1) and the fade length in the sound system, sets flags bit 8
+ * and returns 0. */
 #include "sound.h"
 
 int sound_register_occlusion_test(int (*test)(RwV3d *listener, RwV3d *source, float *gain), unsigned int interval, int fade)

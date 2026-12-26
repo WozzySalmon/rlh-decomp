@@ -1,8 +1,7 @@
-/* screen05_draw 0x16d458: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * The toggle options screen (screen 5): the panel models (412, 413), the row markers (333 at -0.136 and at 0)
- * and the cursor marker (332 at 0.068), the title and footer, then two choices ("/" between them) in the ammo text's colour: the first in
- * full alpha while the shared block's byte 5 is 0 and the second while it is 1, the other at 64 (verified from the words; the models'
- * and texts' roles inferred). */
+/* screen05_draw 0x16d458: The toggle options screen (screen 5): the panel models (412, 413), the row markers (333 at
+ * -0.136 and at 0) and the cursor marker (332 at 0.068), the title and footer, then two choices ("/" between them) in
+ * the ammo text's colour: the first in full alpha while the shared block's byte 5 is 0 and the second while it is 1,
+ * the other at 64 (verified from the words; the models' and texts' roles inferred). */
 #include "ui_draw.h"
 #include "hud.h"
 #include "screen.h"

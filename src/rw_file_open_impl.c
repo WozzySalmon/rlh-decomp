@@ -1,12 +1,11 @@
-/* rw_file_open_impl 0x159a80: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Opens a file into a new buffered file record (verified: the words). Builds the full cdrom0: path from the name, allocates
- * the 0xa014-byte record (a 0xa000-byte read buffer, then the handle, position, length and buffered-offset words;
- * file.h's RWFILE_ accessors) and parses the fopen-style mode into Sony flags. A mode that parses to 0 returns 0 and the
- * record is NOT freed (verified: the branch skips the free; the original leaks it). Otherwise it opens the path, finds
- * the length by seeking to the end, then seeks back to the start unless the mode is create without truncate (flags
- * & 0x600 == 0x200: append, it stays at the end). Any failure closes, frees the record and returns 0. Success counts
- * the open file (this file's own gp-relative word, which rw_file_close decrements), marks the buffer empty (0xa000)
- * and returns the record. The open count's name is inferred. */
+/* rw_file_open_impl 0x159a80: Opens a file into a new buffered file record (verified: the words). Builds the full
+ * cdrom0: path from the name, allocates the 0xa014-byte record (a 0xa000-byte read buffer, then the handle, position,
+ * length and buffered-offset words; file.h's RWFILE_ accessors) and parses the fopen-style mode into Sony flags. A
+ * mode that parses to 0 returns 0 and the record is NOT freed (verified: the branch skips the free; the original leaks
+ * it). Otherwise it opens the path, finds the length by seeking to the end, then seeks back to the start unless the
+ * mode is create without truncate (flags & 0x600 == 0x200: append, it stays at the end). Any failure closes, frees the
+ * record and returns 0. Success counts the open file (this file's own gp-relative word, which rw_file_close
+ * decrements), marks the buffer empty (0xa000) and returns the record. The open count's name is inferred. */
 #include "file.h"
 #include "mem.h"
 #include "movie.h"

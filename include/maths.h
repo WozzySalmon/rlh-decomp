@@ -256,7 +256,7 @@ static __inline__ float dot_vec3(RwV3d *a, RwV3d *b)
  * earlier inline helper's vector while that vector's own stores, dead by then, are still made. So this `volatile` is
  * what was written, not a steer. Without it every caller of vec3_normalize_inline (42), vec3_length_inline (12) and
  * vec3_distance_inline (25) stops matching, also with a "memory" clobber, a real memory operand or a 128-bit buffer
- * (research/lead/astra/volatile_ruling.md).
+ * (research/matching/volatile-ruling.md).
  * Their asm names no "memory" clobber (2026-12-23): the volatile buffer makes one unneeded, every file that matched
  * still matches without it, and camera_follow_probe keeps loads across the distance that a clobber would repeat. */
 static __inline__ void vec3_normalize_inline(RwV3d *v)
@@ -332,7 +332,7 @@ static __inline__ float vec3_distance_inline(RwV3d *a, RwV3d *b)
     buffer[4] = b->x;
     buffer[5] = b->y;
     buffer[6] = b->z;
-    VU0_DISTANCE_T8_ASM(r, buffer, (buffer + 4));   /* the parentheses are for the permuter's C parser */
+    VU0_DISTANCE_T8_ASM(r, buffer, (buffer + 4));
     return r;
 }
 

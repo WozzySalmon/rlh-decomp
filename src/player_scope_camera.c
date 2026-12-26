@@ -1,12 +1,11 @@
-/* player_scope_camera 0x13bea0: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its vectors
- * are scoped 16-byte locals moved by whole-vector inline helpers, the bob's sine is read before the count goes up,
- * and it is built as C++: its sibling scopes share stack slots).
- * The view from a guided missile (verified from the disassembly; names inferred): `zoom` is the missile actor
- * (player_fire passes guided_projectile) and `buttons` the input bits. The first call saves the camera, puts the
- * guiding player to PLAYER_IDLE with the start velocity and probes the floor under the missile; every call turns the
- * missile by the stick (bit 0x1000) or buttons 0x10 / 0x20, zooms it, steers its velocity along its facing, hovers
- * it over the floor with a small sine bob, places the camera on it and fills the scope readouts (message 100 to the
- * controlled actor). Always returns 1. */
+/* player_scope_camera 0x13bea0: The view from a guided missile (verified from the disassembly; names inferred): `zoom`
+ * is the missile actor (player_fire passes guided_projectile) and `buttons` the input bits. The first call saves the
+ * camera, puts the guiding player to PLAYER_IDLE with the start velocity and probes the floor under the missile; every
+ * call turns the missile by the stick (bit 0x1000) or buttons 0x10 / 0x20, zooms it, steers its velocity along its
+ * facing, hovers it over the floor with a small sine bob, places the camera on it and fills the scope readouts
+ * (message 100 to the controlled actor). Always returns 1.
+ * Written this way to match: its vectors are scoped 16-byte locals moved by whole-vector inline helpers, the bob's
+ * sine is read before the count goes up, and it is built as C++: its sibling scopes share stack slots. */
 #define BUILT_AS_CXX
 #include "player.h"
 #include "hud.h"

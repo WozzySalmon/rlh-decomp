@@ -1,8 +1,6 @@
-/* boss58_update 0x10ad98: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Per-update behaviour of boss 0x58, run by creature_update with the boss
- * stage. A creature with flag 2 or a changed stage (compared with the shared
- * boss57_last_stage word) resets boss_phase and the saved point's x, arms
- * the boss (boss58_arm) when flag 2 is set, and records the stage (verified).
+/* boss58_update 0x10ad98: Per-update behaviour of boss 0x58, run by creature_update with the boss stage. A creature
+ * with flag 2 or a changed stage (compared with the shared boss57_last_stage word) resets boss_phase and the saved
+ * point's x, arms the boss (boss58_arm) when flag 2 is set, and records the stage (verified).
  * Sets the animation rate to 1.0, then stage 1 runs the hide phase and
  * stage 3 the attack phase, returning what they return; other stages
  * return 0 (verified). Open: why the original lists the cases 0 and 2 on their own. */

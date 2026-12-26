@@ -1,8 +1,8 @@
-/* spawn_closest2_update 0x17c958: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the leave
- * test is a second plain if (!inside && z->handle != 0) rather than an else-if, which keeps inside in s2 across
- * the calls and stops the tail call).
- * An effect zone (kind 66): while the controlled actor is inside it starts its effect once (scaled, sets flag_set,
- * clears flag_clear); when it leaves, stops the effect (particles finish) and forgets the handle. */
+/* spawn_closest2_update 0x17c958: An effect zone (kind 66): while the controlled actor is inside it starts its effect
+ * once (scaled, sets flag_set, clears flag_clear); when it leaves, stops the effect (particles finish) and forgets the
+ * handle.
+ * Written this way to match: the leave test is a second plain if (!inside && z->handle != 0) rather than an else-if,
+ * which keeps inside in s2 across the calls and stops the tail call. */
 #include "effect.h"
 #include "gameplay.h"
 #include "item.h"

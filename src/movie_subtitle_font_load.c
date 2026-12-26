@@ -1,19 +1,19 @@
-/* movie_subtitle_font_load 0x1619f0: byte for byte the original's (match_check.py: MATCH, 2026-11-17, data_end
- * moved after the first printf, so the printf argument copy has the lower LUID and the second scheduler puts it
- * before the offset's spill store).
- * Loads a subtitle font file into slot `index` of the font table and uploads its image to the GS (verified:
- * disassembly; roles inferred). Reads the header (width, height, point size with a 0x40000000 flag, data size), notes
- * the flag in the slot, allocates the slot's 8192-byte glyph table (64-aligned, in memory layer 1) and copies it from
- * after the image data; unless the flag is set also allocates and copies the 0xc400-byte second table that hangs off
- * the glyph table at +8192 (else clears that pointer). Fills in the slot (tbp, width / 64, log2 of the width and the
- * height, point size, `a2` (the space width), and open) and sends a GIF packet on DMA channel 2 that uploads the image as a PSMT4
- * texture at block `tbp` (BITBLTBUF, TRXPOS, TRXREG, TRXDIR, then the image data by reference), waiting for the
- * VIF1/GIF to go idle. Returns tbp + data_size / 128, the next free block.
+/* movie_subtitle_font_load 0x1619f0: Loads a subtitle font file into slot `index` of the font table and uploads its
+ * image to the GS (verified: disassembly; roles inferred). Reads the header (width, height, point size with a
+ * 0x40000000 flag, data size), notes the flag in the slot, allocates the slot's 8192-byte glyph table (64-aligned, in
+ * memory layer 1) and copies it from after the image data; unless the flag is set also allocates and copies the
+ * 0xc400-byte second table that hangs off the glyph table at +8192 (else clears that pointer). Fills in the slot (tbp,
+ * width / 64, log2 of the width and the height, point size, `a2` (the space width), and open) and sends a GIF packet
+ * on DMA channel 2 that uploads the image as a PSMT4 texture at block `tbp` (BITBLTBUF, TRXPOS, TRXREG, TRXDIR, then
+ * the image data by reference), waiting for the VIF1/GIF to go idle. Returns tbp + data_size / 128, the next free
+ * block.
  * Two sizes are named locals, so the compiler calls memcpy instead of inlining the constant-size copies, and each
  * copy's source sum is computed at its use, which keeps the data offset (data_end) live across the calls: the
  * compiler then spills it and reloads it at both copies, as the original does. The packet array is declared with 20
  * quads; the code writes 15, and the unused tail plus the 16-byte spill slots are what give the original's 384-byte
- * frame (inferred from the frame size). */
+ * frame (inferred from the frame size).
+ * Written this way to match: data_end moved after the first printf, so the printf argument copy has the lower LUID and
+ * the second scheduler puts it before the offset's spill store. */
 #include "movie.h"
 #include "movie_subtitle.h"
 #include "dma.h"

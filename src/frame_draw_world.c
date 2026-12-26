@@ -1,7 +1,4 @@
-/* frame_draw_world 0x1ad7f8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the draw
- * flag's 1 stays a block of its own after the return, reached by the two gotos left; written in place it becomes a
- * compare of the flag in v0).
- * One frame's world draw.
+/* frame_draw_world 0x1ad7f8: One frame's world draw.
  * Starts the frame's view (view_start_frame(1)). The world is drawn only when the game is not paused in sub-mode 3
  * or 4, the requested level is the current one and no request is pending (verified from the words: two separate
  * compares for 3 and 4, then the level compare, then the pending one, all setting one flag the draw block tests).
@@ -18,7 +15,9 @@
  * applied, and the update counter is counted while the sub-mode is 0 or -1 (verified: 0x410454, which screen.h
  * documents as this).
  * No open questions: the weapon draw hook's argument is the player's held weapon (+0x1dc, verified: the
- * original's `jal 0x145a08` with `lw a0,476(a0)` in its delay slot). */
+ * original's `jal 0x145a08` with `lw a0,476(a0)` in its delay slot).
+ * Written this way to match: the draw flag's 1 stays a block of its own after the return, reached by the two gotos
+ * left; written in place it becomes a compare of the flag in v0. */
 #include "level.h"
 #include "actor_kind.h"
 #include "screen.h"

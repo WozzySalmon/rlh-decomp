@@ -1,12 +1,11 @@
-/* automap_load 0x166558: byte for byte the original's (match_check.py: MATCH, 2026-11-22 ).
- * What it needs: the two resets are separate locals (reload, restore), so both zero stores stay.
- * Loads the automap when the level has a first floor model (interface group 522's
- * clump): for a new level, or loading a save in mode 1 or 2, sets the scale to 0.002, no floors, pan 0, loads the floors'
- * geometry, restores the saved state for game_state, saves the vertex colours and builds the grid and the rooms; for a save
- * loaded in mode 3 or 4 only restores the state. Then selects floor 0 (verified: disassembly; the port's note).
- * The forms the words show (verified): `fresh = one && clump` (an int `one`, not the literal 1, gives the original's
- * `daddu s0,s1,zero; movz s0,zero,v0`), the 1/2 and 3/4 tests as `||` assignments, the four zero stores written pan_x, pan_y,
- * floor_count, floor (the compiler emits the last one first), and floor before floor_index. */
+/* automap_load 0x166558: Loads the automap when the level has a first floor model (interface group 522's clump): for a
+ * new level, or loading a save in mode 1 or 2, sets the scale to 0.002, no floors, pan 0, loads the floors' geometry,
+ * restores the saved state for game_state, saves the vertex colours and builds the grid and the rooms; for a save
+ * loaded in mode 3 or 4 only restores the state. Then selects floor 0 (verified: disassembly; the port's note). The
+ * forms the words show (verified): `fresh = one && clump` (an int `one`, not the literal 1, gives the original's
+ * `daddu s0,s1,zero; movz s0,zero,v0`), the 1/2 and 3/4 tests as `||` assignments, the four zero stores written pan_x,
+ * pan_y, floor_count, floor (the compiler emits the last one first), and floor before floor_index.
+ * Written this way to match: the two resets are separate locals (reload, restore), so both zero stores stay. */
 #include "automap.h"
 #include "anim.h"
 #include "level.h"

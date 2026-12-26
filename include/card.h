@@ -136,7 +136,7 @@ int card_delete_save_dir(CardObject *card, char *name, int a2);                 
 int card_find_dir_entry_index(CardObject *card, char *name, int *index, int a3);   /* 0x1a1168: nonzero when the entry is found (inferred: screen58_input) */
 int card_settings_load(CardObject *card, int index);                            /* 0x1afef0 (argument roles from screen58_input; open) */
 
-/* ---- the settings a save keeps (batch 11 of the matching run) ---- */
+/* ---- the settings a save keeps ---- */
 /* The 28-byte settings record the card object keeps per save, at card +0xc10 + save * 0x28 (stride and fields verified: card_settings_load, card_settings_store). */
 typedef struct CardSettings {
     int brightness;              /* +0x00 the display brightness, 78 to 178 (verified: stored to brightness) */
@@ -157,7 +157,7 @@ int sceScfGetDateNotation(void);   /* 0x1f0e38: Sony's; the console's date order
 int sceScfGetTimeNotation(void);   /* 0x1f0f08: Sony's; 0 the 24-hour clock, else 12-hour (verified: card_save_entry_label) */
 int card_save_entry_label(CardObject *card, char *text, int unused, int index, int port);   /* 0x1aed40: the save list's row text for save `index` of `port`; -1 past the count or for a status 2 entry, else 0 (vtable slot 0xc of 0x3fa350) */
 
-/* ---- the card file routines card_read_save_file, card_write and card_pad use (batch 11 of the matching run; arguments inferred from the call sites) ---- */
+/* ---- the card file routines card_read_save_file, card_write and card_pad use (arguments inferred from the call sites) ---- */
 extern char card_data_name[5] AT_ABS(0x410380);                   /* "Data": the name of a save's data file (verified: its bytes) */
 extern char card_filler_name[7] AT_ABS(0x410388);                 /* "Filler": the name of the padding file (verified: its bytes) */
 int card_create_dir(CardObject *card, char *name, int port);     /* 0x1a0cf8: makes the save directory `name`; negative on failure (inferred) */

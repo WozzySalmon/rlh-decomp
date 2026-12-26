@@ -1,10 +1,9 @@
-/* segment_plane_intersect 0x1a80b8: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since
- * separating the w block, the point copy and the point update with do/while (0) block boundaries (no code of their
- * own) gives the original's schedule, and its second dot product reads normal once into $f8/$f7/$f9 held across
- * the first test).
- * Where the segment start + dir * t meets the plane through plane_point with the
+/* segment_plane_intersect 0x1a80b8: Where the segment start + dir * t meets the plane through plane_point with the
  * given normal; stores t in *out_t (also when it fails) and, when t is within 0..1, the point, returning 1; 0 when
- * parallel or outside (verified). */
+ * parallel or outside (verified).
+ * Written this way to match: separating the w block, the point copy and the point update with do/while (0) block
+ * boundaries (no code of their own) gives the original's schedule, and its second dot product reads normal once into
+ * $f8/$f7/$f9 held across the first test. */
 #include "collision.h"
 
 int segment_plane_intersect(RwV3d *start, RwV3d *dir, RwV3d *plane_point, RwV3d *normal, RwV3d *out_point, float *out_t)

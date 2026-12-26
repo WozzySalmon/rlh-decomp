@@ -1,5 +1,4 @@
-/* mem_realloc_tracked 0x1bb8e8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * resizes a tracked allocation. */
+/* mem_realloc_tracked 0x1bb8e8: Resizes a tracked allocation. */
 #include "mem.h"
 
 void *mem_realloc_tracked(void *block, int size)

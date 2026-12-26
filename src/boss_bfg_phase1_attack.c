@@ -1,8 +1,8 @@
-/* boss_bfg_phase1_attack 0x10c7c0: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the VU0
- * distance is written out in the loop with maths.h's VU0_DISTANCE_T8 on an aligned float[8] among the locals).
- * Picks, among the actors of kind 0x3a (kind_lists[0x3a]), the one closest to this boss (the VU0 distance between the
- * position the boss has, or its attach point's, and the candidate's) that answers message 114 with 0; returns it, or 0
- * (verified: disassembly; the role is inferred from the port's note). */
+/* boss_bfg_phase1_attack 0x10c7c0: Picks, among the actors of kind 0x3a (kind_lists[0x3a]), the one closest to this
+ * boss (the VU0 distance between the position the boss has, or its attach point's, and the candidate's) that answers
+ * message 114 with 0; returns it, or 0 (verified: disassembly; the role is inferred from the port's note).
+ * Written this way to match: the VU0 distance is written out in the loop with maths.h's VU0_DISTANCE_T8 on an aligned
+ * float[8] among the locals. */
 #include "creature_update.h"
 #include "actor_kind.h"
 #include "maths.h"

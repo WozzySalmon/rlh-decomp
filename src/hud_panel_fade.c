@@ -1,10 +1,8 @@
-/* hud_panel_fade 0x172f00: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the three HUD
- * words are the file's own gp-relative data (OWN) and armed and the armour charges are read off the kind-record
- * base (ACTOR_DATA)).
- * The HUD panels' fade value: 255 whenever a
- * weapon is armed, the player's animation state is 25, or the hit points
- * or armour charges changed; it then counts down by one a call. Returns
- * the value before the step (verified from the disassembly; role inferred). */
+/* hud_panel_fade 0x172f00: The HUD panels' fade value: 255 whenever a weapon is armed, the player's animation state is
+ * 25, or the hit points or armour charges changed; it then counts down by one a call. Returns the value before the
+ * step (verified from the disassembly; role inferred).
+ * Written this way to match: the three HUD words are the file's own gp-relative data (OWN) and armed and the armour
+ * charges are read off the kind-record base (ACTOR_DATA). */
 #include "hud.h"
 #include "actor.h"
 #include "gameplay.h"

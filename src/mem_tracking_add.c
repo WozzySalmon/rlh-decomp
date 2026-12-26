@@ -1,6 +1,6 @@
-/* mem_tracking_add 0x1bb570: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the record's layer
- * and pointer have their own types, mem.h).
- * Records an allocation in the tracking table and updates the per-layer used, peak and high-water statistics. */
+/* mem_tracking_add 0x1bb570: Records an allocation in the tracking table and updates the per-layer used, peak and
+ * high-water statistics.
+ * Written this way to match: the record's layer and pointer have their own types, mem.h. */
 #include "mem.h"
 
 OWN(0x4104d4, int mem_high_water_layer);   /* mem.h names it */

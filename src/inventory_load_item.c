@@ -1,8 +1,7 @@
-/* inventory_load_item 0x1b4670: byte for byte the original's (match_check.py: MATCH, 2026-11-08). */
 /* inventory_load_item 0x1b4670: reads one saved item (its kind and type words), recreates the actor at the player's
- * position and matrix (the attachment's when the player is attached) with the item template of its type, stores it
- * in *slot, and lets its kind's serialise hook read the rest. Returns the bytes read (inferred: function-notes;
- * the calls, offsets and flow verified from the words). */
+ * position and matrix (the attachment's when the player is attached) with the item template of its type, stores it in
+ * *slot, and lets its kind's serialise hook read the rest. Returns the bytes read (inferred: function-notes; the
+ * calls, offsets and flow verified from the words). */
 #include "save.h"
 #include "inventory.h"
 #include "actor_create.h"

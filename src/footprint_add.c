@@ -1,9 +1,7 @@
-/* footprint_add 0x1b26e0: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the permuter's
- * pos.x/pos.z copies).
- * Adds one footprint to a trail: at the creature's foot joint (0x400, or 0x436 when `data` is nonzero) it fills
- * the next print's six vertices (two triangles) with the foot's position and orientation, the colour scaled by
- * the trail's wetness and the texture half for the foot, records the print's strength and advances the trail's
- * cursor (inferred: function-notes; the vertex expressions are verified from the words, the roles inferred).
+/* footprint_add 0x1b26e0: Adds one footprint to a trail: at the creature's foot joint (0x400, or 0x436 when `data` is
+ * nonzero) it fills the next print's six vertices (two triangles) with the foot's position and orientation, the colour
+ * scaled by the trail's wetness and the texture half for the foot, records the print's strength and advances the
+ * trail's cursor (inferred: function-notes; the vertex expressions are verified from the words, the roles inferred).
  *
  * The prints are six 36-byte vertex records through one running vertex index (verified: `mult index,36` and the
  * `+1` after each call). The original passes the colour as a 4-byte struct copied to a temporary before every
@@ -12,7 +10,7 @@
  * once (verified: lwc1 0(sp) and lwc1 8(sp); the print runs along (right.z, -right.x) and (right.x, right.z)).
  * $f5, $f6, $f23 and $f26 are the original's registers for rz, rx, z0 and back, and $f0/$f1 its temporaries
  * for the products rx*back and rz*back (verified from the words). The first print's x and z are read through copies of
- * pos.x and pos.z that x1 shares (the permuter's finding). */
+ * pos.x and pos.z that x1 shares. */
 #include "footprint.h"
 #include "actor_kind.h"
 #include "attach.h"

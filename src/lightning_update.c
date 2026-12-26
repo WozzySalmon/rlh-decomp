@@ -1,9 +1,8 @@
-/* lightning_update 0x1d3820: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its points are
- * 16-byte vectors worked with whole-vector helpers, the copies go through one scratch vector, and the volume and
- * fade are its own data, and it is built as C++).
- * One update of a Lightning actor: turns the loop sound on and off with its two trigger flags, moves the lit window
- * along its path, and when the flicker phase passes 1 spawns a bolt for each lit path segment; with damage on, hits
- * and pushes off every actor a segment meets. */
+/* lightning_update 0x1d3820: One update of a Lightning actor: turns the loop sound on and off with its two trigger
+ * flags, moves the lit window along its path, and when the flicker phase passes 1 spawns a bolt for each lit path
+ * segment; with damage on, hits and pushes off every actor a segment meets.
+ * Written this way to match: its points are 16-byte vectors worked with whole-vector helpers, the copies go through
+ * one scratch vector, and the volume and fade are its own data, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "rlh.h"
 OWN(0x410740, float lightning_sound_volume);

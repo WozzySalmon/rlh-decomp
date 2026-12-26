@@ -1,14 +1,13 @@
-/* npc_update 0x135958: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its cases stand in the
- * original's order, some falling into the next as the original's do, and the character's data block is read through
- * its own base).
- * A character's update. Takes a pending item, wakes a kind-0x14 one, gives control back if the controlled actor's
- * own player is down, then, when its update trigger is set, runs the state's step. The original is one function
- * (frame 0x100) whose switch cases the export split into the "functions" npc_state_idle 0x135ac4 (NPC_STATE_IDLE),
- * npc_state_oneshot 0x135d8c (NPC_STATE_ONE_SHOT), npc_advance_script_list 0x136320 (NPC_STATE_SCRIPT),
- * npc_wait_step 0x1363ec (NPC_STATE_WAIT) and npc_state_talk 0x1364c4 (NPC_STATE_TALK); they are jumped to, not
- * called, so they are written here as the cases' bodies, in one frame of the same size (their callees read stack
- * that the nested wait loops leave: a frame of another size changed the sound listener's matrix). Cases the export
- * names nowhere are written here too (verified from the disassembly, jump table 0x3f64a0). */
+/* npc_update 0x135958: A character's update. Takes a pending item, wakes a kind-0x14 one, gives control back if the
+ * controlled actor's own player is down, then, when its update trigger is set, runs the state's step. The original is
+ * one function (frame 0x100) whose switch cases the export split into the "functions" npc_state_idle 0x135ac4
+ * (NPC_STATE_IDLE), npc_state_oneshot 0x135d8c (NPC_STATE_ONE_SHOT), npc_advance_script_list 0x136320
+ * (NPC_STATE_SCRIPT), npc_wait_step 0x1363ec (NPC_STATE_WAIT) and npc_state_talk 0x1364c4 (NPC_STATE_TALK); they are
+ * jumped to, not called, so they are written here as the cases' bodies, in one frame of the same size (their callees
+ * read stack that the nested wait loops leave: a frame of another size changed the sound listener's matrix). Cases the
+ * export names nowhere are written here too (verified from the disassembly, jump table 0x3f64a0).
+ * Written this way to match: its cases stand in the original's order, some falling into the next as the original's do,
+ * and the character's data block is read through its own base. */
 #include "npc.h"
 #include "actor_kind.h"
 #include "trigger.h"

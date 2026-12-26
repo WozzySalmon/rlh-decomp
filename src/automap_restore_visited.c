@@ -1,6 +1,5 @@
-/* automap_restore_visited 0x167cc0: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Points each floor's section record, vertex count and explored set at the saved state's array entries (verified:
- * disassembly). */
+/* automap_restore_visited 0x167cc0: Points each floor's section record, vertex count and explored set at the saved
+ * state's array entries (verified: disassembly). */
 #include "automap.h"
 
 void automap_restore_visited(int state, AutomapNode *node)

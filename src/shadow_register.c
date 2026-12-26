@@ -1,8 +1,7 @@
-/* shadow_register 0x153088: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Called as a level loads: clears the shadow table (100 slots, 1600 bytes) and its count, which sits right after
- * the table (0x2db480; verified from the `1600(base)` address), then walks the actor list and registers every
- * actor of kind 5 to 7 that is the player (kind 5, shadow byte 3) or whose shadow word is 3 or 1 (the byte is
- * kept) (verified from the words; the meaning of the values is open). */
+/* shadow_register 0x153088: Called as a level loads: clears the shadow table (100 slots, 1600 bytes) and its count,
+ * which sits right after the table (0x2db480; verified from the `1600(base)` address), then walks the actor list and
+ * registers every actor of kind 5 to 7 that is the player (kind 5, shadow byte 3) or whose shadow word is 3 or 1 (the
+ * byte is kept) (verified from the words; the meaning of the values is open). */
 #include "shadow.h"
 #include "actor_kind.h"
 #include "save.h"

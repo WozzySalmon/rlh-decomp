@@ -1,11 +1,9 @@
-/* world_lights_destroy 0x129150: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since
- * RwFrameDestroy is declared returning RenderWare's success flag: declared void, the loop test's result was in v0
- * where the original has v1, 2 words off).
- * When the base world is loaded, destroys the four slots' lights and frames (verified).
- * The two slot arrays are addressed through char pointers (base + 4, base + 20) and the
- * four-light run is walked with a pointer, as the original's four separate addius show;
- * `stride` and `next` are the original's own induction variables (two 24s, i+1 kept in a
- * register). */
+/* world_lights_destroy 0x129150: When the base world is loaded, destroys the four slots' lights and frames (verified).
+ * The two slot arrays are addressed through char pointers (base + 4, base + 20) and the four-light run is walked with
+ * a pointer, as the original's four separate addius show; `stride` and `next` are the original's own induction
+ * variables (two 24s, i+1 kept in a register).
+ * Written this way to match: RwFrameDestroy is declared returning RenderWare's success flag: declared void, the loop
+ * test's result was in v0 where the original has v1, 2 words off. */
 #include "light.h"
 
 void world_lights_destroy(void)

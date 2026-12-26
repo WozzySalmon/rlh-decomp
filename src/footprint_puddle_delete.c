@@ -1,8 +1,7 @@
-/* footprint_puddle_delete 0x1b2b60: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the
- * loop indexes footprint_trails[] directly (one switch case per kind, each storing the wet-feet flag) and the copy
- * is memset(&footprint_trails[i])).
- * Clears every footprint trail tied to the puddle, and the wet-feet flag of
- * the creature (kind 5, 6 or 7) that owned it. */
+/* footprint_puddle_delete 0x1b2b60: Clears every footprint trail tied to the puddle, and the wet-feet flag of the
+ * creature (kind 5, 6 or 7) that owned it.
+ * Written this way to match: the loop indexes footprint_trails[] directly (one switch case per kind, each storing the
+ * wet-feet flag) and the copy is memset(&footprint_trails[i]). */
 #include "footprint.h"
 #include "actor_kind.h"
 #include "save.h"

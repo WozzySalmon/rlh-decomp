@@ -1,8 +1,7 @@
-/* movie_restore_graphics 0x1589e0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * If a movie was set up (movie_active, a gp-relative word of this file): frees the two subtitle fonts when subtitles
- * are on, restores the scratchpad, then (unless mode is 2) the VIF1/GIF DMA state and a GS reset, then frees the movie
- * buffers, restores RenderWare's sky device, reinstalls the vblank handler and clears the flag; returns 1 (0 when no
- * movie was active). Verified: disassembly; the roles inferred. */
+/* movie_restore_graphics 0x1589e0: If a movie was set up (movie_active, a gp-relative word of this file): frees the
+ * two subtitle fonts when subtitles are on, restores the scratchpad, then (unless mode is 2) the VIF1/GIF DMA state
+ * and a GS reset, then frees the movie buffers, restores RenderWare's sky device, reinstalls the vblank handler and
+ * clears the flag; returns 1 (0 when no movie was active). Verified: disassembly; the roles inferred. */
 #include "movie.h"
 #include "card.h"
 #include "scratchpad.h"

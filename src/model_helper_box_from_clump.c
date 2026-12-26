@@ -1,6 +1,5 @@
-/* model_helper_box_from_clump 0x1be720: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
- * change decomp-permuter found (2026-11-13; research/permuter/tries/model_helper_box_from_clump.c)).
- * Builds *box from the helper atomics of a clump; returns 1 when there was at least one, else 0. */
+/* model_helper_box_from_clump 0x1be720: Builds *box from the helper atomics of a clump; returns 1 when there was at
+ * least one, else 0. */
 #include "model.h"
 #include "system.h"
 

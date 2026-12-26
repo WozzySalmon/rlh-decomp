@@ -1,29 +1,29 @@
-/* boss_bfg_phase2 0x10d9f0: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the move target
- * is copied by an inline helper and the length is written out where it is used, as in boss_bfg_phase3).
- * Phase 2 of the BFG boss, run each update by boss_bfg_behaviour: a state machine on Creature.boss_phase (the data
- * block's word +0xf0; jump table at 0x3f58d0, 40 entries, states 0, 16, 17, 22, 25, 26, 27, 38 and 39). It always
- * returns 1 (verified). The BFG weapon actor is the pointer at data block +0x74 and is told what to do by messages
- * (141, 1, 10 and 113 here). Each update two timers count down by 1/30 and the boss's and the player's
- * positions are copied to the frame (verified). When the update ends with the boss's health under 0.333 of the
- * armour's count it tells the world message 140 {3}, goes idle and restarts at state 0 (verified).
- *  0   clears flag 0x1000000, target = the player, move timer 5 s, phase timer 30 s, health floor = health - 1500,
+/* boss_bfg_phase2 0x10d9f0: Phase 2 of the BFG boss, run each update by boss_bfg_behaviour: a state machine on
+ * Creature.boss_phase (the data block's word +0xf0; jump table at 0x3f58d0, 40 entries, states 0, 16, 17, 22, 25, 26,
+ * 27, 38 and 39). It always returns 1 (verified). The BFG weapon actor is the pointer at data block +0x74 and is told
+ * what to do by messages (141, 1, 10 and 113 here). Each update two timers count down by 1/30 and the boss's and the
+ * player's positions are copied to the frame (verified). When the update ends with the boss's health under 0.333 of
+ * the armour's count it tells the world message 140 {3}, goes idle and restarts at state 0 (verified). 0   clears flag
+ * 0x1000000, target = the player, move timer 5 s, phase timer 30 s, health floor = health - 1500,
  *      aim mode 1 or 2 by the sign of rand_bell(), tells the weapon 141, then runs state 16.
- *  16  moves toward the target (run, speed 30). When the phase timer has run out or the health is not above the
+ * 16  moves toward the target (run, speed 30). When the phase timer has run out or the health is not above the
  *      floor: state 25. When the move timer has run out: idle, state 17 and the move target is the target's
  *      position (or, with the target out of sight, the point round the nearest target, boss_bfg_aim_at).
  *      Else turns toward the target (idle first when the clip is 41).
- *  17  turns to the move target; then aim mode 2: clip 91, state 26, repeats = the weapon's data word 25; else
+ * 17  turns to the move target; then aim mode 2: clip 91, state 26, repeats = the weapon's data word 25; else
  *      clip 54, state 27, repeats = its word 11.
- *  26  clip 91 repeats; when done and out of repeats: target = player, state 16, move timer 5 s; on the event
+ * 26  clip 91 repeats; when done and out of repeats: target = player, state 16, move timer 5 s; on the event
  *      frame the weapon is told 1; near the player (under 4): state 38; else turns to the target.
  *  27  clip 54: on the event frame tells the weapon 1 and counts the repeats down (at 0: clip 1, then the same
  *      target/state/timer block that ends state 26, one block in the original); near the player: state 38.
- *  38  turns to the player; then clip 141, state 39.
- *  39  turns to the player; on the event frame hits him (message 10 {2, 12, 0}) when within 4; else asks him 113
+ * 38  turns to the player; then clip 141, state 39.
+ * 39  turns to the player; on the event frame hits him (message 10 {2, 12, 0}) when within 4; else asks him 113
  *      and, within 4, pushes him back; state 22 (run timer 2 s) or 17 when the clip is done.
- *  22  moves toward the target (walk) for the run timer, then state 17.
- *  25  clip 229 (flag 0x1000000, health floor again, phase timer 10 s), turning toward the target; when the phase
- *      timer runs out: state 0. */
+ * 22  moves toward the target (walk) for the run timer, then state 17.
+ * 25  clip 229 (flag 0x1000000, health floor again, phase timer 10 s), turning toward the target; when the phase
+ *      timer runs out: state 0.
+ * Written this way to match: the move target is copied by an inline helper and the length is written out where it is
+ * used, as in boss_bfg_phase3. */
 #include "creature_update.h"
 #include "cone.h"
 #include "attach.h"

@@ -1,11 +1,10 @@
-/* weapon_projectile_first_update 0x14d758: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since
- * its frame is scoped 16-byte vectors moved by whole-vector inline helpers, each beam end goes to beam_create with
- * its width, and it is built as C++).
- * The set-up of a projectile on its first update (verified from the disassembly; roles inferred from the port's
- * notes). Type 114 paints its model's vertex colours with the doubled tint once per tint (and halves the velocity
- * with a blast); types 120 and 133 open a beam from the place back along the facing; flag 0x800 gives the model the
- * material effect, 0x4000 starts clip 104, and 0x1000 picks the tangent point of the homing target's circle nearer
- * the facing. */
+/* weapon_projectile_first_update 0x14d758: The set-up of a projectile on its first update (verified from the
+ * disassembly; roles inferred from the port's notes). Type 114 paints its model's vertex colours with the doubled tint
+ * once per tint (and halves the velocity with a blast); types 120 and 133 open a beam from the place back along the
+ * facing; flag 0x800 gives the model the material effect, 0x4000 starts clip 104, and 0x1000 picks the tangent point
+ * of the homing target's circle nearer the facing.
+ * Written this way to match: its frame is scoped 16-byte vectors moved by whole-vector inline helpers, each beam end
+ * goes to beam_create with its width, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "ammo.h"
 #include "attach.h"

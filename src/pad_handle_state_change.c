@@ -1,13 +1,12 @@
-/* pad_handle_state_change 0x1ac1f0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the
- * record is fetched the second time by an inline helper that fills in the pointer).
- * Called when a pad port's state changes (the port's note): clears the port's connection words, records the new term
- * id (`id`) and the second argument, logs which controller it is (a switch on the id: 1 mouse, 2 NEGI-CON, 3 KONAMI
- * GUN, 4 standard, 5 analog (special), 6 NAMCO GUN, 7 analog (DualShock), 0x100 TSURI-CON, 0x300 JOG-CON, else
- * unknown) and fills the connection words (+0x164 .. +0x170); a standard pad (phase 2) is asked to change to analog
- * mode (scePadSetMainMode, retried until it succeeds or 100 failures), a DualShock is locked into its mode and put
- * into analog-button mode (scePadInfoPressMode / scePadEnterPressMode), and a phase 2 pad then has its actuators
- * counted (scePadInfoAct) and aligned (scePadSetActAlign, the same retry); last the port's mode-changed byte is
- * cleared. Verified from the words and strings; the roles of the words are inferred (input.h). */
+/* pad_handle_state_change 0x1ac1f0: Called when a pad port's state changes (the port's note): clears the port's
+ * connection words, records the new term id (`id`) and the second argument, logs which controller it is (a switch on
+ * the id: 1 mouse, 2 NEGI-CON, 3 KONAMI GUN, 4 standard, 5 analog (special), 6 NAMCO GUN, 7 analog (DualShock), 0x100
+ * TSURI-CON, 0x300 JOG-CON, else unknown) and fills the connection words (+0x164 .. +0x170); a standard pad (phase 2)
+ * is asked to change to analog mode (scePadSetMainMode, retried until it succeeds or 100 failures), a DualShock is
+ * locked into its mode and put into analog-button mode (scePadInfoPressMode / scePadEnterPressMode), and a phase 2 pad
+ * then has its actuators counted (scePadInfoAct) and aligned (scePadSetActAlign, the same retry); last the port's
+ * mode-changed byte is cleared. Verified from the words and strings; the roles of the words are inferred (input.h).
+ * Written this way to match: the record is fetched the second time by an inline helper that fills in the pointer. */
 #include "input.h"
 #include "system.h"
 

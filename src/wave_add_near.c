@@ -1,5 +1,6 @@
-/* wave_add_near 0x186810: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Takes a shockwave ring from the free list (nothing if none), copies the 128-byte template record wave_template_near over it, copies the caller's matrix into it at +0x30, zeroes progress and prev, and pushes it on the front of the active list (verified words). */
+/* wave_add_near 0x186810: Takes a shockwave ring from the free list (nothing if none), copies the 128-byte template
+ * record wave_template_near over it, copies the caller's matrix into it at +0x30, zeroes progress and prev, and pushes
+ * it on the front of the active list (verified words). */
 #include "bolt.h"
 
 void wave_add_near(RwMatrix *m)

@@ -1,12 +1,10 @@
-/* pad_wait_state_settled 0x1ab7a8: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * Polls scePadGetState for the port until it settles (the port's note): state 0 (not connected) logs it and
- * finishes, state 2 (finding the pad) sets the port's phase to 1 and finishes, state 6 (stable) sets the phase to
- * 2 and finishes, state 7 (error) logs it and returns 0; states 1 and 5 and the others keep waiting. Returns 1
- * once it settled (verified from the words; the state names are inferred from libpad).
- * The tests are a compare tree over the state, and the bodies follow the tree in the original's order: not
- * connected, phase 2, phase 1, communication error. A `switch` of these six labels is a jump table from this
- * compiler, so the tree is nested ifs. Its four `goto`s stay: the bodies sit after the tree, and inlining one
- * gives a NO MATCH of 39 to 48 words. */
+/* pad_wait_state_settled 0x1ab7a8: Polls scePadGetState for the port until it settles (the port's note): state 0 (not
+ * connected) logs it and finishes, state 2 (finding the pad) sets the port's phase to 1 and finishes, state 6 (stable)
+ * sets the phase to 2 and finishes, state 7 (error) logs it and returns 0; states 1 and 5 and the others keep waiting.
+ * Returns 1 once it settled (verified from the words; the state names are inferred from libpad). The tests are a
+ * compare tree over the state, and the bodies follow the tree in the original's order: not connected, phase 2, phase
+ * 1, communication error. A `switch` of these six labels is a jump table from this compiler, so the tree is nested
+ * ifs. Its four `goto`s stay: the bodies sit after the tree, and inlining one gives a NO MATCH of 39 to 48 words. */
 #include "input.h"
 #include "system.h"
 

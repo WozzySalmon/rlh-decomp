@@ -1,6 +1,6 @@
-/* movie_decode_thread_entry 0x163a30: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * The decode thread: resets the bitstream ring and the frame queue, runs movie_decode_loop, then waits until the queue is
- * empty and sets the state word to 3 (decode finished) (verified: disassembly). */
+/* movie_decode_thread_entry 0x163a30: The decode thread: resets the bitstream ring and the frame queue, runs
+ * movie_decode_loop, then waits until the queue is empty and sets the state word to 3 (decode finished) (verified:
+ * disassembly). */
 #include "movie.h"
 #include "ipu.h"
 

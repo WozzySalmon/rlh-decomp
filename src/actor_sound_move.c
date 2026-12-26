@@ -1,7 +1,8 @@
-/* actor_sound_move 0x194f98: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since it is a plain
- * for loop that steps the track pointer before the counter (track++, i++), with no goto and no asm).
- * Moves the playing track whose sound handle is `handle` to `to`: tells sound_move_actor_voices and copies the
- * position into the track (verified from the disassembly). Does nothing for a zero handle or position. */
+/* actor_sound_move 0x194f98: Moves the playing track whose sound handle is `handle` to `to`: tells
+ * sound_move_actor_voices and copies the position into the track (verified from the disassembly). Does nothing for a
+ * zero handle or position.
+ * Written this way to match: it is a plain for loop that steps the track pointer before the counter (track++, i++),
+ * with no goto and no asm. */
 #include "gameplay.h"
 #include "sound.h"
 

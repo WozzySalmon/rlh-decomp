@@ -1,10 +1,8 @@
-/* platform_update 0x1ce150: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the scratch union
- * is gone for scoped locals and inline helpers, with three 16-byte vectors, and it is built as C++, as the original
- * was: its two arms share stack slots).
- * One update of a platform (lift or turntable). While it has a target stop it moves (or
- * turns) one step, carrying along the actors standing on it (actors with flags2 bit 3 within its radius), and
- * starts the next segment or reports arrival (message 0x16); then it runs its raise / lower state from its trigger
- * flag. */
+/* platform_update 0x1ce150: One update of a platform (lift or turntable). While it has a target stop it moves (or
+ * turns) one step, carrying along the actors standing on it (actors with flags2 bit 3 within its radius), and starts
+ * the next segment or reports arrival (message 0x16); then it runs its raise / lower state from its trigger flag.
+ * Written this way to match: the scratch union is gone for scoped locals and inline helpers, with three 16-byte
+ * vectors, and it is built as C++, as the original was: its two arms share stack slots. */
 #define BUILT_AS_CXX
 #include "platform.h"
 #include "actor_kind.h"

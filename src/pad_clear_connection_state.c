@@ -1,6 +1,4 @@
-/* pad_clear_connection_state 0x1ab5b8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
- * change decomp-permuter found (2026-11-13; research/permuter/tries/pad_clear_connection_state.c)).
- * Zeroes a port's four connection words (+0x164..+0x170; verified). */
+/* pad_clear_connection_state 0x1ab5b8: Zeroes a port's four connection words (+0x164..+0x170; verified). */
 #include "input.h"
 
 void pad_clear_connection_state(int port)

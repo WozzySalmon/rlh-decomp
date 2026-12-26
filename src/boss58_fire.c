@@ -1,12 +1,11 @@
-/* boss58_fire 0x10a338: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the unit vector is
- * maths.h's inline vec3_normalize_inline, whose volatile scratch buffer takes the freed slot of the product before
- * it, and the turn and the step are inline helpers).
- * Fires boss 0x58's gun: takes the muzzle's forward and right axes (the attach point's matrix rows, or the boss's
- * own at +0x80 and +0x60), asks the boss for the muzzle point (message 126, into muzzle), aims along cos(n) x
- * forward - sin(n) x right flattened to the ground plane and normalised on VU0, where n is the shot counter
- * (boss58_shots & 0x7ff) through the sin and cos tables, moves the muzzle 2 along it, hitscans with the gun
+/* boss58_fire 0x10a338: Fires boss 0x58's gun: takes the muzzle's forward and right axes (the attach point's matrix
+ * rows, or the boss's own at +0x80 and +0x60), asks the boss for the muzzle point (message 126, into muzzle), aims
+ * along cos(n) x forward - sin(n) x right flattened to the ground plane and normalised on VU0, where n is the shot
+ * counter (boss58_shots & 0x7ff) through the sin and cos tables, moves the muzzle 2 along it, hitscans with the gun
  * (boss58_weapon) and advances the counter by a random 76.5 to 102.0 (verified: the arithmetic and calls; roles
- * inferred). */
+ * inferred).
+ * Written this way to match: the unit vector is maths.h's inline vec3_normalize_inline, whose volatile scratch buffer
+ * takes the freed slot of the product before it, and the turn and the step are inline helpers. */
 #include "creature_update.h"
 #include "weapon.h"
 #include "rand.h"

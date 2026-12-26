@@ -1,5 +1,8 @@
-/* water_grid_free 0x1e3fe8: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * Frees the buffers of water grid slot N (1 to 64; others ignored) that is in use: the positions, each layer's texture coordinates and the layer array, the heights, the velocities and the accelerations, clearing each pointer, then marks the slot unused (verified: disassembly). The slot index is decremented inside the `if` and the array is indexed by it each time: that is what keeps the index in a0 for the test and copies it to s3 for the calls (verified). */
+/* water_grid_free 0x1e3fe8: Frees the buffers of water grid slot N (1 to 64; others ignored) that is in use: the
+ * positions, each layer's texture coordinates and the layer array, the heights, the velocities and the accelerations,
+ * clearing each pointer, then marks the slot unused (verified: disassembly). The slot index is decremented inside the
+ * `if` and the array is indexed by it each time: that is what keeps the index in a0 for the test and copies it to s3
+ * for the calls (verified). */
 #include "water.h"
 #include "save.h"
 

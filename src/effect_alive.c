@@ -1,8 +1,7 @@
-/* effect_alive 0x17db18: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the instance
- * address and the compare's result go through locals and the generation-0 arm tests an unset local and index
- * before both returning 2 (a nudge from the permuter)).
- * 0 when the handle names a live effect (index within the table, generation matches and is not 0), else 2
- * (verified). */
+/* effect_alive 0x17db18: 0 when the handle names a live effect (index within the table, generation matches and is not
+ * 0), else 2 (verified).
+ * Written this way to match: the instance address and the compare's result go through locals and the generation-0 arm
+ * tests an unset local and index before both returning 2. */
 #include "effect.h"
 
 int effect_alive(int handle)
@@ -24,7 +23,7 @@ int effect_alive(int handle)
         return 2;
     if (generation == 0) {
         /* nudge: both arms return 2, so the value of `alive` (not set yet here) never matters; the test keeps
-           the original's branch to the shared return 2 (found by the permuter) */
+           the original's branch to the shared return 2 */
         if (alive || index)
             return 2;
         else

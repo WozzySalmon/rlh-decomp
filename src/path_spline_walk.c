@@ -1,9 +1,8 @@
-/* path_spline_walk 0x193c78: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the point is
- * copied float by float and wrapped is set after the call (so it is not kept in a saved register across it)).
- * The point at `*time` seconds into segment
- * `*index` of camera spline `spline`, then steps the time on by 1/30 and
- * the index at a segment's end. Returns 0 when the walk wrapped past the
- * last point (or the segment is a single point), else 1 (verified). */
+/* path_spline_walk 0x193c78: The point at `*time` seconds into segment `*index` of camera spline `spline`, then steps
+ * the time on by 1/30 and the index at a segment's end. Returns 0 when the walk wrapped past the last point (or the
+ * segment is a single point), else 1 (verified).
+ * Written this way to match: the point is copied float by float and wrapped is set after the call (so it is not kept
+ * in a saved register across it). */
 #include "path.h"
 
 int path_spline_walk(RwV3d *out, int spline, int *index, float *time)

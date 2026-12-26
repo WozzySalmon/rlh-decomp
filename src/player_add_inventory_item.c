@@ -1,13 +1,11 @@
-/* player_add_inventory_item 0x138868: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the
- * reserve word is written through a pointer-typed lvalue (the original's alias set: its next item->actor.type load
- * stays above the store) and the class slots are a struct member, whose +0x140 the original builds in a second
- * addiu).
- * The player picks up an item. A
- * weapon takes its type's slot (a second one of a held type only gives its
- * rounds to the reserve and is told message 0x12); ammo items add to the
- * reserve; the item types 0x118-0x11c get message 6; anything else goes to
- * the inventory. A kept item is flagged hidden and attached to the hand.
- * Returns the item kept (or the weapon already held), 0 if consumed. */
+/* player_add_inventory_item 0x138868: The player picks up an item. A weapon takes its type's slot (a second one of a
+ * held type only gives its rounds to the reserve and is told message 0x12); ammo items add to the reserve; the item
+ * types 0x118-0x11c get message 6; anything else goes to the inventory. A kept item is flagged hidden and attached to
+ * the hand.
+ * Returns the item kept (or the weapon already held), 0 if consumed.
+ * Written this way to match: the reserve word is written through a pointer-typed lvalue (the original's alias set: its
+ * next item->actor.type load stays above the store) and the class slots are a struct member, whose +0x140 the original
+ * builds in a second addiu. */
 #include "player.h"
 #include "inventory.h"
 #include "item.h"

@@ -1,7 +1,5 @@
-/* path_nearest_of_wrapper 0x1cbce8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Starts a path_nearest_of search afresh
- * (first = 1, limit 0) and returns the index it found, `count` when none
- * (verified). */
+/* path_nearest_of_wrapper 0x1cbce8: Starts a path_nearest_of search afresh (first = 1, limit 0) and returns the index
+ * it found, `count` when none (verified). */
 #include "path.h"
 
 int path_nearest_of_wrapper(Actor *actor, PathNode *from, int count, PathNode **candidates, float *distance)

@@ -1,18 +1,14 @@
-/* player_try_fire 0x137be8: byte for byte the original's (match_check.py: MATCH, 2026-11-20, since batch r723:
- * MATCH with player_fire_button_state taking the Player it is passed; in plain C: the armed-flag load's $2 pin is
- * not needed with actor_send_message declared void).
- * The upper-body fire step of a held button
- * (alt_fire for the alternate). Asks the weapon for its rounds (message 0x13),
- * refuses with a message box when the weapon type is disabled, then checks the
- * burst limit and the weapon's answer to message 0x49. With enough rounds it
- * plays the fire clip, and on the event frame sends the weapon message 1 (fire);
- * short of rounds it plays the dry-fire sound once and sends message 0x60. When
- * the clip reaches the row's eject frame it sends message 0x61. Returns 1 while
- * the fire cycle is done.
+/* player_try_fire 0x137be8: The upper-body fire step of a held button (alt_fire for the alternate). Asks the weapon
+ * for its rounds (message 0x13), refuses with a message box when the weapon type is disabled, then checks the burst
+ * limit and the weapon's answer to message 0x49. With enough rounds it plays the fire clip, and on the event frame
+ * sends the weapon message 1 (fire); short of rounds it plays the dry-fire sound once and sends message 0x60. When the
+ * clip reaches the row's eject frame it sends message 0x61. Returns 1 while the fire cycle is done.
  * The original reaches the player's and the weapon's data block through a base (p + 0x168, weapon + 0x168).
  * The player's weapon type and weapon and the weapon's cost, limits and counters are named in the headers;
  * this file takes each field's address from its struct and subtracts the data-block base, which keeps the
- * original's loads. */
+ * original's loads.
+ * Written this way to match: player_fire_button_state taking the Player it is passed; in plain
+ * C: the armed-flag load's $2 pin is not needed with actor_send_message declared void. */
 #include "strings.h"
 #include "player.h"
 #include "screen.h"

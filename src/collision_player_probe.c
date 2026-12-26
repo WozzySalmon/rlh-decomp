@@ -1,5 +1,10 @@
-/* collision_player_probe 0x1a2bc0: byte for byte the original's (match_check.py: MATCH, 2026-11-21).
- * Probes the world with a vertical line (1 above and 1 below) placed `distance` behind the actor along its forward axis (y zeroed; the attached actor's matrix row at +32 when attached, else the forward at +0x80): rw_world_line_intersect with line_steep_hit_cb keeping the hit fraction in a local (-1 when none); when it is >= 0 the hit point is worked out into locals nothing reads and 1 is returned, else 0 (verified: the words; the stack locals' roles open). The forward axis is read as the attached matrix's `at` row via an inline RwV3d copy and the line's two ends are copied through one temporary (verified: the original's lwc1/swc1 forms and its ldl/ldr copies through sp+0x50). */
+/* collision_player_probe 0x1a2bc0: Probes the world with a vertical line (1 above and 1 below) placed `distance`
+ * behind the actor along its forward axis (y zeroed; the attached actor's matrix row at +32 when attached, else the
+ * forward at +0x80): rw_world_line_intersect with line_steep_hit_cb keeping the hit fraction in a local (-1 when
+ * none); when it is >= 0 the hit point is worked out into locals nothing reads and 1 is returned, else 0 (verified:
+ * the words; the stack locals' roles open). The forward axis is read as the attached matrix's `at` row via an inline
+ * RwV3d copy and the line's two ends are copied through one temporary (verified: the original's lwc1/swc1 forms and
+ * its ldl/ldr copies through sp+0x50). */
 #include "collision.h"
 #include "attach.h"
 #include "player.h"

@@ -1,7 +1,5 @@
-/* save_game_to_memory 0x1ccdc0: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since card.h's
- * CardInitEntry.fn returns a value, which gives the card's virtual call the original's registers). What it needs:
- * checkpoint_size is the file's own gp-relative data (OWN), the loop
- * index is unsigned (sltiu), and card_get's body is written out.
+/* save_game_to_memory 0x1ccdc0: checkpoint_size is the file's own gp-relative data (OWN), the loop index is unsigned
+ * (sltiu), and card_get's body is written out.
  * Builds a save in memory. Mode 0x49 is the
  * automatic checkpoint (marker 0x68, inventory, the persistent data; its
  * size kept in checkpoint_size; returns 1). Any other mode is the card

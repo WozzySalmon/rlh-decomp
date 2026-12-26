@@ -1,6 +1,7 @@
-/* pad_clear_analog_state 0x1ab550: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the
- * twenty stores are written out one by one (no loops), with analog[15] last so the scheduler puts it first).
- * Zeroes a port's twenty analog, pressure and rumble state words (+0x118..+0x154 and +0x198..+0x1a4; verified). */
+/* pad_clear_analog_state 0x1ab550: Zeroes a port's twenty analog, pressure and rumble state words (+0x118..+0x154 and
+ * +0x198..+0x1a4; verified).
+ * Written this way to match: the twenty stores are written out one by one (no loops), with analog[15] last so the
+ * scheduler puts it first. */
 #include "input.h"
 
 void pad_clear_analog_state(int port)

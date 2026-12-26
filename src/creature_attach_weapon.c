@@ -1,10 +1,9 @@
-/* creature_attach_weapon 0x11d310: byte for byte the original's (match_check.py: MATCH, 2026-11-22 ).
- * Holds `weapon` in the creature's hand (attach mode `mode` is the joint) (inferred: roles; verified: the
- * arithmetic). With a weapon: asks creature_weapon_offset for its offset and rotation, builds its matrix from the
- * rotation turned by the inverse of the hand frame of its model (held_frames: the 3x3 transposed, with the
- * translation that undoes the frame's position), writes the rows and the offset into the weapon, sets its flag
- * 0x2000000, attaches it (attach_to_joint) and clears its flag 8. With or without one, the creature then records
- * it (weapon at +0x1dc) and its type (+0x1d4, read even for no weapon, as the original does). */
+/* creature_attach_weapon 0x11d310: Holds `weapon` in the creature's hand (attach mode `mode` is the joint) (inferred:
+ * roles; verified: the arithmetic). With a weapon: asks creature_weapon_offset for its offset and rotation, builds its
+ * matrix from the rotation turned by the inverse of the hand frame of its model (held_frames: the 3x3 transposed, with
+ * the translation that undoes the frame's position), writes the rows and the offset into the weapon, sets its flag
+ * 0x2000000, attaches it (attach_to_joint) and clears its flag 8. With or without one, the creature then records it
+ * (weapon at +0x1dc) and its type (+0x1d4, read even for no weapon, as the original does). */
 #include "creature_update.h"
 #include "npc.h"
 #include "weapon.h"

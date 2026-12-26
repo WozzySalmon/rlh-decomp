@@ -1,14 +1,14 @@
-/* automap_locks_draw 0x166e58: byte for byte the original's (match_check.py: MATCH, 2026-11-18). What it took:
+/* automap_locks_draw 0x166e58: Draws the lock marker model (model group 364) at each position in the list: the
+ * position is shifted by 256 on x and z, z negated, moved by the floor object's frame, turned half a turn about x and
+ * then about y, and put on the screen by the automap's scale and pan (verified: disassembly).
+ * Written this way to match:
  * - the automap globals as fields of automap_floor_table (automap.h): the original reaches scale, pan and the
  *   floor in view from one base register holding 0x2e03c0;
  * - the turn into map space as automap_to_map (automap.h), an inline function taking the position by pointer
  *   (inferred: automap_label_draw runs the same words and matches with it too; screen22_draw has the same steps);
  * - in automap_to_map, the turn matrix's identity written as RenderWare's RwMatrixSetIdentity macro (chained
  *   stores in a do-while), which is its store order, and x and z held in locals around the first adjustment, which
- *   is the original's order of stores and negation.
- * Draws the lock marker model (model group 364) at each position in the list: the position is shifted by 256 on x
- * and z, z negated, moved by the floor object's frame, turned half a turn about x and then about y, and put on the
- * screen by the automap's scale and pan (verified: disassembly). */
+ *   is the original's order of stores and negation. */
 #include "automap.h"
 #include "ui_draw.h"
 

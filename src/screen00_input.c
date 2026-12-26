@@ -1,14 +1,11 @@
-/* screen00_input 0x1727e8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the six HUD globals
- * are the file's own gp-relative data (OWN), the player's weapon and saved word are read off the record base the
- * original builds once (ACTOR_DATA), and the message call goes through the void cast the original's registers
- * show).
- * The gameplay screen's per-update HUD bookkeeping:
- * leaves the pause mode when no fade runs (unless it is 1, -1 or 5), counts
- * the two 20-update flash timers down, and restarts them when the held
- * weapon's ammo total or the player's hit points change (verified; the
- * timers are read by nothing, frontend-rules.md). The held weapon and the
- * saved word it scales by are read off the player's record (+0x168), the
- * base the original builds once (verified: addiu s0,v0,360). */
+/* screen00_input 0x1727e8: The gameplay screen's per-update HUD bookkeeping: leaves the pause mode when no fade runs
+ * (unless it is 1, -1 or 5), counts the two 20-update flash timers down, and restarts them when the held weapon's ammo
+ * total or the player's hit points change (verified; the timers are read by nothing, frontend-rules.md). The held
+ * weapon and the saved word it scales by are read off the player's record (+0x168), the base the original builds once
+ * (verified: addiu s0,v0,360).
+ * Written this way to match: the six HUD globals are the file's own gp-relative data (OWN), the player's weapon and
+ * saved word are read off the record base the original builds once (ACTOR_DATA), and the message call goes through the
+ * void cast the original's registers show. */
 #include "screen.h"
 #include "player.h"
 #include "weapon.h"

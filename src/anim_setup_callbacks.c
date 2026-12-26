@@ -1,7 +1,6 @@
-/* anim_setup_callbacks 0x19cbc0: byte for byte the original's (match_check.py: MATCH, 2026-12-25, plain C with the game's
- * own compiler).
- * Clears the clump's frame-animation tracks of animations (anim_frame_detach_named_cb), then sets the end
- * callbacks on all its frames (anim_set_end_callbacks_frame); returns whether any was set. */
+/* anim_setup_callbacks 0x19cbc0: Clears the clump's frame-animation tracks of animations (anim_frame_detach_named_cb),
+ * then sets the end callbacks on all its frames (anim_set_end_callbacks_frame); returns whether any was set.
+ * Written this way to match: plain C with the game's own compiler. */
 #include "anim_frames.h"
 #include "renderware.h"
 

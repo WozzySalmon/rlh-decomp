@@ -1,9 +1,6 @@
-/* overlay_node_render 0x184390: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is written
- * with RenderWare's packet macros, its quad's word stores keep their order, and the bone loop and the blend registers are
- * macros of their own).
- * Draws one mesh of the shield flash's overlay (the callback for a whole mesh, slot 5 of
- * the overlay's node): it writes the DMA packet, then counts a use of the mesh's buffer and returns 1. The packet,
- * in order (verified from the words; what the words mean is inferred from the GS packet format):
+/* overlay_node_render 0x184390: Draws one mesh of the shield flash's overlay (the callback for a whole mesh, slot 5 of
+ * the overlay's node): it writes the DMA packet, then counts a use of the mesh's buffer and returns 1. The packet, in
+ * order (verified from the words; what the words mean is inferred from the GS packet format):
  *  - the opening tag (its size counts the bones) and a header quad;
  *  - the overlay's colour and its two settings (overlay_source; the settings' roles are open);
  *  - the atomic's matrix, its rows made square to each other, times the camera's turned over (its transpose);
@@ -12,7 +9,9 @@
  *  - the clipper's mode and its two draw tables;
  *  - the blend registers: set when the instance asks for it (+0x40), put back when they were set, else padding;
  *  - the texture, when it isn't the one already set, and a reference to the mesh's own packet.
- * The word stores keep their order because PacketQuad's words are volatile (packet.h). */
+ * The word stores keep their order because PacketQuad's words are volatile (packet.h).
+ * Written this way to match: it is written with RenderWare's packet macros, its quad's word stores keep their order,
+ * and the bone loop and the blend registers are macros of their own. */
 #include "renderware.h"
 #include "model_instance.h"
 #include "overlay.h"

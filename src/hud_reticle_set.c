@@ -1,7 +1,7 @@
-/* hud_reticle_set 0x1724c8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Called by weapon_lock_reticle while a lock-on builds: stores the reticle's world
- * position, the update counter it was set at (hud_reticle_frame; screen00_draw projects it while it is under 2 updates old), the closed
- * fraction (f12, hud_reticle_closed; read by hud_reticle_draw) and its second float argument (f13, never read; open). Verified from the words. */
+/* hud_reticle_set 0x1724c8: Called by weapon_lock_reticle while a lock-on builds: stores the reticle's world position,
+ * the update counter it was set at (hud_reticle_frame; screen00_draw projects it while it is under 2 updates old), the
+ * closed fraction (f12, hud_reticle_closed; read by hud_reticle_draw) and its second float argument (f13, never read;
+ * open). Verified from the words. */
 #include "weapon.h"
 #include "screen.h"
 

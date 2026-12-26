@@ -1,8 +1,8 @@
-/* shield_recharge_update 0x12fe48: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * A shield recharger charges the actors near it (verified: disassembly; roles inferred from the port's note). While its
- * charge (the 16-bit hit points, actor +0x26c) is above 1, it searches for actors of kind 0x39 within the radius at data +0x20
- * and sends each message 33 with its share of the rate in data +0x1c (points a second): update_counter % 30 spreads the
- * rate over the 30 frames of a second, giving the difference of the whole points reached at this frame and the one before. */
+/* shield_recharge_update 0x12fe48: A shield recharger charges the actors near it (verified: disassembly; roles
+ * inferred from the port's note). While its charge (the 16-bit hit points, actor +0x26c) is above 1, it searches for
+ * actors of kind 0x39 within the radius at data +0x20 and sends each message 33 with its share of the rate in data
+ * +0x1c (points a second): update_counter % 30 spreads the rate over the 30 frames of a second, giving the difference
+ * of the whole points reached at this frame and the one before. */
 #include "gameplay.h"
 #include "actor_kind.h"
 #include "actor_update.h"

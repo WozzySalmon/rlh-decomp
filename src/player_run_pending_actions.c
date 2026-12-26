@@ -1,9 +1,7 @@
-/* player_run_pending_actions 0x139d48: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the
- * pending-actions words read off the data block at p+0x168, with the script store through the block, which gives
- * it the lower callee-saved register as the original's has).
- * Runs the player's pending script action list; when it ends, leaves PLAYER_SCRIPTED for PLAYER_IDLE or
- * PLAYER_FOLLOW_PATH and runs the path
- * node's actions. */
+/* player_run_pending_actions 0x139d48: Runs the player's pending script action list; when it ends, leaves
+ * PLAYER_SCRIPTED for PLAYER_IDLE or PLAYER_FOLLOW_PATH and runs the path node's actions.
+ * Written this way to match: the pending-actions words read off the data block at p+0x168, with the script store
+ * through the block, which gives it the lower callee-saved register as the original's has. */
 #include "script.h"
 #include "player.h"
 #include "path.h"

@@ -1,7 +1,8 @@
-/* shadow_add_spawned 0x153190: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the block
- * pointer inside the kind test keeps its addiu in the loop, and the loop keeps both the index and the slot walk).
- * An actor of kind 5 to 7 with a shadow word takes the first free spawned-shadow slot (75 to 99), recording its
- * shadow byte (the low byte of the kind's block word 14, at actor +0x1a0) and the low half of its serial. */
+/* shadow_add_spawned 0x153190: An actor of kind 5 to 7 with a shadow word takes the first free spawned-shadow slot (75
+ * to 99), recording its shadow byte (the low byte of the kind's block word 14, at actor +0x1a0) and the low half of
+ * its serial.
+ * Written this way to match: the block pointer inside the kind test keeps its addiu in the loop, and the loop keeps
+ * both the index and the slot walk. */
 #include "shadow.h"
 #include "actor_kind.h"
 

@@ -1,11 +1,10 @@
-/* shadow_pipeline_create 0x155308: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * Builds the projected shadows' RenderWare pipeline like particle_pipeline_create: creates and locks a pipeline,
- * adds the PS2 manager fragment, copies the library's xyz, uv, rgba and xyz clusters into this file's four
- * (in their destination's address order, 0x413310 up; the order matters for the register choice),
- * sets each one's flags to (flags & ~0x2000) | 0xd, unlocks, hands them to the node as VU code arrays in slots 0,
- * 1, 3 and 5, sets the VU buffer sizes (4, 56, 18), then the node's private words (224, shadow_receivers_instance,
- * the table at 0x2db4c0) and stores the locked pipeline in shadow_pipeline. Returns 1 on success, 0 on failure
- * (verified words; roles inferred). */
+/* shadow_pipeline_create 0x155308: Builds the projected shadows' RenderWare pipeline like particle_pipeline_create:
+ * creates and locks a pipeline, adds the PS2 manager fragment, copies the library's xyz, uv, rgba and xyz clusters
+ * into this file's four (in their destination's address order, 0x413310 up; the order matters for the register
+ * choice), sets each one's flags to (flags & ~0x2000) | 0xd, unlocks, hands them to the node as VU code arrays in
+ * slots 0, 1, 3 and 5, sets the VU buffer sizes (4, 56, 18), then the node's private words (224,
+ * shadow_receivers_instance, the table at 0x2db4c0) and stores the locked pipeline in shadow_pipeline. Returns 1 on
+ * success, 0 on failure (verified words; roles inferred). */
 #include "shadow.h"
 
 int shadow_pipeline_create(void)

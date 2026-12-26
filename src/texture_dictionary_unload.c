@@ -1,6 +1,5 @@
-/* texture_dictionary_unload 0x1e0bc0: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * With a level dictionary loaded: in layer 7, frees the bitmap slots, destroys every dictionary
- * (texture_dictionary_destroy) and clears level_texture_dictionary (verified from the words). */
+/* texture_dictionary_unload 0x1e0bc0: With a level dictionary loaded: in layer 7, frees the bitmap slots, destroys
+ * every dictionary (texture_dictionary_destroy) and clears level_texture_dictionary (verified from the words). */
 #include "level_data.h"
 #include "bitmap.h"
 #include "mem.h"

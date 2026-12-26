@@ -1,11 +1,9 @@
-/* ingame_menu_items_tab_draw 0x16ab98: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the
- * model page is read through a pointer temporary that keeps the 8960-byte offset in the load, the model loop is a
- * while over menu_page_models[2], and the two label colours are this file's gp data).
- * The items page: its models (the ninth, the other page's tab, fades to
- * 0x40), the item
- * list (inv_items_draw), then the labels: the first dim, the rest bright (verified). The pages' models are one
- * table of 20-record pages: this page starts 40 records into it, and the pointer form below keeps that page offset
- * in the load. The labels are the automap page's texts 36 lines on. */
+/* ingame_menu_items_tab_draw 0x16ab98: The items page: its models (the ninth, the other page's tab, fades to 0x40),
+ * the item list (inv_items_draw), then the labels: the first dim, the rest bright (verified). The pages' models are
+ * one table of 20-record pages: this page starts 40 records into it, and the pointer form below keeps that page offset
+ * in the load. The labels are the automap page's texts 36 lines on.
+ * Written this way to match: the model page is read through a pointer temporary that keeps the 8960-byte offset in the
+ * load, the model loop is a while over menu_page_models[2], and the two label colours are this file's gp data. */
 #include "ui_draw.h"
 #include "ingame_menu.h"
 

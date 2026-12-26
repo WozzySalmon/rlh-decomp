@@ -1,13 +1,10 @@
-/* creature_message_turn 0x11ed38: byte for byte the original's (match_check.py: MATCH, 2026-12-25, since the zero
- * velocity is copied by vec3_from_floats, as the matrix rows are elsewhere).
- * a turn command (message direction bits): stops its velocity, sets
- * CREATURE_STATE_IDLE, then by the bits: 0x10 CREATURE_STATE_TURN and a
- * turn of the armour record's +0x10 degrees (a float), 0x20
- * CREATURE_STATE_TURN_BACK and the same turn negated (it overrides 0x10);
- * then 8 CREATURE_STATE_WALK, else 2 CREATURE_STATE_RUN_CLIP, else 4
- * CREATURE_STATE_WALK_CLIP, each replacing the state set so far. A nonzero
- * turn rotates the actor about y by that many degrees (2048 steps to 360).
- * (inferred: roles; verified: the branches and constants) */
+/* creature_message_turn 0x11ed38: A turn command (message direction bits): stops its velocity, sets
+ * CREATURE_STATE_IDLE, then by the bits: 0x10 CREATURE_STATE_TURN and a turn of the armour record's +0x10 degrees (a
+ * float), 0x20 CREATURE_STATE_TURN_BACK and the same turn negated (it overrides 0x10); then 8 CREATURE_STATE_WALK,
+ * else 2 CREATURE_STATE_RUN_CLIP, else 4 CREATURE_STATE_WALK_CLIP, each replacing the state set so far. A nonzero turn
+ * rotates the actor about y by that many degrees (2048 steps to 360). (inferred: roles; verified: the branches and
+ * constants)
+ * Written this way to match: the zero velocity is copied by vec3_from_floats, as the matrix rows are elsewhere. */
 #include "creature.h"
 #include "player.h"
 

@@ -1,10 +1,9 @@
-/* iris_door_someone_near 0x1b5920: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the
- * centre is copied member by member, the query and centre are declared in that order, and the loop's two kind
- * tests are one if with a logical or, each branching to the one epilogue).
- * Whether an actor within the door's reach
- * (word 11) of its position (the attachment's position when attached)
+/* iris_door_someone_near 0x1b5920: Whether an actor within the door's reach (word 11) of its position (the
+ * attachment's position when attached)
  * should open it: for an automatic door (word 16) any non-player, else
- * any actor of kind 7. 0 when the reach is not positive. */
+ * any actor of kind 7. 0 when the reach is not positive.
+ * Written this way to match: the centre is copied member by member, the query and centre are declared in that order,
+ * and the loop's two kind tests are one if with a logical or, each branching to the one epilogue. */
 #include "iris_door.h"
 #include "actor_kind.h"
 

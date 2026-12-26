@@ -1,12 +1,11 @@
-/* creature_death_blast 0x11f028: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its frame is
- * scoped 16-byte vectors, its colours and vectors go to explosion_spawn as copies made at the call, and it is built
- * as C++).
- * A creature of a blast type dies in an explosion (verified from the disassembly; roles inferred). With an effect id
- * in burst_effect it starts that effect, else spawns an explosion at its centre (types 41, 56, 57: big, sound 294-296;
- * types 35, 28: small, 0.5 below the body, sound 297-299). Sets actor flag 0x80, then sends message 10 (a hit of
- * type 4) to every actor of filter 0xa7 in the radius with a clear line: full damage within the inner radius, less
- * beyond it, none past the radius. Health goes to 0. A type listed in none of those leaves the radii and the damage
- * as the caller's registers had them (open: the original reads f20-f22 and s5 unset). */
+/* creature_death_blast 0x11f028: A creature of a blast type dies in an explosion (verified from the disassembly; roles
+ * inferred). With an effect id in burst_effect it starts that effect, else spawns an explosion at its centre (types
+ * 41, 56, 57: big, sound 294-296; types 35, 28: small, 0.5 below the body, sound 297-299). Sets actor flag 0x80, then
+ * sends message 10 (a hit of type 4) to every actor of filter 0xa7 in the radius with a clear line: full damage within
+ * the inner radius, less beyond it, none past the radius. Health goes to 0. A type listed in none of those leaves the
+ * radii and the damage as the caller's registers had them (open: the original reads f20-f22 and s5 unset).
+ * Written this way to match: its frame is scoped 16-byte vectors, its colours and vectors go to explosion_spawn as
+ * copies made at the call, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "creature.h"
 #include "attach.h"

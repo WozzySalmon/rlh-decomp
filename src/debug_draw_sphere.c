@@ -1,13 +1,13 @@
-/* debug_draw_sphere 0x1ab250: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since file-local
- * static __inline__ helpers for the colour bytes and the uv pair put those stores in the original's scheduler
- * order).
- * The debug view's wireframe sphere (the port's note; debug_draw_sphere_white passes white): 12 latitude rings of 16 vertices each, the ring at angle
- * (lat * 500 / 12 - 230) of the 2048-step turn, vertex positions centre + radius * (cos(lat) * cos(seg), sin(lat), cos(lat) * sin(seg)) with seg = 128 steps
- * apart; each vertex is coloured (debug_line_vertex_set: the red, green, blue bytes, alpha 255, uv 0). Edges: each vertex to the next one round its ring, and
- * (below the last ring) to the vertex 16 on. Then transforms the 192 vertices and, if that works, draws the 736 indices as lines and ends the batch.
- * Verified from the words; the angle origin and the parameter roles are inferred. `direction` and `scaled` are locals
- * the original computes and stores but never reads back (its dead stores at sp+0x430 and sp+0x410 are what puts its
- * frame at 8736 bytes; verified from the words). */
+/* debug_draw_sphere 0x1ab250: The debug view's wireframe sphere (the port's note; debug_draw_sphere_white passes
+ * white): 12 latitude rings of 16 vertices each, the ring at angle (lat * 500 / 12 - 230) of the 2048-step turn,
+ * vertex positions centre + radius * (cos(lat) * cos(seg), sin(lat), cos(lat) * sin(seg)) with seg = 128 steps apart;
+ * each vertex is coloured (debug_line_vertex_set: the red, green, blue bytes, alpha 255, uv 0). Edges: each vertex to
+ * the next one round its ring, and (below the last ring) to the vertex 16 on. Then transforms the 192 vertices and, if
+ * that works, draws the 736 indices as lines and ends the batch. Verified from the words; the angle origin and the
+ * parameter roles are inferred. `direction` and `scaled` are locals the original computes and stores but never reads
+ * back (its dead stores at sp+0x430 and sp+0x410 are what puts its frame at 8736 bytes; verified from the words).
+ * Written this way to match: file-local static __inline__ helpers for the colour bytes and the uv pair put those
+ * stores in the original's scheduler order. */
 #include "maths.h"
 #include "renderware.h"
 #include "system.h"

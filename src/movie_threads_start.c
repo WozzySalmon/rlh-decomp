@@ -1,11 +1,10 @@
-/* movie_threads_start 0x159000: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since game_gp is an
- * int (its address is built in one piece), written plainly).
- * Starts the movie playback of the file `name` (verified: disassembly): clears the vsync handler's words, enables the
- * DMAC and clears its channel 2 flag, initialises the file ring, the MPEG library and decoder state (with the buffers
- * movie_alloc_buffers made), the soundtrack stream and the video decoder (and the audio one when the movie has a
- * soundtrack), the frame queue (its images through the uncached alias, 0x20000000), then creates and starts the idle
- * thread and the decode thread (priority 1, the game's gp), opens the file (retrying until it works) and installs
- * the vsync INTC and the DMAC handlers for channel/cause 2. */
+/* movie_threads_start 0x159000: Starts the movie playback of the file `name` (verified: disassembly): clears the vsync
+ * handler's words, enables the DMAC and clears its channel 2 flag, initialises the file ring, the MPEG library and
+ * decoder state (with the buffers movie_alloc_buffers made), the soundtrack stream and the video decoder (and the
+ * audio one when the movie has a soundtrack), the frame queue (its images through the uncached alias, 0x20000000),
+ * then creates and starts the idle thread and the decode thread (priority 1, the game's gp), opens the file (retrying
+ * until it works) and installs the vsync INTC and the DMAC handlers for channel/cause 2.
+ * Written this way to match: game_gp is an int (its address is built in one piece), written plainly. */
 #include "movie.h"
 #include "engine_init.h"
 #include "ring_buffer.h"

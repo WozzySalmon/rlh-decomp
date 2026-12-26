@@ -1,13 +1,10 @@
-/* door_message 0x12aa28: byte for byte the original's (match_check.py: MATCH, 2026-11-14, no gotos: every case
- * breaks to one shared return 1 after the switch, with door_position inline, the original's case-body order and
- * case 9's arms in the original's order).
- * A door's messages. 1 and 2 ask it to open or close
- * (not when locked); 5 is the player's touch (a locked door opens with its key
- * item, a keypad door opens the keypad, a plain one opens when its lock trigger
- * is set and the player is near and facing it); 9 sets it locked or unlocked;
- * 0x12 deletes it; 0x1d plays a clip; 0x47 changes state; 0x51 answers whether
- * it can be opened by hand; 0x59 sets the requested state; 0x69 unlocks it;
- * 0x74, 0x7e and 0x84 hand out values. */
+/* door_message 0x12aa28: A door's messages. 1 and 2 ask it to open or close (not when locked); 5 is the player's touch
+ * (a locked door opens with its key item, a keypad door opens the keypad, a plain one opens when its lock trigger is
+ * set and the player is near and facing it); 9 sets it locked or unlocked; 0x12 deletes it; 0x1d plays a clip; 0x47
+ * changes state; 0x51 answers whether it can be opened by hand; 0x59 sets the requested state; 0x69 unlocks it; 0x74,
+ * 0x7e and 0x84 hand out values.
+ * Written this way to match: no gotos: every case breaks to one shared return 1 after the switch, with door_position
+ * inline, the original's case-body order and case 9's arms in the original's order. */
 #include "door.h"
 #include "screen.h"
 #include "inventory.h"

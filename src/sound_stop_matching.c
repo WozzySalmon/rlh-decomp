@@ -1,10 +1,8 @@
-/* sound_stop_matching 0x155e28: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the file's
- * own gp-relative active_sound_count (OWN), an unsigned countdown compared with 0xffffffff, and i loaded before
- * the ms conversion and decremented after it).
- * For each active sound whose owner is `owner`
- * (0 = any) and category is `category` (0x265 = any), stops it, fading over
- * `seconds` when that is at least a millisecond, and releases its group's
- * ducking (verified). Goes from the last active sound to the first. */
+/* sound_stop_matching 0x155e28: For each active sound whose owner is `owner` (0 = any) and category is `category`
+ * (0x265 = any), stops it, fading over `seconds` when that is at least a millisecond, and releases its group's ducking
+ * (verified). Goes from the last active sound to the first.
+ * Written this way to match: the file's own gp-relative active_sound_count (OWN), an unsigned countdown compared with
+ * 0xffffffff, and i loaded before the ms conversion and decremented after it. */
 #include "sound.h"
 
 OWN(0x40f9b8, int active_sound_count);            /* the count (verified: gp-relative here; the header's name) */

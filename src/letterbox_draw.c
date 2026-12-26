@@ -1,11 +1,10 @@
-/* letterbox_draw 0x1d05a0: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the quad[0].x
- * store was moved to the head of the corner block).
- * The corner stores' order matters: the original stores quad[0].x first and quad[6].x last.
- * Draws the cinematic letterbox as two black bars over the 512 x 448 frame, each four
- * immediate-mode vertices at the near screen depth, reciprocal depth 1/near of game_view and opaque black, drawn as
- * one primitive each. The top bar runs from the frame's top down to the height `amount * 56 / total`; the bottom bar
- * mirrors it from the frame's bottom up. Its last render state hands the fog's enable flag back. (Verified from the
- * words; the state numbers are inferred from the calls' order.) */
+/* letterbox_draw 0x1d05a0: The corner stores' order matters: the original stores quad[0].x first and quad[6].x last.
+ * Draws the cinematic letterbox as two black bars over the 512 x 448 frame, each four immediate-mode vertices at the
+ * near screen depth, reciprocal depth 1/near of game_view and opaque black, drawn as one primitive each. The top bar
+ * runs from the frame's top down to the height `amount * 56 / total`; the bottom bar mirrors it from the frame's
+ * bottom up. Its last render state hands the fog's enable flag back. (Verified from the words; the state numbers are
+ * inferred from the calls' order.)
+ * Written this way to match: the quad[0].x store was moved to the head of the corner block. */
 #include "screenfx.h"
 #include "camera.h"
 #include "renderware.h"

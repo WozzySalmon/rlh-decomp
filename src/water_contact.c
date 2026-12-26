@@ -1,10 +1,10 @@
-/* water_contact 0x1e5f88: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its points are
- * 16-byte vectors in blocks of their own, copied and worked with whole-vector helpers, and the actor's facing is
- * copied in each arm, and it is built as C++).
- * An actor touches the water. Works out how far the actor moved this update (VU0 distance from its previous position
- * to its body position) and, when over 0.01, ripples the grid and plays the contact sound. For a cylinder grid it
- * pushes the actor back out to the cylinder's radius; for a plane it pushes it back to the surface along the bounce
- * direction. Both send message 0x39 (read back a float) and, past a limit, message 10 (a hit) to the actor. */
+/* water_contact 0x1e5f88: An actor touches the water. Works out how far the actor moved this update (VU0 distance from
+ * its previous position to its body position) and, when over 0.01, ripples the grid and plays the contact sound. For a
+ * cylinder grid it pushes the actor back out to the cylinder's radius; for a plane it pushes it back to the surface
+ * along the bounce direction. Both send message 0x39 (read back a float) and, past a limit, message 10 (a hit) to the
+ * actor.
+ * Written this way to match: its points are 16-byte vectors in blocks of their own, copied and worked with
+ * whole-vector helpers, and the actor's facing is copied in each arm, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "water.h"
 #include "actor_kind.h"

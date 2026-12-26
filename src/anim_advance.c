@@ -1,10 +1,10 @@
-/* anim_advance 0x19d8d8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the mode and
- * upper-mode reads moved after the early return, the mode word is read through a long view where the original uses
- * ld, and the upper layer's work sits inside its own if so the "pending 0" store stays at the function's tail).
- * Steps an animation record's two layers by their time steps (a negative step when the mode counts down, bit 4):
- * moves the lower and upper interpolators, clears the playing flags when a play-once clip (mode bit 2) passes its
- * end, and updates the hierarchy's matrices (deferring the upper layer's when an instance is bound and `flag` is
- * 0). */
+/* anim_advance 0x19d8d8: Steps an animation record's two layers by their time steps (a negative step when the mode
+ * counts down, bit 4): moves the lower and upper interpolators, clears the playing flags when a play-once clip (mode
+ * bit 2) passes its end, and updates the hierarchy's matrices (deferring the upper layer's when an instance is bound
+ * and `flag` is 0).
+ * Written this way to match: the mode and upper-mode reads moved after the early return, the mode word is read through
+ * a long view where the original uses ld, and the upper layer's work sits inside its own if so the "pending 0" store
+ * stays at the function's tail. */
 #include "anim_hierarchy_types.h"
 #include "renderware.h"
 

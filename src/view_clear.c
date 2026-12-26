@@ -1,6 +1,5 @@
-/* view_clear 0x1d0318: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written).
- * Clears the drawing camera: to the fog colour while the game state is 5, and to this file's
- * own clear colour (black with alpha 255: the bytes at 0x410628) otherwise; the clear flags are 3 (verified from the
+/* view_clear 0x1d0318: Clears the drawing camera: to the fog colour while the game state is 5, and to this file's own
+ * clear colour (black with alpha 255: the bytes at 0x410628) otherwise; the clear flags are 3 (verified from the
  * words; what state 5 is, and what flags 3 means to RenderWare, are open). */
 #include "screen.h"
 #include "screenfx.h"

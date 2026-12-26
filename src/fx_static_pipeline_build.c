@@ -1,5 +1,11 @@
-/* fx_static_pipeline_build 0x182d48: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Builds the growth effect's pipeline in two parts, ignoring its argument. First the render node: a pipeline with the allmat fragment, the library's xyz, uv, rgba and normal clusters in slots 0, 1, 3, 4, triangle VU buffer sizes (4, 55, 18), pipeline id 220, the VU code array (32) and callbacks in slots 2 to 5; it is kept in fx_static_render_pipeline (only if it unlocked). Then the instance node: a second pipeline with the PS2 "all" fragment, fx_static_node_instance in callback slot 1 and none in slot 2, and the render pipeline as its inner pipeline; kept in fx_static_built_pipeline and returned. Returns 0 if any step fails, destroying the pipeline it was building (verified from the words; roles inferred). It uses the node that rw_ps2all_mat_set_pipeline_id returns. */
+/* fx_static_pipeline_build 0x182d48: Builds the growth effect's pipeline in two parts, ignoring its argument. First
+ * the render node: a pipeline with the allmat fragment, the library's xyz, uv, rgba and normal clusters in slots 0, 1,
+ * 3, 4, triangle VU buffer sizes (4, 55, 18), pipeline id 220, the VU code array (32) and callbacks in slots 2 to 5;
+ * it is kept in fx_static_render_pipeline (only if it unlocked). Then the instance node: a second pipeline with the
+ * PS2 "all" fragment, fx_static_node_instance in callback slot 1 and none in slot 2, and the render pipeline as its
+ * inner pipeline; kept in fx_static_built_pipeline and returned. Returns 0 if any step fails, destroying the pipeline
+ * it was building (verified from the words; roles inferred). It uses the node that rw_ps2all_mat_set_pipeline_id
+ * returns. */
 #include "fx_static.h"
 
 OWN(0x410084, void *fx_static_render_pipeline);   /* the growth effect's render-node pipeline, the inner pipeline of the finished one (verified use; role inferred) */

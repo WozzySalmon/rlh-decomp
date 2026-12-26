@@ -1,7 +1,7 @@
-/* stream_read_range_finish 0x1d9318: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since
- * stream_read_length is declared OWN: the original reads it gp-relative, as this file's own small data).
- * If a stream read is in flight, clears it, flushes the data cache over the buffer and calls the stored completion
- * callback. */
+/* stream_read_range_finish 0x1d9318: If a stream read is in flight, clears it, flushes the data cache over the buffer
+ * and calls the stored completion callback.
+ * Written this way to match: stream_read_length is declared OWN: the original reads it gp-relative, as this file's own
+ * small data. */
 #include "stream.h"
 
 OWN(0x410750, int stream_read_length);   /* stream.h names it; the original reaches it gp-relative (it is this file's small data) */

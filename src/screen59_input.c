@@ -1,8 +1,7 @@
-/* screen59_input 0x175400: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since card.h's
- * CardInitEntry.fn returns a value).
- * Deletes the selected save (screen 59) (inferred): card_delete_save_dir on the directory
+/* screen59_input 0x175400: Deletes the selected save (screen 59) (inferred): card_delete_save_dir on the directory
  * entry at top + row; on success rebuilds the slot list and pops, otherwise pushes screen 53 (verified from the
- * disassembly). */
+ * disassembly).
+ * Written this way to match: card.h's CardInitEntry.fn returns a value. */
 #include "card_menu.h"
 
 void screen59_input(void)

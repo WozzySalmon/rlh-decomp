@@ -1,5 +1,5 @@
-/* journal_entry_fire 0x102b60: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Fires a journal-entry entity: journal_add_entry with six values of its data (verified: a tail call). */
+/* journal_entry_fire 0x102b60: Fires a journal-entry entity: journal_add_entry with six values of its data (verified:
+ * a tail call). */
 #include "scriptent.h"
 #include "journal.h"
 

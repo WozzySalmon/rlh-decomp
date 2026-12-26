@@ -1,13 +1,12 @@
-/* actor_spawn_gib_burst 0x18d850: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its frame
- * is scoped 16-byte vectors, the joint's place is worked out as in actor_joint_world_position, and actor_spawn_gibs
- * takes its scale fourth, and it is built as C++).
- * A burst of gibs from a destroyed character. Plays the hit sound (0xbb) and picks a colour (for kinds 5, 6 and 7:
- * the hit colour, scaled by the actor's tint unless that is white, or a fixed 0x3f7fff when flags2 has bit 2); then
- * `count` times it takes a random joint of the model (its world position; else the model's hold matrix applied to
- * the joint's local position and the actor's matrix; else the actor's own position raised by half its height) and
- * spawns a big gib (3 x half the body radius) and a small one (half the radius) from it, in opposite random
- * directions with speed scale x (1 + 0.5 x a bell-shaped random). The second argument (a position the callers pass)
- * is not read. Verified from the disassembly; roles inferred. */
+/* actor_spawn_gib_burst 0x18d850: A burst of gibs from a destroyed character. Plays the hit sound (0xbb) and picks a
+ * colour (for kinds 5, 6 and 7: the hit colour, scaled by the actor's tint unless that is white, or a fixed 0x3f7fff
+ * when flags2 has bit 2); then `count` times it takes a random joint of the model (its world position; else the
+ * model's hold matrix applied to the joint's local position and the actor's matrix; else the actor's own position
+ * raised by half its height) and spawns a big gib (3 x half the body radius) and a small one (half the radius) from
+ * it, in opposite random directions with speed scale x (1 + 0.5 x a bell-shaped random). The second argument (a
+ * position the callers pass) is not read. Verified from the disassembly; roles inferred.
+ * Written this way to match: its frame is scoped 16-byte vectors, the joint's place is worked out as in
+ * actor_joint_world_position, and actor_spawn_gibs takes its scale fourth, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "actor.h"
 #include "actor_kind.h"

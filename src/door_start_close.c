@@ -1,8 +1,7 @@
-/* door_start_close 0x12a660: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its second half
- * stands in a do-while, which keeps the last call a call).
- * Begins closing an open door. For the model 0x2d3 it first checks the doorway is clear (door_blocked_check, kept in
- * word 32) and waits if not. Otherwise, if the open clip is still running forwards it turns it round, else plays the
- * open clip backwards (mode 6) and the close sound. */
+/* door_start_close 0x12a660: Begins closing an open door. For the model 0x2d3 it first checks the doorway is clear
+ * (door_blocked_check, kept in word 32) and waits if not. Otherwise, if the open clip is still running forwards it
+ * turns it round, else plays the open clip backwards (mode 6) and the close sound.
+ * Written this way to match: its second half stands in a do-while, which keeps the last call a call. */
 #include "door.h"
 
 void door_start_close(Actor *actor)

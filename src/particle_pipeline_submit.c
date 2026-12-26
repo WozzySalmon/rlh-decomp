@@ -1,7 +1,7 @@
-/* particle_pipeline_submit 0x152f58: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the
- * identity matrix is RenderWare's macro and the vertex pointer is stored with its own type).
- * Draws `count` particle entries through the particle pipeline (stash filled, true-TL clipper off while it runs);
- * makes the identity matrix it draws with on first use. */
+/* particle_pipeline_submit 0x152f58: Draws `count` particle entries through the particle pipeline (stash filled,
+ * true-TL clipper off while it runs); makes the identity matrix it draws with on first use.
+ * Written this way to match: the identity matrix is RenderWare's macro and the vertex pointer is stored with its own
+ * type. */
 #include "effect.h"
 
 OWN(0x40f970, void *particle_pipeline);

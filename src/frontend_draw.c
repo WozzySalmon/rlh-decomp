@@ -1,11 +1,10 @@
-/* frontend_draw 0x16fef0: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since gs_reg_set is
- * declared returning its 0 or 1: declared void, the table address and the scaled index swapped v0 and v1, 8 words
- * off). What it needs: the two screen_top/boss_bar_actor reads are this file's own globals (OWN), and screen_tint_draw
- * is
- * called with no argument.
- * The front end's draw after the HUD: in sub-mode 5 the "insert movie here" placeholder, a debug string
- * formatted into a stack buffer and never shown, the checkpoint notice, the held tint and the fading tint, then the top screen's
- * own draw with dithering off, and the boss bar when one is set (verified from the disassembly). */
+/* frontend_draw 0x16fef0: The front end's draw after the HUD: in sub-mode 5 the "insert movie here" placeholder, a
+ * debug string formatted into a stack buffer and never shown, the checkpoint notice, the held tint and the fading
+ * tint, then the top screen's own draw with dithering off, and the boss bar when one is set (verified from the
+ * disassembly).
+ * Written this way to match: gs_reg_set is declared returning its 0 or 1: declared void, the table address and the
+ * scaled index swapped v0 and v1, 8 words off; the two screen_top/boss_bar_actor reads are this file's own globals
+ * (OWN), and screen_tint_draw is called with no argument. */
 #include "ui_draw.h"
 #include "script_actions.h"
 #include "player.h"

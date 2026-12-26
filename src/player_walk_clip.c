@@ -1,7 +1,7 @@
-/* player_walk_clip 0x138e60: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the held
- * weapon is read off the player's own words (base +0x168, +0x74), as player_equip_weapon does).
- * The walk clip: 0x29 (0x95 armed), or 0x34
- * holding a weapon whose raised flag is set. The held weapon is read off the player's own words (+0x168 base, +0x74), as the original does. */
+/* player_walk_clip 0x138e60: The walk clip: 0x29 (0x95 armed), or 0x34 holding a weapon whose raised flag is set. The
+ * held weapon is read off the player's own words (+0x168 base, +0x74), as the original does.
+ * Written this way to match: the held weapon is read off the player's own words (base +0x168, +0x74), as
+ * player_equip_weapon does. */
 #include "player.h"
 
 int player_walk_clip(Player *p)

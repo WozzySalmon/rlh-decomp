@@ -1,7 +1,7 @@
-/* use_broadcast 0x18ffb8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the loop over the
- * kinds table is written out as sixteen calls (the original is unrolled)).
- * Sends `message` (no data, no reply) to the triggers and to every actor of the sixteen kinds that can be used;
- * returns how many actors got it. */
+/* use_broadcast 0x18ffb8: Sends `message` (no data, no reply) to the triggers and to every actor of the sixteen kinds
+ * that can be used; returns how many actors got it.
+ * Written this way to match: the loop over the kinds table is written out as sixteen calls (the original is
+ * unrolled). */
 #include "actor_update.h"
 #include "actor_kind.h"
 

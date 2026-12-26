@@ -1,5 +1,5 @@
-/* special_fx_slot_release 0x1c2ba0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Frees the instance slot whose data address is the argument; does nothing for 0 or an address that is not a slot's (verified from the words). */
+/* special_fx_slot_release 0x1c2ba0: Frees the instance slot whose data address is the argument; does nothing for 0 or
+ * an address that is not a slot's (verified from the words). */
 #include "special_fx.h"
 
 void special_fx_slot_release(SpecialFxEntry *data)

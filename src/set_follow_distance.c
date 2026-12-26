@@ -1,5 +1,4 @@
-/* set_follow_distance 0x19a790: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Stores four follow distances (script action) into this file's own gp-relative floats
+/* set_follow_distance 0x19a790: Stores four follow distances (script action) into this file's own gp-relative floats
  * (verified; roles are npc.h's follow_* comments). */
 #include "script_actions.h"
 

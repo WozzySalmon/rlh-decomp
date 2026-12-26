@@ -1,9 +1,9 @@
-/* creature_update 0x123938: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the state is
- * switched on unsigned, its cases stand in the original's order, and the data block is read through its own base).
- * One update of a creature. The first-update housekeeping (AI record, formation, timeout, regeneration, timers,
- * death), the boss behaviours, then the AI state machine: one case per state (Creature.state), each a step of a
- * walk, a clip, an attack or a script, ending by setting the next state. Every case returns; the ones that finish a
- * walk set CREATURE_STATE_IDLE. Labels: verified from the disassembly unless marked. */
+/* creature_update 0x123938: One update of a creature. The first-update housekeeping (AI record, formation, timeout,
+ * regeneration, timers, death), the boss behaviours, then the AI state machine: one case per state (Creature.state),
+ * each a step of a walk, a clip, an attack or a script, ending by setting the next state. Every case returns; the ones
+ * that finish a walk set CREATURE_STATE_IDLE. Labels: verified from the disassembly unless marked.
+ * Written this way to match: the state is switched on unsigned, its cases stand in the original's order, and the data
+ * block is read through its own base. */
 #include "script.h"
 #include "actor_kind.h"
 #include "sound.h"

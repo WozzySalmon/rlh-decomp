@@ -1,10 +1,9 @@
-/* anim_clip_special_rate 0x19a7d0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since its
- * third test of clip 0xa7 (which returns the default) supplies the dead li 0xa7 in the second branch's delay slot,
- * and OWN gives the default name the gp-relative load the file's own data gets).
- * The name (not a rate, despite the export's name) of the frame animation a clip starts: "Open" for clip 0x68,
- * "Idle" for clip 1, "default" for any other (verified: the three words in the image point at those strings; the
- * extra test of 0xa7, which also returns the default, is inferred from the li 0xa7 the original compares in its
- * second test and changes nothing). */
+/* anim_clip_special_rate 0x19a7d0: The name (not a rate, despite the export's name) of the frame animation a clip
+ * starts: "Open" for clip 0x68, "Idle" for clip 1, "default" for any other (verified: the three words in the image
+ * point at those strings; the extra test of 0xa7, which also returns the default, is inferred from the li 0xa7 the
+ * original compares in its second test and changes nothing).
+ * Written this way to match: its third test of clip 0xa7 (which returns the default) supplies the dead li 0xa7 in the
+ * second branch's delay slot, and OWN gives the default name the gp-relative load the file's own data gets. */
 #include "anim.h"
 
 /* The original reaches the default name gp-relative even where it is not in a branch delay slot, so its own file

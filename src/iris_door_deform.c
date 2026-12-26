@@ -1,7 +1,5 @@
-/* iris_door_deform 0x1b5538: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the slot
- * address is a fresh local in each pass of the normalize loop). The 0.0 clamp is an if/else if that keeps the
- * third clamp off the negative case's path, and the normalize's slot is an inline that holds its address in a
- * register.
+/* iris_door_deform 0x1b5538: The 0.0 clamp is an if/else if that keeps the third clamp off the negative case's path,
+ * and the normalize's slot is an inline that holds its address in a register.
  * Reshapes an iris door's mesh (rings 0 to 4 of its 6 rings of 30 points are moved; vertices 180-359, the other
  * face, copy 0-179) for its opening, but only when the opening differs from the one last drawn (by 1e-6 or more).
  * Ring k (0 to 4) has the radius r x (o + (1 - o) k / 4) with o the opening held to 0..0.99 (the aperture closes
@@ -9,7 +7,8 @@
  * pushed out of the plane (vertex x) by (r / 10) o (k / 4)^2. Then the normals are rebuilt: cleared, each of the
  * first 600 triangles adds its (unnormalised) face normal to its three vertices, and each is normalised on VU0
  * (vrsqrt, not guarded against zero). The geometry is locked with flags 6 around the edit (verified; the lock
- * flags' meaning inferred). */
+ * flags' meaning inferred).
+ * Written this way to match: the slot address is a fresh local in each pass of the normalize loop. */
 #include "iris_door.h"
 #include "model.h"
 #include "camera_actor.h"

@@ -1,7 +1,7 @@
-/* capture_copy_framebuffer 0x18aa30: MATCH (match_check.py).
- * Makes room for an 18-quad GS display list, returns when the DMA buffer has none, then writes it, one GS register a
- * quad after the tag. Bit 0 of draw_colour_flag picks which of the display's two buffers is read (verified from the
- * words; the GS register names and that the corners land in the raster are inferred from the packet).
+/* capture_copy_framebuffer 0x18aa30: Makes room for an 18-quad GS display list, returns when the DMA buffer has none,
+ * then writes it, one GS register a quad after the tag. Bit 0 of draw_colour_flag picks which of the display's two
+ * buffers is read (verified from the words; the GS register names and that the corners land in the raster are inferred
+ * from the packet).
  * The corners: the frame's size is the U/V end and the raster's the second X/Y, so the sprite is the frame drawn
  * to the raster's own size. Both rasters are 12 words wide (their +0xc and +0x10 are read with fields).
  * nudge: `i = frame->height;` before the packet is a value nothing uses. The original reads the frame's height

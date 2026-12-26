@@ -1,6 +1,5 @@
-/* anim_upper_update 0x19bcb8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * per-update upkeep of the upper layer: resets it, restarts it if upper_mode flag 0x10 is set (clearing the flag),
- * clears the upper clip and playing words when flag 0x100 is set (clearing that flag). */
+/* anim_upper_update 0x19bcb8: per-update upkeep of the upper layer: resets it, restarts it if upper_mode flag 0x10 is
+ * set (clearing the flag), clears the upper clip and playing words when flag 0x100 is set (clearing that flag). */
 #include "anim.h"
 
 

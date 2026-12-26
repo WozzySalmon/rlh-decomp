@@ -1,13 +1,12 @@
-/* path_step_run 0x1991f8: byte for byte the original's (match_check.py: MATCH, 2026-11-20, a shared tail return
- * and the zero stores written in x, y, z order).
- * The scaled velocity is kept in its own vector and read back for the stores; to.y comes from from.y and the
- * clip speed is written out twice. Both return-0 paths share the tail label, which keeps the return value out of
- * the clip call's branch delay slot and gives the near turn-rate test its branch-likely form. The near zero
- * stores are written x, y, z so the compiler emits x, z, y (verified in the disassembly).
- * Runs the actor toward a path node (at the actor's own height). Within `radius` returns 1 (zeroing the velocity
- * if the stats' turn rate is under 1e-6). Further away: with a turn rate it turns at rate x 3 x speed ramp, raises
- * the ramp, and runs the run clip (0x2a) by min(top speed, distance); without one it sets the velocity straight at
- * the node, top speed per second (verified). Returns 0 while still going. */
+/* path_step_run 0x1991f8: The scaled velocity is kept in its own vector and read back for the stores; to.y comes from
+ * from.y and the clip speed is written out twice. Both return-0 paths share the tail label, which keeps the return
+ * value out of the clip call's branch delay slot and gives the near turn-rate test its branch-likely form. The near
+ * zero stores are written x, y, z so the compiler emits x, z, y (verified in the disassembly). Runs the actor toward a
+ * path node (at the actor's own height). Within `radius` returns 1 (zeroing the velocity if the stats' turn rate is
+ * under 1e-6). Further away: with a turn rate it turns at rate x 3 x speed ramp, raises the ramp, and runs the run
+ * clip (0x2a) by min(top speed, distance); without one it sets the velocity straight at the node, top speed per second
+ * (verified). Returns 0 while still going.
+ * Written this way to match: a shared tail return and the zero stores written in x, y, z order. */
 #include "npc.h"
 #include "attach.h"
 

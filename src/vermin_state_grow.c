@@ -1,10 +1,8 @@
-/* vermin_state_grow 0x142c78: byte for byte the original's (match_check.py: MATCH, 2026-11-25).
- * A growing vermin. The timer counts up 1/30 a update; until 5 s its health
- * is timer / 5 x max_health (at least 2), after that max_health. It flies to the spot `scale` units
- * ahead of its creature (along the creature's forward axis), at most the armour record's float +8 per
- * update, facing back along its step (matrix_from_direction of the unit step it came by). Within 0.25 of
- * the spot, or nearer than that float, it tells the creature (message 0x4f) it has arrived
- * (verified from the disassembly). */
+/* vermin_state_grow 0x142c78: A growing vermin. The timer counts up 1/30 a update; until 5 s its health is timer / 5 x
+ * max_health (at least 2), after that max_health. It flies to the spot `scale` units ahead of its creature (along the
+ * creature's forward axis), at most the armour record's float +8 per update, facing back along its step
+ * (matrix_from_direction of the unit step it came by). Within 0.25 of the spot, or nearer than that float, it tells
+ * the creature (message 0x4f) it has arrived (verified from the disassembly). */
 #include "vermin.h"
 #include "attach.h"
 #include "player.h"

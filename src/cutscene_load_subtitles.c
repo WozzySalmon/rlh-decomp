@@ -1,7 +1,7 @@
-/* cutscene_load_subtitles 0x161248: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the character
- * read is held in an int before each compare (found by the permuter)).
- * What it needs: the -1 is written through a word view of the global (the original stores sw -1).
- * Clears the subtitle table, then parses every language text line that starts "Cutscene,". */
+/* cutscene_load_subtitles 0x161248: Clears the subtitle table, then parses every language text line that starts
+ * "Cutscene,".
+ * Written this way to match: the character read is held in an int before each compare; the -1
+ * is written through a word view of the global (the original stores sw -1). */
 #include "cutscene.h"
 #include "text.h"
 

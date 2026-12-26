@@ -535,7 +535,7 @@ extern float sound_gain_table[][10] AT(0x522ee0);         /* 47 rows, decibel -4
 void soft_voice_init(SoundVoice *v);                       /* 0x15c4a0 */
 SoundVoice *soft_voice_alloc(void);                        /* 0x15c798 */
 
-/* ---- sound startup callees (batch 04 of the matching run); signatures inferred from the call sites ---- */
+/* ---- sound startup callees; signatures inferred from the call sites ---- */
 void soft_voice_pool_destroy(void);                        /* 0x15c8f0 */
 void soft_voice_pool_create(int count);                    /* 0x15c6d0 */
 void sound_volume_table_init(void);                        /* 0x15e860 */
@@ -646,7 +646,7 @@ void sndcmd_alloc_file_table(unsigned int count);          /* 0x15b918 */
 void sndcmd_register_file_by_path(int file, const char *path, int a2);   /* 0x15b878: inferred from sound_load_bank */
 void sndcmd_register_sound_spu_address(int sound, unsigned int address);   /* 0x15b7a8: inferred from sound_load_bank */
 
-/* ---- the stream channel status record (batch 14 of the matching run) ----
+/* ---- the stream channel status record ----
  * What sound_voice_query_status fills in for a stream channel, 0x20 bytes, field by field (verified: its
  * disassembly; the roles are open). SoundVoiceStatus above is the same record seen by the callers. */
 typedef struct SoundChannelStatus {
@@ -692,13 +692,12 @@ extern int sndcmd_channel_w2[] AT(0x522ba0);     /* per channel, words (open) */
 int sound_voice_get_state(int voice);                     /* 0x15b660: sndcmd_voice_state[voice], or -1 when voice > 48 (verified: disassembly) */
 #endif
 
-/* ---- batch 25 (matching run) ---- */
 extern char sound_slot_pool[75][24] AT(0x413f80);   /* the 75 sound records active_sounds points into: 24 bytes each, sizeof(ActiveSound) (verified: sound_slots_reset's stride) */
 void sound_slots_reset(void);   /* 0x155708: links active_sounds[i] to the pool, clears the groups and counts (verified) */
 int voice_line_alive(int handle);   /* 0x155d78: sound_handle_status of the handle (verified); cutscene_draw_subtitle passes it cutscene_current_actor, which is then a voice handle more than an actor (open) */
 void sound_init_hook(void);   /* 0x155e00: empty (verified) */
 
-/* ---- sound_iop_report_handler (batch 54 of the matching run) ----
+/* ---- sound_iop_report_handler ----
  * The IOP's report buffer sound_rpc_receive is read as words: [0] the number of channel reports, then 5 words each,
  * then a serial, three words of voice states (16 voices of 2 bits each), and the status block (verified: disassembly). */
 void sound_iop_report_handler(void);   /* 0x15b038: reads the IOP's report buffer into the channel and voice tables and the status words (verified) */

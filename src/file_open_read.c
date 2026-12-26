@@ -1,5 +1,4 @@
-/* file_open_read 0x1579d0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Opens `name` on the disc (cdrom0: path) with `mode`. */
+/* file_open_read 0x1579d0: Opens `name` on the disc (cdrom0: path) with `mode`. */
 #include "file.h"
 
 int file_open_read(const char *name, int mode)

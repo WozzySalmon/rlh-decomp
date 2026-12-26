@@ -1,5 +1,4 @@
-/* sway_add_scope 0x19f960: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Adds a sway record for the scope screen (verified: disassembly). */
+/* sway_add_scope 0x19f960: Adds a sway record for the scope screen (verified: disassembly). */
 #include "hud.h"
 #include "sway.h"
 #include "system.h"

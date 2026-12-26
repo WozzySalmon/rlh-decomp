@@ -1,8 +1,7 @@
-/* movie_mpeg_init 0x1636e8: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * Creates the MPEG decoder in `buffer`, registers the five callbacks (error, no data, stop DMA, restart DMA,
- * timestamp), clears the state word, sets up the bitstream ring (stream_ring, +0x48) from the last four arguments
- * and notes the movie clock (verified: disassembly; roles of a4 to a7 are ipu_ring_init's tags, sector count,
- * stamps, stamp count). */
+/* movie_mpeg_init 0x1636e8: Creates the MPEG decoder in `buffer`, registers the five callbacks (error, no data, stop
+ * DMA, restart DMA, timestamp), clears the state word, sets up the bitstream ring (stream_ring, +0x48) from the last
+ * four arguments and notes the movie clock (verified: disassembly; roles of a4 to a7 are ipu_ring_init's tags, sector
+ * count, stamps, stamp count). */
 #include "movie.h"
 #include "movie_timer.h"
 #include "ipu.h"

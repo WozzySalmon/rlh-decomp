@@ -1,10 +1,9 @@
-/* save_restore 0x1ccfe8: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Loads a saved game back into the level. The buffer is save_buffer's, or with mode bit 0x20 (a card save) the
- * front end's card_load_buffer of 0x1f400 bytes; nothing happens without a RAM checkpoint (checkpoint_size 0). It
- * reads the marker (must be 104), the inventory and the level's persistent data; for a card save it then reads
- * each persistence slot that follows (index below 6, state, size, bytes) up to the terminator. Arguments name and
- * size are unused (the first two words of the original's frame; verified from the words, roles of the others from
- * the callers). */
+/* save_restore 0x1ccfe8: Loads a saved game back into the level. The buffer is save_buffer's, or with mode bit 0x20 (a
+ * card save) the front end's card_load_buffer of 0x1f400 bytes; nothing happens without a RAM checkpoint
+ * (checkpoint_size 0). It reads the marker (must be 104), the inventory and the level's persistent data; for a card
+ * save it then reads each persistence slot that follows (index below 6, state, size, bytes) up to the terminator.
+ * Arguments name and size are unused (the first two words of the original's frame; verified from the words, roles of
+ * the others from the callers). */
 #include "save.h"
 #include "card_menu.h"
 #include "inventory.h"

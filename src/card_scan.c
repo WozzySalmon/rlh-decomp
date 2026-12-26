@@ -1,15 +1,17 @@
-/* card_scan 0x1aef78: byte for byte the original's (match_check.py: MATCH, 2026-11-18, since the retry counter is
- * decremented once at the bottom of the do loop, with the earlier fences and tied asms removed).
-
+/* card_scan 0x1aef78:
  * The old unchecked source set left = tries - 1 only in the total > 0 arm and read an unset left on a first pass
  * with total <= 0. The original's first guard delay slot computes that decrement on every pass, so this source
  * decrements tries at the bottom of the outer loop. The stores, call arguments and inner passes are unchanged.
  *
- * Scans port 0's saves: sets the saved progress to 2, deletes the entries marked bad when there are any, asks the vtable how many saves there are,
- * then for each one that is not already status 3 opens its header file, reads the 40 bytes into a stack CardSaveHeader and, when all 40 arrive,
- * copies the header into the card object (card +0xc04 + n * 0x28), counts it and raises the saved progress to the journal chapter of the header's
- * game state; a file that fails to open or read is marked status 3 (corrupt). The whole scan repeats while port 0 still has corrupt entries,
- * as many times as card->retries. Returns how many good headers were found (all verified from the words; the roles are inferred). */
+ * Scans port 0's saves: sets the saved progress to 2, deletes the entries marked bad when there are any, asks the
+ * vtable how many saves there are, then for each one that is not already status 3 opens its header file, reads the 40
+ * bytes into a stack CardSaveHeader and, when all 40 arrive, copies the header into the card object (card +0xc04 + n *
+ * 0x28), counts it and raises the saved progress to the journal chapter of the header's game state; a file that fails
+ * to open or read is marked status 3 (corrupt). The whole scan repeats while port 0 still has corrupt entries, as many
+ * times as card->retries. Returns how many good headers were found (all verified from the words; the roles are
+ * inferred).
+ * Written this way to match: the retry counter is decremented once at the bottom of the do loop, with the earlier
+ * fences and tied asms removed. */
 
 
 #include "card.h"

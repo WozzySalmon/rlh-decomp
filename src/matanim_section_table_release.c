@@ -1,7 +1,5 @@
-/* matanim_section_table_release 0x14ff60: byte for byte the original's (match_check.py: MATCH, 2026-11-10,
- * adopted).
- * When a section unloads, puts each used flip entry's first frame back on its texture, then clears the table head.
- */
+/* matanim_section_table_release 0x14ff60: When a section unloads, puts each used flip entry's first frame back on its
+ * texture, then clears the table head. */
 #include "matanim.h"
 #include "system.h"
 

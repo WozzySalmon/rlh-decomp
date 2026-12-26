@@ -1,10 +1,6 @@
-/* boss57_update 0x1094b8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, the data block base in
- * a local, OWN for the two globals the original reaches gp-relative, the stage bodies as goto labels and a second
- * scale variable (it keeps them in $f21 and $f20)).
- * per-update behaviour of boss 0x57, run by
- * creature_update with the boss stage. Sets its animation rate to 1.0;
- * while the state has CREATURE_STATE_DEAD_MASK (dying) it also sets the root scale
- * to 1.0 and returns 0.
+/* boss57_update 0x1094b8: per-update behaviour of boss 0x57, run by creature_update with the boss stage. Sets its
+ * animation rate to 1.0; while the state has CREATURE_STATE_DEAD_MASK (dying) it also sets the root scale to 1.0 and
+ * returns 0.
  * Finds the ambush point once (clearing boss57_state_flag) and arms the
  * boss (its weapon). Stage 2 runs the gun phase, 3 the melee phase (on
  * entry it stores the scaled travel offsets of clips 148 and 146 in the
@@ -14,7 +10,9 @@
  * The stage's three bodies are labels after the test tree, as the original
  * has them (GCC 2.9 emits an if's body inline, so only gotos give its
  * order), and the two scale reads are two variables: the original keeps
- * the first in $f21 and the second in $f20. */
+ * the first in $f21 and the second in $f20.
+ * Written this way to match: the data block base in a local, OWN for the two globals the original reaches gp-relative,
+ * the stage bodies as goto labels and a second scale variable (it keeps them in $f21 and $f20). */
 #include "creature_update.h"
 
 OWN(0x40f560, int boss57_last_stage);

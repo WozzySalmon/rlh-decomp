@@ -1,5 +1,5 @@
-/* npc_remote_move_state 0x131ef8: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * A remote-controlled character's move state from the stick bits (0x10 left: NPC_STATE_TURN_IN_PLACE,
+/* npc_remote_move_state 0x131ef8: A remote-controlled character's move state from the stick bits (0x10 left:
+ * NPC_STATE_TURN_IN_PLACE,
  * 0x20 right: NPC_STATE_TURN_BACK; 8: NPC_STATE_BACK_STEP, 6: NPC_STATE_RUN, 4: NPC_STATE_WALK), and
  * when a turn and a move bit are both set it turns by the type's turn rate. */
 #include "npc.h"

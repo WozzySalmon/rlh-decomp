@@ -1,8 +1,7 @@
-/* ipu_save_dma_state 0x162de0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Under the ring's semaphore, stops the bitstream DMA and saves the state a later restore needs (verified:
- * disassembly): clears the ring's active flag, stops channel 4 (CHCR 5 through ipu_to_dma_start_chcr; inferred:
- * stop), saves channel 4's MADR, TADR, QWC and CHCR, waits until IPU_CTRL's busy bits (0xf0) clear, stops channel 3
- * (CHCR 0), and saves channel 3's MADR, QWC and CHCR and the IPU's BP and CTRL. Returns 1. */
+/* ipu_save_dma_state 0x162de0: Under the ring's semaphore, stops the bitstream DMA and saves the state a later restore
+ * needs (verified: disassembly): clears the ring's active flag, stops channel 4 (CHCR 5 through ipu_to_dma_start_chcr;
+ * inferred: stop), saves channel 4's MADR, TADR, QWC and CHCR, waits until IPU_CTRL's busy bits (0xf0) clear, stops
+ * channel 3 (CHCR 0), and saves channel 3's MADR, QWC and CHCR and the IPU's BP and CTRL. Returns 1. */
 #include "ipu.h"
 
 #define D3_CHCR (*(volatile unsigned int *)0x1000b000)

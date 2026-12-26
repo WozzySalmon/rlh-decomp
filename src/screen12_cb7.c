@@ -1,8 +1,7 @@
-/* screen12_cb7 0x17a858: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ; journal.h now declares
- * journal_goals as the original did, 8 bytes).
- * The level-change callback: when the requested level equals the current game state, or the load mode is 2, clears
- * the journal's saved state (the first 8 bytes of the goals block, the 100-byte block, the 192-byte view; as
- * journal_clear without its flag) (verified from the words; roles inferred). */
+/* screen12_cb7 0x17a858: The level-change callback: when the requested level equals the current game state, or the
+ * load mode is 2, clears the journal's saved state (the first 8 bytes of the goals block, the 100-byte block, the
+ * 192-byte view; as journal_clear without its flag) (verified from the words; roles inferred).
+ * Written this way to match: journal.h now declares journal_goals as the original did, 8 bytes. */
 #include "journal.h"
 #include "level.h"
 #include "path.h"

@@ -1,5 +1,5 @@
-/* anim_attach_upper_hierarchy 0x19b0a0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Sets `hierarchy` on the first skinned atomic of the record's clump (+4), if there is one. */
+/* anim_attach_upper_hierarchy 0x19b0a0: Sets `hierarchy` on the first skinned atomic of the record's clump (+4), if
+ * there is one. */
 #include "anim_hierarchy.h"
 #include "anim.h"
 

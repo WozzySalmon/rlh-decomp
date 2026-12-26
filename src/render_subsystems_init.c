@@ -1,6 +1,8 @@
-/* render_subsystems_init 0x18a790: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Starts the render-side subsystems in order: the effects pipelines, the growth pipeline, the static and overlay pipelines, the bolt pool (400), then the capture camera from the three values a0 points at; on any failure the later ones are skipped and everything is torn down by render_subsystems_shutdown (even the ones not started), returning 1; otherwise 0 (verified from the words; roles inferred).
- * static_pipeline_init is called with three zero arguments, which it ignores (verified). */
+/* render_subsystems_init 0x18a790: Starts the render-side subsystems in order: the effects pipelines, the growth
+ * pipeline, the static and overlay pipelines, the bolt pool (400), then the capture camera from the three values a0
+ * points at; on any failure the later ones are skipped and everything is torn down by render_subsystems_shutdown (even
+ * the ones not started), returning 1; otherwise 0 (verified from the words; roles inferred). static_pipeline_init is
+ * called with three zero arguments, which it ignores (verified). */
 #include "engine_init.h"
 #include "renderware.h"
 #include "fx_static.h"

@@ -1,17 +1,17 @@
-/* ammo_homing_move 0x14c760: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its frame is
- * scoped 16-byte vectors with inline helpers, and it is built as C++).
- * The step of a homing projectile (flag 0x1000), by its phase (actor +0x270, AMMO_ACTOR_0X270; the
- * `ammo_homing_phase` below). Writes the step (a position delta) to `out`; returns `out` (verified: v0). Position
- * and heading (forward axis, attach matrix row +0x20 or the actor's own) are taken first. Phases (verified from the
- * words, meanings inferred):  0 approach: steer at the tangent point AMMO_AIM_POINT (the point heading + 10 x
- * forward leads to), step = unit direction x speed / 30, turning the model when flag 0x100; once the point is within
- * 1 unit in x and z, phase 1.  1 circle the homing target (record +0x94) at the average of its radius floats (+0x14,
+/* ammo_homing_move 0x14c760: The step of a homing projectile (flag 0x1000), by its phase (actor +0x270,
+ * AMMO_ACTOR_0X270; the `ammo_homing_phase` below). Writes the step (a position delta) to `out`; returns `out`
+ * (verified: v0). Position and heading (forward axis, attach matrix row +0x20 or the actor's own) are taken first.
+ * Phases (verified from the words, meanings inferred):  0 approach: steer at the tangent point AMMO_AIM_POINT (the
+ * point heading + 10 x forward leads to), step = unit direction x speed / 30, turning the model when flag 0x100; once
+ * the point is within 1 unit in x and z, phase 1.  1 circle the homing target (record +0x94) at the average of its
+ * radius floats (+0x14,
  * +0x18) on its centre, height from +0x1c, +0x20; then, if the real target (AMMO_TARGET) is within 30 degrees ahead
  * (cos 0.866) and the line to it is clear of the world, phase 2 and the closest distance resets.  2 attack:
- * ammo_steer_to_target's step; within 15 units and heading within 0.999 of the target (cos, the original's
- * 0x3f7fbe77 at 0x14ce94), phase 3; and while it is closing keeps the closest distance, ending its life (life_frames
- * = 0) once within the record's blast_inner and receding.  3 dive: speed grows by 1/30 of itself per update, straight along
- * the heading; the same closest-distance end test. Other values leave the step unset. */
+ * ammo_steer_to_target's step; within 15 units and heading within 0.999 of the target (cos, the original's 0x3f7fbe77
+ * at 0x14ce94), phase 3; and while it is closing keeps the closest distance, ending its life (life_frames = 0) once
+ * within the record's blast_inner and receding.  3 dive: speed grows by 1/30 of itself per update, straight along the
+ * heading; the same closest-distance end test. Other values leave the step unset.
+ * Written this way to match: its frame is scoped 16-byte vectors with inline helpers, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "ammo.h"
 #include "attach.h"

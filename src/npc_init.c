@@ -1,15 +1,14 @@
-/* npc_init 0x131b18: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the data-block base kept in
- * a register, the dispatch written as the original's compare tree with its four bodies after it, and types 17 and
- * 20 tested through a long copy of the kind, which GCC keeps in a1).
- * A character starts up: its model, then by its type the
- * hooks (types 12 and 20 take player_build_input as pre-update and
- * npc_update; 13 and 17 their own first-update functions and
- * npc_delete_with_weapon) and flags, then the type's stats, NPC_STATE_IDLE
- * and clip 1. The character's data block (+0x168: model +0x00, kind +0x0c,
+/* npc_init 0x131b18: A character starts up: its model, then by its type the hooks (types 12 and 20 take
+ * player_build_input as pre-update and npc_update; 13 and 17 their own first-update functions and
+ * npc_delete_with_weapon) and flags, then the type's stats, NPC_STATE_IDLE and clip 1. The character's data block
+ * (+0x168: model +0x00, kind +0x0c,
  * +0x60, voice +0xc0; the original works from that base).
  * The dispatch's 8 gotos stay: the original has its four bodies after the
  * tests, which plain C cannot place there (a switch gets the same tree and
- * bodies but tests every type in one register: 4 words differ). */
+ * bodies but tests every type in one register: 4 words differ).
+ * Written this way to match: the data-block base kept in a register, the dispatch written as the original's compare
+ * tree with its four bodies after it, and types 17 and 20 tested through a long copy of the kind, which GCC keeps in
+ * a1. */
 #include "npc.h"
 
 void npc_init(Actor *actor)

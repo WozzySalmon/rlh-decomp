@@ -1,7 +1,6 @@
-/* sound_stream_wait 0x160e20: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Waits until the stream's channel has stopped playing (verified: disassembly): flushes the sound commands, waits
- * for a vertical blank, then polls sound_voice_query_status for the stream's channel, and while the status
- * says busy waits a vblank and runs sound_iop_sync_step and sound_wait_for_sync_flag. Returns 0. */
+/* sound_stream_wait 0x160e20: Waits until the stream's channel has stopped playing (verified: disassembly): flushes
+ * the sound commands, waits for a vertical blank, then polls sound_voice_query_status for the stream's channel, and
+ * while the status says busy waits a vblank and runs sound_iop_sync_step and sound_wait_for_sync_flag. Returns 0. */
 #include "sound.h"
 #include "screen.h"
 

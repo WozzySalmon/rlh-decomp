@@ -1,10 +1,10 @@
-/* fire_init 0x1b0530: byte for byte the original's (match_check.py: MATCH, 2026-11-21, FireData/FireBBox structs
- * with inlined set_vec3/add_vec3_each/scale_vec3_each helpers and direct region->point_count loop bound).
- * Sets up a fire. With a region (FIRE_REGION) it takes the bounding box of the region's polygon points and stores
- * the box's middle in FIRE_REGION_CENTRE and the distance from there to the box's far corner in
- * FIRE_REGION_RADIUS. The original writes its box as (x, z, z) and keeps the box's z in both the y and z words of
- * the centre (verified from the disassembly: the y minimum and maximum are fed with the points' z as well); the
- * arithmetic is copied as it is. Then clears the flags and the burn time (verified). */
+/* fire_init 0x1b0530: Sets up a fire. With a region (FIRE_REGION) it takes the bounding box of the region's polygon
+ * points and stores the box's middle in FIRE_REGION_CENTRE and the distance from there to the box's far corner in
+ * FIRE_REGION_RADIUS. The original writes its box as (x, z, z) and keeps the box's z in both the y and z words of the
+ * centre (verified from the disassembly: the y minimum and maximum are fed with the points' z as well); the arithmetic
+ * is copied as it is. Then clears the flags and the burn time (verified).
+ * Written this way to match: FireData/FireBBox structs with inlined set_vec3/add_vec3_each/scale_vec3_each helpers and
+ * direct region->point_count loop bound. */
 #include "fire.h"
 #include "path.h"
 

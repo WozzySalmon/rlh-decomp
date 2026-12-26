@@ -1,6 +1,5 @@
-/* fire_serialize 0x1b0f58: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Saves / loads a fire's flags and three timers
- * (+0x1b8, +0x1b4, +0x1c0, +0x1bc); returns the bytes used. */
+/* fire_serialize 0x1b0f58: Saves / loads a fire's flags and three timers (+0x1b8, +0x1b4, +0x1c0, +0x1bc); returns the
+ * bytes used. */
 #include "fire.h"
 
 int fire_serialize(Actor *actor, int mode, char *buffer)

@@ -1,6 +1,5 @@
-/* ambience_init 0x128630: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Starts an ambience volume: when both its triggers are set it sends itself message 1; a room-wide one (radius 0)
- * that is on then copies the default room ambient record (verified: disassembly). */
+/* ambience_init 0x128630: Starts an ambience volume: when both its triggers are set it sends itself message 1; a
+ * room-wide one (radius 0) that is on then copies the default room ambient record (verified: disassembly). */
 #include "light.h"
 
 void ambience_init(Actor *actor)

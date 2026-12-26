@@ -1,12 +1,11 @@
-/* player_build_input 0x198098: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the last stick
- * is two variables, the word at the start of a tap is a local copy, and one variable holds the pressed buttons and
- * then whether a tap is hard).
- * Builds the player's input word from pad 0 and sends it to the actor as message 0x73
- * (verified): the control scheme's table maps the buttons pressed and held; while the controlled actor lives, the right
- * stick (or two buttons, in scheme 1) gives 0x80 and 0x100, and the left one the four directions with 0x1000. L1, L2
- * and a fresh L3 flip a switch. Then the four bits of double_taps: with bit 0 down, a bit pressed hard twice in a row
- * adds 0x2000, and until that is settled the bit itself is held back. Nothing in a cinematic that takes no input, or
- * on the continue screen. */
+/* player_build_input 0x198098: Builds the player's input word from pad 0 and sends it to the actor as message 0x73
+ * (verified): the control scheme's table maps the buttons pressed and held; while the controlled actor lives, the
+ * right stick (or two buttons, in scheme 1) gives 0x80 and 0x100, and the left one the four directions with 0x1000.
+ * L1, L2 and a fresh L3 flip a switch. Then the four bits of double_taps: with bit 0 down, a bit pressed hard twice in
+ * a row adds 0x2000, and until that is settled the bit itself is held back. Nothing in a cinematic that takes no
+ * input, or on the continue screen.
+ * Written this way to match: the last stick is two variables, the word at the start of a tap is a local copy, and one
+ * variable holds the pressed buttons and then whether a tap is hard. */
 #include "actor.h"
 #include "gameplay.h"
 #include "input.h"

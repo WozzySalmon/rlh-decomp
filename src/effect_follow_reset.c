@@ -1,6 +1,5 @@
-/* effect_follow_reset 0x17c300: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ; it returns 0, so
- * level.h now declares it int).
- * Clears the follow-ready flag (verified from the words). */
+/* effect_follow_reset 0x17c300: Clears the follow-ready flag (verified from the words).
+ * Written this way to match: it returns 0, so level.h now declares it int. */
 #include "effect.h"
 #include "level.h"
 

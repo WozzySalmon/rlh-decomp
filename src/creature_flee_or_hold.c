@@ -1,17 +1,11 @@
-/* creature_flee_or_hold 0x119310: byte for byte the original's (match_check.py: MATCH, 2026-11-20, the close-in
- * call's result goes into tmp, the local the VU0 distance's bits also use (found by the permuter)).
- * What it needs: the distance's two aligned
- * copies are one 32-byte array filled through one pointer, the kind data base is built once (ACTOR_DATA), and here and
- * there use separate pointer locals.
- * The behaviour of a creature that keeps
- * its distance from a target. Looks for a target (any direction, within
- * 999.9, flag 1); with none it takes CREATURE_STATE_IDLE. If the AI record's flags
- * have bit 31 (negative), and the target is nearer than 12 (10 when the
- * creature's message 0x39 answer is under 1.0) it keeps away from it
- * (actor_keep_away, distance from the target's position) and returns; at
- * an answer of 1.0 or more it goes idle first. Otherwise it closes in on
- * the target (radius 1.0, mode 0) and goes idle once that returns
- * nonzero (verified; the answer word is read as the original leaves it). */
+/* creature_flee_or_hold 0x119310: The behaviour of a creature that keeps its distance from a target. Looks for a
+ * target (any direction, within 999.9, flag 1); with none it takes CREATURE_STATE_IDLE. If the AI record's flags have
+ * bit 31 (negative), and the target is nearer than 12 (10 when the creature's message 0x39 answer is under 1.0) it
+ * keeps away from it (actor_keep_away, distance from the target's position) and returns; at an answer of 1.0 or more
+ * it goes idle first. Otherwise it closes in on the target (radius 1.0, mode 0) and goes idle once that returns
+ * nonzero (verified; the answer word is read as the original leaves it).
+ * Written this way to match: the close-in call's result goes into tmp, the local the VU0 distance's bits also use; the distance's two aligned copies are one 32-byte array filled through one pointer, the
+ * kind data base is built once (ACTOR_DATA), and here and there use separate pointer locals. */
 #include "creature_update.h"
 #include "cone.h"
 

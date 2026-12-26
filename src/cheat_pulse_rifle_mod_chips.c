@@ -1,6 +1,6 @@
-/* cheat_pulse_rifle_mod_chips 0x1ad080: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Cheat action: if weapon slot 11 is held, raises the weapon's damage to its maximum (the difference also goes to the alternate fire's damage)
- * and its burst_limit to its maximum, then logs "Whoopee PulseRifleFillModChips" (verified from the words; names inferred from weapon.h). */
+/* cheat_pulse_rifle_mod_chips 0x1ad080: Cheat action: if weapon slot 11 is held, raises the weapon's damage to its
+ * maximum (the difference also goes to the alternate fire's damage) and its burst_limit to its maximum, then logs
+ * "Whoopee PulseRifleFillModChips" (verified from the words; names inferred from weapon.h). */
 #include "cheat.h"
 #include "weapon.h"
 #include "system.h"

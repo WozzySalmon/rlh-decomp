@@ -1,9 +1,9 @@
-/* tangent_points_to_circle_xz 0x1b9818: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the
- * distance is one of maths.h's inline VU0 helpers, with their volatile scratch buffer).
- * Given a point P (from), a circle's centre Q (centre) and its radius: when P is farther
- * than the radius from Q, writes the two tangent points of the circle seen from P (on the ground plane, x and z; the height interpolated
- * from the line) to out_a and out_b and returns 1, else returns 0 (verified from the disassembly; the port's notes). The distances are
- * taken on VU0 like vu0_distance and vu0_sqrt (inferred). */
+/* tangent_points_to_circle_xz 0x1b9818: Given a point P (from), a circle's centre Q (centre) and its radius: when P is
+ * farther than the radius from Q, writes the two tangent points of the circle seen from P (on the ground plane, x and
+ * z; the height interpolated from the line) to out_a and out_b and returns 1, else returns 0 (verified from the
+ * disassembly; the port's notes). The distances are taken on VU0 like vu0_distance and vu0_sqrt (inferred).
+ * Written this way to match: the distance is one of maths.h's inline VU0 helpers, with their volatile scratch
+ * buffer. */
 #include "ammo.h"
 #include "maths.h"
 

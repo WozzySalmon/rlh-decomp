@@ -1,11 +1,8 @@
-/* creature_enter_dead_state 0x116820: byte for byte the original's (match_check.py: MATCH, 2026-11-12, storing
- * state before the second flags |= makes the original's store order: state, then flags in the body test's delay
- * slot).
- * The creature dies: leaves the live
- * count (if spawned and counted), sets the dead flag, plays its death clip
- * (not from the hit reactions CREATURE_STATE_KNOCKED / CREATURE_STATE_SIDE_HIT)
- * at mode 18, and goes
- * to AI state CREATURE_STATE_DEATH_CLIP; the record it holds loses its +0x14. */
+/* creature_enter_dead_state 0x116820: The creature dies: leaves the live count (if spawned and counted), sets the dead
+ * flag, plays its death clip (not from the hit reactions CREATURE_STATE_KNOCKED / CREATURE_STATE_SIDE_HIT) at mode 18,
+ * and goes to AI state CREATURE_STATE_DEATH_CLIP; the record it holds loses its +0x14.
+ * Written this way to match: storing state before the second flags |= makes the original's store order: state, then
+ * flags in the body test's delay slot. */
 #include "creature.h"
 
 #define ACTOR_DEAD 0x1000000   /* flags bit set on death (inferred) */

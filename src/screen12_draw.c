@@ -1,8 +1,7 @@
-/* screen12_draw 0x1798f0: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * The journal screen's draw: the screen model (group 290) on the menu matrix, then, while the journal view is
- * active (journal_view.active), the two header lines ("Journal not available in demo", "Press O to exit") and the
- * page for the sub-page: the entry list with the email list (1) or the open entry with the email list (2)
- * (verified from the disassembly; the strings are the original's literals at 0x3f8fd0 and 0x3f8ff0). */
+/* screen12_draw 0x1798f0: The journal screen's draw: the screen model (group 290) on the menu matrix, then, while the
+ * journal view is active (journal_view.active), the two header lines ("Journal not available in demo", "Press O to
+ * exit") and the page for the sub-page: the entry list with the email list (1) or the open entry with the email list
+ * (2) (verified from the disassembly; the strings are the original's literals at 0x3f8fd0 and 0x3f8ff0). */
 #include "journal.h"
 #include "ui_draw.h"
 #include "hud.h"

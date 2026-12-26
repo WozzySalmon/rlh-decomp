@@ -1,10 +1,10 @@
-/* merge_upgrade_weapon 0x129ea0: byte for byte the original's (match_check.py: MATCH, 2026-11-20, since an if/else
- * chain gave the original's linear model dispatch; in plain C: the memory asm and the two v0 pins it had are not
- * needed with actor_send_message declared void, as the game has it).
- * A chip item upgrading a weapon (verified: disassembly): accepted when the chip's weapon type is 0x11f (any) or
- * matches the weapon's type, or when the weapon's type is one of the chip's two partner words; chips with model 625,
- * 627 and 626 send the weapon message 0x7d with modes 1, 3 and 2 and their value, and fail (0) when the weapon
- * answers 0. On success the chip is removed from the inventory and sent message 18; returns 1. */
+/* merge_upgrade_weapon 0x129ea0: A chip item upgrading a weapon (verified: disassembly): accepted when the chip's
+ * weapon type is 0x11f (any) or matches the weapon's type, or when the weapon's type is one of the chip's two partner
+ * words; chips with model 625, 627 and 626 send the weapon message 0x7d with modes 1, 3 and 2 and their value, and
+ * fail (0) when the weapon answers 0. On success the chip is removed from the inventory and sent message 18; returns
+ * 1.
+ * Written this way to match: an if/else chain gave the original's linear model dispatch; in plain C: the memory asm
+ * and the two v0 pins it had are not needed with actor_send_message declared void, as the game has it. */
 #include "item.h"
 
 int merge_upgrade_weapon(Actor *actor, Actor *sender)

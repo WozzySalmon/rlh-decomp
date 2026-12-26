@@ -1,11 +1,9 @@
-/* holo_target_message 0x130630: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the case bodies
- * in the original's layout order 1, 0xa, 2, 0x72 with a break and one return 1 after the switch (so the shared
- * return-1 block sits before the epilogue), a HoloTargetData local for --d->hits_left (the data base built once),
- * and default: return 0).
- * A holo target's messages: 1 raise it (from
- * state 0), 2 lower it, 0xa a hit (the last one lowers it and tells the
- * actor it reports to, message 0x62), 0x72 asks "is it hidden" (answer in
- * the request's word). Returns 1 when handled. */
+/* holo_target_message 0x130630: A holo target's messages: 1 raise it (from state 0), 2 lower it, 0xa a hit (the last
+ * one lowers it and tells the actor it reports to, message 0x62), 0x72 asks "is it hidden" (answer in the request's
+ * word). Returns 1 when handled.
+ * Written this way to match: the case bodies in the original's layout order 1, 0xa, 2, 0x72 with a break and one
+ * return 1 after the switch (so the shared return-1 block sits before the epilogue), a HoloTargetData local for
+ * --d->hits_left (the data base built once), and default: return 0. */
 #include "gameplay.h"
 
 

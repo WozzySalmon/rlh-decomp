@@ -1,13 +1,12 @@
-/* sound_actor_update 0x12b468: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the slots
- * pointer local, two index locals and the clamp's last local give the original's registers, addu order and clamp).
- * Starts and stops a sound actor's sound as
- * sound_actor_active says, and repeats it after a random delay, choosing
- * among its slots (sequentially, or at random for repeat mode 2 or more
- * with the multi flag). Matching is shaping only: the `slots` pointer local (no pointer field in the address, so the
- * original's index-first `addu`), its assignment just before the `multi` test (its `addiu` sits in that branch's
- * delay slot), two index locals (i random, n sequential: one register otherwise), the clamp's 8 in a `last` local
- * (a literal folds to `slti` + `movz`; the original has `slt` + `movn`), and the clamp's arms as `if (n >= 0)` with
- * the negative case last (the original's `bltz` puts `n = last` out of line). */
+/* sound_actor_update 0x12b468: Starts and stops a sound actor's sound as sound_actor_active says, and repeats it after
+ * a random delay, choosing among its slots (sequentially, or at random for repeat mode 2 or more with the multi flag).
+ * Matching is shaping only: the `slots` pointer local (no pointer field in the address, so the original's index-first
+ * `addu`), its assignment just before the `multi` test (its `addiu` sits in that branch's delay slot), two index
+ * locals (i random, n sequential: one register otherwise), the clamp's 8 in a `last` local (a literal folds to `slti`
+ * + `movz`; the original has `slt` + `movn`), and the clamp's arms as `if (n >= 0)` with the negative case last (the
+ * original's `bltz` puts `n = last` out of line).
+ * Written this way to match: the slots pointer local, two index locals and the clamp's last local give the original's
+ * registers, addu order and clamp. */
 #include "gameplay.h"
 #include "rand.h"
 

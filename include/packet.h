@@ -64,7 +64,7 @@ typedef unsigned int u128 __attribute__((mode(TI)));
 }
 
 /* A 16-byte packet word built in memory. Its 32-bit words are volatile, its floats and halves are not. The original's
- * own (inferred, GPT-6.3 Astra's ruling of 2026-12-26, research/lead/astra/volatile_ruling.md): this one
+ * own (inferred, GPT-6.3 Astra's ruling of 2026-12-26, research/matching/volatile-ruling.md): this one
  * declaration gives every word of the eight files that use the quad and of particle_upload. Without it seven of the nine
  * don't match (some 8,000 versions each of five were tried), and with the whole quad volatile two don't. Whether the
  * original had a union or a macro that wrote the words is open. */

@@ -1,9 +1,8 @@
-/* camera_update_view_matrix 0x1a0098: byte for byte the original's (match_check.py: MATCH, 2026-11-12, written).
- * Builds the camera's world matrix from its view rows (row 0 is the view's first column negated, row 1 its second
- * as it is, row 2 its third negated, row 3 its fourth negated: camera_look_at and camera_update_eye_offset store
- * the negated right, up, negated at and negated eye there, so the result is right, up, at and eye; verified), the
- * fourth word of each row 0, 0, 0 and 1, and transforms the RenderWare camera's frame by it; a running shake
- * (the clock at +0xe0 above 0) gives the view offset first. */
+/* camera_update_view_matrix 0x1a0098: Builds the camera's world matrix from its view rows (row 0 is the view's first
+ * column negated, row 1 its second as it is, row 2 its third negated, row 3 its fourth negated: camera_look_at and
+ * camera_update_eye_offset store the negated right, up, negated at and negated eye there, so the result is right, up,
+ * at and eye; verified), the fourth word of each row 0, 0, 0 and 1, and transforms the RenderWare camera's frame by
+ * it; a running shake (the clock at +0xe0 above 0) gives the view offset first. */
 #include "camera.h"
 #include "renderware.h"
 #include "light.h"

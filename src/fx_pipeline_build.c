@@ -1,5 +1,10 @@
-/* fx_pipeline_build 0x1801a0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Builds the effects pipeline in two parts, ignoring its argument. First the material node: a pipeline with the allmat fragment, the library's xyz, uv, rgba and normal clusters in slots 0, 1, 3, 4, triangle VU buffer sizes (4, 69, 23), pipeline id 276, the VU code array (32) and callbacks in slots 2 to 5; kept in fx_material_node_pipeline (only if it unlocked). Then the outer node: a second pipeline with the PS2 "all" fragment, fx_instance_setup in callback slot 1 and none in slot 2, and the material pipeline as its inner pipeline; kept in fx_built_pipeline and returned. Returns 0 if a step fails (verified from the words; roles inferred). Twin of fx_static_pipeline_build. */
+/* fx_pipeline_build 0x1801a0: Builds the effects pipeline in two parts, ignoring its argument. First the material
+ * node: a pipeline with the allmat fragment, the library's xyz, uv, rgba and normal clusters in slots 0, 1, 3, 4,
+ * triangle VU buffer sizes (4, 69, 23), pipeline id 276, the VU code array (32) and callbacks in slots 2 to 5; kept in
+ * fx_material_node_pipeline (only if it unlocked). Then the outer node: a second pipeline with the PS2 "all" fragment,
+ * fx_instance_setup in callback slot 1 and none in slot 2, and the material pipeline as its inner pipeline; kept in
+ * fx_built_pipeline and returned. Returns 0 if a step fails (verified from the words; roles inferred). Twin of
+ * fx_static_pipeline_build. */
 #include "renderware.h"
 #include "model_instance.h"
 

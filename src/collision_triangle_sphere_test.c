@@ -1,8 +1,7 @@
-/* collision_triangle_sphere_test 0x1aa418: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since
- * the sphere's centre is kept in locals, the array of corners is filled through pointers, and one variable is the
- * distance from the plane and then from the nearest corner).
- * Sphere against a prepared triangle: the face plane band, then each edge's
- * outside region; writes the contact normal and depth. */
+/* collision_triangle_sphere_test 0x1aa418: Sphere against a prepared triangle: the face plane band, then each edge's
+ * outside region; writes the contact normal and depth.
+ * Written this way to match: the sphere's centre is kept in locals, the array of corners is filled through pointers,
+ * and one variable is the distance from the plane and then from the nearest corner. */
 #include "collision.h"
 #include "maths.h"
 

@@ -1,11 +1,10 @@
-/* creature_sight 0x118228: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its frame is
- * scoped 16-byte vectors with inline helpers, everything after the first check sits in its if, and each attack
- * picked has a variable of its own, and it is built as C++).
- * A creature that has a target and sees it (per update, after creature_chase_check says so). It closes in, keeps its
- * distance, strafes, picks attacks, dodges and jumps by the type's AI flags (AiInfo.flags; bit 31 = the
- * melee-and-ranged form). Returns nonzero when the creature has an attack ready (the target answered message 0x49,
- * or an attack was just chosen); 0 otherwise. Written from the disassembly; the roles of the individual branches are
- * inferred. */
+/* creature_sight 0x118228: A creature that has a target and sees it (per update, after creature_chase_check says so).
+ * It closes in, keeps its distance, strafes, picks attacks, dodges and jumps by the type's AI flags (AiInfo.flags; bit
+ * 31 = the melee-and-ranged form). Returns nonzero when the creature has an attack ready (the target answered message
+ * 0x49, or an attack was just chosen); 0 otherwise. Written from the disassembly; the roles of the individual branches
+ * are inferred.
+ * Written this way to match: its frame is scoped 16-byte vectors with inline helpers, everything after the first check
+ * sits in its if, and each attack picked has a variable of its own, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "cone.h"
 #include "creature.h"

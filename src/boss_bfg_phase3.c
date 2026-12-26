@@ -1,32 +1,29 @@
-/* boss_bfg_phase3 0x10e520: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the move target
- * of the aimed arm is copied by an inline helper before the mode is set).
- * Phase 3 of the BFG boss, run each update by boss_bfg_behaviour: a state
- * machine on Creature.boss_phase (the data block's word +0xf0; jump table
- * at 0x3f5970, 40 entries, states 0, 16, 17, 22, 26 and 32 to 39). It always
- * returns 1 (verified). The boss_bfg_timer counts down by 1/30 each update;
- * the BFG weapon actor is the pointer at data block +0x74, and is told what
- * to do by messages (1 and 141 here). Roles are inferred from the clips and
- * messages.
+/* boss_bfg_phase3 0x10e520: Phase 3 of the BFG boss, run each update by boss_bfg_behaviour: a state machine on
+ * Creature.boss_phase (the data block's word +0xf0; jump table at 0x3f5970, 40 entries, states 0, 16, 17, 22, 26 and
+ * 32 to 39). It always returns 1 (verified). The boss_bfg_timer counts down by 1/30 each update; the BFG weapon actor
+ * is the pointer at data block +0x74, and is told what to do by messages (1 and 141 here). Roles are inferred from the
+ * clips and messages.
  *  0   start: state 32, 2 s, the tint rises, flag 0x80000.
  *  32  after the wait: clip 226, state 33.
- *  33  while the clip runs: tint stops rising; when done: flags undone,
+ * 33  while the clip runs: tint stops rising; when done: flags undone,
  *      state 17, aims at the player; with the player in line of sight and
  *      closer than 30 it moves to him (mode 2), else to a point round the
  *      nearest target (boss_bfg_aim_at, mode 3); message 141 to the weapon.
- *  17  turns to the point; then clip 91 (mode 2) or 92, state 26 or 34, with
+ * 17  turns to the point; then clip 91 (mode 2) or 92, state 26 or 34, with
  *      the weapon's repeat count.
  *  26  fire clip 91: repeats; at 0 state 36; the event frame messages the
  *      weapon (1); near the player (under 4) state 38, else turns to the target.
- *  34  clip 92 likewise, then state 35 and clip 124.
- *  35  asks the weapon (74); when it answers: state 36.
+ * 34  clip 92 likewise, then state 35 and clip 124.
+ * 35  asks the weapon (74); when it answers: state 36.
  *  36  after the wait: clip 224, state 37, flags2 bit 4, flag 0x80000.
- *  37  clip runs; then state 16 and 8 s.
- *  16  moves toward the target; then idle and state 32.
- *  38  turns to the player; then clip 141, state 39.
- *  39  turns to the player; on the event frame hits him (message 10 {2, 12,
+ * 37  clip runs; then state 16 and 8 s.
+ * 16  moves toward the target; then idle and state 32.
+ * 38  turns to the player; then clip 141, state 39.
+ * 39  turns to the player; on the event frame hits him (message 10 {2, 12,
  *      0}) when within 4; else asks him message 113 and, within 4, pushes
  *      him back from the boss; else state 22 or 17 when the clip is done.
- *  22  runs toward the target for boss_bfg_run_timer, then state 17. */
+ * 22  runs toward the target for boss_bfg_run_timer, then state 17.
+ * Written this way to match: the move target of the aimed arm is copied by an inline helper before the mode is set. */
 #include "creature_update.h"
 #include "cone.h"
 #include "attach.h"

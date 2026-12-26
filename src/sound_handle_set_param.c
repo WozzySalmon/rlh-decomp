@@ -1,10 +1,9 @@
-/* sound_handle_set_param 0x160800: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
- * lookup is written out like sound_handle_stop's with the voice pool as OWN(0x40fb28) (gp-relative), and the
- * volume clamp is one nested ternary on f[0] read three times (the compiler loads it once and keeps the 0.0
- * constant in the lower float register)).
- * Sets one parameter of the handle's voice: 0 pan (value * 0.5, clamped -0.5..0.5), 1 volume (clamped 0..1), 3
- * position (xyz, w = 1), 4 the user word; 2 does nothing. value is a pointer (the user word is the pointer
- * itself). */
+/* sound_handle_set_param 0x160800: Sets one parameter of the handle's voice: 0 pan (value * 0.5, clamped -0.5..0.5), 1
+ * volume (clamped 0..1), 3 position (xyz, w = 1), 4 the user word; 2 does nothing. value is a pointer (the user word
+ * is the pointer itself).
+ * Written this way to match: the lookup is written out like sound_handle_stop's with the voice pool as OWN(0x40fb28)
+ * (gp-relative), and the volume clamp is one nested ternary on f[0] read three times (the compiler loads it once and
+ * keeps the 0.0 constant in the lower float register). */
 #include "sound.h"
 
 OWN(0x40fb28, SoundVoice *sound_voices);   /* the voice pool (verified: gp-relative here; the header's name) */

@@ -1,6 +1,7 @@
-/* catmull_rom_point 0x1d8cf0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the four
- * basis weights are one float b[4] array on the stack (its stores stay, as the original's 16-byte frame shows)).
- * The same Catmull-Rom point as spline_point, with the basis kept in locals (verified: same weights). */
+/* catmull_rom_point 0x1d8cf0: The same Catmull-Rom point as spline_point, with the basis kept in locals (verified:
+ * same weights).
+ * Written this way to match: the four basis weights are one float b[4] array on the stack (its stores stay, as the
+ * original's 16-byte frame shows). */
 #include "path.h"
 
 void catmull_rom_point(RwV3d *out, SplinePoint *p0, SplinePoint *p1, SplinePoint *p2, SplinePoint *p3, float t)

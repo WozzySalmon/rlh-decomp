@@ -1,16 +1,15 @@
-/* sections_draw_portals 0x1e9818: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since both loops
- * are written plainly, a for over the portals and a while over the doors).
- * Draws a world section's translucent geometry and, recursively, its neighbours
+/* sections_draw_portals 0x1e9818: Draws a world section's translucent geometry and, recursively, its neighbours
  * through the door portals. Sections 31 and up are ignored. It marks the section SECTION_PORTAL_DRAWN, then goes
  * through every door portal: the section on the portal's far side is the other one of its pair (the pair the trigger
  * swaps to while the portal's swap trigger is set, else the normal pair); none when this section is in neither. A far
  * section already marked is skipped. Otherwise, when the portal's key trigger is set, it goes through the portal's
  * doors from the last to the first: a door whose model is loaded must be inside the camera's view (a sphere of twice
- * its radius, at its attachment's position when it has one); the first door that passes (or has no model) decides:
- * the far section is drawn (this function again) unless portal_door_open says the door is open. Last, it adds the
- * game's view camera to this section's world, binds the view, and draws the world's translucent geometry
+ * its radius, at its attachment's position when it has one); the first door that passes (or has no model) decides: the
+ * far section is drawn (this function again) unless portal_door_open says the door is open. Last, it adds the game's
+ * view camera to this section's world, binds the view, and draws the world's translucent geometry
  * (translucent_bsp_stream_read_entry, translucent_draw_section), and removes the camera again (verified: the words;
- * what the key trigger and portal_door_open mean for the picture is open). */
+ * what the key trigger and portal_door_open mean for the picture is open).
+ * Written this way to match: both loops are written plainly, a for over the portals and a while over the doors. */
 #include "world.h"
 #include "portal.h"
 #include "anim.h"

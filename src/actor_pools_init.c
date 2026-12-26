@@ -1,8 +1,7 @@
-/* actor_pools_init 0x195598: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Static constructor (the port's notes): points the actor list head (0x410110) at the actor pool and the count
- * pointer (0x410148) at the pool's cursor word, spins two empty delay loops (50 and 600 turns; their role is open),
- * and constructs the actor pool on its first reference and then the body pool on its first (the last call is a
- * tail call) (verified from the disassembly). */
+/* actor_pools_init 0x195598: Static constructor (the port's notes): points the actor list head (0x410110) at the actor
+ * pool and the count pointer (0x410148) at the pool's cursor word, spins two empty delay loops (50 and 600 turns;
+ * their role is open), and constructs the actor pool on its first reference and then the body pool on its first (the
+ * last call is a tail call) (verified from the disassembly). */
 #include "pool.h"
 #include "save.h"
 

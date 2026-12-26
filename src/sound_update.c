@@ -1,10 +1,9 @@
-/* sound_update 0x15e060: byte for byte the original's (match_check.py: MATCH, 2026-12-24, written plainly, state 4
- * set through an inline helper that takes the address of the caller's copy, and the -1 of the stream test in a local
- * set twice, which the loop pass leaves in place).
- * The per-frame update of every voice in the in-use list: calls the listener hook, steps
- * the master fade, then walks each voice through its states (1 waiting to start: gets its stream channel and SPU
- * voice(s) or is dropped; 2 waiting for the stream; 3 first play; 4 playing: volume, pan, doppler pitch, may go
- * back to 1 when silent; 6 a lip-sync voice waiting to be released back; 7 and others: nothing). */
+/* sound_update 0x15e060: The per-frame update of every voice in the in-use list: calls the listener hook, steps the
+ * master fade, then walks each voice through its states (1 waiting to start: gets its stream channel and SPU voice(s)
+ * or is dropped; 2 waiting for the stream; 3 first play; 4 playing: volume, pan, doppler pitch, may go back to 1 when
+ * silent; 6 a lip-sync voice waiting to be released back; 7 and others: nothing).
+ * Written this way to match: plainly, state 4 set through an inline helper that takes the address of the caller's
+ * copy, and the -1 of the stream test in a local set twice, which the loop pass leaves in place. */
 #include "sound.h"
 
 /* the original reaches these gp-relative: this file's own data (OWN; scripts/own_fix.py, 2026-11-21) */

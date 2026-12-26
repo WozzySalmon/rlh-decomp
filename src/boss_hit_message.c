@@ -1,15 +1,12 @@
-/* boss_hit_message 0x10c5d0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the VU0 unit
- * vector works in place on an aligned temporary (as weapon_fire_shot), a switch on the message with the 110 case
- * written as if (phase == 0) {...} return 0, and the three differences held in locals before they are stored).
- * The hit handler of an invulnerable boss
- * (stage and reply unused). While Creature.boss_phase is 0: message 10
- * (a CreatureHit) finds the struck joint's world position (0x447 when the
- * hit names none; the creature's own message 126 answers when the joint is
- * missing), and sprays 3 impact sparks there (life 8, speed 2.0, gravity
- * 4.905) along the unit direction from that point to the sender, reflected
- * about its negation; returns 1. Message 110 stores 0 in the data word
- * (damage 0) and returns 1. Anything else, or a nonzero phase: 0
- * (verified). */
+/* boss_hit_message 0x10c5d0: The hit handler of an invulnerable boss (stage and reply unused). While
+ * Creature.boss_phase is 0: message 10 (a CreatureHit) finds the struck joint's world position (0x447 when the hit
+ * names none; the creature's own message 126 answers when the joint is missing), and sprays 3 impact sparks there
+ * (life 8, speed 2.0, gravity 4.905) along the unit direction from that point to the sender, reflected about its
+ * negation; returns 1. Message 110 stores 0 in the data word (damage 0) and returns 1. Anything else, or a nonzero
+ * phase: 0 (verified).
+ * Written this way to match: the VU0 unit vector works in place on an aligned temporary (as weapon_fire_shot), a
+ * switch on the message with the 110 case written as if (phase == 0) {...} return 0, and the three differences held in
+ * locals before they are stored. */
 #include "creature_update.h"
 #include "camera_actor.h"
 #include "fx.h"

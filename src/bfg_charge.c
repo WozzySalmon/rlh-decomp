@@ -1,9 +1,8 @@
-/* bfg_charge 0x1060f8: byte for byte the original's (match_check.py: MATCH, 2026-11-20, in plain C).
- * The export's range also holds the next routine, bfg_beam_update (state 2, 0x106218), written below.
- * BFG state 1 (charging). Raises the charge (data +0x88) by 1/30 s over the charge fill time (beam_charge_time in
- * mode 0, else other_charge_time), at most to 1.0; while the overcharge (+0x8c) is above 0 and below 1.0 raises it by
- * 1/30 s over the beam_charge_time; keeps clip 0x98 running at a rate equal to the charge and updates the glow (a tail
- * call of bfg_glow) (verified: disassembly; roles inferred). */
+/* bfg_charge 0x1060f8: The export's range also holds the next routine, bfg_beam_update (state 2, 0x106218), written
+ * below. BFG state 1 (charging). Raises the charge (data +0x88) by 1/30 s over the charge fill time (beam_charge_time
+ * in mode 0, else other_charge_time), at most to 1.0; while the overcharge (+0x8c) is above 0 and below 1.0 raises it
+ * by 1/30 s over the beam_charge_time; keeps clip 0x98 running at a rate equal to the charge and updates the glow (a
+ * tail call of bfg_glow) (verified: disassembly; roles inferred). */
 #include "bfg.h"
 #include "gameplay.h"
 #include "camera_actor.h"

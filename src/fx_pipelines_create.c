@@ -1,6 +1,5 @@
-/* fx_pipelines_create 0x17f348: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * builds the effects pipeline and the skinned effects pipeline and keeps them; if either is missing destroys both
- * and returns 1, else 0 (verified from the words). */
+/* fx_pipelines_create 0x17f348: Builds the effects pipeline and the skinned effects pipeline and keeps them; if either
+ * is missing destroys both and returns 1, else 0 (verified from the words). */
 #include "renderware.h"
 
 OWN(0x410044, void *fx_pipeline);            /* the effects material pipeline (verified use; role inferred) */

@@ -1,9 +1,7 @@
-/* player_stick_magnitude 0x138d38: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the
- * running flag is declared OWN (the original reaches it gp-relative) and the stick axes come through the pad port
- * record (pad_ports[0].extra[2/3], the base built once and the offsets in the loads), with the cap written as an
- * assignment to r instead of two returns).
- * The left stick's length capped at 1.0, 0
- * while running is disabled. */
+/* player_stick_magnitude 0x138d38: The left stick's length capped at 1.0, 0 while running is disabled.
+ * Written this way to match: the running flag is declared OWN (the original reaches it gp-relative) and the stick axes
+ * come through the pad port record (pad_ports[0].extra[2/3], the base built once and the offsets in the loads), with
+ * the cap written as an assignment to r instead of two returns. */
 #include "player.h"
 #include "input.h"
 

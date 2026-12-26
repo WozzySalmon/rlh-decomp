@@ -1,5 +1,4 @@
-/* paths_load 0x1cb780: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
- *
+/* paths_load 0x1cb780:
  * The level's paths block (three offsets: tables 0, 1 and 2) is relocated: each offset becomes a pointer (base
  * added, zero kept), the pointers are stored (table 2 is path_nodes) and every table's entries (a count, then that
  * many offsets) become pointers likewise (verified from the words; the first two tables have no other user, roles

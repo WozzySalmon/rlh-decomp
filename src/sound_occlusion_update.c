@@ -1,9 +1,8 @@
-/* sound_occlusion_update 0x15de38: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since each
- * fade arm writes its own bits and target and cc1 merges the two copies).
- * Every occlusion_interval updates asks the tester whether the voice is hidden,
- * and starts a fade of its occlusion gain (flag 0x8000) to the tester's gain, or back to 1.0 when it clears; a
- * state-4 voice fades, any other jumps; steps the fade one tick; counts the update.
- * Each arm writes the fade's stores with its own bits and target; cc1 merges the two copies. */
+/* sound_occlusion_update 0x15de38: Every occlusion_interval updates asks the tester whether the voice is hidden, and
+ * starts a fade of its occlusion gain (flag 0x8000) to the tester's gain, or back to 1.0 when it clears; a state-4
+ * voice fades, any other jumps; steps the fade one tick; counts the update. Each arm writes the fade's stores with its
+ * own bits and target; cc1 merges the two copies.
+ * Written this way to match: each fade arm writes its own bits and target and cc1 merges the two copies. */
 #include "rlh.h"
 
 /* The occlusion tester the voice is tested with, reached gp-relative here (verified: lw -29804(gp)). */

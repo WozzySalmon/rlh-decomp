@@ -1,12 +1,9 @@
-/* creature_find_attack_target 0x1176a0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the AI record
- * is read through the +0x168 data block (`(*(AiRecord **)(data + 0xe4))`, as creature_follow_path_target's
- * original), the range is 999.9f, and the type test is written constant-first (`25 == creature->type`) so the 25
- * loads before the type and fills the found test's delay slot).
- * Looks for a target (actor_find_target,
- * class 3, within the type record's angle and 999.9 units) when the type
- * record has a near or sight range, drops candidates its type may not
- * attack, and hands the result to creature_attack_target. 0 and no target
- * when the record has no range. */
+/* creature_find_attack_target 0x1176a0: Looks for a target (actor_find_target, class 3, within the type record's angle
+ * and 999.9 units) when the type record has a near or sight range, drops candidates its type may not attack, and hands
+ * the result to creature_attack_target. 0 and no target when the record has no range.
+ * Written this way to match: the AI record is read through the +0x168 data block (`(*(AiRecord **)(data + 0xe4))`, as
+ * creature_follow_path_target's original), the range is 999.9f, and the type test is written constant-first (`25 ==
+ * creature->type`) so the 25 loads before the type and fills the found test's delay slot. */
 #include "cone.h"
 #include "creature.h"
 

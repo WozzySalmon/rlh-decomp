@@ -1,10 +1,8 @@
-/* cheat_input 0x1ad678: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the pad's 64-bit
- * word at 0x34fec0 is read with one ld (a header proposal: pad_word64), the recording test is an inlined helper,
- * and the early returns are separate stubs (the original's final if (count == 10) { ...; return 0; } return 1;
- * shape)).
- * The cheat entry's per-update step: holding the
- * chord (buttons 0x60f) arms it, each press is recorded, and at ten it asks
- * cheat_match, runs the cheat's action and resets. Returns 1 while recording. */
+/* cheat_input 0x1ad678: The cheat entry's per-update step: holding the chord (buttons 0x60f) arms it, each press is
+ * recorded, and at ten it asks cheat_match, runs the cheat's action and resets. Returns 1 while recording.
+ * Written this way to match: the pad's 64-bit word at 0x34fec0 is read with one ld (a header proposal: pad_word64),
+ * the recording test is an inlined helper, and the early returns are separate stubs (the original's final if (count ==
+ * 10) { ...; return 0; } return 1; shape). */
 #include "cheat.h"
 
 /* True while recording; the chord held after arming moves state 2 to 1. */

@@ -1,13 +1,14 @@
-/* ammo_detonate 0x14aa88: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since its frame is scoped
- * 16-byte vectors, the point behind the projectile is one inline helper, its colours and vectors go to
- * explosion_spawn as copies made at the call, and it is built as C++).
- * A projectile goes off (verified from the disassembly; roles inferred from the port's notes). With a blast radius
- * (blast_radius above 0) and no flag 0x200 it sets actor flag 0x80, spawns the explosion (flag 4: style 3 tinted by the
- * doubled colour word; type 124: style 4; else, unless flag 0x8000, style 0) and sends message 10 (hit: a damage and
- * a hit type) to every actor of filter 0xa7 within the radius that has a clear line: full damage within blast_inner, less (d
- * - blast_inner) x falloff beyond it, none past the radius. Otherwise a direct hit on its target (AMMO_TARGET): [damage, hit_type - or 4
+/* ammo_detonate 0x14aa88: A projectile goes off (verified from the disassembly; roles inferred from the port's notes).
+ * With a blast radius (blast_radius above 0) and no flag 0x200 it sets actor flag 0x80, spawns the explosion (flag 4:
+ * style 3 tinted by the doubled colour word; type 124: style 4; else, unless flag 0x8000, style 0) and sends message
+ * 10 (hit: a damage and a hit type) to every actor of filter 0xa7 within the radius that has a clear line: full damage
+ * within blast_inner, less (d
+ * - blast_inner) x falloff beyond it, none past the radius. Otherwise a direct hit on its target (AMMO_TARGET):
+ *   [damage, hit_type - or 4
  * with flag 0x200], and a second hit [damage2, hit_type2] with flag 0x20000000; no target with flag 0x200 runs
- * weapon_detonation_effects. Flag 4 then adds a style 3 explosion 0.1 back along its heading. */
+ * weapon_detonation_effects. Flag 4 then adds a style 3 explosion 0.1 back along its heading.
+ * Written this way to match: its frame is scoped 16-byte vectors, the point behind the projectile is one inline
+ * helper, its colours and vectors go to explosion_spawn as copies made at the call, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "ammo.h"
 #include "attach.h"

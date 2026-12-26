@@ -1,10 +1,9 @@
-/* mpps_load 0x17ce20: byte for byte the original's (match_check.py: MATCH, 2026-11-09 ).
- * Loads a particle pack (the MPPS format, version 3; the port's mpps.rs): checks the magic and version, copies the
- * pack into a tracked block inside memory layer 11, sets the effect system's table counts and pointers, relocates
- * every offset in the copy into a pointer (the parameter blocks' curves and flipbooks, the emitters' curves, the
- * effects' part lists), and builds a RenderWare raster for each texture from the original buffer (8-bit ones with
- * a 1024-byte palette first). The original returns 0 on success, 3 for a null or foreign buffer and 4 for another
- * version (verified from the words). */
+/* mpps_load 0x17ce20: Loads a particle pack (the MPPS format, version 3; the port's mpps.rs): checks the magic and
+ * version, copies the pack into a tracked block inside memory layer 11, sets the effect system's table counts and
+ * pointers, relocates every offset in the copy into a pointer (the parameter blocks' curves and flipbooks, the
+ * emitters' curves, the effects' part lists), and builds a RenderWare raster for each texture from the original buffer
+ * (8-bit ones with a 1024-byte palette first). The original returns 0 on success, 3 for a null or foreign buffer and 4
+ * for another version (verified from the words). */
 #include "effect.h"
 #include "mem.h"
 #include "level_data.h"

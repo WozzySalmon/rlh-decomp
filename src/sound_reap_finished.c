@@ -1,8 +1,7 @@
-/* sound_reap_finished 0x1562c8: byte for byte the original's (match_check.py: MATCH, 2026-11-20, since the walk is
- * a for loop with a while inside it, in place of the rotated goto loop).
- * Removes the active sounds whose handle has finished: unlinks each from its group, and swaps it with the last
- * entry of the active list, which is dropped from the count; the swapped-in entry is tested at the same index
- * before the index goes on (verified). */
+/* sound_reap_finished 0x1562c8: Removes the active sounds whose handle has finished: unlinks each from its group, and
+ * swaps it with the last entry of the active list, which is dropped from the count; the swapped-in entry is tested at
+ * the same index before the index goes on (verified).
+ * Written this way to match: the walk is a for loop with a while inside it, in place of the rotated goto loop. */
 #include "sound.h"
 
 OWN(0x40f9b8, int active_sound_count);   /* the count is gp-relative in this file (verified) */

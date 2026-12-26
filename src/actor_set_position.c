@@ -1,8 +1,7 @@
-/* actor_set_position 0x18d120: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Copies the matrix's three rows (right, up, at) into the actor's (+0x60, +0x70, +0x80), then calls
- * actor_set_body_position with the position argument untouched and ends with a tail call to body_sync_to_actor
- * (verified from the disassembly). The position itself is not copied here: actor_set_body_position moves the
- * body (role inferred). */
+/* actor_set_position 0x18d120: Copies the matrix's three rows (right, up, at) into the actor's (+0x60, +0x70, +0x80),
+ * then calls actor_set_body_position with the position argument untouched and ends with a tail call to
+ * body_sync_to_actor (verified from the disassembly). The position itself is not copied here: actor_set_body_position
+ * moves the body (role inferred). */
 #include "script_actions.h"
 #include "player.h"
 #include "scriptent.h"

@@ -1,13 +1,9 @@
-/* weapon_lock_reticle 0x1480b8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the data block is
- * read through ACTOR_DATA, the three globals are OWN, the vector copy is per field, and the lock counter is read a
- * second time for reticle_tick).
- * A weapon with mode_flags bit 0x10000 and a
- * lock target shows its lock reticle. The timer (+0x25c) restarts at the
- * lock duration (+0x228) when the weapon or target differs from the last
- * call's, or the last call was 2 or more updates ago; otherwise it counts
- * down by 1/30. Asks the target (message 0x7e) for the reticle position
- * and hands it to hud_reticle_set with the closed fraction 1 - timer /
- * duration. */
+/* weapon_lock_reticle 0x1480b8: A weapon with mode_flags bit 0x10000 and a lock target shows its lock reticle. The
+ * timer (+0x25c) restarts at the lock duration (+0x228) when the weapon or target differs from the last call's, or the
+ * last call was 2 or more updates ago; otherwise it counts down by 1/30. Asks the target (message 0x7e) for the
+ * reticle position and hands it to hud_reticle_set with the closed fraction 1 - timer / duration.
+ * Written this way to match: the data block is read through ACTOR_DATA, the three globals are OWN, the vector copy is
+ * per field, and the lock counter is read a second time for reticle_tick. */
 #include "weapon.h"
 #include "screen.h"
 

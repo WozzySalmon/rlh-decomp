@@ -402,7 +402,6 @@ RwV3d *camera_right_vector(RwV3d *out, Camera *camera);   /* 0x1a0648 */
 void light_set_shot_flag(void);                          /* 0x152160 */
 #endif
 
-/* ---- batch 34 (matching run) ---- */
 void player_init_tuning_tables(void);                    /* 0x136700 */
 void player_init(Player *p);                             /* 0x1370d8 */
 void player_delete(Player *p);                           /* 0x137200 */

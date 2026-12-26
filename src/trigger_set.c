@@ -1,7 +1,6 @@
-/* trigger_set 0x193000: byte for byte the original's (match_check.py: MATCH, 2026-11-15, since the clamp to 0 or 1
- * is written as an if (value != 0) value = 1, which the compiler turns into the original's movz instead of sltu).
- * Sets trigger flag n to 0 or 1 and says so on the
- * debug console; 0 and 255 can't be written. */
+/* trigger_set 0x193000: Sets trigger flag n to 0 or 1 and says so on the debug console; 0 and 255 can't be written.
+ * Written this way to match: the clamp to 0 or 1 is written as an if (value != 0) value = 1, which the compiler turns
+ * into the original's movz instead of sltu. */
 #include "trigger.h"
 #include "system.h"
 

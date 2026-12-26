@@ -1,12 +1,11 @@
-/* debug_draw_cylinder 0x1aac80: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since its pairs and
- * points sit in slots of their own block by block, the colour is split from one word, and the indices are counted by
- * a number, and it is built as C++).
- * The debug view's wireframe cylinder (the port's note; collision_cylinder_bounds calls it with the body's position,
- * step and radius): 20 segments round the point `at`; each makes a bottom and a top vertex (at.x + radius * cos,
- * at.y, at.z + radius * sin, and the top at at.y + height), white with alpha 0 and uv 0 (debug_line_vertex_set), and
- * three edges (2i, 2i + 1), (2i, (2i + 2) % 40), (2i + 1, (2i + 3) % 40); then transforms the 40 vertices
- * (rw_im3d_transform), and if that works draws the 120 indices as lines and ends the batch. Verified from the words;
- * the parameter roles and the table names are inferred. */
+/* debug_draw_cylinder 0x1aac80: The debug view's wireframe cylinder (the port's note; collision_cylinder_bounds calls
+ * it with the body's position, step and radius): 20 segments round the point `at`; each makes a bottom and a top
+ * vertex (at.x + radius * cos, at.y, at.z + radius * sin, and the top at at.y + height), white with alpha 0 and uv 0
+ * (debug_line_vertex_set), and three edges (2i, 2i + 1), (2i, (2i + 2) % 40), (2i + 1, (2i + 3) % 40); then transforms
+ * the 40 vertices (rw_im3d_transform), and if that works draws the 120 indices as lines and ends the batch. Verified
+ * from the words; the parameter roles and the table names are inferred.
+ * Written this way to match: its pairs and points sit in slots of their own block by block, the colour is split from
+ * one word, and the indices are counted by a number, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "maths.h"
 #include "renderware.h"

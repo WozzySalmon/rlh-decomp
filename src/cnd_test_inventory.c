@@ -1,11 +1,8 @@
-/* cnd_test_inventory 0x1c8410: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since it is
- * written straight-line as the original is: memset the terms, the six terms unrolled, and the copy handed to
- * cnd_combine (cnd_test_item_in_hand's shape)).
- * The inventory condition. Six terms, each
- * "the item in word +0x08, +0x10, ... is held" (inventory_find nonzero),
- * the word after each the operator to the next; combined by cnd_combine;
- * returns the word at +0x34 if true, else +0x38 (verified). `args` is the
- * action record + 4. */
+/* cnd_test_inventory 0x1c8410: The inventory condition. Six terms, each "the item in word +0x08, +0x10, ... is held"
+ * (inventory_find nonzero), the word after each the operator to the next; combined by cnd_combine; returns the word at
+ * +0x34 if true, else +0x38 (verified). `args` is the action record + 4.
+ * Written this way to match: it is written straight-line as the original is: memset the terms, the six terms unrolled,
+ * and the copy handed to cnd_combine (cnd_test_item_in_hand's shape). */
 #include "script.h"
 #include "inventory.h"
 #include "system.h"

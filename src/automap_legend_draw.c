@@ -1,8 +1,7 @@
-/* automap_legend_draw 0x1670a8: byte for byte the original's (match_check.py: MATCH, 2026-11-12, y is assigned
- * after the null check instead of at its declaration, which keeps the lui out of the prologue and lets the saves
- * fall in the original's order).
- * Writes the legend down the right side of the automap, one line per entry (its name followed by its text, font 0,
- * scale 0.8), 18 pixels apart from y 78. */
+/* automap_legend_draw 0x1670a8: Writes the legend down the right side of the automap, one line per entry (its name
+ * followed by its text, font 0, scale 0.8), 18 pixels apart from y 78.
+ * Written this way to match: y is assigned after the null check instead of at its declaration, which keeps the lui out
+ * of the prologue and lets the saves fall in the original's order. */
 #include "automap.h"
 #include "system.h"
 #include "text.h"

@@ -1,10 +1,9 @@
-/* debug_printf 0x1b3868: byte for byte the original's (match_check.py: MATCH, 2026-11-12, debug_draw_enabled
- * declared AT_ABS: the game builds its address in a register of its own (lui v1, then lw v0,8484(v1)), which the
- * plain extern form does not give).
- * Formats into debug_text with vsprintf (the argument
- * registers a1-t3 are saved in 8-byte slots and vsprintf reads them from
+/* debug_printf 0x1b3868: Formats into debug_text with vsprintf (the argument registers a1-t3 are saved in 8-byte slots
+ * and vsprintf reads them from
  * there: verified from the prologue). If the debug overlay is on it also
- * draws the text at (10, 50). Always returns 0. */
+ * draws the text at (10, 50). Always returns 0.
+ * Written this way to match: debug_draw_enabled declared AT_ABS: the game builds its address in a register of its own
+ * (lui v1, then lw v0,8484(v1)), which the plain extern form does not give. */
 #include "system.h"
 
 int debug_printf(const char *format, ...)

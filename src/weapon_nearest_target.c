@@ -1,10 +1,9 @@
-/* weapon_nearest_target 0x14a638: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the VU0
- * distance is maths.h's VU0_DISTANCE_T8_V0 on the function's aligned float[8], written out in the loop; 5 words
- * differed before).
- * The actor and candidate pointers are separate locals, and the loop entry is guarded by an if.
- * a homing projectile picks its target: the actor of kind 0x4b (the kind list at 0x33de94) nearest to the
- * projectile's position (the VU0 distance between the attach points); the record's homing_target (+0x94) is set to
- * it, 0 when the list is empty (verified from the words; the kind's role is open). */
+/* weapon_nearest_target 0x14a638: The actor and candidate pointers are separate locals, and the loop entry is guarded
+ * by an if. a homing projectile picks its target: the actor of kind 0x4b (the kind list at 0x33de94) nearest to the
+ * projectile's position (the VU0 distance between the attach points); the record's homing_target (+0x94) is set to it,
+ * 0 when the list is empty (verified from the words; the kind's role is open).
+ * Written this way to match: the VU0 distance is maths.h's VU0_DISTANCE_T8_V0 on the function's aligned float[8],
+ * written out in the loop; 5 words differed before. */
 #include "ammo.h"
 #include "actor_kind.h"
 #include "attach.h"

@@ -1,9 +1,8 @@
-/* door_init 0x12a1a8: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
- * Starts a door (verified: disassembly): gives it its model, copies its position (or its attachment's) to the spawn
- * position, sets the open trigger to 1 when its requested state is open and 0 otherwise. If world_section_ahead or
- * world_section_behind (data words 1 and 14) is unset it finds them: the sections at the door's centre one unit
- * ahead and behind along its forward axis. Registers the portal unless the trigger is 255 or both are equal.
- */
+/* door_init 0x12a1a8: Starts a door (verified: disassembly): gives it its model, copies its position (or its
+ * attachment's) to the spawn position, sets the open trigger to 1 when its requested state is open and 0 otherwise. If
+ * world_section_ahead or world_section_behind (data words 1 and 14) is unset it finds them: the sections at the door's
+ * centre one unit ahead and behind along its forward axis. Registers the portal unless the trigger is 255 or both are
+ * equal. */
 #include "door.h"
 #include "portal.h"
 #include "path.h"

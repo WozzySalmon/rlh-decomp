@@ -1,6 +1,5 @@
-/* npc_arm_on_first_update_alt 0x1319b0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * The same for the second armed kind (verified: disassembly, roles inferred): damage 5, fire setting 119, scale word 0.5; the gun's
- * owner is not set. */
+/* npc_arm_on_first_update_alt 0x1319b0: The same for the second armed kind (verified: disassembly, roles inferred):
+ * damage 5, fire setting 119, scale word 0.5; the gun's owner is not set. */
 #include "npc.h"
 #include "actor_kind.h"
 #include "creature.h"

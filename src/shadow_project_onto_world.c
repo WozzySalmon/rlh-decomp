@@ -1,11 +1,10 @@
-/* shadow_project_onto_world 0x154c20: byte for byte the original's (match_check.py: MATCH, 2026-12-24, once compiled
- * by the game's own compiler, SN Systems' build, with the sector's receiver list fetched by an inline function and
- * the material's colour read through a pointer to it).
- * The material table base is built in the table expression, with no separate local for it: the world then reaches
- * the original's callee-saved register. The old plane's components are read only where they are used. Walks the
- * world's sector tree with the shadow's clip box and gathers the triangles of the sectors the box reaches into
- * shadow_triangles, up to 1024, three vertex positions each; the count ends in shadow_projected_count. A triangle is
- * taken when its material is fully opaque and its texture has no mask name. */
+/* shadow_project_onto_world 0x154c20: The material table base is built in the table expression, with no separate local
+ * for it: the world then reaches the original's callee-saved register. The old plane's components are read only where
+ * they are used. Walks the world's sector tree with the shadow's clip box and gathers the triangles of the sectors the
+ * box reaches into shadow_triangles, up to 1024, three vertex positions each; the count ends in
+ * shadow_projected_count. A triangle is taken when its material is fully opaque and its texture has no mask name.
+ * Written this way to match: with the sector's receiver list fetched by an inline function and the material's colour
+ * read through a pointer to it. */
 #include "shadow.h"
 #include "movie_timer.h"
 

@@ -1,8 +1,7 @@
-/* world_pipeline_build 0x152898: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Builds the pipeline for world sectors: creates and locks a pipeline, adds the PS2 "all" fragment, unlocks, sets
- * its callbacks (slot 1 the sector cull and setup, slot 2 none) and installs world_matpipe_build's material
- * pipeline as its inner pipeline. Returns the pipeline, or 0 (destroying it) if any step fails (verified words;
- * roles inferred). */
+/* world_pipeline_build 0x152898: Builds the pipeline for world sectors: creates and locks a pipeline, adds the PS2
+ * "all" fragment, unlocks, sets its callbacks (slot 1 the sector cull and setup, slot 2 none) and installs
+ * world_matpipe_build's material pipeline as its inner pipeline. Returns the pipeline, or 0 (destroying it) if any
+ * step fails (verified words; roles inferred). */
 #include "world.h"
 #include "renderware.h"
 

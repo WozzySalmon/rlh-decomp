@@ -1,5 +1,4 @@
-/* actors_update_all 0x18e338: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Updates the actors of every kind but 0xb, then ticks the animations. */
+/* actors_update_all 0x18e338: Updates the actors of every kind but 0xb, then ticks the animations. */
 #include "actor_update.h"
 #include "actor_kind.h"
 

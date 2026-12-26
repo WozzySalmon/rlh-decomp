@@ -1,14 +1,14 @@
-/* text_layout_lines 0x1b1668: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since each clip step
- * works out its overshoot and its texture units per pixel in two locals).
- * Lays out and draws one character of a text run at the pen. It maps the character to a glyph in the current font (a
- * '\\' starts a two-character pad-code sequence; the digit of a '\\_N' form comes from the control scheme's table),
- * scales the glyph's size by the scale, takes its texture rectangle, and draws the quad at the pen with
+/* text_layout_lines 0x1b1668: Lays out and draws one character of a text run at the pen. It maps the character to a
+ * glyph in the current font (a '\\' starts a two-character pad-code sequence; the digit of a '\\_N' form comes from
+ * the control scheme's table), scales the glyph's size by the scale, takes its texture rectangle, and draws the quad
+ * at the pen with
  * screen_rect_draw: the texture rectangle is first clipped against the clip rectangle text_set_clip keeps (its four
  * edges are moved in by the part of the quad outside), then the quad's geometry is clamped to the clip (top and left
  * to the maximum, bottom and right to the minimum) and the quad is only drawn when what is left has a width and a
  * height. A glyph after a pad code is drawn with the held colour instead of the plain one (and clears it). The pen
  * then advances by the glyph's advance scaled, or by scale * 5 + 8 for the icon glyphs 136 to 143, unless advance is
- * 0. A space only moves the pen by 8, and a '\\' only arms the pad-code sequence. */
+ * 0. A space only moves the pen by 8, and a '\\' only arms the pad-code sequence.
+ * Written this way to match: each clip step works out its overshoot and its texture units per pixel in two locals. */
 #include "text.h"
 #include "pad_input.h"
 #include "ui_draw.h"

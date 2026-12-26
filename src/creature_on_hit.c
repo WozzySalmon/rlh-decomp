@@ -1,9 +1,7 @@
-/* creature_on_hit 0x11f6a8: byte for byte the original's (match_check.py: MATCH, 2026-12-24, once compiled by the
- * game's own compiler, SN Systems' build, with its vectors padded to 16 bytes and the flag words read as
- * bit-fields).
- * A creature's reaction to a hit (message 10): the damage and its blood or sparks by hit type, the flee / dodge
- * rolls, the knock-down or light-hit clip, the death (boss bar, gibs, model swap, dead state) and last the turn on a
- * player or NPC that hit it. */
+/* creature_on_hit 0x11f6a8: A creature's reaction to a hit (message 10): the damage and its blood or sparks by hit
+ * type, the flee / dodge rolls, the knock-down or light-hit clip, the death (boss bar, gibs, model swap, dead state)
+ * and last the turn on a player or NPC that hit it.
+ * Written this way to match: with its vectors padded to 16 bytes and the flag words read as bit-fields. */
 #define BUILT_AS_CXX
 #include "creature.h"
 #include "actor_kind.h"

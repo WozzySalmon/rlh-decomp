@@ -1,10 +1,9 @@
-/* sound_master_fade_step 0x15c948: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since the
- * clamp is the sound_set_master shape (a short local from a ternary on (short)t, tested with (short)t >= 0)
- * declared static __inline__ so GCC 2.9 inlines both copies, the flag clear is (int)sound_system.flags & -33 (one
- * addiu -33, not lui/ori), and sndcmd_set_master is called with two master_level() arguments so the results land
- * in a0 and a1).
- * One tick of the master volume fade (from -> to over master_fade_total ticks; flag 0x20 cleared at its end), then
- * sends the master volume x 16383, clamped to 0..16383, as both channels. */
+/* sound_master_fade_step 0x15c948: One tick of the master volume fade (from -> to over master_fade_total ticks; flag
+ * 0x20 cleared at its end), then sends the master volume x 16383, clamped to 0..16383, as both channels.
+ * Written this way to match: the clamp is the sound_set_master shape (a short local from a ternary on (short)t, tested
+ * with (short)t >= 0) declared static __inline__ so GCC 2.9 inlines both copies, the flag clear is
+ * (int)sound_system.flags & -33 (one addiu -33, not lui/ori), and sndcmd_set_master is called with two master_level()
+ * arguments so the results land in a0 and a1. */
 #include "sound.h"
 
 static __inline__ int master_level(void)

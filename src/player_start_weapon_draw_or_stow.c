@@ -1,8 +1,7 @@
-/* player_start_weapon_draw_or_stow 0x139018: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since
- * the upper-body request is an enum).
- * Starts the weapon draw or holster: sets `state`, then (holding a weapon, and not the pistol when `check_pistol`)
- * upper request 2, upper-body mode UPPER_DRAW, PLAYER_UPPER_ONCE with `state` to return to. Returns 1 if armed that
- * way. The player's own words are read through a base at +0x168 (verified). */
+/* player_start_weapon_draw_or_stow 0x139018: Starts the weapon draw or holster: sets `state`, then (holding a weapon,
+ * and not the pistol when `check_pistol`) upper request 2, upper-body mode UPPER_DRAW, PLAYER_UPPER_ONCE with `state`
+ * to return to. Returns 1 if armed that way. The player's own words are read through a base at +0x168 (verified).
+ * Written this way to match: the upper-body request is an enum. */
 #include "player.h"
 
 /* An enum, not an int (verified: the store order depends on it; the header keeps the int its other users read). */

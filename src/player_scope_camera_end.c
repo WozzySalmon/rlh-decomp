@@ -1,5 +1,4 @@
-/* player_scope_camera_end 0x13cf80: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the
- * 1.0f is assigned before the saved forward vector is copied). The original's own copies of the three vectors are
+/* player_scope_camera_end 0x13cf80: The original's own copies of the three vectors are
  * written out: forward and up are copied member by member into fwd and upv and the call passes the three
  * addresses, the flag resets are in the original's order, and an integer clear of forward.y gives its last two
  * stores.
@@ -8,7 +7,8 @@
  * original's own (verified by the instruction compare): the flags and the vectors are written in its order, and
  * forward and up are copied member by member into fwd and upv because the original hands actor_place_oriented its
  * own copy of each of the three vectors (this compiler passes a local's address straight through, so the copy the
- * original makes is written out here); the call passes those copies' addresses, which is the same code. */
+ * original makes is written out here); the call passes those copies' addresses, which is the same code.
+ * Written this way to match: the 1.0f is assigned before the saved forward vector is copied. */
 #include "player.h"
 #include "camera_scene.h"
 #include "light.h"

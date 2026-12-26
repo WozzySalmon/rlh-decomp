@@ -1,11 +1,10 @@
-/* npc_state_shoot 0x1343c8: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since the aim goes
- * through an inline direction helper and maths.h's inline VU0 normalise with its volatile scratch buffer, and the
- * row test after the wait check reads a 64-bit copy of the row pointer).
- * An armed character's shooting state. Turns to
- * its target (dropping it, back to NPC_STATE_IDLE, when it is gone or hidden). Once turned: if the gun is
- * out of rounds (or its magazine used up) or the shot is not ready it plays the armed clip and goes to
- * NPC_STATE_ENGAGE; otherwise plays the shot row's clip and on its two fire frames fires a hitscan from
- * the muzzle at the target's centre (a type 0x132 gun) or messages the gun. */
+/* npc_state_shoot 0x1343c8: An armed character's shooting state. Turns to its target (dropping it, back to
+ * NPC_STATE_IDLE, when it is gone or hidden). Once turned: if the gun is out of rounds (or its magazine used up) or
+ * the shot is not ready it plays the armed clip and goes to NPC_STATE_ENGAGE; otherwise plays the shot row's clip and
+ * on its two fire frames fires a hitscan from the muzzle at the target's centre (a type 0x132 gun) or messages the
+ * gun.
+ * Written this way to match: the aim goes through an inline direction helper and maths.h's inline VU0 normalise with
+ * its volatile scratch buffer, and the row test after the wait check reads a 64-bit copy of the row pointer. */
 #include "npc.h"
 #include "weapon.h"
 #include "maths.h"

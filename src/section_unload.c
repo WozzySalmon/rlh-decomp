@@ -1,9 +1,8 @@
-/* section_unload 0x1e8ee8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written).
- * Unloads section `section`. When it has a world: releases the section's material animation table,
- * tells every actor of kind 17 (message 94, with the section number's address as data) unless the game state is 6, removes
- * the world's clumps and lights, destroys the world, resets the slot (no world, not loaded, flags SECTION_UNNEEDED), clears
- * the collision world and the base world's pointer when this was the collision world, and logs it (verified: disassembly;
- * what message 94 and kind 17 mean: open). */
+/* section_unload 0x1e8ee8: Unloads section `section`. When it has a world: releases the section's material animation
+ * table, tells every actor of kind 17 (message 94, with the section number's address as data) unless the game state is
+ * 6, removes the world's clumps and lights, destroys the world, resets the slot (no world, not loaded, flags
+ * SECTION_UNNEEDED), clears the collision world and the base world's pointer when this was the collision world, and
+ * logs it (verified: disassembly; what message 94 and kind 17 mean: open). */
 #include "world.h"
 #include "actor_kind.h"
 #include "light.h"

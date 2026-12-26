@@ -1,14 +1,13 @@
-/* creature_muzzle_position 0x1195e8: byte for byte the original's (match_check.py: MATCH, 2026-11-20, since the
- * type's second copy is a long, which GCC keeps apart from the int and emits as the original's a3 copy).
- * Writes the creature's muzzle world position to `out`. Types 31, and 28 with model 92, ask their held weapon
- * (message 126) unless `alt`; otherwise a model frame by the type gives it: bone 2 for 55 and 56, 3000 then 1001
- * for 26, 1020 or 1074 for 34, 3001 or 3002 by `alt` for the rest. With no frame it falls back to the attachment's
- * position, or to the creature's own. Returns 1 when a weapon or a frame gave it.
- * The fallback sits before the type tests because the weapon's arm jumps back into it (`goto fallback`, needed for
+/* creature_muzzle_position 0x1195e8: Writes the creature's muzzle world position to `out`. Types 31, and 28 with model
+ * 92, ask their held weapon (message 126) unless `alt`; otherwise a model frame by the type gives it: bone 2 for 55
+ * and 56, 3000 then 1001 for 26, 1020 or 1074 for 34, 3001 or 3002 by `alt` for the rest. With no frame it falls back
+ * to the attachment's position, or to the creature's own. Returns 1 when a weapon or a frame gave it. The fallback
+ * sits before the type tests because the weapon's arm jumps back into it (`goto fallback`, needed for
  * the match: written out at the arm instead, the function is 8 words longer and no longer matches). The second
  * copy is a `long`, so GCC keeps it apart from the `int` type and emits the original's a3 copy; it is only tested
  * against 26, for which the sign extension to 64 bits changes nothing.
- */
+ * Written this way to match: the type's second copy is a long, which GCC keeps apart from the int and emits as the
+ * original's a3 copy. */
 #include "creature.h"
 #include "weapon.h"
 

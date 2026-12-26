@@ -1,8 +1,7 @@
-/* scout_pod_place 0x12bcf0: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
- * Lets a grown pod go: detaches it from its host and puts it either on its landing path node or a body radius from
- * the host, facing along the host's heading; scales it by the host, sends it message 0x6d with the landing point,
- * clears flags2 0x10004 and makes the host's owner its owner (counting it in pods_live, with scout_pod_destroy as
- * its destroy hook). */
+/* scout_pod_place 0x12bcf0: Lets a grown pod go: detaches it from its host and puts it either on its landing path node
+ * or a body radius from the host, facing along the host's heading; scales it by the host, sends it message 0x6d with
+ * the landing point, clears flags2 0x10004 and makes the host's owner its owner (counting it in pods_live, with
+ * scout_pod_destroy as its destroy hook). */
 #include "scout.h"
 #include "attach.h"
 #include "grid.h"

@@ -1,6 +1,4 @@
-/* actor_draw_pass 0x18e618: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the 4 of pass 2
- * goes to a volatile local that nothing reads).
- * One pass of the actors' draw over the pool's actor list. It sets the default blend (source
+/* actor_draw_pass 0x18e618: One pass of the actors' draw over the pool's actor list. It sets the default blend (source
  * alpha / inverse source alpha), prepares the section draw on pass 0 and starts a capture on pass 2, then walks the
  * list. An actor whose kind data word at +8 asks for it has its atomics instanced first. A per-pass gate decides
  * whether the actor is drawn now: pass 0 marks the near-camera actors and draws the others while they do not fade,
@@ -8,13 +6,13 @@
  * special-pipeline ones, pass 3 the cross-faded ones. The draw then needs no attach, a model, flags bit 1 clear, not
  * both bits 0xc, the player outside the scope view and a visible world section (for a door, any of up to three
  * sections). Pass 1's unmarked actors take ONE/ONE blending, cull back and no z-write; pass 3 writes the GS ALPHA
- * register from the fade; a gib's first material takes its stored material's texture; actor_draw draws it; pass 3
- * (and pass 1's ONE/ONE actors) put the states back. Pass 2 ends with the ring waves, the shield flash and the
- * capture. The order, the states and the offsets are the words' (verified); the flag roles are inferred from the two
- * uses here.
+ * register from the fade; a gib's first material takes its stored material's texture; actor_draw draws it; pass 3 (and
+ * pass 1's ONE/ONE actors) put the states back. Pass 2 ends with the ring waves, the shield flash and the capture. The
+ * order, the states and the offsets are the words' (verified); the flag roles are inferred from the two uses here.
  * The one volatile local is probably the original's own (inferred; GPT-6.3 Astra's ruling, 2026-12-26): the 4 is stored
  * and never read, so an ordinary variable disappears, and an array keeps the store but moves it into the jump's slot.
- * bsp_insert_polygon's checks store the same 4 the same way. */
+ * bsp_insert_polygon's checks store the same 4 the same way.
+ * Written this way to match: the 4 of pass 2 goes to a volatile local that nothing reads. */
 #include "actor.h"
 #include "actor_kind.h"
 #include "actor_create.h"

@@ -1,11 +1,12 @@
-/* shadow_draw_all 0x1549b0: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the kind
- * block's base is built before the actor test (one addiu, not a folded 364), the hidden groups are seven separate
- * compares (a || chain folds to one range test), the mode dispatch is mode != 1 with the kind 1 body in its else
- * arm (the original's block order), shadow_initialised = 1 comes before shadow_im2d_vertices_init (its store fills
- * that call's delay slot, so one caller-saved 1 serves both stores), and shadow_initialised is OWN).
- * Draws every shadow in the table (slots 0 to 99): drops casters that are hidden, dead or (spawned slots) re-used,
- * skips ones whose section is not drawn, and draws kind 1 shadows as blobs and kind 3 as projected shadows (the
- * controlled actor's only unless it plays clip 206). The first run makes the shadow targets and camera. */
+/* shadow_draw_all 0x1549b0: Draws every shadow in the table (slots 0 to 99): drops casters that are hidden, dead or
+ * (spawned slots) re-used, skips ones whose section is not drawn, and draws kind 1 shadows as blobs and kind 3 as
+ * projected shadows (the controlled actor's only unless it plays clip 206). The first run makes the shadow targets and
+ * camera.
+ * Written this way to match: the kind block's base is built before the actor test (one addiu, not a folded 364), the
+ * hidden groups are seven separate compares (a || chain folds to one range test), the mode dispatch is mode != 1 with
+ * the kind 1 body in its else arm (the original's block order), shadow_initialised = 1 comes before
+ * shadow_im2d_vertices_init (its store fills that call's delay slot, so one caller-saved 1 serves both stores), and
+ * shadow_initialised is OWN. */
 #include "shadow.h"
 #include "world.h"
 #include "gameplay.h"

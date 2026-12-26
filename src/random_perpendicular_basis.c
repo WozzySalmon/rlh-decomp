@@ -1,14 +1,13 @@
-/* random_perpendicular_basis 0x1d5650: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the
- * three rand() values sit in a local vector r, the cross products come before len2, and the VU0 buffer is filled
- * and read through a pointer while the asm names the array).
- * The same routine as random_cross_axes 0x1de968, a second copy in the
+/* random_perpendicular_basis 0x1d5650: The same routine as random_cross_axes 0x1de968, a second copy in the
  * explosion code: two unit vectors a and b perpendicular to `dir` and to each other: a = dir x (a random vector),
  * b = dir x a, redrawn while the random vector's squared length is under 1e-6; both normalised on VU0 (verified).
  * The locals and their order are the original's (verified: the words): the three rand() values sit in the local
  * vector r, so each is spilled to its own stack slot (the first two in the delay slots of the next rand call), the
  * cross products are computed before len2 is summed, and the 16-byte VU0 buffer is filled and read back through a
  * pointer while the VU0 load and store name the array, which is what puts its first word at 16(sp) and the other
- * two at 4(s2)/8(s2). */
+ * two at 4(s2)/8(s2).
+ * Written this way to match: the three rand() values sit in a local vector r, the cross products come before len2, and
+ * the VU0 buffer is filled and read through a pointer while the asm names the array. */
 #include "maths.h"
 #include "system.h"
 #include "explosion.h"

@@ -1,10 +1,9 @@
-/* collision_clip_polygon_band_alt 0x1a9cd0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since
- * it is the first clip's text with an array of two points, flattened through a pointer that walks, and the segment
- * is measured from *b).
- * Clips the closed polygon (16-byte vertices, height at +4) to low <= y
- * <= high edge by edge as collision_clip_polygon_band does, but flattens each clipped point to y = 0 and keeps only
- * the two extreme points along the first segment found: *a and *b. Returns 0 (no point), 1 (one point, in *a, or all
- * within 1e-5 squared) or 2 (a segment a-b) (verified from the disassembly). */
+/* collision_clip_polygon_band_alt 0x1a9cd0: Clips the closed polygon (16-byte vertices, height at +4) to low <= y <=
+ * high edge by edge as collision_clip_polygon_band does, but flattens each clipped point to y = 0 and keeps only the
+ * two extreme points along the first segment found: *a and *b. Returns 0 (no point), 1 (one point, in *a, or all
+ * within 1e-5 squared) or 2 (a segment a-b) (verified from the disassembly).
+ * Written this way to match: it is the first clip's text with an array of two points, flattened through a pointer that
+ * walks, and the segment is measured from *b. */
 #include "collision.h"
 
 /* 0 below the band, 1 in it, 2 above */

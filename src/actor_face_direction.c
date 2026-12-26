@@ -1,8 +1,7 @@
-/* actor_face_direction 0x18c268: byte for byte the original's (match_check.py: MATCH, 2026-11-22).
- * Builds an orientation from a facing `direction` and an `up` axis (the vector read first, which is normalised in
- * place and becomes out->up): side = direction x up; fills out: right = -side, up = the normalised up,
- * at = up x side; *direction gets the same vector as out->at. Returns 0 (nothing written) when the up axis or the
- * side is shorter than 1e-7 (verified from the two guarded exits). */
+/* actor_face_direction 0x18c268: Builds an orientation from a facing `direction` and an `up` axis (the vector read
+ * first, which is normalised in place and becomes out->up): side = direction x up; fills out: right = -side, up = the
+ * normalised up, at = up x side; *direction gets the same vector as out->at. Returns 0 (nothing written) when the up
+ * axis or the side is shorter than 1e-7 (verified from the two guarded exits). */
 #include "maths.h"
 
 static __inline__ void v3_cross_det(RwV3d *out, RwV3d *a, RwV3d *b)

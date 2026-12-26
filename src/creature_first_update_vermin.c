@@ -1,16 +1,16 @@
-/* creature_first_update_vermin 0x11dbb0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since
- * the weapon's two damage words are scaled through a local data base (the original's addiu s0,s0,360 and 44/92(s0)
- * reads), the health is read off the actor (ACTOR_HEALTH, 620(s1)), and the model word is read through a pointer
- * type so GCC's alias sets keep the second factor call's argument load above the first damage store, as the
- * original schedules it).
- * First update of a vermin-carrying creature (runs while its enable trigger is set). On the first update it takes
- * its declared weapon (a copy when it was spawned), holds it (creature_attach_weapon, 0x3fc) and scales the
- * weapon's two damage words by gun_damage_scale and the type's damage factor.
+/* creature_first_update_vermin 0x11dbb0: First update of a vermin-carrying creature (runs while its enable trigger is
+ * set). On the first update it takes its declared weapon (a copy when it was spawned), holds it
+ * (creature_attach_weapon, 0x3fc) and scales the weapon's two damage words by gun_damage_scale and the type's damage
+ * factor.
  * Unless the state has CREATURE_STATE_DYING it
  * then makes vermin (vermin_spawn) and, except in CREATURE_STATE_COVER_SHOOT (or
  * CREATURE_STATE_PATROL_ATTACK outside phase 1), sets flags2
  * 0x100 at a quarter of its health and clears it at full health; with 0x100 set it releases one
- * (vermin_release_one). Ends in creature_update. */
+ * (vermin_release_one). Ends in creature_update.
+ * Written this way to match: the weapon's two damage words are scaled through a local data base (the original's addiu
+ * s0,s0,360 and 44/92(s0) reads), the health is read off the actor (ACTOR_HEALTH, 620(s1)), and the model word is read
+ * through a pointer type so GCC's alias sets keep the second factor call's argument load above the first damage store,
+ * as the original schedules it. */
 #include "creature_update.h"
 #include "trigger.h"
 #include "weapon.h"

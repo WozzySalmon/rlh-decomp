@@ -1,11 +1,11 @@
-/* hud_health_frame_draw 0x1735e0: byte for byte the original's (match_check.py: MATCH, 2026-11-20, since the four
- * colour words are stored straight from the source arrays, without r/g/b/a locals). The four flash globals are
- * this file's own (OWN), the arrays follow the memset in a block (slots 16..79 with the matrix at 80), and the
- * clump is read through model_records (base 0x3650c0).
+/* hud_health_frame_draw 0x1735e0: The four flash globals are this file's own (OWN), the arrays follow the memset in a
+ * block (slots 16..79 with the matrix at 80), and the clump is read through model_records (base 0x3650c0).
  * Steps the health panel's flash colours
  * (green after a heal, blue after armour, then the rest colour) and draws
  * the health frame, health icon and armour icon models at height `y`
- * (verified from the disassembly; the flash roles are inferred). */
+ * (verified from the disassembly; the flash roles are inferred).
+ * Written this way to match: the four colour words are stored straight from the source arrays, without r/g/b/a
+ * locals. */
 #include "hud.h"
 #include "ui_draw.h"
 #include "player.h"

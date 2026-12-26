@@ -1,7 +1,5 @@
-/* menu_object_reset 0x175c70: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Resets a menu object's
- * selection (index -1 at +0x2c) and clears four other words, then returns the object (verified from the disassembly;
- * field roles open). */
+/* menu_object_reset 0x175c70: Resets a menu object's selection (index -1 at +0x2c) and clears four other words, then
+ * returns the object (verified from the disassembly; field roles open). */
 #include "ingame_menu.h"
 
 typedef struct MenuObject {

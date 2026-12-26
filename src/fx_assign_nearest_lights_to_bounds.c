@@ -1,9 +1,9 @@
-/* fx_assign_nearest_lights_to_bounds 0x188cb0: byte for byte the original's (match_check.py: MATCH, 2026-11-23).
- * Fills the four shared light slots for the world's bounding box: it searches the Light actors (kind 17) around
- * the box's centre within half its diagonal, keeps the four nearest ones that are on, light models (word 7 bit 0)
- * and do not skip the room ambient (the skip list's word 37 not 0x30), then clears each slot's four RenderWare
- * lights and sets the slot up from the light it kept. The scoring, the skip tests and the slot walk are verified
- * from the words; the union of the search vector and the clearing colour is the original's (both at sp+0xa0). */
+/* fx_assign_nearest_lights_to_bounds 0x188cb0: Fills the four shared light slots for the world's bounding box: it
+ * searches the Light actors (kind 17) around the box's centre within half its diagonal, keeps the four nearest ones
+ * that are on, light models (word 7 bit 0) and do not skip the room ambient (the skip list's word 37 not 0x30), then
+ * clears each slot's four RenderWare lights and sets the slot up from the light it kept. The scoring, the skip tests
+ * and the slot walk are verified from the words; the union of the search vector and the clearing colour is the
+ * original's (both at sp+0xa0). */
 #include "light.h"
 #include "actor_kind.h"
 #include "attach.h"

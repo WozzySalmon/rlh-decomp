@@ -1,16 +1,11 @@
-/* path_node_run_actions2 0x1caef8: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since OWN
- * path_nodes (gp-relative), the setup block's statement order and a --i test, and one local for the node's
- * height).
- * The path node to walk to from a point
- * (`to`, the second argument, is never read; verified). Over all nodes,
- * last to first, those within 2 units in height of the point, in
- * `group` (-1: any) and whose actions (event mask 4, no owner) don't
- * block are candidates. A node under 50 units away counts as "near" if
- * clear lines run to it from either side of the point (offsets of
- * `radius` along the normal to its direction); the nearer by the
- * comparisons below replaces the last near one. A farther node is the
- * fallback when it is the nearest seen. Returns the near node if any,
- * else the fallback, else 0 (verified). */
+/* path_node_run_actions2 0x1caef8: The path node to walk to from a point (`to`, the second argument, is never read;
+ * verified). Over all nodes, last to first, those within 2 units in height of the point, in `group` (-1: any) and
+ * whose actions (event mask 4, no owner) don't block are candidates. A node under 50 units away counts as "near" if
+ * clear lines run to it from either side of the point (offsets of `radius` along the normal to its direction); the
+ * nearer by the comparisons below replaces the last near one. A farther node is the fallback when it is the nearest
+ * seen. Returns the near node if any, else the fallback, else 0 (verified).
+ * Written this way to match: OWN path_nodes (gp-relative), the setup block's statement order and a --i test, and one
+ * local for the node's height. */
 #include "script.h"
 #include "path.h"
 #include "collision.h"

@@ -1,9 +1,8 @@
-/* journal_serialize 0x17a498: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the
- * JournalNode scratch record and a pointer-typed substate store through one JournalView base give sched2 the
- * original's address-pair order).
- * Saves or loads the journal: the view's words, the ten chapters' entry counts, each
- * entry (kind, value, title id, extra three times) and the 30 goal words. A load re-adds the entries with
- * journal_add_entry, then selects the current state's chapter (verified). */
+/* journal_serialize 0x17a498: Saves or loads the journal: the view's words, the ten chapters' entry counts, each entry
+ * (kind, value, title id, extra three times) and the 30 goal words. A load re-adds the entries with journal_add_entry,
+ * then selects the current state's chapter (verified).
+ * Written this way to match: the JournalNode scratch record and a pointer-typed substate store through one JournalView
+ * base give sched2 the original's address-pair order. */
 #include "journal.h"
 #include "save.h"
 

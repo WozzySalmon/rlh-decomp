@@ -1,17 +1,13 @@
-/* path_spline_nearest 0x193868: byte for byte the original's (match_check.py: MATCH, 2026-11-17, since the point
- * and the difference are one inline over the walker pointer, so the walker's address is the value kept across the
- * point's call (its target read off s2) and the point's address folds into sp at both points, the blend's a/b
- * terms are two inlined vectors whose slot frees for the last blend, and the last blend keeps its a terms in the
- * slot the search left the point).
- * The point of camera spline `spline` nearest
- * `pos`, searched from parameter `start` within `radius`. Starts a spline
- * walker at `start`; a two-point spline is handled by
- * path_spline_nearest_on_segment, otherwise the walker is moved to the
- * nearest polyline point when the current point is farther than the radius
- * (+ 1), then stepped to the crossing and refined by Newton's or Halley's
- * method (tolerance 1e-4). Writes the point to *out and, if `tangent` is
- * not 0, the spline's tangent there; returns segment + t (the spline
- * parameter). Written from the disassembly; roles inferred. */
+/* path_spline_nearest 0x193868: The point of camera spline `spline` nearest `pos`, searched from parameter `start`
+ * within `radius`. Starts a spline walker at `start`; a two-point spline is handled by path_spline_nearest_on_segment,
+ * otherwise the walker is moved to the nearest polyline point when the current point is farther than the radius (+ 1),
+ * then stepped to the crossing and refined by Newton's or Halley's method (tolerance 1e-4). Writes the point to *out
+ * and, if `tangent` is not 0, the spline's tangent there; returns segment + t (the spline parameter). Written from the
+ * disassembly; roles inferred.
+ * Written this way to match: the point and the difference are one inline over the walker pointer, so the walker's
+ * address is the value kept across the point's call (its target read off s2) and the point's address folds into sp at
+ * both points, the blend's a/b terms are two inlined vectors whose slot frees for the last blend, and the last blend
+ * keeps its a terms in the slot the search left the point. */
 #include "path.h"
 #include "spline.h"
 

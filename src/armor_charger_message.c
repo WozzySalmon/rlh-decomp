@@ -1,10 +1,8 @@
-/* armor_charger_message 0x12fa00: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the +0x168 base
- * is computed before the message test and the charge and model are read through it (lw a3,60(s0), lw a1,56(s0)),
- * with given = 0 assigned inside the arm).
- * Message 0x29 (use) asks the controlled actor for armour (message 0x8e, up to
- * the charger's remaining charge at +0x1a4), takes what was given from the charge
- * and, when it reaches 0, changes the model and sets state 2. Any other message
- * goes to scriptent_use_message. */
+/* armor_charger_message 0x12fa00: Message 0x29 (use) asks the controlled actor for armour (message 0x8e, up to the
+ * charger's remaining charge at +0x1a4), takes what was given from the charge and, when it reaches 0, changes the
+ * model and sets state 2. Any other message goes to scriptent_use_message.
+ * Written this way to match: the +0x168 base is computed before the message test and the charge and model are read
+ * through it (lw a3,60(s0), lw a1,56(s0)), with given = 0 assigned inside the arm. */
 #include "gameplay.h"
 
 int armor_charger_message(Actor *actor, int a1, int message, void *data, void *data2)

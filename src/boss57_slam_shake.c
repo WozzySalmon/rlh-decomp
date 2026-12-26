@@ -1,12 +1,10 @@
-/* boss57_slam_shake 0x108138: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the
- * distance and the camera's squared flat distance are one variable, d, and the squared distance is the result of a
- * small inline whose locals reuse the frame's slots; 15 words differed before).
- * Boss 0x57's ground slam at `slam`. If
- * `target_pos` is within `radius` of it (3D), the controlled actor takes a
- * hit (message 10: damage + 0.5 truncated, type 12, joint 0) from the boss.
+/* boss57_slam_shake 0x108138: Boss 0x57's ground slam at `slam`. If `target_pos` is within `radius` of it (3D), the
+ * controlled actor takes a hit (message 10: damage + 0.5 truncated, type 12, joint 0) from the boss.
  * Then the camera shakes by `shake` scaled by 1 - d^2 / falloff^2, d the
  * ground-plane distance from the slam to the eye, when that is above 0
- * (verified). */
+ * (verified).
+ * Written this way to match: the distance and the camera's squared flat distance are one variable, d, and the squared
+ * distance is the result of a small inline whose locals reuse the frame's slots; 15 words differed before. */
 #include "creature.h"
 #include "camera.h"
 #include "sound.h"

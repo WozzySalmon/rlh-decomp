@@ -1,6 +1,6 @@
-/* sound_pitch_table_init 0x15e918: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Fills the 720 halfwords of sound_pitch_table with 2^(12 + (i - 360) / 120) truncated, in double arithmetic:
- * 4096 at index 360, a factor of 2 every 120 entries (verified: disassembly and the port's note). */
+/* sound_pitch_table_init 0x15e918: Fills the 720 halfwords of sound_pitch_table with 2^(12 + (i - 360) / 120)
+ * truncated, in double arithmetic: 4096 at index 360, a factor of 2 every 120 entries (verified: disassembly and the
+ * port's note). */
 #include "sound.h"
 #include "system.h"
 

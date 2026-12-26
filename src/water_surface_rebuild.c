@@ -1,15 +1,13 @@
-/* water_surface_rebuild 0x1e2a70: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is
- * written plainly over the grid by index, its vectors are shared by the whole function, and the normals go through
- * the same volatile scratch as maths.h's helpers).
- * Rebuilds a water grid model's vertex normals and texture coordinates from the
- * ripple heights. Each triangle adds a face normal to its three vertices (from the heights for a cylinder grid or
- * a type 0x60 water, else from the vertex positions, flipped to face the grid normal); each normal is then
- * normalised and, if the model has texture coordinates, uv mode 1 sets (0.5 x + 0.5, 0.5 y + 0.5) and mode 2 sets
- * (x + scale column / columns, z + scale row / rows) (verified). The eye (the camera's position first, then the
- * water's, relative to the plane's normal for a plane) is only handed to uv mode 1's step, which loads it and does
- * not use it.
+/* water_surface_rebuild 0x1e2a70: Rebuilds a water grid model's vertex normals and texture coordinates from the ripple
+ * heights. Each triangle adds a face normal to its three vertices (from the heights for a cylinder grid or a type 0x60
+ * water, else from the vertex positions, flipped to face the grid normal); each normal is then normalised and, if the
+ * model has texture coordinates, uv mode 1 sets (0.5 x + 0.5, 0.5 y + 0.5) and mode 2 sets (x + scale column /
+ * columns, z + scale row / rows) (verified). The eye (the camera's position first, then the water's, relative to the
+ * plane's normal for a plane) is only handed to uv mode 1's step, which loads it and does not use it.
  * The two volatile scratch vectors are probably the original's own (inferred; GPT-6.3 Astra's ruling, 2026-12-26):
- * maths.h's vector helpers have the same, and without either the function is two loads short. */
+ * maths.h's vector helpers have the same, and without either the function is two loads short.
+ * Written this way to match: it is written plainly over the grid by index, its vectors are shared by the whole
+ * function, and the normals go through the same volatile scratch as maths.h's helpers. */
 #include "water.h"
 #include "model.h"
 

@@ -1,10 +1,9 @@
-/* camera_free_look 0x110b60: byte for byte the original's (match_check.py: MATCH, 2026-11-19). The follow
- * camera's free look. While the shoulder pair is held (both L2 and R2; the one button in analog mode) the eye sits
- * 2.0 above the subject (its centre when attached), looking along the subject's forward turned by the left stick
- * (yaw -1.5 x x, pitch 0.5 x factor x y); the eye is pulled in by a line test and an actor query (radius 1.5,
- * options 0x6c), the blend set to 0.12 and the camera placed. Not held: the saved amount is cleared, the used blend
- * follows word 21 and the free look's state is cleared. The negated forward (neg_fwd) is stored and never read, as
- * in the original (verified: its three stores).
+/* camera_free_look 0x110b60: The follow camera's free look. While the shoulder pair is held (both L2 and R2; the one
+ * button in analog mode) the eye sits 2.0 above the subject (its centre when attached), looking along the subject's
+ * forward turned by the left stick (yaw -1.5 x x, pitch 0.5 x factor x y); the eye is pulled in by a line test and an
+ * actor query (radius 1.5, options 0x6c), the blend set to 0.12 and the camera placed. Not held: the saved amount is
+ * cleared, the used blend follows word 21 and the free look's state is cleared. The negated forward (neg_fwd) is
+ * stored and never read, as in the original (verified: its three stores).
  *
  * What the original's shape needed (each verified by match_check):
  * - the factor clamped as MAX(MIN(f, 1), 0) written out, the inner MIN twice (its second copy as !(1 < f) ? f : 1);

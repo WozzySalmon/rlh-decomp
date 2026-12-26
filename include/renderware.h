@@ -21,14 +21,14 @@ void *fx_material_plugin_data(void *material);   /* 0x1804d8 */
 void *fx_material_plugin_ctor(void *material);   /* 0x180480 */
 int fx_material_plugin_register(void);           /* 0x180440 (return value open) */
 void *fx_pipeline_create(void);                  /* 0x1803f0: the effects material pipeline, 0 on failure (inferred from fx_pipelines_create) */
-int RpAtomicRegisterPlugin(int size, int plugin_id, void *constructor, void *destructor, void *copy);   /* 0x21d800: the export's name; returns the plugin data's offset (batch 57; five arguments verified from the call) */
+int RpAtomicRegisterPlugin(int size, int plugin_id, void *constructor, void *destructor, void *copy);   /* 0x21d800: the export's name; returns the plugin data's offset (five arguments verified from the call) */
 void *fx_material_plugin_dtor(void *material) AT_FN(0x1804d0);   /* unnamed: the second routine in fx_material_plugin_ctor's export range, returns its argument (verified) */
 void *fx_pipeline_build(void *locked);   /* 0x1801a0: builds the effects pipelines and keeps them in two globals; takes the locked pipeline fx_pipeline_create made but the words never read it (inferred), returns the pipeline or 0 */
-extern void *fx_material_node_pipeline AT(0x41005c);   /* the effects pipeline's material node pipeline (id 0x114), the inner pipeline of the finished one (batch 57; verified use, role inferred; stored in fx_pipeline_build, gp-relative outside delay slots, so that file owns it) */
-extern void *fx_built_pipeline AT(0x410058);   /* the finished effects pipeline, kept by fx_pipeline_build (batch 57; verified: its store in a delay slot, so another file's) */
-extern void *fx_vu_code_array[32] AT(0x313198);   /* the VU code pointers handed to the effects material node (batch 57; 32 entries verified) */
+extern void *fx_material_node_pipeline AT(0x41005c);   /* the effects pipeline's material node pipeline (id 0x114), the inner pipeline of the finished one (verified use, role inferred; stored in fx_pipeline_build, gp-relative outside delay slots, so that file owns it) */
+extern void *fx_built_pipeline AT(0x410058);   /* the finished effects pipeline, kept by fx_pipeline_build (verified: its store in a delay slot, so another file's) */
+extern void *fx_vu_code_array[32] AT(0x313198);   /* the VU code pointers handed to the effects material node (32 entries verified) */
 int fx_mat_bridge(void *instance);   /* 0x17f8f8: material callback slot 5 of the effects material node: writes the draw packet (the export's name; the argument is a ModelInstance) */
-/* The skinned and static effects pipelines' nodes (batch 39 of the matching run; callback addresses are the export's names). */
+/* The skinned and static effects pipelines' nodes (callback addresses are the export's names). */
 typedef struct RxPipelineHeader {
     char unknown_00[0x2c];       /* +0x00 RxPipeline's lock, node and cluster words, up to its plugin id (inferred:
                                   * RenderWare's public layout) */
@@ -46,7 +46,7 @@ int RpSkinGetNumBones(void *skin);   /* 0x1f2e08 */
 float *rw_skin_compute_bone_matrices(void *atomic, void *skin);   /* 0x1f33a0: the atomic's bone matrices, 64 bytes each (roles inferred) */
 void *RwMatrixOrthoNormalize(RwMatrix *dst, RwMatrix *src);   /* 0x23d098 (result unused) */
 void rwsky_dma_register_buffer(void *buffer);   /* 0x24d108 */
-/* The draw state the effects node reads and writes (batch 39 of the matching run; roles open, offsets verified). */
+/* The draw state the effects node reads and writes (roles open, offsets verified). */
 extern int draw_state_a AT(0x410fac);                  /* with draw_alpha_flag, sets bit 6 of draw_state_bits */
 extern int draw_alpha_flag AT(0x410fb0);               /* 1 when the instance's alpha byte is not 255 (verified: fx_pipeline_node_render) */
 extern unsigned long long draw_state_bits AT(0x410f40);   /* bit 6 set when alpha is drawn; its low bits go into the GS word at draw_gs_quad[1] */
@@ -254,7 +254,7 @@ void *RwFrameTransform(void *frame, RwMatrix *m, int combine);             /* 0x
 void *RwFrameLoadIdentity(void *frame);                                  /* 0x243278 (the frame; its use in model_box_from_atomics, return unread) */
 void *RpGeometryLock(void *geometry, int mode);                            /* 0x21ef40: the geometry, 0 on failure (verified: sway_apply_to_mesh, automap_paint test it) */
 void *RpGeometryUnlock(void *geometry);                                    /* 0x21dec0: returns the geometry; sway_apply_to_mesh stores it (into a dead slot, verified r166), other callers drop it */
-int rw_frame_get_root_dirty_flags(void *frame);                            /* 0x243828: the low two flag bits of the frame's root (frame +0xa0; byte 3 of it); the game calls it and drops the result (matching run, batch 47) */
+int rw_frame_get_root_dirty_flags(void *frame);                            /* 0x243828: the low two flag bits of the frame's root (frame +0xa0; byte 3 of it); the game calls it and drops the result (matching run) */
 void RpGeometryDestroy(void *geometry);                                    /* 0x21efd8 (result unused; iris_door_release) */
 void RpMaterialDestroy(void *material);                                    /* 0x21fa20 (result unused; iris_door_release) */
 /* Batch 43 of the matching run (model_create_mesh_clump; addresses from the export, roles inferred from RenderWare's API). */
@@ -549,7 +549,7 @@ void rw_sky2_texcache_lock_raster(void *raster, int a1);   /* the PS2 driver's r
 
 void *RpGeometryForAllMeshes(void *geometry, void *callback, void *data);   /* 0x21ef90: calls callback(mesh, 0 [open], data) for each mesh (verified use: automap_load_floor_geometry) */
 
-/* ---- immediate-mode lines (batch 11 of the matching run; arguments inferred from debug_draw_cube's calls) ---- */
+/* ---- immediate-mode lines (arguments inferred from debug_draw_cube's calls) ---- */
 /* One immediate-mode vertex, 0x24 bytes. Only the position and the colour bytes are written by debug_draw_cube. */
 typedef struct Im3DVertex {
     RwV3d position;              /* +0x00 (verified) */
@@ -588,7 +588,7 @@ extern FxIm3dSource *fx_im3d_source AT(0x4100fc);               /* what the queu
 void fx_im3d_flush(void);                                       /* 0x189dc8: draws the queued triangle list and clears the queue (verified) */
 
 
-/* ---- the raster fields text_draw_glyph reads (batch 11 of the matching run; offsets verified from its disassembly, roles inferred) ---- */
+/* ---- the raster fields text_draw_glyph reads (offsets verified from its disassembly, roles inferred) ---- */
 typedef struct RwRasterInfo {
     void *parent;                /* +0x00 RwRaster (inferred: RenderWare's public layout) */
     unsigned char *pixels;       /* +0x04 */

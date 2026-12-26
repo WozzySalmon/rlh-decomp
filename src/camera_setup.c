@@ -1,10 +1,9 @@
-/* camera_setup 0x110630: byte for byte the original's (match_check.py: MATCH, 2026-11-14, the follow-target test
- * is a three-compare `||` chain, the class 'C' test keeps both arms calling camera_set_near, the spline search is
- * written in both arms of the has_start if, the camera's distance is a fourth float parameter, and
- * camera_lag_distance is this file's own gp-relative data).
- * Applies a scene camera's settings to the game camera when it is activated: follow target, clip planes, fog,
- * view window, start position (and, for classes 'E' / 'F', the nearest spline point), blend and shake. A
- * disabled camera (state 2) does nothing. */
+/* camera_setup 0x110630: Applies a scene camera's settings to the game camera when it is activated: follow target,
+ * clip planes, fog, view window, start position (and, for classes 'E' / 'F', the nearest spline point), blend and
+ * shake. A disabled camera (state 2) does nothing.
+ * Written this way to match: the follow-target test is a three-compare `||` chain, the class 'C' test keeps both arms
+ * calling camera_set_near, the spline search is written in both arms of the has_start if, the camera's distance is a
+ * fourth float parameter, and camera_lag_distance is this file's own gp-relative data. */
 #include "camera_scene.h"
 #include "gameplay.h"
 

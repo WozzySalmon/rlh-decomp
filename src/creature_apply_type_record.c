@@ -1,7 +1,7 @@
-/* creature_apply_type_record 0x11e180: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it
- * copies through the real field types, as npc_init_stats does: the shorts are the low halves of whole words).
- * Fills the creature's armour record from a type record (words +0x04..+0x30) and the data block's words, and sets
- * its health from the data block's +0x14. */
+/* creature_apply_type_record 0x11e180: Fills the creature's armour record from a type record (words +0x04..+0x30) and
+ * the data block's words, and sets its health from the data block's +0x14.
+ * Written this way to match: it copies through the real field types, as npc_init_stats does: the shorts are the low
+ * halves of whole words. */
 #include "creature.h"
 
 /* The same copying as npc_init_stats's, with the creature's extra fields. */

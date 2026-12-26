@@ -1,7 +1,6 @@
-/* model_group_free 0x1c09f0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Frees a loaded model group (the index into the model records) when it has a clump and ModelRecord.keep_loaded is 0:
- * frees the group's animation set, destroys the clump, clears it and takes one from the count of loaded groups
- * (inferred from the words; the count's role is verified by model_group_load adding one). */
+/* model_group_free 0x1c09f0: Frees a loaded model group (the index into the model records) when it has a clump and
+ * ModelRecord.keep_loaded is 0: frees the group's animation set, destroys the clump, clears it and takes one from the
+ * count of loaded groups (inferred from the words; the count's role is verified by model_group_load adding one). */
 #include "level.h"
 #include "anim.h"
 #include "renderware.h"

@@ -1,10 +1,9 @@
-/* matrix_multiply 0x1b8238: byte for byte the original's (match_check.py: MATCH, 2026-12-23, since each helper call
- * sits in a block of its own, so the calls share their stack temporaries, and the helpers read all three parts
- * first).
- * Out = b x a for affine 4x4 rows (verified): each row of out is a row of b turned by a (x times a's right row plus
- * y times its up row plus z times its at row), plus a's position for the position row; the w column is set to 0, 0,
- * 0, 1.0. When out is a or b, the original builds the result in a temporary matrix first and copies it (verified:
- * its second path). */
+/* matrix_multiply 0x1b8238: Out = b x a for affine 4x4 rows (verified): each row of out is a row of b turned by a (x
+ * times a's right row plus y times its up row plus z times its at row), plus a's position for the position row; the w
+ * column is set to 0, 0, 0, 1.0. When out is a or b, the original builds the result in a temporary matrix first and
+ * copies it (verified: its second path).
+ * Written this way to match: each helper call sits in a block of its own, so the calls share their stack temporaries,
+ * and the helpers read all three parts first. */
 #include "maths.h"
 
 void matrix_multiply(RwMatrix *out, RwMatrix *a, RwMatrix *b)

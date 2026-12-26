@@ -1,15 +1,12 @@
-/* creature_choose_attack 0x116368: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the
- * VU0 distance is written out at its call with maths.h's VU0_DISTANCE_T8 on an aligned float[8] among the locals).
- * What it needs: the pick
- * result is kept as the record pointer through the shared pick call, the cache store uses the raw pick value, the
- * damage block evaluates the scale conversion before reading the record and reads the record into the conversion
- * call's delay slot, and the two post-pick gotos keep the drop block's store and record clear in the original's
- * order.
- * Picks the attack record the creature
- * will use on `target` into attack_cache (cleared first), by the target's
- * health, the distance to it and the type's AI flags; the tables are the
- * attack rows at 0x2b4900 / 0x2b49d0 (target nearly dead / answering message
- * 0x71), 0x2b47b8, 0x2b4578, 0x2b3e30 and the fallback 0x2b43e8. */
+/* creature_choose_attack 0x116368: Picks the attack record the creature will use on `target` into attack_cache
+ * (cleared first), by the target's health, the distance to it and the type's AI flags; the tables are the attack rows
+ * at 0x2b4900 / 0x2b49d0 (target nearly dead / answering message 0x71), 0x2b47b8, 0x2b4578, 0x2b3e30 and the fallback
+ * 0x2b43e8.
+ * Written this way to match: the VU0 distance is written out at its call with maths.h's VU0_DISTANCE_T8 on an aligned
+ * float[8] among the locals; the pick result is kept as the record pointer through the shared pick call, the cache
+ * store uses the raw pick value, the damage block evaluates the scale conversion before reading the record and reads
+ * the record into the conversion call's delay slot, and the two post-pick gotos keep the drop block's store and record
+ * clear in the original's order. */
 #include "creature.h"
 #include "maths.h"
 #include "system.h"

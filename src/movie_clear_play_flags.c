@@ -1,5 +1,4 @@
-/* movie_clear_play_flags 0x1579b0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * clears the movie player's two playing flags: the vsync handler's enable word
+/* movie_clear_play_flags 0x1579b0: Clears the movie player's two playing flags: the vsync handler's enable word
  * (movie_vsync_enabled, this file's own) and the missed-frame count (verified: disassembly). */
 #include "movie.h"
 

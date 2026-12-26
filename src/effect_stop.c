@@ -1,7 +1,6 @@
-/* effect_stop 0x17d840: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since its unlinking is an
- * inline helper handed the pointer's address, and it is built as C++).
- * Frees a live effect's emitters (and, with bit 0 of the flags, its particles); once no particles remain, unlinks
- * the effect from the active list and frees it. */
+/* effect_stop 0x17d840: Frees a live effect's emitters (and, with bit 0 of the flags, its particles); once no
+ * particles remain, unlinks the effect from the active list and frees it.
+ * Written this way to match: its unlinking is an inline helper handed the pointer's address, and it is built as C++. */
 #define BUILT_AS_CXX
 #include "effect.h"
 

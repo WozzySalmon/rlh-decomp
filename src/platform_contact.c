@@ -1,13 +1,11 @@
-/* platform_contact 0x1ceda8: byte for byte the original's (match_check.py: MATCH, 2026-11-17, the original frame
- * and schedule come from field-wise copies of the dead last positions and push result, an x-then-z matrix row
- * inline, an address local for the depth out argument, and a 32-bit spelling of the fifth call argument).
- * The platform's contact hook for `rider`, an
- * actor touching it. While the platform travels, platform_keep_inside
- * decides where the rider goes and the rider is moved there. While it is
- * idle, the rider is a rider (flags2 bit 8 set) when its feet are no lower
- * than the platform's position less its body step and no higher than the
- * platform's top + 1, and its circle meets the platform's turned footprint
- * (0.1 margin); else the bit is cleared (verified, the port's notes). */
+/* platform_contact 0x1ceda8: The platform's contact hook for `rider`, an actor touching it. While the platform
+ * travels, platform_keep_inside decides where the rider goes and the rider is moved there. While it is idle, the rider
+ * is a rider (flags2 bit 8 set) when its feet are no lower than the platform's position less its body step and no
+ * higher than the platform's top + 1, and its circle meets the platform's turned footprint (0.1 margin); else the bit
+ * is cleared (verified, the port's notes).
+ * Written this way to match: the original frame and schedule come from field-wise copies of the dead last positions
+ * and push result, an x-then-z matrix row inline, an address local for the depth out argument, and a 32-bit spelling
+ * of the fifth call argument. */
 #include "platform.h"
 #include "body.h"
 #include "collision.h"

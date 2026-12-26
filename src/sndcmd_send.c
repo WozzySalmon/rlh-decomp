@@ -1,11 +1,10 @@
-/* sndcmd_send 0x15a6c0: byte for byte the original's (match_check.py: MATCH, 2026-11-16, since the position
- * advances in two steps (sndcmd_pos += 2, then += sndcmd_arg_count), which gives the original's one accumulator
- * (addiu a0,t0,2; addu a0,a0,t1), and the three gp-relative globals are the file's OWN).
- * Appends the open command (id, argument count, arguments)
- * to sndcmd_buffer, counts it in word 0 and closes it. Prints an error when none
- * is open, or when the buffer (1024 words) would overflow (verified).
+/* sndcmd_send 0x15a6c0: Appends the open command (id, argument count, arguments) to sndcmd_buffer, counts it in word 0
+ * and closes it. Prints an error when none is open, or when the buffer (1024 words) would overflow (verified).
  * The position advances in two steps (`+= 2`, then `+= sndcmd_arg_count`): that gives the original's one
- * accumulator register (`addiu a0,t0,2`, `addu a0,a0,t1`) where `+= 2 + count` puts the partial in another. */
+ * accumulator register (`addiu a0,t0,2`, `addu a0,a0,t1`) where `+= 2 + count` puts the partial in another.
+ * Written this way to match: the position advances in two steps (sndcmd_pos += 2, then += sndcmd_arg_count), which
+ * gives the original's one accumulator (addiu a0,t0,2; addu a0,a0,t1), and the three gp-relative globals are the
+ * file's OWN. */
 #include "sound.h"
 #include "system.h"
 

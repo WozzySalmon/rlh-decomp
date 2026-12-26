@@ -1,12 +1,11 @@
-/* card_delete_save_dir 0x1a0df0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, the save's status
- * an enum, the retried card calls as inline functions).
- * Deletes the save directory `name` on `port` (verified: the words): needs the card ready (flag 4) and the name
- * in the card's directory list (card_find_dir_entry_index; -1 when not); makes "/" + region prefix + game code +
- * name the current directory (sceMcChdir, retried), lists it ("/*", sceMcGetDir, 8 entries) and marks the save's
- * slot record as size 0, status 3; deletes each listed file that has a size (sceMcDelete on the entry's name; the
- * first two entries, "." and "..", are skipped), then the directory itself (the "/*" cut off the path) and marks
- * the record status 2 (deleted: inferred). Each call is retried card->retries times and finished with sceMcSync;
- * a failure returns its negative result. Returns the last result (the directory's delete). */
+/* card_delete_save_dir 0x1a0df0: Deletes the save directory `name` on `port` (verified: the words): needs the card
+ * ready (flag 4) and the name in the card's directory list (card_find_dir_entry_index; -1 when not); makes "/" +
+ * region prefix + game code + name the current directory (sceMcChdir, retried), lists it ("/*", sceMcGetDir, 8
+ * entries) and marks the save's slot record as size 0, status 3; deletes each listed file that has a size (sceMcDelete
+ * on the entry's name; the first two entries, "." and "..", are skipped), then the directory itself (the "/*" cut off
+ * the path) and marks the record status 2 (deleted: inferred). Each call is retried card->retries times and finished
+ * with sceMcSync; a failure returns its negative result. Returns the last result (the directory's delete).
+ * Written this way to match: the save's status an enum, the retried card calls as inline functions. */
 #include "card.h"
 #include "system.h"
 

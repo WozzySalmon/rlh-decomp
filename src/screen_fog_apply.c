@@ -1,8 +1,7 @@
-/* screen_fog_apply 0x1d04b8: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written).
- * Applies the fog's render states: the fog's enable flag, then, while it is
- * on, its type and its colour (the fog colour's three bytes, each scaled as a float by the room's ambient
- * colour and truncated to an int) and the camera's near distance; the far distance goes to the GS
- * (verified from the words; the render state numbers are RenderWare's, inferred). */
+/* screen_fog_apply 0x1d04b8: Applies the fog's render states: the fog's enable flag, then, while it is on, its type
+ * and its colour (the fog colour's three bytes, each scaled as a float by the room's ambient colour and truncated to
+ * an int) and the camera's near distance; the far distance goes to the GS (verified from the words; the render state
+ * numbers are RenderWare's, inferred). */
 #include "camera.h"
 #include "camera_scene.h"
 #include "screenfx.h"

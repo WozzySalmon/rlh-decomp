@@ -1,8 +1,8 @@
-/* actor_keep_away 0x199408: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since a named local
- * for me->y keeps its load before the two point-> fields, with the stores still in x, y, z order).
- * 1 when the actor is at least `distance` from the point (compared at the actor's own height). Otherwise turns it
- * away from the point (rate: the armour record's +0x10 x 3 x the speed ramp), raises its speed ramp by the
- * record's +8, runs the clip 42 at that speed, and returns 0 (verified). */
+/* actor_keep_away 0x199408: 1 when the actor is at least `distance` from the point (compared at the actor's own
+ * height). Otherwise turns it away from the point (rate: the armour record's +0x10 x 3 x the speed ramp), raises its
+ * speed ramp by the record's +8, runs the clip 42 at that speed, and returns 0 (verified).
+ * Written this way to match: a named local for me->y keeps its load before the two point-> fields, with the stores
+ * still in x, y, z order. */
 #include "actor.h"
 #include "npc.h"
 #include "path.h"

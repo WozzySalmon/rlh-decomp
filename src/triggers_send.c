@@ -1,5 +1,4 @@
-/* triggers_send 0x19ebd0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, adopted).
- * Sends a message to every trigger of the level.
+/* triggers_send 0x19ebd0: Sends a message to every trigger of the level.
  * The original sets no return value on any path (v0 is never written), so it returns void: with int the loop's
  * branch comes out as bnel (the delay slot annulled) and differs. */
 #include "actor.h"

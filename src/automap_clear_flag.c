@@ -1,6 +1,5 @@
-/* automap_clear_flag 0x165648: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since
- * the flag is the floor table's).
- * Clears the automap's opened flag. */
+/* automap_clear_flag 0x165648: Clears the automap's opened flag.
+ * Written this way to match: the flag is the floor table's. */
 #include "automap.h"
 
 void automap_clear_flag(void)

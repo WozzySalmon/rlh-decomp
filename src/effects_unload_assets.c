@@ -1,7 +1,6 @@
-/* effects_unload_assets 0x17d238: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * stops every effect, then forgets the loaded definition tables (particles, emitters, effects: each pointer and
- * its count cleared when set), destroys the texture rasters, and frees the loaded mpps pack's copy (verified from
- * the words). */
+/* effects_unload_assets 0x17d238: Stops every effect, then forgets the loaded definition tables (particles, emitters,
+ * effects: each pointer and its count cleared when set), destroys the texture rasters, and frees the loaded mpps
+ * pack's copy (verified from the words). */
 #include "effect.h"
 #include "level.h"
 #include "save.h"

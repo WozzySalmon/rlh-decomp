@@ -1,7 +1,7 @@
-/* corona_free_points 0x1ae5b0: byte for byte the original's (match_check.py: MATCH, 2026-11-09).
- * Gives a corona's points back to the free-range list (verified from the words): finds the range that ends just before the run (the test compares against first - 1, as the
- * original does) and the range that starts right after it, merges the run into them (closing the gap by copying later ranges up one slot, as the original does) or adds
- * it as a new range at the end. */
+/* corona_free_points 0x1ae5b0: Gives a corona's points back to the free-range list (verified from the words): finds
+ * the range that ends just before the run (the test compares against first - 1, as the original does) and the range
+ * that starts right after it, merges the run into them (closing the gap by copying later ranges up one slot, as the
+ * original does) or adds it as a new range at the end. */
 #include "corona.h"
 
 OWN(0x410324, int corona_range_count);

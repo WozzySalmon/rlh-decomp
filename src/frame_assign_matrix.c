@@ -1,8 +1,6 @@
-/* frame_assign_matrix 0x1cfda0: byte for byte the original's (match_check.py: MATCH, 2026-11-13, written).
- * Copies a matrix's three rotation rows and its
- * position (x, y, z of each; the fourth words stay) into another RenderWare
- * matrix, then clears its update bits with RwMatrixUpdate. The argument order
- * is frame_set_matrix's with the source and the destination swapped. */
+/* frame_assign_matrix 0x1cfda0: Copies a matrix's three rotation rows and its position (x, y, z of each; the fourth
+ * words stay) into another RenderWare matrix, then clears its update bits with RwMatrixUpdate. The argument order is
+ * frame_set_matrix's with the source and the destination swapped. */
 #include "renderware.h"
 
 void frame_assign_matrix(RwMatrix *out, RwMatrix *source)

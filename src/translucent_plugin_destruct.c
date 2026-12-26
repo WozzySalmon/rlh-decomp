@@ -1,9 +1,8 @@
-/* translucent_plugin_destruct 0x18a438: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since one
- * shared return lets the returned object take s1 and the data pointer s0).
- * The world plugin's destructor: when the plugin is registered, frees the
+/* translucent_plugin_destruct 0x18a438: The world plugin's destructor: when the plugin is registered, frees the
  * section's translucent tree with bsp_tree_free and clears the pointer, then returns the object (verified from the
  * words). The plugin data's first word is the tree root; its second (the section's effect instances) is left alone.
- * The offset is reached gp-relative here, so this file owns it. */
+ * The offset is reached gp-relative here, so this file owns it.
+ * Written this way to match: one shared return lets the returned object take s1 and the data pointer s0. */
 #include "engine_init.h"
 #include "bsp.h"
 

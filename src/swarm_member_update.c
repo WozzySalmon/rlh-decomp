@@ -1,6 +1,8 @@
-/* swarm_member_update 0x144b90: byte for byte the original's (match_check.py: MATCH, 2026-11-08)
- * The swarm member's update: runs the step for its state (0 orbit, 1 launch, 2 attack, 3 return), then vermin_update (verified from the disassembly; roles inferred).
- * Launch finishing: state 2, speed 5/12, class_flags 4. Attack finishing: state 3, speed 1/12, clip 1 in mode 17, and message 0x49 (data 1) to the actor in +0xa0, its owner. Return finishing: state 0, class_flags 0x80 (verified). The switch is on an enum with no default: that is what drops the range tests (the original has none). */
+/* swarm_member_update 0x144b90: The swarm member's update: runs the step for its state (0 orbit, 1 launch, 2 attack, 3
+ * return), then vermin_update (verified from the disassembly; roles inferred).
+ * Launch finishing: state 2, speed 5/12, class_flags 4. Attack finishing: state 3, speed 1/12, clip 1 in mode 17, and
+ * message 0x49 (data 1) to the actor in +0xa0, its owner. Return finishing: state 0, class_flags 0x80 (verified). The
+ * switch is on an enum with no default: that is what drops the range tests (the original has none). */
 #include "vermin.h"
 #include "actor_update.h"
 

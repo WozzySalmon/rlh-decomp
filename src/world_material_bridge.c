@@ -1,11 +1,7 @@
-/* world_material_bridge 0x151820: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is
- * written with RenderWare's packet macros, its material state is pairs of floats sent as 64-bit halves, and the
- * texture filter is one block of assembly).
- * Draws one material's mesh of the world or a level model (the callback for a whole
- * mesh); a material whose name starts with "q_" is skipped (returns 1). It makes the material's texture resident,
- * sets the blend state when the raster changed, writes the DMA packet, then counts a use of the mesh's buffer and
- * returns 1. The packet, in order (verified from the words; what the words mean is inferred from the GS packet
- * format):
+/* world_material_bridge 0x151820: Draws one material's mesh of the world or a level model (the callback for a whole
+ * mesh); a material whose name starts with "q_" is skipped (returns 1). It makes the material's texture resident, sets
+ * the blend state when the raster changed, writes the DMA packet, then counts a use of the mesh's buffer and returns
+ * 1. The packet, in order (verified from the words; what the words mean is inferred from the GS packet format):
  *  - the opening tag and a header quad;
  *  - the ambient colour, or the marker colour (0, 1, 0, 1) while matanim_update_marker is this material's;
  *  - the material animation's state, cleared once it is sent;
@@ -13,7 +9,9 @@
  *  - the clipper's mode and its two draw tables;
  *  - the blend registers: set when the instance has a material (+0x40), put back when they were set, else padding;
  *  - the texture, when it isn't the one already set, and a reference to the mesh's own packet.
- * The word stores keep their order because PacketQuad's words are volatile (packet.h). */
+ * The word stores keep their order because PacketQuad's words are volatile (packet.h).
+ * Written this way to match: it is written with RenderWare's packet macros, its material state is pairs of floats sent
+ * as 64-bit halves, and the texture filter is one block of assembly. */
 #include "world.h"
 #include "renderware.h"
 #include "model_instance.h"

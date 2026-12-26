@@ -1,7 +1,7 @@
-/* corona_alloc_points 0x1ae460: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Takes a run of *count points from the free-range list: the first range that is big enough, else the largest range (and *count is lowered to its size);
- * returns the first point's index or -1. A used-up range is removed by shifting the later ones down, but the range count is not lowered (verified from the words:
- * the original never stores it back here). */
+/* corona_alloc_points 0x1ae460: Takes a run of *count points from the free-range list: the first range that is big
+ * enough, else the largest range (and *count is lowered to its size); returns the first point's index or -1. A used-up
+ * range is removed by shifting the later ones down, but the range count is not lowered (verified from the words: the
+ * original never stores it back here). */
 #include "corona.h"
 
 OWN(0x410324, int corona_range_count);

@@ -1,8 +1,8 @@
-/* rw_file_write 0x159dd0: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * fwrite for the game's file record: writes size * count bytes straight through sceWrite to the handle (after asserting the
- * buffer, skyfs.cpp line 341 "addr", and the record, line 342 "fptr"); -1 from the write returns 0; otherwise the position
- * moves on by the bytes written, the length is raised if the position passed it, and it returns the bytes written divided
- * by the item size (unsigned divide), 0 for a size of 0 (verified: the words). */
+/* rw_file_write 0x159dd0: Fwrite for the game's file record: writes size * count bytes straight through sceWrite to
+ * the handle (after asserting the buffer, skyfs.cpp line 341 "addr", and the record, line 342 "fptr"); -1 from the
+ * write returns 0; otherwise the position moves on by the bytes written, the length is raised if the position passed
+ * it, and it returns the bytes written divided by the item size (unsigned divide), 0 for a size of 0 (verified: the
+ * words). */
 #include "card.h"
 #include "file.h"
 

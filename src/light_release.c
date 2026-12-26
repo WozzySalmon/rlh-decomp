@@ -1,7 +1,5 @@
-/* light_release 0x1285a0: byte for byte the original's (match_check.py: MATCH, 2026-11-10, adopted).
- * Takes the light's RenderWare light out of its
- * world section (if that is loaded), destroys it and its frame, and stops
- * its looping sound. */
+/* light_release 0x1285a0: Takes the light's RenderWare light out of its world section (if that is loaded), destroys it
+ * and its frame, and stops its looping sound. */
 #include "light.h"
 
 void light_release(Actor *actor)

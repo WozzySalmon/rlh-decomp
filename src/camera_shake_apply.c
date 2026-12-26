@@ -1,8 +1,7 @@
-/* camera_shake_apply 0x19fce0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, written).
- * One update of a running shake. While its clock (camera +0xe0) is within the
- * duration, it gives the RenderWare camera a vertical view offset of -(amplitude * exp(-(log2(e)/decay) * t) *
- * sin(2 pi t / period)), the sine from the boot table, and moves the clock on 1/30; past the duration it clears
- * the offset and the clock and stops the pad's large motor. */
+/* camera_shake_apply 0x19fce0: One update of a running shake. While its clock (camera +0xe0) is within the duration,
+ * it gives the RenderWare camera a vertical view offset of -(amplitude * exp(-(log2(e)/decay) * t) * sin(2 pi t /
+ * period)), the sine from the boot table, and moves the clock on 1/30; past the duration it clears the offset and the
+ * clock and stops the pad's large motor. */
 #include "camera.h"
 #include "input.h"
 #include "maths.h"

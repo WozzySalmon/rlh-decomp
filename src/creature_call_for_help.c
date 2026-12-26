@@ -1,16 +1,14 @@
-/* creature_call_for_help 0x11ee28: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the
- * kind's record is one base (ACTOR_DATA, radius stored through it), the move target is reached through a pointer
- * variable per use (one in the help-point arm, one in the common tail), the first arm has its own position
- * pointer, radius is left unset until a branch sets it, the max is a ternary, the state test is written with != so
- * the prev_state arm comes last, and the help point's attachment is read through ACTOR_FIELD so the scheduler puts
- * that load before the route_node store).
- * The creature heads for help. If a help point (kind 0x37) exists it picks the nearest by route and sets route
- * flag 0x20000000, its route goal and node and move target there, with the point's float at +0x17c as the radius;
- * either way it then makes the helper (or, with none, the blamed actor or the actor its attachment hangs on) its
- * target and move target, with radius max(its armour record's near range, 10) when no point was found, and goes to
- * CREATURE_STATE_CALL_FOR_HELP (or has that as the state to return to from
- * CREATURE_STATE_KNOCKED, CREATURE_STATE_SIDE_HIT, CREATURE_STATE_GET_UP and
- * CREATURE_STATE_STAGGER). */
+/* creature_call_for_help 0x11ee28: The creature heads for help. If a help point (kind 0x37) exists it picks the
+ * nearest by route and sets route flag 0x20000000, its route goal and node and move target there, with the point's
+ * float at +0x17c as the radius; either way it then makes the helper (or, with none, the blamed actor or the actor its
+ * attachment hangs on) its target and move target, with radius max(its armour record's near range, 10) when no point
+ * was found, and goes to CREATURE_STATE_CALL_FOR_HELP (or has that as the state to return to from
+ * CREATURE_STATE_KNOCKED, CREATURE_STATE_SIDE_HIT, CREATURE_STATE_GET_UP and CREATURE_STATE_STAGGER).
+ * Written this way to match: the kind's record is one base (ACTOR_DATA, radius stored through it), the move target is
+ * reached through a pointer variable per use (one in the help-point arm, one in the common tail), the first arm has
+ * its own position pointer, radius is left unset until a branch sets it, the max is a ternary, the state test is
+ * written with != so the prev_state arm comes last, and the help point's attachment is read through ACTOR_FIELD so the
+ * scheduler puts that load before the route_node store. */
 #include "creature_update.h"
 #include "actor_kind.h"
 #include "path.h"

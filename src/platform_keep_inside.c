@@ -1,16 +1,13 @@
-/* platform_keep_inside 0x1ce978: byte for byte the original's (match_check.py: MATCH, 2026-11-14, since the d
- * vector is built from six float locals read before they are subtracted (the rider's point px, py, pz, then the
- * platform's cx, cy, cz), so the join block loads the point's z in both arms and all six floats before the
- * subtracts as the original does, the rider arm comes first in both the margins test (one value built by && in
- * each arm) and the placement block, the two height tests are one || guard so their return 0 joins the inside
- * test's return 0 in one block, the magnitudes are __builtin_fabsf (a plain abs.s the scheduler puts in a branch
- * delay slot), and the moved position goes through a local, then to out field by field (the same three stores
- * twice)).
- * For a rider of a travelling platform, tests
- * whether its circle is inside the platform's footprint (shrunk by the margins
- * for a rider, grown by its radius for a non-rider) and, when that changes,
- * writes to *out where to put it back (inferred role; verified flow). Returns 1
- * when *out is set. */
+/* platform_keep_inside 0x1ce978: For a rider of a travelling platform, tests whether its circle is inside the
+ * platform's footprint (shrunk by the margins for a rider, grown by its radius for a non-rider) and, when that
+ * changes, writes to *out where to put it back (inferred role; verified flow). Returns 1 when *out is set.
+ * Written this way to match: the d vector is built from six float locals read before they are subtracted (the rider's
+ * point px, py, pz, then the platform's cx, cy, cz), so the join block loads the point's z in both arms and all six
+ * floats before the subtracts as the original does, the rider arm comes first in both the margins test (one value
+ * built by && in each arm) and the placement block, the two height tests are one || guard so their return 0 joins the
+ * inside test's return 0 in one block, the magnitudes are __builtin_fabsf (a plain abs.s the scheduler puts in a
+ * branch delay slot), and the moved position goes through a local, then to out field by field (the same three stores
+ * twice). */
 #include "platform.h"
 #include "actor_kind.h"
 #include "body.h"

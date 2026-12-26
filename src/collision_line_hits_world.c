@@ -1,9 +1,8 @@
-/* collision_line_hits_world 0x1a2af0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, since both
- * endpoints are copied through one RwV3d temporary (ldl/ldr via the stack twice) and hit is cleared in the call's
- * delay slot).
- * Whether the line from -> to meets anything in the given world (a callback sets the flag on the first
- * triangle). The export's range runs 14 words further, from +0x98: line_steep_hit_cb, which another file
- * owns. */
+/* collision_line_hits_world 0x1a2af0: Whether the line from -> to meets anything in the given world (a callback sets
+ * the flag on the first triangle). The export's range runs 14 words further, from +0x98: line_steep_hit_cb, which
+ * another file owns.
+ * Written this way to match: both endpoints are copied through one RwV3d temporary (ldl/ldr via the stack twice) and
+ * hit is cleared in the call's delay slot. */
 #include "collision.h"
 
 int collision_line_hits_world(void *world, RwV3d *from, RwV3d *to)

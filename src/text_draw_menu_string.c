@@ -1,7 +1,6 @@
-/* text_draw_menu_string 0x1b2328: byte for byte the original's (match_check.py: MATCH, 2026-11-08). */
 /* text_draw_menu_string 0x1b2328: draws a wrapped menu string: selects font 1, sets the clip box (10, 10, 438, 630),
- * the colour (the default one at 0x410420 when `colour` is null) and the pen at (x, y), and lays the text out in
- * mode 6 at scale 1.0 (inferred: function-notes; the calls and constants verified from the words). The prototype
+ * the colour (the default one at 0x410420 when `colour` is null) and the pen at (x, y), and lays the text out in mode
+ * 6 at scale 1.0 (inferred: function-notes; the calls and constants verified from the words). The prototype
  * (ui_draw.h) types the fourth parameter int; it is the colour pointer. */
 #include "ui_draw.h"
 

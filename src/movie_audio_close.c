@@ -1,5 +1,4 @@
-/* movie_audio_close 0x156740: byte for byte the original's (match_check.py: MATCH, 2026-11-08).
- * Stops the movie audio and resets the record's state and counters to zero (verified). */
+/* movie_audio_close 0x156740: Stops the movie audio and resets the record's state and counters to zero (verified). */
 #include "movie_audio.h"
 
 void movie_audio_close(MovieAudio *m)

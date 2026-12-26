@@ -1,7 +1,7 @@
-/* light_mix_colour 0x127850: byte for byte the original's (match_check.py: MATCH, 2026-11-13, since the difference
- * a - b goes through a local RwV3d (stored on the stack, as the original's 16-byte frame)).
- * Out = (b + (a - b) * t) * (u + (1 - u) * t), then times the room
- * ambient colour when `ambient` is set. */
+/* light_mix_colour 0x127850: Out = (b + (a - b) * t) * (u + (1 - u) * t), then times the room ambient colour when
+ * `ambient` is set.
+ * Written this way to match: the difference a - b goes through a local RwV3d (stored on the stack, as the original's
+ * 16-byte frame). */
 #include "light.h"
 
 void light_mix_colour(RwV3d *a, RwV3d *b, RwV3d *out, int ambient, float t, float unused, float u)

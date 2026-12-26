@@ -1,11 +1,10 @@
-/* egg_spawner_launch 0x12de40: byte for byte the original's (match_check.py: MATCH, 2026-11-16, the message word
- * is written as a pointer store, whose alias set keeps the constant's definition out of the flag stores' schedule,
- * so the allocator gives it a2).
- * Launches an egg from an egg spawner into a launch slot (verified: disassembly; roles inferred). Makes the actor
- * the spawner's declaration (data +0x1c) describes, at the spawner's joint 2 (or its position / its attachment's),
- * with the spawner's matrix; starts clip 20 (play once), remembers it in the spawner's data (+0x24), hides it and
- * makes it uncollidable (flags 0x80000, flags2 0x10004), sends it message 0x47 with 0x12 in word 3, and stores it
- * in egg_launch_table[slot]. Returns 0 when the declaration has no actor, else 1. */
+/* egg_spawner_launch 0x12de40: Launches an egg from an egg spawner into a launch slot (verified: disassembly; roles
+ * inferred). Makes the actor the spawner's declaration (data +0x1c) describes, at the spawner's joint 2 (or its
+ * position / its attachment's), with the spawner's matrix; starts clip 20 (play once), remembers it in the spawner's
+ * data (+0x24), hides it and makes it uncollidable (flags 0x80000, flags2 0x10004), sends it message 0x47 with 0x12 in
+ * word 3, and stores it in egg_launch_table[slot]. Returns 0 when the declaration has no actor, else 1.
+ * Written this way to match: the message word is written as a pointer store, whose alias set keeps the constant's
+ * definition out of the flag stores' schedule, so the allocator gives it a2. */
 #include "egg.h"
 #include "actor_update.h"
 #include "actor_create.h"

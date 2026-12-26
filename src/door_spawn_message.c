@@ -1,12 +1,12 @@
-/* door_spawn_message 0x101788: byte for byte the original's (match_check.py: MATCH, 2026-11-21, combined trigger
- * condition, dropped leftover param copies, non-aliasing *(void **)data store).
- * Message handler of the door-spawn entity (kind 62).
- * 0x77 (119): asks to use it: *data = 0 unless both triggers are set and the blocking one is clear; otherwise
+/* door_spawn_message 0x101788: Message handler of the door-spawn entity (kind 62). 0x77 (119): asks to use it: *data =
+ * 0 unless both triggers are set and the blocking one is clear; otherwise
  *   *data = 1 and the use count rises, and when it reaches the maximum the timer is set to the period plus 1.
  * 0x12 (18): sends 0x12 with 1 to every listed actor, then the common handler.
  * 0x79 (121): clears the actor from the list (every slot equal to *data's pointer, `data` itself here).
  * Every message but 0x77 and 0x79 goes on to scriptent_use_message. Returns 1 for 0x77 and 0x79 (verified:
- * disassembly; roles inferred). */
+ * disassembly; roles inferred).
+ * Written this way to match: combined trigger condition, dropped leftover param copies, non-aliasing *(void **)data
+ * store. */
 #include "scriptent.h"
 #include "gameplay.h"
 

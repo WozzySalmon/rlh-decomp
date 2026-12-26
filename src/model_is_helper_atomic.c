@@ -1,11 +1,10 @@
-/* model_is_helper_atomic 0x1be590: byte for byte the original's (match_check.py: MATCH, 2026-11-12, i is 16
- * bits (the original masks the index with andi 0xffff), the first vertex transformed and the pointer stepped
- * before the loop, and the null-vertices test wrapping the loop so its return 0 lands after the loop's return 1,
- * at +0xfc).
- * For an atomic with geometry, a first material that isn't pure green (0,255,0) and morph vertices, builds *out
- * as the box of its vertices in world space and returns 1; otherwise 0.
+/* model_is_helper_atomic 0x1be590: For an atomic with geometry, a first material that isn't pure green (0,255,0) and
+ * morph vertices, builds *out as the box of its vertices in world space and returns 1; otherwise 0.
  * The loop's own increment is i++ and vertices++, which gives the original's `addiu s0,s0,12` in the loop-entry
- * test's delay slot and the next vertex in the back edge's. */
+ * test's delay slot and the next vertex in the back edge's.
+ * Written this way to match: i is 16 bits (the original masks the index with andi 0xffff), the first vertex
+ * transformed and the pointer stepped before the loop, and the null-vertices test wrapping the loop so its return 0
+ * lands after the loop's return 1, at +0xfc. */
 #include "model.h"
 
 int model_is_helper_atomic(void *atomic, RwBBox *out)

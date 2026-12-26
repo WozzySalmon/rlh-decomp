@@ -1,10 +1,9 @@
-/* cts_change_actor_state 0x121298: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since command 14
- * clears the watched actor in one shared place).
- * A script's change-state step on a creature (the command id is command->command, 2..46): starts the clip and AI
- * state that command asks for, e.g. 2 clip 0xae CREATURE_STATE_GUARD_ENTER; 10 floats (gravity off); 11 kills it; 12
- * jumps; 13 CREATURE_STATE_KNOCKED; 14 watches an actor; 17 and 18 lie down / get up; 20 calls its neighbours; 21-25
- * the five fall-and-die clips; 26 clip 0x13; 46 CREATURE_STATE_LOOK_AROUND (only for type 0x19). Other ids do
- * nothing. */
+/* cts_change_actor_state 0x121298: A script's change-state step on a creature (the command id is command->command,
+ * 2..46): starts the clip and AI state that command asks for, e.g. 2 clip 0xae CREATURE_STATE_GUARD_ENTER; 10 floats
+ * (gravity off); 11 kills it; 12 jumps; 13 CREATURE_STATE_KNOCKED; 14 watches an actor; 17 and 18 lie down / get up;
+ * 20 calls its neighbours; 21-25 the five fall-and-die clips; 26 clip 0x13; 46 CREATURE_STATE_LOOK_AROUND (only for
+ * type 0x19). Other ids do nothing.
+ * Written this way to match: command 14 clears the watched actor in one shared place. */
 #include "creature.h"
 #include "actor_update.h"
 #include "system.h"

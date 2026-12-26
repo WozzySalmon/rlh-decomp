@@ -1,7 +1,6 @@
-/* movie_subtitle_draw_text_line 0x161dd0: MATCH (match_check.py).
- * nudge: x_field holds SCISSOR's left edge and then TEX0's width, so its register is not a one-use one and the first `or`
- * takes the other operand's (verified in the compiler's dumps; that the original shared one variable there is inferred.
- * Found by GPT-6.3 Astra, 2026-12-25).
+/* movie_subtitle_draw_text_line 0x161dd0: nudge: x_field holds SCISSOR's left edge and then TEX0's width, so its
+ * register is not a one-use one and the first `or` takes the other operand's (verified in the compiler's dumps; that
+ * the original shared one variable there is inferred. Found by GPT-6.3 Astra, 2026-12-25).
  * Builds the GS packet for one line of subtitle text (verified: disassembly; roles inferred, see the prototype's
  * comment in movie_subtitle.h). Units are sixteenths of a pixel. With `flag` set it first writes a ten-quadword
  * header: the scissor (the box x .. x + box_width, y .. y + box_height, clipped to 0 and the screen's size),

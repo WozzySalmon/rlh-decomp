@@ -1,7 +1,6 @@
-/* automap_restore_level_marker 0x167e08: byte for byte the original's (match_check.py: MATCH, 2026-11-08 ).
- * Maps the current game state, through a switch of 21 levels, to the related level's number and looks that level's
- * cached state up in automap_states; *out is the node, 0 if the state has no mapping or none is cached (verified:
- * disassembly and jump table). The first argument is not used (inferred). */
+/* automap_restore_level_marker 0x167e08: Maps the current game state, through a switch of 21 levels, to the related
+ * level's number and looks that level's cached state up in automap_states; *out is the node, 0 if the state has no
+ * mapping or none is cached (verified: disassembly and jump table). The first argument is not used (inferred). */
 #include "automap.h"
 #include "screen.h"
 

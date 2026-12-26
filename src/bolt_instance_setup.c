@@ -1,9 +1,9 @@
-/* bolt_instance_setup 0x185628: byte for byte the original's (match_check.py: MATCH, 2026-12-25, since the three float
- * rows are written one value after another through a stepping pointer, as particle_upload writes its own).
- * Instance callback for bolts: for each of the node's bolt count, from the draw list on, writes the bolt's core and edge
- * colours (alpha scaled by the life left), start and end points, random value, jitter, shape, step base and scaled half
- * width into the pipeline's arrays; a bolt at the end of the list is repeated for any further entries; the draw list is
- * left at the last bolt used; returns 1 (verified). */
+/* bolt_instance_setup 0x185628: Instance callback for bolts: for each of the node's bolt count, from the draw list on,
+ * writes the bolt's core and edge colours (alpha scaled by the life left), start and end points, random value, jitter,
+ * shape, step base and scaled half width into the pipeline's arrays; a bolt at the end of the list is repeated for any
+ * further entries; the draw list is left at the last bolt used; returns 1 (verified).
+ * Written this way to match: the three float rows are written one value after another through a stepping pointer, as
+ * particle_upload writes its own. */
 #include "bolt.h"
 
 int bolt_instance_setup(BoltNode *node, BoltInstanceBuffers *buffers)

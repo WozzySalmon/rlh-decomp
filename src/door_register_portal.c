@@ -1,8 +1,7 @@
-/* door_register_portal 0x1e9b98: byte for byte the original's (match_check.py: MATCH, 2026-11-21).
- * Registers a door's portal: finds the table entry with the same key and the same two sections (in either order) and,
- * when there is one, adds the door to the list of the slot after the last entry (verified from the code: it uses that
- * slot, not the match; probably a bug in the original); otherwise fills that new slot from the door's data block and
- * counts it. */
+/* door_register_portal 0x1e9b98: Registers a door's portal: finds the table entry with the same key and the same two
+ * sections (in either order) and, when there is one, adds the door to the list of the slot after the last entry
+ * (verified from the code: it uses that slot, not the match; probably a bug in the original); otherwise fills that new
+ * slot from the door's data block and counts it. */
 #include "portal.h"
 
 OWN(0x410964, int door_portal_count);    /* gp-0x65f4: entries in door_portals (verified) */

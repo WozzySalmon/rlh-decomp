@@ -1,8 +1,7 @@
-/* matanim_cmd_set_flip_time 0x1505e0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, the slot
- * reached through MATANIM_RECORD into a local MatanimSlot pointer, and the UV fields through MATANIM_RECORD->uvs
- * written out at each store).
- * Matanim loader command: sets a UV-scroll timing of the material's entry (kind 0: the least wait and the first
- * countdown, else the random extra wait); warns when the material has no entry. */
+/* matanim_cmd_set_flip_time 0x1505e0: Matanim loader command: sets a UV-scroll timing of the material's entry (kind 0:
+ * the least wait and the first countdown, else the random extra wait); warns when the material has no entry.
+ * Written this way to match: the slot reached through MATANIM_RECORD into a local MatanimSlot pointer, and the UV
+ * fields through MATANIM_RECORD->uvs written out at each store. */
 #include "matanim.h"
 #include "system.h"
 

@@ -1,13 +1,12 @@
-/* player_init_tuning_tables 0x136700: byte for byte the original's (match_check.py: MATCH, 2026-11-21, since the
- * twelve records are filled by one inline setter, and the last two words are computed from the walk, run and turn
- * values instead of written as constants).
- * Fills the character stat records at 0x412940-0x412c3f (the MoveProfile layout of move_profile.h; 12 records of
- * 0x40 bytes, the ones npc_type_table points at) with their boot values, a static initialiser like
- * move_set_profile (verified from the disassembly: stores only; roles of the records open). Records 11 down to 3
- * get one set (health 100, walk 0.0446667, run 0.249, turn 6, view_angle 90.0), records 2 and 1 another (health 30,
- * walk 0.0333333, run 0.0666667, turn 6, view_angle 0.0), and the default record 0 (npc_default_type_record) is zero
- * but for its 1.0s. As in move_set_profile, the word at +0xc is the walk step unless 0.0 >= 1e-6 (the original
- * compares through the soft-float routine). */
+/* player_init_tuning_tables 0x136700: Fills the character stat records at 0x412940-0x412c3f (the MoveProfile layout of
+ * move_profile.h; 12 records of 0x40 bytes, the ones npc_type_table points at) with their boot values, a static
+ * initialiser like move_set_profile (verified from the disassembly: stores only; roles of the records open). Records
+ * 11 down to 3 get one set (health 100, walk 0.0446667, run 0.249, turn 6, view_angle 90.0), records 2 and 1 another
+ * (health 30, walk 0.0333333, run 0.0666667, turn 6, view_angle 0.0), and the default record 0
+ * (npc_default_type_record) is zero but for its 1.0s. As in move_set_profile, the word at +0xc is the walk step unless
+ * 0.0 >= 1e-6 (the original compares through the soft-float routine).
+ * Written this way to match: the twelve records are filled by one inline setter, and the last two words are computed
+ * from the walk, run and turn values instead of written as constants. */
 #include "move_profile.h"
 #include "npc.h"
 

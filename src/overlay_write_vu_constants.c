@@ -1,8 +1,7 @@
-/* overlay_write_vu_constants 0x183cd0: byte for byte the original's (match_check.py: MATCH, 2026-11-25).
- * Appends the shield-flash overlay's constants to the VU stream: a matrix of 16 words (4 quads), sets the white
- * 255.0 vector, then for a negative flash count one quad pair (1, 1, 1, int 2; 1, 1, 1, 0), else two quads per
- * flash from the record (alpha and 128; three of position.x and scale), and a closing quad (1, 1, 1, 0) that is
- * left unconsumed (verified). */
+/* overlay_write_vu_constants 0x183cd0: Appends the shield-flash overlay's constants to the VU stream: a matrix of 16
+ * words (4 quads), sets the white 255.0 vector, then for a negative flash count one quad pair (1, 1, 1, int 2; 1, 1,
+ * 1, 0), else two quads per flash from the record (alpha and 128; three of position.x and scale), and a closing quad
+ * (1, 1, 1, 0) that is left unconsumed (verified). */
 #include "overlay.h"
 #include "shield.h"
 

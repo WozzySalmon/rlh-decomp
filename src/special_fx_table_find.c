@@ -1,9 +1,9 @@
-/* special_fx_table_find 0x1c2ab0: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since the two
- * cases, with and without a parameter, each take the slot and copy the entry: GCC merges the two into one after it
- * has chosen the registers).
- * Looks through the special-effect table for the first entry with this key (*key) and kind (and, for kinds 2 and 5,
- * whose first payload word is the parameter), takes a free instance slot (special_fx_free_slot), copies the entry
- * into it and returns that, or 0 when nothing matched (verified from the words). */
+/* special_fx_table_find 0x1c2ab0: Looks through the special-effect table for the first entry with this key (*key) and
+ * kind (and, for kinds 2 and 5, whose first payload word is the parameter), takes a free instance slot
+ * (special_fx_free_slot), copies the entry into it and returns that, or 0 when nothing matched (verified from the
+ * words).
+ * Written this way to match: the two cases, with and without a parameter, each take the slot and copy the entry: GCC
+ * merges the two into one after it has chosen the registers. */
 #include "special_fx.h"
 
 OWN(0x410544, int special_fx_table_count);   /* entries in special_fx_table (verified: special_fx_table_load adds one per entry) */

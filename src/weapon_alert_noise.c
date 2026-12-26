@@ -1,8 +1,7 @@
-/* weapon_alert_noise 0x145ff0: byte for byte the original's (match_check.py: MATCH, 2026-11-12, declared centre
- * before the query so the query sits at sp+16 and its address is held in s1, as the original's frame does).
- * Sends message 0x4c (a noise) with the
- * radius to every actor of the type-4 filter within `radius` of the
- * weapon's holder position (360 degree cone). */
+/* weapon_alert_noise 0x145ff0: Sends message 0x4c (a noise) with the radius to every actor of the type-4 filter within
+ * `radius` of the weapon's holder position (360 degree cone).
+ * Written this way to match: declared centre before the query so the query sits at sp+16 and its address is held in
+ * s1, as the original's frame does. */
 #include "weapon.h"
 #include "actor.h"
 
