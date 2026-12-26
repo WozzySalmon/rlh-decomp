@@ -651,6 +651,18 @@ first, Sonnet helpers (effort high) when the OpenCode Go limit hits; one full Cl
   `maths.h`'s; 12 variables with two or three names have one (`next_serial`, `text_clip`, `pad_sticks` ...); comments about
   pins and tricks that are gone are rewritten. Left: 41 lesser helpers in two to five files, 32 small structures written more than once,
   about 200 "nudge" notes (each tried: the code needs them).
+- **The whole game builds from `src/` (2026-12-26, the owner's "ok build it"): the file is the disc's, SHA-1 and all.**
+  `scripts/build_game.py` (5 s; tests: `scripts/tests/test_build_game.py`). 954,904 of the game's 964,424 bytes of code are
+  ours, with 18,213 bytes of strings, constants and jump tables. From the disc: the libraries, the VU microcode, the game's
+  variables and tables, crt0's `entry`, the three unmatched functions, and between functions 1,595 alignment words and 302
+  dead ones (checked: nothing jumps to, points at or runs into them). `--ours` takes our C for the three as well: 11 words off.
+  `scripts/run_game.py` boots that one in PCSX2 from power-on to Nick walking in the first level; the three functions
+  themselves (map, bolts, chasing creatures) weren't reached there. Where our strings and tables go:
+  `research/game-layout.tsv` (`--layout` makes it again when a file's own strings change).
+- **It found one wrong function the checker had passed:** loading_image had four wrong state numbers (26, 33, 40, 47 for
+  25, 35, 43, 49). match_check.py compared only a jump table's first entry; it compares them all now. The port had them right.
+- Next, if wanted: the game's variables and tables written out in C, as the two Nicktoons decomps have; the build would
+  check each.
 - **`build/` was deleted, with the lead's notes in it.** They are recovered from think's older copy and live in
   `research/lead/` now, in git (its `README.md` says what was not recovered). `build/` on pi was refilled with what
   think had; `build/pads/` and `build/permuter/` are gone (the pads are made again when needed).

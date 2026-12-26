@@ -1,10 +1,10 @@
 # Run Like Hell: decomp
 
 A decompilation of Run Like Hell, PS2 US release SLUS-20037, into C that
-**behaves the same** as the original's game code (not a byte-for-byte
-matching build). Each function is checked by running it in place of the
-original's in the port's R5900 interpreter, from real savestates, and
-comparing the game's memory.
+matches the original's game code byte for byte, but for three functions a few
+instructions off (`research/status.md`). `scripts/build_game.py` builds the
+whole game from it: the same file as the disc's `SLUS_200.37`. The libraries
+and the game's variables and tables come from your own copy of the disc.
 
 It exists to make the port easier: the native Rust/Bevy port in
 `../run_like_hell_bevy` (github.com/WozzySalmon/RLH-Rust-Bevy) reads the
@@ -71,6 +71,8 @@ Debian's `binutils-mips-linux-gnu` and `python3-numpy` are needed.
 | `coverage_map.py [--updates N]` | Replays every usable savestate and playthrough snapshot once with coverage over the game code; writes `research/coverage-map.md` (summary) and `.tsv` (per function: instructions and branches reached, which savestates reach it, whether the port cites it) |
 | `elf_fix.py OBJ` | Reorders the old assembler's symbol table so modern `ld` reads the object (`swap_check.py` runs it) |
 | `cc.sh COMPILER FLAGS SRC OBJ` | Any of the downloaded compilers |
+| `build_game.py [--ours] [--layout]` | **The whole game from `src/`**: compiles every file, puts each function in its place, works out every address from the names, fills the rest (libraries, VU microcode, variables and tables, the functions that don't match) from the disc's file and compares the SHA-1: `build/game/SLUS_200.37` is the disc's file. `--ours`: our own C for the unmatched functions too (`SLUS_200.37.ours`, 11 words off). About 5 s when little changed, 35 s from nothing |
+| `run_game.py [--elf FILE]` | Boots a built game in PCSX2 from power-on, starts a new game, walks Nick about in the first level and saves screenshots (`build/game/shots`). About a minute and a half |
 | `match_check.py [--show] [-j N] SRC [SRC ...]` | **The check of a byte-matching file** (for the functions the replays never reach): builds it in the match build, compares each function the export names with the original's words, and checks every address the code uses (calls and globals by name, the file's own `OWN(...)` data, the strings and tables it points at, by their bytes); then links the normal build as `swap_check.py` does. Verdict MATCH, NO MATCH, WRONG ADDRESS or BROKEN, one line per function |
 | `cmp.py ELF OBJ SYMBOL ADDR --len N [--diff\|--show]` | Compares a compiled function with the original's, relocated fields masked |
 | `fn.py ADDR\|NAME` | A function's disassembly with calls and globals named (register values follow the branches; `~` marks a value only some paths give), and the port's citations of it |
