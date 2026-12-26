@@ -1,64 +1,38 @@
 # Run Like Hell decomp: rules
 
-C for the game code of Run Like Hell, PS2 US release SLUS-20037, that
-behaves the same as the original's. How to build: `README.md`.
+C for the game code of Run Like Hell, PS2 US release SLUS-20037. It compiles
+to the original's code byte for byte and builds the whole game. How to build:
+`README.md`. The state of the work and what could come next: `HANDOFF.md`.
 
-## What it is (the owner, 2026-11-06)
+## What it is
 
-- **Behaves the same, not byte-matching.** The owner chose the cheaper
-  decomp: a function is done when, swapped in for the original's, the
-  game's memory stays the same through real play. Byte-matching is not a
-  goal; don't spend time on register choice or instruction order.
+- **Every function byte-matched** (the owner, 2026-11-13). Done but for three,
+  which are 2, 4 and 5 instructions off (`research/matching/open/`).
 - **Game code only.** RenderWare, Sony's libraries, libc, libpng and zlib
   stay as they are.
 - **Private.** This repository is the game's code. Never copy its C into
   the port (`../run_like_hell_bevy`), its docs or anywhere public. The
   port may cite what a function does, as it always has.
-- **For the port.** Its order of work decides which functions come first.
 
-## The end goal (the owner, 2026-11-13)
+## Changing the code
 
-- **Every function byte-matched, in the end.** First every function written and
-  working (matching, or SAME by `swap_check.py`); then go back and match the
-  ones that don't yet, the replay-checked ones included. "Behaves the same" is
-  the step on the way, not the finish.
-
-## Forced matches (the owner, 2026-11-19)
-
-- A match made only with a compiler trick (a register pin, an empty or
-  move-only `asm`, a `volatile` local) is a forced match: `status.py`
-  counts it apart (`match-forced`), since its C shows what GCC did, not
-  what was written.
-- Matching the functions that don't match yet comes first. Replacing the
-  tricks with plain C comes after.
-- When no plain C matches, keep the plain C as close as it gets, and mark
-  it the way any function that doesn't match is marked: how far off, in its
-  comment and its commit. Don't keep the trick to keep the match.
-- **A `volatile` the original's programmers probably wrote is plain C.** The
-  owner left the last 18 to GPT-6.3 Astra (2026-12-26): 17 are, with the
-  shared helpers' in `maths.h`; `translucent_draw_section` stays forced
-  (`research/lead/astra/volatile_ruling.md`). A new `volatile` counts as a
-  trick until it is ruled on too (`RULED_ORIGINAL` in `status.py`).
-
-## The functions the replays never reach (the owner, 2026-11-08)
-
-- Nothing replays them, so they are written to **match the original byte
-  for byte** instead, checked by `scripts/match_check.py` (every word, and
-  every address the code uses). The matching trial showed it is cheap:
-  `research/matching-trial/`.
-- The match build assembles with the game's own assembler, SN Systems'
-  `ps2eeas` 1.8.19.316 (found 2026-11-08: `research/matching-run/README.md`,
-  "The assembler"); nothing is tolerated.
-- A function that doesn't match in its time box is kept in `src/` with
-  its closest attempt, marked unchecked: how far off, in its comment and
-  its commit.
-- Reached functions stay "behaves the same", checked by `swap_check.py`.
+- **Run `scripts/check.sh` before every commit** (about half a minute). It
+  fails when a file stops matching, or when the whole game no longer builds
+  as the disc's file.
+- **A file that matches doesn't say so.** Its comment starts with what the
+  function does. A file that doesn't match starts with `UNCHECKED (...)` and
+  how far off it is.
+- A comment's "Written this way to match" says what the compiler needs. Read
+  it before tidying the code under it.
+- When a file's own strings or tables change, run
+  `scripts/build_game.py --layout` too.
+- Small steps, one function or one tool at a time; push each commit.
 
 ## How functions are written
 
-- The compiler is SN Systems' build of EE GCC 2.9-ee-991111 (`991111b/r4`, found 2026-12-24) at `-O2 -G8`
-  (`scripts/build.sh`). Sony's build differs in details (`research/lead/sn-compiler.md`): a finding from before that
-  date about a near miss, or a trick a file needed, may be the wrong compiler's.
+- The compiler is SN Systems' build of EE GCC 2.9-ee-991111 (`991111b/r4`) at
+  `-O2 -G8`, the assembler SN Systems' `ps2eeas` 1.8.19.316
+  (`research/matching/compiler.md`).
 - **C, but a function may be built as C++ when it matches only that way** (the
   owner, 2026-12-23): the line `#define BUILT_AS_CXX` in its file
   (`include/rlh.h`), the code still C. The original was C++ (inferred).
@@ -69,42 +43,46 @@ behaves the same as the original's. How to build: `README.md`.
 - Structures and globals get real names and live in shared headers, one
   definition each. Say beside a field what it is, or that it's unknown.
 - Label each claim in comments and notes verified, inferred or open.
-- A matching file declares globals in the game's own form (`include/rlh.h`):
-  a header's `AT(...)`, or `AT_ABS(...)` where the game builds the address;
-  the original file's own gp-relative data as `OWN(address, declaration)`
-  in the file, under the name a header already gives that address, if any.
-  A global reached gp-relative only in branch delay slots is another
-  file's: a plain `AT(...)` (the game's assembler does the rest).
+- Globals are declared in the game's own form (`include/rlh.h`): a header's
+  `AT(...)`, or `AT_ABS(...)` where the game builds the address; the original
+  file's own gp-relative data as `OWN(address, declaration)` in the file,
+  under the name a header already gives that address, if any. A global reached
+  gp-relative only in branch delay slots is another file's: a plain `AT(...)`.
 
-## Checking
+## Forced matches (the owner, 2026-11-19)
 
-- A function is checked by running it in place of the original's in the
-  port's R5900 interpreter (its `scripts/r5900/`), replaying savestates and
-  comparing the game's memory with an untouched replay, together with
-  which of the original's branches the replay reached.
-- A function the replays never reach is checked by `scripts/match_check.py`
-  instead: MATCH is done; anything else is unchecked.
+- A match made only with a compiler trick (a register pin, an empty or
+  move-only `asm`, a `volatile` local) is a forced match: `status.py`
+  counts it apart (`match-forced`), since its C shows what GCC did, not
+  what was written.
+- When no plain C matches, keep the plain C as close as it gets and mark the
+  file `UNCHECKED`. Don't keep the trick to keep the match.
+- **A `volatile` the original's programmers probably wrote is plain C.** The
+  owner left the last 18 to GPT-6.3 Astra (2026-12-26): 17 are, with the
+  shared helpers' in `maths.h`; `translucent_draw_section` stays forced
+  (`research/matching/volatile-ruling.md`). A new `volatile` counts as a
+  trick until it is ruled on too (`RULED_ORIGINAL` in `status.py`).
+
+## Replaying savestates
+
+- `scripts/swap_check.py` runs a function in place of the original's in the
+  port's R5900 interpreter (its `scripts/r5900/`) and compares the game's
+  memory. It is how a change that doesn't match can still be shown to behave
+  the same.
 - **Never use a held-out savestate** (the port's `scripts/expected.toml`,
   `[holdout]`): only the owner reads anything from those.
 - Savestates are in `../RLH work/savestates/`; never commit them, dumps,
   disc files or the toolchain.
 
-## Commits
+## Notes and the shared vault
 
-Small steps, one function or one tool at a time; push each commit.
-
-## Documentation & shared vault
-
-- Keep this file (`AGENTS.md`) to durable rules and invariants. Setup and
-  scripts live in `README.md`; live progress counts in `research/status.md`
-  (and `build/progress.html` via `scripts/progress_map.py`); handoff history in
-  `HANDOFF.md`.
-- **Notes never live only in `build/`** (the owner, 2026-12-23): git ignores it,
-  and it was deleted once with the lead's notes in it. Notes, near-miss start
-  files and helper scripts go in `research/lead/`, committed. `build/` holds
-  only what can be made again or lost.
+- This file holds the rules; `README.md` setup and scripts; `HANDOFF.md` where
+  things stand; `research/README.md` what each note is. The counts are in
+  `research/status.md` (generated).
+- **Notes never live only in `build/`** (the owner, 2026-12-23): git ignores
+  it, and it was deleted once with notes in it. `build/` holds only what can
+  be made again or lost.
 - **Shared decomp Obsidian vault:** `../decomp-vault` (start from `_Index.md`
   or search on demand with `rg`; never auto-load the whole vault). Put
-  reusable cross-game notes (EE GCC `2.9-ee-991111`, `ps2eeas`, MIPS R5900,
-  PS2 replay/swap-checking) there — never copy private RLH C code into public
-  repos.
+  reusable cross-game notes there (EE GCC, `ps2eeas`, MIPS R5900, PS2
+  replays). Never copy this repository's C into a public repo.

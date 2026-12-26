@@ -39,7 +39,7 @@ if [ -n "$init" ]; then
 fi
 if [ -n "$MATCH_BUILD" ]; then
     # The match build assembles as the game was: SN Systems' ps2eeas 1.8.19.316 at -G8 (Windows; under Wine).
-    # Verified 2026-11-08 (research/matching-run/README.md, "The assembler"): it writes another file's small
+    # Verified 2026-11-08 (research/matching/compiler.md, "The assembler"): it writes another file's small
     # global gp-relative in a delay slot and absolute elsewhere, and its nops and 64-bit constants are the game's.
     SN="$T/compilers/ee-gcc2.95.2-273a/lib/gcc-lib/ee/2.95.2/ps2eeas.exe"
     rm -f "$2"

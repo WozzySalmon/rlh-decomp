@@ -1,8 +1,7 @@
 """Where the port's checkout and its R5900 interpreter are (no game files needed: `paths.py` adds the executable).
 
-MAIN: this checkout, or, in a git worktree of it (a helper's tree, made by
-research/matching-run/gate.py tree), the checkout the worktree was made
-from. What git doesn't track is found from there, not from the tree: the
+MAIN: this checkout, or, in a git worktree of it, the checkout the worktree
+was made from. What git doesn't track is found from there, not from the tree: the
 port and `RLH work` beside the checkout, and the replays' cache in build/.
 
 REPO: the port's checkout, `RLH_PORT` or ../run_like_hell_bevy beside MAIN.

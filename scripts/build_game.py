@@ -37,13 +37,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import match_check as mc  # noqa: E402
+import status  # noqa: E402
 import swap_check as sc  # noqa: E402
 
 OUT = os.path.join(ROOT, "build", "game")
 LAYOUT = os.path.join(ROOT, "research", "game-layout.tsv")
 MARKER = 0xDEADC0DE                      # an instruction no game function has: a word nothing wrote
 LITERAL = {".lit4": 4, ".lit8": 8}
-UNCHECKED = re.compile(r"\A(?:\s*#define[^\n]*\n)*\s*/\*[^\n]*(?:\n[^\n]*)?\bUNCHECKED\b")
 
 
 class LinkError(Exception):
@@ -247,7 +247,7 @@ def link_one(job):
             if limit is not None and addr + 4 * len(words) > limit:
                 raise LinkError(f"{src}: {name} is {addr + 4 * len(words) - limit:#x} bytes too long for its place")
             code.append((addr, struct.pack(f"<{len(words)}I", *words), name))
-        unchecked = bool(UNCHECKED.match(open(src).read()))
+        unchecked = status.marked(src) is not None
         return src, code, f.data(), f.finding, unchecked, None
     except LinkError as e:
         return src, [], [], None, False, str(e)

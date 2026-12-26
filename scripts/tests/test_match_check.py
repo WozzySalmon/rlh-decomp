@@ -167,7 +167,7 @@ class BuiltAsCxx(unittest.TestCase):
 
 class Assembler(unittest.TestCase):
     """The match build's assembler is the game's: another file's small global gp-relative in a delay slot,
-    absolute elsewhere (research/matching-run/README.md, "The assembler")."""
+    absolute elsewhere (research/matching/compiler.md, "The assembler")."""
     def test_delay_slot(self):
         import subprocess
         with tempfile.TemporaryDirectory() as work:

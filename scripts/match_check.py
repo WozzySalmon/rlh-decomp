@@ -41,14 +41,41 @@ READ_ONLY = (".rodata", ".rdata", ".lit4", ".lit8")
 CONTENT = READ_ONLY + (".sdata", ".data")     # sections whose bytes are compared where the code points into them
 
 
-def section_bytes(obj, section):
-    """One section's bytes, through a file of its own: objcopy can replace an output path with a regular file, and
-    "/dev/stdout" here once became one while several checks ran at once (2026-11-09), breaking every later check."""
-    with tempfile.TemporaryDirectory() as tmp:
-        out = os.path.join(tmp, "section.bin")
-        subprocess.run(["mips-linux-gnu-objcopy", "-O", "binary", "-j", section, obj, out], check=True,
-                       capture_output=True)
-        return open(out, "rb").read() if os.path.exists(out) else b""
+RELOCATIONS = {2: "R_MIPS_32", 4: "R_MIPS_26", 5: "R_MIPS_HI16", 6: "R_MIPS_LO16", 7: "R_MIPS_GPREL16",
+               8: "R_MIPS_LITERAL", 10: "R_MIPS_PC16"}
+
+
+class Elf:
+    """A 32-bit little-endian ELF file's sections, symbols and relocations, read here: a check of all of src/ starts
+    tens of thousands of objdumps otherwise (2026-12-26; the same as objdump's on every object of src/)."""
+
+    def __init__(self, path):
+        with open(path, "rb") as f:
+            self.data = d = f.read()
+        shoff, = struct.unpack_from("<I", d, 0x20)
+        n, names = struct.unpack_from("<HH", d, 0x30)
+        self.headers = [struct.unpack_from("<10I", d, shoff + 40 * k) for k in range(n)]     # name, type, flags, address, offset, size, link, info
+        self.names = [self.string(names, h[0]) for h in self.headers]
+
+    def string(self, section, at):
+        i = self.headers[section][4] + at
+        return self.data[i:self.data.index(b"\0", i)].decode("latin1")
+
+    def content(self, k):
+        h = self.headers[k]
+        return b"" if h[1] == 8 else self.data[h[4]:h[4] + h[5]]         # 8: SHT_NOBITS
+
+    def symbols(self):
+        """[(name, value, size, section's name, global, a section's own symbol)]"""
+        out = []
+        for k, h in enumerate(self.headers):
+            if h[1] == 2:                                                 # SHT_SYMTAB
+                for name, value, size, info, _, at in struct.iter_unpack("<3I2BH", self.content(k)):
+                    where = {0: "*UND*", 0xFFF1: "*ABS*", 0xFFF2: "*COM*"}.get(at) or (
+                        self.names[at] if at < len(self.names) else f"*{at:#x}*")
+                    own = info & 15 == 3
+                    out.append((where if own else self.string(h[6], name), value, size, where, info >> 4 == 1 and at != 0, own))
+        return out
 
 
 def run(*a, env=None):
@@ -65,12 +92,8 @@ def sext16(v):
 class Original:
     def __init__(self, elf):
         self.data = sc.slurp(elf, True)
-        self.sections = []           # (vma, size, file offset or None for nobits)
-        for line in run("mips-linux-gnu-objdump", "-h", elf).decode().splitlines():
-            m = re.match(r"\s*\d+\s+(\S+)\s+([0-9a-f]+)\s+([0-9a-f]+)\s+[0-9a-f]+\s+([0-9a-f]+)", line)
-            if m:
-                name, size, vma, off = m.group(1), int(m.group(2), 16), int(m.group(3), 16), int(m.group(4), 16)
-                self.sections.append((vma, size, None if name in (".bss", ".sbss") else off))
+        # (address, size, file offset or None for nobits)
+        self.sections = [(h[3], h[5], None if h[1] == 8 else h[4]) for h in Elf(elf).headers if h[3]]
 
     def read(self, addr, n):
         for vma, size, off in self.sections:
@@ -98,35 +121,26 @@ def instruction_counts():
 class Obj:
     def __init__(self, path):
         self.path = path
-        self.sections, self.bytes = {}, {}
-        for line in run("mips-linux-gnu-objdump", "-h", path).decode().splitlines():
-            m = re.match(r"\s*\d+\s+(\S+)\s+([0-9a-f]+)", line)
-            if m:
-                self.sections[m.group(1)] = int(m.group(2), 16)
-        for s in self.sections:
-            if s in (".text", ".data", ".sdata") + READ_ONLY:
-                self.bytes[s] = section_bytes(path, s)
-        # the assembler's gp0 (.reginfo's last word; not loaded, so objcopy -O binary leaves it out): a
-        # gp-relative field holds the offset in its section minus gp0
-        ri = b"".join(bytes.fromhex("".join(re.findall(r"^ [0-9a-f]+ ((?:[0-9a-f]{2,8} ?){1,4})", l)[0].split()))
-                      for l in run("mips-linux-gnu-objdump", "-s", "-j", ".reginfo", path).decode().splitlines()
-                      if re.match(r"^ [0-9a-f]+ [0-9a-f]", l)) if ".reginfo" in self.sections else b""
-        self.gp0 = struct.unpack_from("<i", ri, 20)[0] if len(ri) >= 24 else 0
-        self.symbols = []            # (section, value, size, name, global)
-        for line in run("mips-linux-gnu-objdump", "-t", path).decode().splitlines():
-            m = re.match(r"^([0-9a-f]{8}) (.{7}) (\S+)\s+([0-9a-f]{8}) (.*)$", line)
-            if m and m.group(5) and m.group(5) != m.group(3):
-                self.symbols.append((m.group(3), int(m.group(1), 16), int(m.group(4), 16), m.group(5).strip(),
-                                     m.group(2)[0] in "gu"))
+        elf = Elf(path)
+        self.sections, self.bytes, gp0 = {}, {}, b""
+        for k, (name, h) in enumerate(zip(elf.names, elf.headers)):
+            if h[1] in (0, 2, 3, 9) or name == ".shstrtab":               # none, symbols, strings, relocations
+                continue
+            self.sections[name] = h[5]
+            if name in (".text", ".data", ".sdata") + READ_ONLY:
+                self.bytes[name] = elf.content(k)
+            elif name == ".reginfo":
+                gp0 = elf.content(k)
+        # the assembler's gp0 (.reginfo's last word): a gp-relative field holds the offset in its section minus gp0
+        self.gp0 = struct.unpack_from("<i", gp0, 20)[0] if len(gp0) >= 24 else 0
+        symbols = elf.symbols()
+        self.symbols = [(where, value, size, name, public)                # (section, value, size, name, global)
+                        for name, value, size, where, public, own in symbols if name and not own]
         self.relocs = {}             # section: [(offset, type, symbol)]
-        cur = None
-        for line in run("mips-linux-gnu-objdump", "-r", path).decode().splitlines():
-            m = re.match(r"RELOCATION RECORDS FOR \[(.*)\]", line)
-            if m:
-                cur = m.group(1); self.relocs[cur] = []; continue
-            m = re.match(r"^([0-9a-f]{8}) (R_MIPS_\w+)\s+([^+\s]+)", line)
-            if m and cur:
-                self.relocs[cur].append((int(m.group(1), 16), m.group(2), m.group(3)))
+        for k, h in enumerate(elf.headers):
+            if h[1] == 9:                                                 # SHT_REL
+                self.relocs[elf.names[h[7]]] = [(at, RELOCATIONS.get(info & 255, f"R_MIPS_{info & 255}"), symbols[info >> 8][0])
+                                                for at, info in struct.iter_unpack("<2I", elf.content(k))]
         self.functions = sorted((v, z, n) for s, v, z, n, _ in self.symbols if s == ".text" and z)
         self.defined = {n for s, v, z, n, _ in self.symbols if s not in ("*UND*", "*ABS*")}
         # where each object the compiler wrote into a data section starts and ends (data_items); None when the
@@ -165,7 +179,9 @@ def data_items(s_path, obj):
         return None
     off, items, cur, prev, open_item = {}, {}, ".text", ".text", {}
     labels = {}
-    for line in open(s_path, errors="replace"):
+    with open(s_path, errors="replace") as f:
+        text = f.readlines()
+    for line in text:
         line = line.split("#", 1)[0] if '"' not in line else line
         m = re.match(r"^([$\w.]+):", line)
         if m:
@@ -452,7 +468,7 @@ def setup():
 
 def check(job):
     # A SystemExit raised in a pool worker (swap_check's "has AT twice", say) ends the worker without a result, and
-    # pool.map then waits forever (2026-11-12: two merged headers declared one global twice, and the gate hung).
+    # pool.map then waits forever (2026-11-12: two merged headers declared one global twice).
     try:
         return check_one(job)
     except SystemExit as e:

@@ -1,7 +1,8 @@
-"""status.py [--check]: where every game function stands, from the tree as it is.
+"""status.py [--check] [--from FILE]: where every game function stands, from the tree as it is.
 
 Writes research/status.md (the counts and the work lists; committed) and build/status.tsv (a row per function; not
-committed). --check writes nothing and says whether research/status.md is the tree's (exit 1 when it isn't).
+committed). --check writes nothing and says whether research/status.md is the tree's (exit 1 when it isn't). --from: the
+output of a match_check.py run over every file in src/, so it isn't run again (scripts/check.sh).
 
 A function's state comes from two things the repository already has: match_check.py over every file in src/
 (about 40 s), and the coverage map (research/coverage-map.tsv: what the replays ran of the original's function).
@@ -14,16 +15,14 @@ A function's state comes from two things the repository already has: match_check
     replays-all  no match, but the replays run every instruction of it and every branch both ways (swap_check.py
                  found it SAME): every path is proven
     replays-part SAME on the paths the replays reach; part of it never runs, so that part is unproven
-    unchecked    written, and no check holds: its first line says UNCHECKED (no match; where the replays reach it,
-                 its code since the matching attempt isn't replay-checked: gate.py swap-checks only the files with
-                 no verdict), or it has no verdict and the replays never reach it
+    unchecked    written, and no check holds: its comment starts with UNCHECKED (no match, and how far off), or the
+                 replays never reach it
     inside       no file of its own, on purpose: research/status-notes.tsv says where it is and why (a jump-table
                  case the export lists as a function, which is in its owner's file; a fragment or crt0, not C)
     missing      not written
 
-A file with no verdict on its first line is one written for the replays; every one of those the replays reach
-was SAME when it was written and at every full check since (research/helpers.md). This script doesn't run the
-replays: it trusts that, and the map's age is its own (said in the output).
+A file that matches doesn't say so: a comment that doesn't start with UNCHECKED promises a match, which scripts/check.sh
+holds it to. This script doesn't run the replays; the coverage map's age is its own (said in the output).
 """
 import collections
 import csv
@@ -35,8 +34,6 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-sys.path.insert(0, HERE)
-import verdict  # noqa: E402
 
 MAP = os.path.join(ROOT, "research", "coverage-map.tsv")
 MAP_NOTES = os.path.join(ROOT, "research", "coverage-map.md")
@@ -75,13 +72,14 @@ VOLATILE_VIEW = re.compile(r'\(\s*(?:const\s+)?volatile\s+(?:const\s+)?[A-Za-z_]
                            r'\s*(?!\(?\s*(?:0x[0-9A-Fa-f]+|\d+)\b)')
 LOOP_CONDITION = re.compile(r'\b(?:while|for)\s*\([^;{}]*$')     # the line up to the view
 # The files whose volatile is the original's own, so no trick: GPT-6.3 Astra's ruling, which the owner asked for on
-# 2026-12-26 (research/lead/astra/volatile_ruling.md: the evidence for each). A volatile anywhere else counts until it
+# 2026-12-26 (research/matching/volatile-ruling.md: the evidence for each). A volatile anywhere else counts until it
 # is ruled on too. The packet renderers aren't here: the same ruling put theirs in packet.h's PacketQuad.
 RULED_ORIGINAL = {
     "actor_draw_pass", "anim_compressed_key_add", "anim_compressed_key_interpolate", "bsp_insert_polygon",
     "effect_set_matrix", "emitter_spawn", "player_lockon_move", "sound_out_of_range", "sound_positional_falloff",
     "water_surface_rebuild",
 }
+MARKED = re.compile(r"/\* \w+ 0x[0-9a-f]+: UNCHECKED \(")          # how the comment of a file that doesn't match starts
 SOFT = re.compile(r'\bnudge\b', re.I)
 
 
@@ -147,25 +145,29 @@ def notes():
     return out
 
 
-def checked(files):
-    """{function: (file, MATCH | NO MATCH | WRONG ADDRESS, words differing or 0)} from match_check.py."""
-    r = subprocess.run([sys.executable, os.path.join(HERE, "match_check.py"), "-j", "20"] + files,
-                       capture_output=True, text=True, cwd=ROOT)
+def checked(files, results=None):
+    """{function: (file, MATCH | NO MATCH | WRONG ADDRESS, words differing or 0)} from match_check.py, or from its
+    output in the file RESULTS."""
+    if results:
+        with open(results) as f:
+            said = f.read()
+    else:
+        r = subprocess.run([sys.executable, os.path.join(HERE, "match_check.py")] + files, capture_output=True, text=True, cwd=ROOT)
+        said = r.stdout + r.stderr
     out = {}
-    for line in r.stdout.splitlines() + r.stderr.splitlines():
+    for line in said.splitlines():
         m = RESULT.match(line)
         if m:
             out[m.group(2)] = (m.group(1), m.group(3), int(m.group(4) or 0) if m.group(3) == "NO MATCH" else 0)
     if not out:
-        sys.exit("status.py: match_check.py gave no results: " + (r.stderr or r.stdout).strip()[-300:])
+        sys.exit("status.py: match_check.py gave no results: " + said.strip()[-300:])
     return out
 
 
 def marked(path):
-    """The verdict a file's first line gives: MATCH, NO MATCH (it says UNCHECKED) or None (written for the replays)."""
+    """NO MATCH when the file's comment starts with UNCHECKED, else None."""
     with open(os.path.join(ROOT, path), errors="replace") as f:
-        at = verdict.find(f.read())
-    return at[2] if at else None
+        return "NO MATCH" if MARKED.match(f.read()) else None
 
 
 def state(cov, check, mark, inside, trick=False):
@@ -183,10 +185,10 @@ def state(cov, check, mark, inside, trick=False):
     return "replays-part"
 
 
-def rows():
+def rows(results=None):
     cov = coverage()
     files = sorted(os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, "src", "*.c")))
-    check = checked(files)
+    check = checked(files, results)
     marks = {f: marked(f) for f in files}
     held = notes()
     out = []
@@ -278,7 +280,7 @@ def markdown(table):
     listing(f"Unchecked: {len(unchecked)}", unchecked,
             lambda r: (f"`{r['name']}`", r["words_differ"], r["bytes"], r["cited"] or ""),
             ["Function", "Words differing", "Bytes", "Cited by the port"],
-            "Nearest to a match first (`research/matching-run/`, `research/permuter/`).")
+            "Nearest to a match first (`research/matching/open/`, `scripts/permuter/`).")
     near = sorted((r for r in part if r["words_differ"] != "" and r["words_differ"] <= NEAR),
                   key=lambda r: (cited(r), r["words_differ"], r["name"]))
     listing(f"Run only in part by the replays, and within {NEAR} words of a match: {len(near)}", near,
@@ -296,7 +298,7 @@ def markdown(table):
 
 
 def main(argv):
-    table = rows()
+    table = rows(argv[argv.index("--from") + 1] if "--from" in argv else None)
     text = markdown(table)
     if "--check" in argv:
         try:

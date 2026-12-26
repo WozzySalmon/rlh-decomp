@@ -1,8 +1,8 @@
-"""Tests of research/permuter/permute.py: a function set up for decomp-permuter, and the judge's count.
+"""Tests of scripts/permuter/permute.py: a function set up for decomp-permuter, and the judge's count.
 
     RLH_DATA=... python3 -m unittest scripts/tests/test_permute.py
 
-Needs the toolchain (`compilers/`), Wine and decomp-permuter (research/permuter/README.md, "Setup"); skipped
+Needs the toolchain (`compilers/`), Wine and decomp-permuter (scripts/permuter/README.md, "Setup"); skipped
 without them. The judge must count as match_check.py does: for a file's own code (base.c), the count on the file's
 first line.
 """
@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 if not (os.environ.get("RLH_ELF") or os.environ.get("RLH_DATA")):
     raise unittest.SkipTest("set RLH_DATA (or RLH_ELF) to run the permuter's tests")
-sys.path.insert(0, os.path.join(REPO, "research", "permuter"))
+sys.path.insert(0, os.path.join(REPO, "scripts", "permuter"))
 
 import permute  # noqa: E402
 
@@ -32,7 +32,8 @@ def first_line_count(path):
     line = open(path, errors="replace").readline()
     if "match_check.py: MATCH" in line:
         return 0
-    return int(re.search(r"NO MATCH, (\d+) word", line).group(1))
+    m = re.search(r"NO MATCH, (\d+) word", line)
+    return int(m.group(1)) if m else 0       # a file that matches says nothing
 
 
 class Setup(unittest.TestCase):
@@ -113,7 +114,7 @@ class FastAssembler(unittest.TestCase):
         subprocess.run(["wine", sn, "-G8", "-o", os.path.join(tmp, "sn.o"), src], env=dict(os.environ, **permute.WINE),
                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
         with open(os.path.join(tmp, "g.s"), "w") as f:
-            subprocess.run(["perl", os.path.join(REPO, "research", "permuter", "sn_like.pl"), src], stdout=f, check=True)
+            subprocess.run(["perl", os.path.join(REPO, "scripts", "permuter", "sn_like.pl"), src], stdout=f, check=True)
         subprocess.run([gas, "-G8", "-o", os.path.join(tmp, "gnu.o"), os.path.join(tmp, "g.s")], capture_output=True,
                        check=True)
         words = [permute.function_words(os.path.join(tmp, o), "f") for o in ("sn.o", "gnu.o")]
