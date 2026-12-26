@@ -13,9 +13,7 @@
  *  - the clipper's mode and its two draw tables;
  *  - the blend registers: set when the instance asks for it (+0x40), put back when they were set, else padding;
  *  - the texture, when it isn't the one already set, and a reference to the mesh's own packet.
- * Counted as forced for its volatile scratch quad, but that is probably the original's own, as overlay_node_render's
- * (inferred: the original leaves an empty slot after a jump, which GCC does for a store to the stack only when it is
- * volatile). */
+ * The word stores keep their order because PacketQuad's words are volatile (packet.h). */
 #include "renderware.h"
 #include "model_instance.h"
 #include "overlay.h"
@@ -34,7 +32,7 @@ int fx_pipeline_node_render(void *instance_arg)
     void *skin = *(void **)((char *)atomic->geometry + rp_skin_geometry_offset);
     unsigned int bone_quads = 0;
     unsigned int bones = 0;
-    volatile PacketQuad quad;
+    PacketQuad quad;
     RwMatrix m;
     RwMatrix ortho;
     RpAtomic *object;

@@ -1,6 +1,6 @@
 /* fx_static_node_render 0x181e10: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is
  * written with RenderWare's packet macros and Sony's GIF tag macros, its colour words are fields of the draw state
- * block, and the register quads that carry floats keep their stores in order).
+ * block, and the packet's word stores keep their order).
  * Draws one mesh of a biogrowth (the callback for a whole mesh, slot 5 of the static
  * effects' node): it makes the material's texture resident, sets the blend state when the raster changed, writes the
  * DMA packet, then counts a use of the mesh's buffer and returns 1. The packet, in order (verified from the words;
@@ -15,9 +15,7 @@
  *  - the clipper's mode and its two draw tables;
  *  - the blend registers: set when the instance has a material (+0x40), put back when they were set, else padding;
  *  - the texture, when it isn't the one already set, and a reference to the mesh's own packet.
- * Counted as forced for its volatile scratch quad, but that is probably the original's own (inferred: the original
- * leaves an empty slot after a jump, which GCC does for a store to the stack only when it is volatile). Marked so,
- * 2026-12-24. */
+ * The word stores keep their order because PacketQuad's words are volatile (packet.h). */
 #include "fx_static.h"
 #include "renderware.h"
 #include "model_instance.h"
@@ -168,10 +166,10 @@ int fx_static_node_render(struct ModelInstance *instance)
     atomic = instance->atomic;
     rec = (GrowthRecord *)fx_static_find_instance(atomic);
     {
-        VOLATILE_QUAD(quad)->w[0] = 0;
-        VOLATILE_QUAD(quad)->w[1] = 0;
-        VOLATILE_QUAD(quad)->w[2] = 0;
-        VOLATILE_QUAD(quad)->w[3] = 0x5000000b;
+        quad.w[0] = 0;
+        quad.w[1] = 0;
+        quad.w[2] = 0;
+        quad.w[3] = 0x5000000b;
         PACKET_COPY(&quad);
     }
     {
@@ -235,10 +233,10 @@ int fx_static_node_render(struct ModelInstance *instance)
         PACKET_COPY(&quad);
     }
     {
-        VOLATILE_QUAD(quad)->w[0] = 0;
-        VOLATILE_QUAD(quad)->w[1] = 0;
-        VOLATILE_QUAD(quad)->w[2] = 0x01000101;
-        VOLATILE_QUAD(quad)->w[3] = 0x6c1203be;
+        quad.w[0] = 0;
+        quad.w[1] = 0;
+        quad.w[2] = 0x01000101;
+        quad.w[3] = 0x6c1203be;
         PACKET_COPY(&quad);
     }
     {
@@ -307,9 +305,9 @@ int fx_static_node_render(struct ModelInstance *instance)
         quad.d[0] = draw_frame_word;
         quad.d[1] = 77;
         if (GROWTH_MATERIAL(instance)->masked == 0)
-            VOLATILE_QUAD(quad)->w[1] = 0;
+            quad.w[1] = 0;
         else
-            VOLATILE_QUAD(quad)->w[1] = 0xffffffff;
+            quad.w[1] = 0xffffffff;
         PACKET_COPY(&quad);
     } while (0);
     rw_sky2_raster_get_tex_words(rec->spec_texture->raster, &tex3_a, &tex3_b);
@@ -328,17 +326,17 @@ int fx_static_node_render(struct ModelInstance *instance)
         PACKET_COPY(&quad);
     }
     {
-        VOLATILE_QUAD(quad)->f[0] = rec->gloss_bias_x;
-        VOLATILE_QUAD(quad)->f[1] = rec->gloss_bias_y;
-        VOLATILE_QUAD(quad)->f[2] = rec->gloss_offset_x_now + 0.5f;
-        VOLATILE_QUAD(quad)->f[3] = rec->gloss_offset_y_now + 0.5f;
+        quad.f[0] = rec->gloss_bias_x;
+        quad.f[1] = rec->gloss_bias_y;
+        quad.f[2] = rec->gloss_offset_x_now + 0.5f;
+        quad.f[3] = rec->gloss_offset_y_now + 0.5f;
         PACKET_COPY(&quad);
     }
     {
-        VOLATILE_QUAD(quad)->f[0] = rec->spec_bias_x;
-        VOLATILE_QUAD(quad)->f[1] = rec->spec_bias_y;
-        VOLATILE_QUAD(quad)->f[2] = rec->spec_offset_x_now + 0.5f;
-        VOLATILE_QUAD(quad)->f[3] = rec->spec_offset_y_now + 0.5f;
+        quad.f[0] = rec->spec_bias_x;
+        quad.f[1] = rec->spec_bias_y;
+        quad.f[2] = rec->spec_offset_x_now + 0.5f;
+        quad.f[3] = rec->spec_offset_y_now + 0.5f;
         PACKET_COPY(&quad);
     }
     {
@@ -364,10 +362,10 @@ int fx_static_node_render(struct ModelInstance *instance)
         PACKET_COPY(&quad);
     }
     {
-        VOLATILE_QUAD(quad)->f[0] = rec->wave_x;
-        VOLATILE_QUAD(quad)->f[1] = rec->wave_y;
-        VOLATILE_QUAD(quad)->f[2] = rec->wave_z;
-        VOLATILE_QUAD(quad)->f[3] = rec->amplitude;
+        quad.f[0] = rec->wave_x;
+        quad.f[1] = rec->wave_y;
+        quad.f[2] = rec->wave_z;
+        quad.f[3] = rec->amplitude;
         PACKET_COPY(&quad);
     }
     PACKET_TAG(0x6c0103fa01000404ULL);

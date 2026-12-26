@@ -1,5 +1,5 @@
 /* overlay_node_render 0x184390: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is written
- * with RenderWare's packet macros, its scratch quad is volatile, and the bone loop and the blend registers are
+ * with RenderWare's packet macros, its quad's word stores keep their order, and the bone loop and the blend registers are
  * macros of their own).
  * Draws one mesh of the shield flash's overlay (the callback for a whole mesh, slot 5 of
  * the overlay's node): it writes the DMA packet, then counts a use of the mesh's buffer and returns 1. The packet,
@@ -12,9 +12,7 @@
  *  - the clipper's mode and its two draw tables;
  *  - the blend registers: set when the instance asks for it (+0x40), put back when they were set, else padding;
  *  - the texture, when it isn't the one already set, and a reference to the mesh's own packet.
- * Counted as forced for its volatile scratch quad, but that is probably the original's own (inferred: the original
- * leaves an empty slot after a jump, which GCC does for a store to the stack only when it is volatile). A search of
- * about 8,000 versions without it came no closer (2026-12-25). */
+ * The word stores keep their order because PacketQuad's words are volatile (packet.h). */
 #include "renderware.h"
 #include "model_instance.h"
 #include "overlay.h"
@@ -32,7 +30,7 @@ int overlay_node_render(ModelInstance *instance)
     unsigned int bones = 0;
     RpAtomic *atomic = instance->atomic;
     void *skin = *(void **)((char *)atomic->geometry + rp_skin_geometry_offset);
-    volatile PacketQuad quad;
+    PacketQuad quad;
     RwMatrix m;
     RwMatrix ortho;
     RpAtomic *object;

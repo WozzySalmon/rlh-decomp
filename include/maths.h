@@ -249,12 +249,14 @@ static __inline__ float dot_vec3(RwV3d *a, RwV3d *b)
 }
 
 /* The game's own inline vector helpers on VU0: the vector goes through a 16-byte scratch buffer in the helper, which
- * is VOLATILE. That the original's is (inferred, 2026-12-23) rests on this: called in place of a hand-placed buffer,
- * they kept the match in 17 of the 18 functions tried (the 18th, creature_target_valid, needs v0 named as clobbered
- * too), and swarm_return, swarm_attack, swarm_launch, boss58_fire and creature_fire match for the first time; the same
+ * is VOLATILE. That the original's is (inferred; GPT-6.3 Astra's ruling, 2026-12-26) rests on this: called in place of
+ * a hand-placed buffer, they kept the match in 17 of the 18 functions tried (the 18th, creature_target_valid, needs v0
+ * named as clobbered too), and swarm_return, swarm_attack, swarm_launch, boss58_fire and creature_fire match for the first time; the same
  * helpers without `volatile` match in none. It shows in the words as a buffer that takes over the stack slot of an
  * earlier inline helper's vector while that vector's own stores, dead by then, are still made. So this `volatile` is
- * what was written, not a steer (the owner has not ruled on it yet).
+ * what was written, not a steer. Without it every caller of vec3_normalize_inline (42), vec3_length_inline (12) and
+ * vec3_distance_inline (25) stops matching, also with a "memory" clobber, a real memory operand or a 128-bit buffer
+ * (research/lead/astra/volatile_ruling.md).
  * Their asm names no "memory" clobber (2026-12-23): the volatile buffer makes one unneeded, every file that matched
  * still matches without it, and camera_follow_probe keeps loads across the distance that a clobber would repeat. */
 static __inline__ void vec3_normalize_inline(RwV3d *v)
@@ -272,25 +274,26 @@ static __inline__ void vec3_normalize_inline(RwV3d *v)
 }
 
 /* The same with the other registers (vf1, vf2) and all four parts multiplied: bsp_build_from_geometry's (verified: its
- * words; the buffer is volatile there too: its address is kept in a register over the loop, and every store stays). */
+ * words). Its buffer is one 16-byte word that the asm says it reads and writes, not volatile: the one caller matches
+ * either way, so which the original had is open (found by GPT-6.3 Astra, 2026-12-26). */
 static __inline__ void vec3_normalize_xyzw_inline(RwV3d *v)
 {
-    RwV3d buffer __attribute__((aligned(16)));
-    volatile float *p = (volatile float *)&buffer;
+    u_long128 buffer __attribute__((aligned(16)));
+    float *p = (float *)&buffer;
 
     p[0] = v->x;
     p[1] = v->y;
     p[2] = v->z;
     __asm__ __volatile__(
-        "lqc2 $vf1, 0(%0)\n\t"
+        "lqc2 $vf1, 0(%1)\n\t"
         "vmul.xyzw $vf2, $vf1, $vf1\n\t"
         "vaddy.x $vf2, $vf2, $vf2\n\t"
         "vaddz.x $vf2, $vf2, $vf2\n\t"
         "vrsqrt Q, $vf0w, $vf2x\n\t"
         "vwaitq\n\t"
         "vmulq.xyzw $vf1, $vf1, Q\n\t"
-        "sqc2 $vf1, 0(%0)"
-        : : "r"(p));
+        "sqc2 $vf1, 0(%1)"
+        : "+m"(buffer) : "r"(p));
     v->x = p[0];
     v->y = p[1];
     v->z = p[2];

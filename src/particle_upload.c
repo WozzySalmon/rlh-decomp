@@ -7,21 +7,18 @@
  * - particle_submitted is this file's own gp-relative global (OWN), as in particle_pipeline_submit.c: probably one
  *   original file (inferred).
  * - The flip bits as unsigned int bit-fields of an 8-aligned Particle (effect.h): the original's 64-bit ld at +0x50.
- * - The two raster words written through a volatile pointer: a volatile access between an instruction and a branch
- * stops GCC filling the branch's delay slot from before it, and the original's slot there is a nop. It is the stores
- * that must be volatile, not the reads (verified: each tried alone), so the packet memory was probably declared so in
- * the original (inferred).
+ * - The two raster words written through PacketQuad's words, which are volatile (packet.h): the original's slot after
+ *   the branch behind them is a nop, which GCC leaves when a volatile access stands before the branch. A volatile read of the
+ *   first raster word alone matches too, so just where the original had it is open.
  * - The packet words built in do { } while (0) blocks, as RenderWare's own macros are (MACRO_START/MACRO_STOP;
  *   inferred): GCC aligns the first label inside a loop to 8 bytes, which gives the original's nop before the return.
  * - The halves of each quadword in variables of the enclosing block, the low half set first. */
 #include "effect.h"
+#include "packet.h"
 #include "renderware.h"
 #include "shadow.h"
 #include "system.h"
 
-/* 128-bit packet words (the game's own pcpyld macro; see gs_push_alpha_1). */
-typedef unsigned int u128 __attribute__((mode(TI)));
-#define MAKE128(ret, hi, lo) __asm__ volatile("pcpyld %0, %1, %2" : "=r"(ret) : "r"(hi), "r"(lo))
 /* One quadword on the packet at dma_cursor: high half h, low half l (uses the caller's lo, hi and w). */
 #define ADDTOPKT(h, l) do { lo = (l); hi = (h); MAKE128(w, hi, lo); *((u128 *)dma_cursor)++ = w; } while (0)
 
@@ -72,8 +69,8 @@ int particle_upload(ParticleUpload *upload)
             *shapes++ = (float)(p->size * 0.5);
             texture = &effect_system.textures[p->frames->textures[p->frame]];
             record = (int *)((char *)texture->raster + raster_gs_offset);
-            ((volatile int *)packets)[2] = record[2];
-            ((volatile int *)packets)[3] = record[3];
+            ((PacketQuad *)packets)->w[2] = record[2];
+            ((PacketQuad *)packets)->w[3] = record[3];
             if ((def->flags & 0xc00) == 0)
                 packets[0] = 0x8000000044ULL;
             else

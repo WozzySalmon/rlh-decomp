@@ -1,6 +1,4 @@
-/* fx_mat_bridge 0x17f8f8: MATCH (match_check.py). Counted as forced for its volatile scratch quad, but that is
- * probably the original's own, as overlay_node_render's (inferred: a search of about 8,000 versions without it came no
- * closer, 2026-12-25).
+/* fx_mat_bridge 0x17f8f8: MATCH (match_check.py).
  * Draws one material's mesh of an effects atomic (the callback for a whole mesh, slot 5 of the
  * effects material's node): it writes the DMA packet, then counts a use of the mesh's buffer and returns 1. The
  * packet, in order (verified from the words; what the words mean is inferred from the GS packet format):
@@ -25,7 +23,7 @@ OWN(0x41006c, int fx_matrix_word);   /* stored in the spare slot of the matrix's
 int fx_mat_bridge(void *instance_arg)
 {
     ModelInstance *instance = instance_arg;
-    volatile PacketQuad quad;
+    PacketQuad quad;
     RwMatrix m;
     RwMatrix ortho;
     RpAtomic *atomic;

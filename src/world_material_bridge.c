@@ -13,9 +13,7 @@
  *  - the clipper's mode and its two draw tables;
  *  - the blend registers: set when the instance has a material (+0x40), put back when they were set, else padding;
  *  - the texture, when it isn't the one already set, and a reference to the mesh's own packet.
- * Counted as forced for its volatile scratch quad, but that is probably the original's own (inferred: the original
- * leaves an empty slot after a jump, which GCC does for a store to the stack only when it is volatile). A search of
- * about 8,000 versions without it came no closer (2026-12-25). */
+ * The word stores keep their order because PacketQuad's words are volatile (packet.h). */
 #include "world.h"
 #include "renderware.h"
 #include "model_instance.h"
@@ -46,7 +44,7 @@ OWN(0x40f968, int world_bridge_colour_tag);      /* with matanim_update_marker i
 int world_material_bridge(void *instance_arg)
 {
     ModelInstance *instance = instance_arg;
-    volatile PacketQuad quad;
+    PacketQuad quad;
     RpMaterial *material;
     RwRasterInfo *raster;
     int mode;

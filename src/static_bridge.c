@@ -1,6 +1,6 @@
 /* static_bridge 0x182fe8: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since each 16-byte word
  * is built in a block of its own with RenderWare's packet macros, the colour's products are temporaries of its
- * packing asm, and the two quads after the size loop are volatile).
+ * packing asm, and the word stores after the size loop keep their order).
  * Draws one material's mesh of the static overlay (static_pipeline_build hands it to
  * RenderWare as the callback for a whole mesh): it writes the DMA packet, then counts a use of the mesh's buffer
  * and returns 1. The packet, in order (verified from the words; what the words mean is inferred from the GS
@@ -13,9 +13,7 @@
  *  - the clipper's mode and its two draw tables;
  *  - the texture, when it isn't the one already set, and a reference to the mesh's own packet.
  * static_node_instance (below) is in the same range of the export.
- * Counted as forced for its volatile scratch quad, but that is probably the original's own (inferred: the original
- * leaves an empty slot after a jump, which GCC does for a store to the stack only when it is volatile). A search of
- * about 8,000 versions without it came no closer (2026-12-25). */
+ * The word stores keep their order because PacketQuad's words are volatile (packet.h). */
 #include "renderware.h"
 #include "model_instance.h"
 #include "overlay.h"
@@ -75,10 +73,8 @@ int static_bridge(void *arg)
     size = 16;
     for (i = 0; i < static_overlay_d; i++)
         size <<= 1;
-    /* these two are volatile in the original as well (inferred: its four stores keep their order, and the jump
-     * before them leaves its delay slot empty, which GCC does only for a volatile store) */
     {
-        volatile PacketQuad quad;
+        PacketQuad quad;
 
         quad.w[0] = size;
         quad.w[1] = 0;
@@ -87,7 +83,7 @@ int static_bridge(void *arg)
         PACKET_COPY(&quad);
     }
     {
-        volatile PacketQuad quad;
+        PacketQuad quad;
 
         quad.f[0] = static_overlay_a.x;
         quad.f[1] = static_overlay_a.y;

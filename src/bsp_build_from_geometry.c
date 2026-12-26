@@ -1,5 +1,5 @@
 /* bsp_build_from_geometry 0x188448: byte for byte the original's (match_check.py: MATCH, 2026-12-24, since it is
- * written with RenderWare's vector macros, the inline VU0 normalise with its volatile buffer, and each loop's own
+ * written with RenderWare's vector macros, the inline VU0 normalise with a 16-byte word as its buffer, and each loop's own
  * variables).
  * The per-mesh callback bsp_build_for_atomic hands RenderWare's for-all-meshes
  * walk: for each triangle of the geometry it builds a polygon record (the mesh's material, the three corners with

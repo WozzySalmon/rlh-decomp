@@ -63,15 +63,16 @@ typedef unsigned int u128 __attribute__((mode(TI)));
             : "f"(x), "f"(y), "f"(z), "f"(w), "f"(scale)); \
 }
 
-/* A 16-byte packet word built in memory. */
+/* A 16-byte packet word built in memory. Its 32-bit words are volatile, its floats and halves are not. The original's
+ * own (inferred, GPT-6.3 Astra's ruling of 2026-12-26, research/lead/astra/volatile_ruling.md): this one
+ * declaration gives every word of the eight files that use the quad and of particle_upload. Without it seven of the nine
+ * don't match (some 8,000 versions each of five were tried), and with the whole quad volatile two don't. Whether the
+ * original had a union or a macro that wrote the words is open. */
 typedef union PacketQuad {
-    unsigned int w[4];
+    volatile unsigned int w[4];
     float f[4];
     u64 d[2];                     /* d[0] the low half, d[1] the high */
 } PacketQuad;
-
-/* The same quad with its stores kept in order, as the original's are where a quad's zeros and floats are written. */
-#define VOLATILE_QUAD(quad) ((volatile PacketQuad *)&(quad))
 
 /* The GS's PRIM register and the tag before register data, field by field: Sony's SCE_GS_SET_PRIM and
  * SCE_GIF_SET_TAG, which are public (inferred: the original combines the constants in just their order). */
