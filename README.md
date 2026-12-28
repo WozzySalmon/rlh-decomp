@@ -7,12 +7,6 @@ to the retail disc.
 
 No game files are included. You need your own copy of the game.
 
-This project was created alongside the companion native Rust/Bevy port
-([`RLH-Rust-Bevy`](https://github.com/WozzySalmon/RLH-Rust-Bevy)) to provide
-readable, verified C and structure layouts instead of raw Ghidra output. The
-decompilation stays strictly separate from the port: C from this repository is
-never copied into the port or its documentation.
-
 | | |
 |---|---|
 | Version | USA, `SLUS-20037` |
@@ -86,11 +80,9 @@ how the compiler and assembler were identified.
 
 - `RLH_DATA`: path to your extracted disc folder containing `SLUS_200.37` (or
   set `RLH_ELF` directly to the `SLUS_200.37` file).
-- `RLH_PORT`: path to the companion port checkout if it is not at
-  `../run_like_hell_bevy`. The build and check scripts read its Ghidra symbol
-  export (`local-reference/ghidra-symbols.json`) and its Rust R5900 interpreter
-  (`scripts/r5900/`, built automatically with `cargo` on first use; override
-  with `RLH_R5900`).
+- `RLH_PORT`: directory holding the Ghidra symbol export
+  (`local-reference/ghidra-symbols.json`) and, for replay checks, the Rust
+  R5900 interpreter (`scripts/r5900/`, overrideable with `RLH_R5900`).
 
 ## Building and checking
 
@@ -137,7 +129,7 @@ RLH_DATA=/path/to/extracted/disc python3 -m unittest discover -s scripts/tests
 
 | Script | Purpose |
 |---|---|
-| `fn.py ADDR\|NAME` | Disassembles a function with resolved call/global names, tracked register values, and port citations |
+| `fn.py ADDR\|NAME` | Disassembles a function with resolved call/global names and tracked register values |
 | `cmp.py ELF OBJ SYMBOL ADDR --len N` | Compares a compiled function against the original with relocations masked (`--diff`, `--show`) |
 | `adiff.py` | Prints side-by-side instruction diffs for a non-matching function |
 | `callers.py ADDR` | Lists calls and data pointers to an address in the executable |
@@ -149,7 +141,7 @@ RLH_DATA=/path/to/extracted/disc python3 -m unittest discover -s scripts/tests
 | `disc.py` | Reads files and sectors directly from the PS2 disc image (`RLH_ISO` or `${RLH_DATA}.iso`) |
 | `linkhash.py OUT [SRC ...]` | Hashes linked code with resolved addresses to confirm refactors leave output unchanged |
 | `uncovered.py ALL.txt` | Reports game-code ranges not covered by `src/` |
-| `port.py`, `paths.py` | Shared path helpers for the disc binary, companion port checkout, and R5900 interpreter |
+| `port.py`, `paths.py` | Shared path helpers for the disc binary, symbol export, and R5900 interpreter |
 
 ## Credits & Thanks
 
